@@ -243,6 +243,13 @@ legend{font-weight:600;font-size:13px;padding:0 4px}
     <div class="acts"><button type="button" id="nCancel">Đóng</button><button type="submit" class="pri" id="nSave">Lưu cập nhật</button></div>
   </div>
 </form></dialog>
+<dialog id="pinDlg"><form class="dlg" id="pinFrm" method="dialog">
+  <h3>Nhập mã PIN của đội</h3>
+  <p class="note">Mã PIN do người quản lý app đặt trên Vercel. Nhập một lần, máy sẽ ghi nhớ.</p>
+  <p class="note over" id="pinMsg"></p>
+  <label style="display:grid;gap:4px;font-size:13px;color:var(--mute)">Mã PIN <input id="pinIn" inputmode="numeric" autocomplete="off"></label>
+  <div class="foot"><button type="button" id="pinSkip">Dùng không đồng bộ</button><button type="submit" class="pri">Xác nhận</button></div>
+</form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>/* Đọc file Register trình duyệt (SD, MAT, MOS, SUD, RFA, OTS, RFI) theo tên cột. */
@@ -678,13 +685,58 @@ let tt;function toast(m,stay){const t=$('#toast');t.textContent=m;t.classList.ad
 function setSync(cls,txt){const c=$('#sync');c.querySelector('.dot').className='dot '+cls;c.querySelector('span:last-child').textContent=txt}
 function srcInfo(){const f=Object.values(DATASETS).sort((a,b)=>b.ts-a.ts)[0];$('#srcInfo').textContent=f?`Dữ liệu từ “${f.file}” nhập lúc ${new Date(f.ts).toLocaleString('vi-VN')}.`:'Dữ liệu gốc: file SunBalanca-Register-XD Gói DV02.1-DV02.3.'}
 
+/* ---------- Đồng bộ qua máy chủ (bản Vercel) ---------- */
+function makeApiDb(){
+  let ver=-1,cache={};const subs={};
+  const H=()=>{const p=LS.get('pin');return Object.assign({'Content-Type':'application/json'},p?{'X-App-Pin':String(p)}:{})};
+  const emit=c=>{const o=cache[c]||{};const docs=Object.keys(o).map(id=>({id,exists:true,data:()=>o[id]}));(subs[c]||[]).forEach(f=>f({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}}))};
+  async function pull(){
+    const r=await fetch('/api/sync?v='+ver,{headers:H(),cache:'no-store'});
+    if(r.status===401)throw{code:'pin'};if(r.status===503)throw{code:'off'};if(!r.ok)throw{code:'unavailable',message:'HTTP '+r.status};
+    const j=await r.json();if(j.same)return;ver=j.ver;cache=j.data||{};
+    LS.set('edits',cache.regedits||{});LS.set('nedits',cache.ncredits||{});LS.set('ds',cache.regsets||{});LS.set('nset',(cache.ncrset||{}).all||null);
+    for(const c in subs)emit(c);
+  }
+  async function post(items){const r=await fetch('/api/sync',{method:'POST',headers:H(),body:JSON.stringify({items})});
+    if(!r.ok)throw{code:r.status===401?'invalid_argument':'unavailable',message:'Lưu lên máy chủ lỗi (HTTP '+r.status+')'};return r.json()}
+  return{
+    api:true,cache:()=>cache,pull,post,
+    doc:path=>({set:async data=>{await post([{path,data}]);const[c,id]=path.split('/');(cache[c]=cache[c]||{})[id]=data;setTimeout(()=>pull().catch(()=>{}),300)}}),
+    collection:c=>({onSnapshot:(next)=>{(subs[c]=subs[c]||[]).push(next);if(ver>=0)setTimeout(()=>emit(c),0);return()=>{}}}),
+    start(){setInterval(()=>{if(!document.hidden)pull().then(()=>setSync('on','Đồng bộ trực tuyến')).catch(e=>setSync('warn',e&&e.code==='pin'?'Sai mã PIN':'Mất kết nối – đang thử lại'))},15000);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull().catch(()=>{})});window.addEventListener('online',()=>pull().catch(()=>{}))}
+  };
+}
+function askPin(msg){return new Promise(res=>{const d=$('#pinDlg');$('#pinMsg').textContent=msg||'';$('#pinIn').value='';d.showModal();setTimeout(()=>$('#pinIn').focus(),50);
+  $('#pinFrm').onsubmit=e=>{e.preventDefault();const v=$('#pinIn').value.trim();if(!v)return;d.close();res(v)};$('#pinSkip').onclick=()=>{d.close();res(null)}})}
+async function tryApi(){
+  if(!/^https?:$/.test(location.protocol))return null;
+  const api=makeApiDb();let msg='';const L={e:LS.get('edits'),n:LS.get('nedits'),d:LS.get('ds'),s:LS.get('nset')};
+  for(let i=0;i<5;i++){
+    try{await api.pull();break}
+    catch(e){if(e&&e.code==='pin'){const p=await askPin(msg);if(!p)return null;LS.set('pin',p);msg='Mã PIN chưa đúng, nhập lại.';continue}
+      if(e&&e.code==='off'){setSync('warn','Chưa bật đồng bộ – lưu trên máy này');return'off'}return null}
+    if(i===4)return null;
+  }
+  if(api.cache()===undefined)return null;
+  // Đẩy các thay đổi đã làm trên máy này trước khi bật đồng bộ
+  try{const c=api.cache(),items=[];
+    const push=(col,loc)=>{for(const id in loc||{}){const s=(c[col]||{})[id];if(/^[A-Za-z0-9._~:@+-]{1,200}$/.test(id)&&loc[id]&&(!s||(s.ts||0)<(loc[id].ts||0)))items.push({path:col+'/'+id,data:loc[id]})}};
+    push('regedits',L.e);push('ncredits',L.n);push('regsets',L.d);
+    const ns=L.s;if(ns&&Array.isArray(ns.rows)){const s=(c.ncrset||{}).all;if(!s||(s.ts||0)<(ns.ts||0))items.push({path:'ncrset/all',data:ns})}
+    for(let i=0;i<items.length;i+=100)await api.post(items.slice(i,i+100));
+    if(items.length){await api.pull();toast(`Đã đưa ${items.length} thay đổi trên máy này lên máy chủ`)}
+  }catch(e){}
+  api.start();return api;
+}
 /* ---------- Khởi động ---------- */
 NBASE=JSON.parse(document.getElementById('nseed').textContent);nbuild();
 BASE=JSON.parse(document.getElementById('seed').textContent);build();srcInfo();
 (async()=>{
   db=window.claude&&claude.use?await claude.use('db'):null;
-  if(!db){EDITS=LS.get('edits')||{};DATASETS=LS.get('ds')||{};NEDITS=LS.get('nedits')||{};NSET=LS.get('nset');build();nbuild();srcInfo();setSync('warn','Lưu trên máy này (không đồng bộ)');return}
-  const user=await claude.use('user');if(user){myId=await user.id();if(await user.can('data.write')===false)canWrite=false}
+  if(!db){const a=await tryApi();if(a&&a!=='off')db=a}
+  if(!db){EDITS=LS.get('edits')||{};DATASETS=LS.get('ds')||{};NEDITS=LS.get('nedits')||{};NSET=LS.get('nset');build();nbuild();srcInfo();if(!/Chưa bật/.test($('#sync').textContent))setSync('warn','Lưu trên máy này (không đồng bộ)');return}
+  const user=window.claude&&claude.use?await claude.use('user'):null;if(user){myId=await user.id();if(await user.can('data.write')===false)canWrite=false}
   const timer=setTimeout(()=>setSync('warn','Chưa kết nối được – dữ liệu có thể chưa mới'),10000);
   let got=new Set();const ok=n=>{got.add(n);if(got.size>=4){clearTimeout(timer);setSync('on',canWrite?'Đồng bộ trực tuyến':'Đồng bộ · chỉ xem')}};
   const err=()=>{clearTimeout(timer);setSync('warn','Mất kết nối đồng bộ')};
