@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Register hồ sơ DV02.3</title>
+<title>Register hồ sơ &amp; Tiến độ DV02.3</title>
 <meta name="theme-color" content="#1f4e8c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -108,6 +108,135 @@ legend{font-weight:600;font-size:13px;padding:0 4px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){.barrow{grid-template-columns:minmax(0,1fr) 52px}.barrow .stackbar{grid-column:1/-1;grid-row:2}.grid2{grid-template-columns:minmax(0,1fr)}
 .stack .code{white-space:normal;overflow-wrap:anywhere}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+
+/* ---------- Tóm tắt tiến độ ở Tổng quan ---------- */
+.tdov{margin-top:28px;border:2px solid var(--ink);padding:16px 18px;font-family:"Times New Roman",Times,serif}
+.tdov *{font-family:"Times New Roman",Times,serif!important}
+.tdov-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.tdov-head h2{margin:0;font-size:22px}
+.tdov-link{font-weight:600;color:var(--blue);text-decoration:none}
+.tdov-kpis{margin-top:12px;border-width:1px}
+.tdov-kpis .kpi{text-decoration:none;color:var(--ink)}
+.tdov-kpis .kpi:hover{background:var(--panel)}
+.tdov-list{margin-top:16px}.tdov-list h3{margin:0 0 6px}
+.tdov .c-late{color:var(--late)}.tdov .c-done{color:var(--done)}
+
+/* ---------- Tab Tiến độ thi công ---------- */
+#v-tien-do{--fg:var(--ink);--muted:var(--mute);--ok:var(--done);--warn:#d98a1a;--bad:var(--late);--base:light-dark(#c9cdd4,#4a5468);--grid:light-dark(#eef0f3,#232b3b);--r:8px;font-size:14px}
+main.td-mode>:not(#v-tien-do){display:none!important}
+#v-tien-do input,#v-tien-do select,#v-tien-do button{min-height:0;font-size:inherit}
+#v-tien-do .legend{margin-top:0}#v-tien-do .legend span::before{content:none}
+#v-tien-do .tf .count{margin:0 0 0 auto}
+#v-tien-do th{border-bottom:1px solid var(--line)}
+#v-tien-do td{vertical-align:middle}
+#v-tien-do .hero h2{font-size:clamp(20px,2.6vw,28px);margin:0;font-weight:700}
+#v-tien-do .sec h2{margin:0 0 4px}
+#v-tien-do .stat-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#v-tien-do .stat-kpis div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+#v-tien-do .stat-kpis span{display:block;font-size:12px;color:var(--muted)}
+#v-tien-do .stat-kpis b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+#v-tien-do .st-h{font-size:15px;margin:0 0 8px}
+#v-tien-do .st-tbl td.l0,#v-tien-do .st-tbl th.l0{text-align:left;white-space:normal}
+#v-tien-do .st-tbl td.l0{min-width:160px}
+#v-tien-do .st-tbl tbody tr.clk{cursor:pointer}
+#v-tien-do .st-tbl tfoot td{font-weight:700;border-top:2px solid var(--line)}
+#v-tien-do .st-names{text-align:left!important;white-space:normal!important;font-size:12.5px;color:var(--muted)}
+#v-tien-do,#v-tien-do *,#v-tien-do input,#v-tien-do select,#v-tien-do button,#v-tien-do svg text{font-family:"Times New Roman",Times,serif!important}
+#v-tien-do{font-size:15px}
+#v-tien-do .hero h2,#v-tien-do .big{font-weight:700}
+#v-tien-do .big small{font-weight:400}
+#v-tien-do .imp{margin:12px 0 0;padding:8px 12px;border-radius:6px;font-size:13px;background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--fg)}
+#v-tien-do .imp.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+#v-tien-do .src{margin:8px 0 0;font-size:12px;color:var(--muted)}
+#v-tien-do .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+#v-tien-do .wrap{padding:16px 0 8px!important;max-width:1400px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-direction:column;gap:22px}
+#v-tien-do .hero{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px 26px;position:relative;overflow:hidden}
+#v-tien-do .hero::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--warn)}
+#v-tien-do .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#v-tien-do .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+#v-tien-do .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+#v-tien-do h1{font-family:inherit;font-weight:700;letter-spacing:-.01em;font-size:28px;line-height:1.2;margin:0}
+#v-tien-do .lead{color:var(--muted);margin:10px 0 0;line-height:1.6;max-width:80ch}
+#v-tien-do .lead b{color:var(--fg)}
+#v-tien-do .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#v-tien-do .btn{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+#v-tien-do .btn:hover{border-color:var(--muted)}
+#v-tien-do .btn.danger{color:var(--bad)}
+#v-tien-do .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+#v-tien-do .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px;border-top:3px solid var(--line)}
+#v-tien-do .card.bad{border-top-color:var(--bad)}
+#v-tien-do .card.warn{border-top-color:var(--warn)}
+#v-tien-do .card.ok{border-top-color:var(--ok)}
+#v-tien-do .card h3{margin:0;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#v-tien-do .big{font-family:inherit;font-weight:600;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+#v-tien-do .big small{font-size:14px;font-weight:400;color:var(--muted);margin-left:4px}
+#v-tien-do .sub{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#v-tien-do .bar{position:relative;height:8px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+#v-tien-do .bar .f{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--warn)}
+#v-tien-do .bar .k{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg)}
+#v-tien-do .c-bad{color:var(--bad)}
+#v-tien-do .c-warn{color:var(--warn)}
+#v-tien-do .c-ok{color:var(--ok)}
+#v-tien-do .sec{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 14px}
+#v-tien-do .sec h2{font-size:17px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+#v-tien-do .sec h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+#v-tien-do .sec>p{margin:0 0 12px;color:var(--muted);font-size:12.5px;max-width:95ch}
+#v-tien-do .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}
+#v-tien-do .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:10px}
+#v-tien-do .legend i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:6px;vertical-align:middle}
+#v-tien-do .chart{position:relative;min-height:180px}
+#v-tien-do .chart svg{display:block;width:100%}
+#v-tien-do .chart text{font-size:11px;fill:var(--muted)}
+#v-tien-do .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.15);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;max-width:270px;z-index:5}
+#v-tien-do .tip .m{color:var(--muted)}
+#v-tien-do .rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+#v-tien-do .rec .card{background:var(--bg);border-top-width:1px}
+#v-tien-do .rec .card.main{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--bg))}
+#v-tien-do .rec p{margin:0;font-size:13px;line-height:1.55}
+#v-tien-do .tf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);font-size:12px;color:var(--muted)}
+#v-tien-do .tf input[type=search],#v-tien-do .tf select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);font:inherit}
+#v-tien-do .tf input[type=search]{flex:1 1 200px;max-width:320px}
+#v-tien-do .tf label{display:flex;gap:6px;align-items:center;white-space:nowrap;padding:4px 8px;border-radius:99px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+#v-tien-do .tf .count{margin-left:auto}
+#v-tien-do .add{margin-bottom:12px;border:1px dashed var(--line);border-radius:var(--r);padding:8px 12px;background:var(--bg)}
+#v-tien-do .add summary{cursor:pointer;font-weight:600;font-size:13px}
+#v-tien-do .addf{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin-top:10px;font-size:12px;color:var(--muted)}
+#v-tien-do .addf label{display:flex;flex-direction:column;gap:4px}
+#v-tien-do .addf input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);font:inherit}
+#v-tien-do .addf input.dt{width:110px;text-align:center}
+#v-tien-do .addf input.nm{min-width:240px}
+#v-tien-do .alert{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-size:13px}
+#v-tien-do .tblwrap{overflow:auto;max-height:680px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+#v-tien-do table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+#v-tien-do th,#v-tien-do td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+#v-tien-do th{font-weight:600;color:var(--muted);font-size:11px;background:var(--panel);position:sticky;top:0;z-index:2;text-transform:uppercase;letter-spacing:.03em}
+#v-tien-do td.l,#v-tien-do th.l{text-align:left;white-space:normal;min-width:290px;position:sticky;left:0;background:var(--bg);z-index:1;box-shadow:1px 0 0 var(--line)}
+#v-tien-do th.l{z-index:3;background:var(--panel)}
+#v-tien-do td.kl{background:color-mix(in srgb,var(--ok) 5%,var(--bg))}
+#v-tien-do td.nl{background:color-mix(in srgb,var(--warn) 6%,var(--bg))}
+#v-tien-do th.kl{background:color-mix(in srgb,var(--ok) 9%,var(--panel))}
+#v-tien-do th.nl{background:color-mix(in srgb,var(--warn) 10%,var(--panel))}
+#v-tien-do tbody tr:hover td{background:color-mix(in srgb,var(--fg) 4%,var(--bg))}
+#v-tien-do tr.g td{font-weight:600;background:var(--panel)}
+#v-tien-do tr.xoa td{opacity:.55}
+#v-tien-do tr.xoa td.l span{text-decoration:line-through}
+#v-tien-do .pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;background:color-mix(in srgb,currentColor 13%,transparent)}
+#v-tien-do .tag{display:inline-block;min-width:34px;padding:2px 7px;border-radius:6px;font-size:12px;text-align:center}
+#v-tien-do .tag.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+#v-tien-do .tag.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+#v-tien-do .mini{display:inline-flex;align-items:center;gap:6px}
+#v-tien-do .mini .b{width:46px;height:6px;border-radius:99px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+#v-tien-do .mini .b i{display:block;height:100%}
+#v-tien-do td input{width:64px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;text-align:right}
+#v-tien-do td input.dt{width:104px;text-align:center}
+#v-tien-do td input.nm{width:100%;min-width:250px;text-align:left}
+#v-tien-do td input.adj{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--bg))}
+#v-tien-do .nmc{display:flex;align-items:center;gap:4px}
+#v-tien-do .mini-btn{margin-left:4px;padding:3px 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--muted);font:inherit;font-size:11px;cursor:pointer}
+#v-tien-do .mini-btn.x{color:var(--bad)}
+#v-tien-do .new{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:99px;font-size:10px;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+#v-tien-do details.det{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 18px;font-size:13px;color:var(--muted)}
+#v-tien-do details.det summary{cursor:pointer;color:var(--fg);font-weight:600}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -130,6 +259,7 @@ legend{font-weight:600;font-size:13px;padding:0 4px}
     <a href="#tong-quan" data-v="tong-quan">Tổng quan</a>
     <a href="#danh-sach" data-v="danh-sach">Danh sách hồ sơ</a>
     <a href="#bao-cao" data-v="bao-cao">Báo cáo tuần</a>
+    <a href="#tien-do" data-v="tien-do">Tiến độ thi công</a>
   </nav>
 </header>
 
@@ -142,6 +272,18 @@ legend{font-weight:600;font-size:13px;padding:0 4px}
 
   <section id="v-tong-quan">
     <div class="kpis" id="kpis"></div>
+    <div class="tdov" id="tdov">
+      <div class="tdov-head"><h2>Tiến độ thi công kết cấu</h2><a class="tdov-link" href="#tien-do">Xem chi tiết tiến độ →</a></div>
+      <div class="sub" id="tdov-ngay"></div>
+      <div class="kpis tdov-kpis">
+        <a class="kpi" href="#tien-do"><span>Phần hầm – % hoàn thành</span><b id="tdov-ham">—</b><i id="tdov-ham-kh">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Phần hầm – so với kế hoạch</span><b id="tdov-ham-tre">—</b><i id="tdov-ham-dt">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Kết cấu – so với kế hoạch</span><b id="tdov-kc-tre">—</b><i id="tdov-kc-dt">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Hạng mục đang chậm</span><b id="tdov-cham">—</b><i id="tdov-ht">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Tăng nhân lực chuỗi găng</span><b id="tdov-gang">—</b><i>để sàn T1 khu tháp về đúng kế hoạch</i></a>
+      </div>
+      <div class="tdov-list"><h3>Hạng mục trễ tiến độ</h3><div class="scroll"><table class="stack"><thead><tr><th>Hạng mục</th><th>Tình trạng</th><th class="num">% KH</th><th class="num">% TT</th><th class="num">So với kế hoạch</th><th>Kết thúc dự báo</th></tr></thead><tbody id="tdov-tb"></tbody></table></div></div>
+    </div>
     <div class="cols">
       <div><h2>Tình trạng theo loại hồ sơ</h2><div class="bars" id="bars"></div><div class="legend" id="legend"></div></div>
       <div><h2>Trễ hạn duyệt – cần đôn đốc</h2><div id="urgent"></div></div>
@@ -173,6 +315,124 @@ legend{font-weight:600;font-size:13px;padding:0 4px}
     </div>
     <div class="rep" id="rep"></div>
   </section>
+
+<section id="v-tien-do" class="hidden">
+<div class="wrap">
+  <header class="hero">
+    <div class="chips"><span class="chip">Dự án DV02.3 · Kết cấu</span><span class="chip"><span class="dot"></span>Tính đến <b id="td-v-ngay">—</b></span></div>
+    <h2>DV02.3 – Tiến độ thi công thực tế so với baseline</h2>
+    <p class="lead">Phần hầm đạt <b id="td-v-ham-tt">—</b> so với kế hoạch <b id="td-v-ham-kh">—</b>, dự báo hoàn thành <b><span id="td-v-ham-tre">—</span></b> so với baseline. Có <b id="td-v-cham">—</b> hạng mục đang chậm; cần tăng khoảng <b class="c-warn" id="td-v-gang">—</b> nhân lực trên chuỗi găng để sàn tầng 1 khu tháp về đúng ngày baseline.</p>
+    <div class="tools">
+      <button class="btn pri" id="td-b-xlsx">Nhập file Excel tiến độ</button>
+      <input type="file" id="td-f-xlsx" accept=".xlsx,.xlsm,.xls" hidden>
+      <button class="btn" id="td-b-csv">Xuất bảng ra CSV (Excel)</button>
+      <button class="btn" id="td-b-goc">Về dữ liệu gốc</button>
+      <span class="chip" id="td-sync"><span class="dot"></span><span>Lưu trên máy này</span></span>
+      <button class="btn danger" id="td-b-reset">Xóa mọi chỉnh sửa</button>
+    </div>
+    <p class="imp" id="td-imp" hidden></p>
+    <p class="src" id="td-src"></p>
+  </header>
+
+  <div class="cards">
+    <div class="card warn"><h3>Phần hầm – % hoàn thành</h3><div class="big" id="td-k-ham-tt">—</div><div class="sub">Kế hoạch <span id="td-k-ham-kh">—</span> · <span class="c-bad" id="td-k-ham-lech">—</span></div><div class="bar" id="td-k-bar"></div></div>
+    <div class="card bad"><h3>Phần hầm – trễ/vượt tiến độ</h3><div class="big"><span id="td-k-ham-tre">—</span><small>ngày</small></div><div class="sub">Baseline <span id="td-k-ham-bl">—</span> → dự báo <span id="td-k-ham-db">—</span></div></div>
+    <div class="card warn"><h3>Toàn bộ kết cấu – trễ/vượt tiến độ</h3><div class="big"><span id="td-k-kc-tre">—</span><small>ngày</small></div><div class="sub">Baseline <span id="td-k-kc-bl">—</span> → dự báo <span id="td-k-kc-db">—</span></div></div>
+    <div class="card ok"><h3>Hạng mục phần hầm</h3><div class="big"><span id="td-k-ht">—</span>/<span id="td-k-tong">—</span><small>hạng mục</small></div><div class="sub">đã xong · <span class="c-bad"><span id="td-k-cham">—</span> chậm</span> · <span id="td-k-nbl">—</span> ngoài baseline</div></div>
+  </div>
+
+  <section class="sec" id="td-thongke">
+    <h2><span class="n">★</span>Thống kê tiến độ</h2>
+    <p>Tổng hợp toàn bộ hạng mục con (không tính dòng Kết cấu / Phần hầm), tính đến hôm nay. Bấm một dòng ở bảng tình trạng để lọc bảng chi tiết bên dưới.</p>
+    <div class="stat-kpis" id="td-st-kpis"></div>
+    <div class="two" style="margin-top:14px">
+      <div>
+        <h3 class="st-h">Theo tình trạng</h3>
+        <div class="tblwrap" style="max-height:none"><table class="st-tbl"><thead><tr><th class="l0">Tình trạng</th><th>Số hạng mục</th><th>Tỷ lệ</th><th>Tổng ngày trễ</th><th>Trễ TB (ngày)</th></tr></thead><tbody id="td-st-tt"></tbody></table></div>
+      </div>
+      <div>
+        <h3 class="st-h">Theo tháng kết thúc: kế hoạch vs dự báo</h3>
+        <div class="legend"><span><i style="background:var(--base)"></i>Số hạng mục xong theo kế hoạch</span><span><i style="background:var(--warn)"></i>Số hạng mục xong theo dự báo</span></div>
+        <div class="chart" id="td-st-thang" style="min-height:160px"></div>
+      </div>
+    </div>
+    <h3 class="st-h" style="margin-top:16px">Mức độ trễ tiến độ</h3>
+    <div class="tblwrap" style="max-height:none"><table class="st-tbl"><thead><tr><th class="l0">Nhóm</th><th>Số hạng mục</th><th class="l0">Hạng mục</th></tr></thead><tbody id="td-st-muc"></tbody></table></div>
+  </section>
+
+  <div class="two">
+    <section class="sec">
+      <h2><span class="n">1</span>Gantt: thực tế/dự báo so với baseline</h2>
+      <p>Vạch mảnh xám là baseline, thanh màu là tiến độ thực tế/dự báo. Đường đỏ đứt là ngày hôm nay. Rê chuột vào thanh để xem chi tiết.</p>
+      <div class="legend"><span><i style="background:var(--base)"></i>Baseline</span><span><i style="background:var(--ok)"></i>Hoàn thành / đúng tiến độ</span><span><i style="background:var(--warn)"></i>Đang thi công – chậm</span><span><i style="background:var(--bad)"></i>Chậm khởi công</span><span><i style="background:var(--muted)"></i>Chưa đến hạn / ngoài baseline</span></div>
+      <label class="sub" style="display:inline-flex;gap:6px;margin-bottom:8px"><input type="checkbox" id="td-g-only" checked> Chỉ hiện hạng mục chưa xong và 3 hạng mục xong gần nhất</label>
+      <div class="chart" id="td-gantt"></div>
+    </section>
+    <section class="sec">
+      <h2><span class="n">2</span>% hoàn thành: kế hoạch vs thực tế</h2>
+      <p>% kế hoạch = phần thời gian baseline đã trôi qua đến hôm nay; % thực tế = phần thời gian đã trôi qua theo ngày thực tế/dự báo.</p>
+      <div class="legend"><span><i style="background:var(--base)"></i>Kế hoạch (baseline)</span><span><i style="background:var(--warn)"></i>Thực tế</span></div>
+      <div class="chart" id="td-pct"></div>
+    </section>
+  </div>
+
+  <section class="sec">
+    <h2><span class="n">3</span>Nhân lực để đáp ứng tiến độ</h2>
+    <p>Hệ số = khối lượng còn lại (ngày-tổ theo năng suất hiện tại) ÷ số ngày còn lại đến ngày kết thúc baseline. Nhập số công nhân hiện có ở bảng dưới để ra số người cần.</p>
+    <div class="rec">
+      <div class="card main"><h3>Phương án khuyến nghị – bù chuỗi găng</h3><div class="big c-warn">+<span id="td-r-gang">—</span></div><p>Chuỗi B2-B1 → sàn B1 → cột vách B1-T1 → sàn T1 khu tháp còn <b id="td-r-fc">—</b> ngày theo dự báo, nhưng chỉ còn <b id="td-r-bl">—</b> ngày đến mốc baseline của sàn T1 khu tháp. Tăng nhân lực (hoặc tăng ca) tương ứng trên toàn chuỗi để rút <b id="td-r-lech">—</b> ngày.</p></div>
+      <div class="card"><h3>Bù riêng từng hạng mục về đúng baseline</h3><p>Hạng mục có hệ số trên 2× (xem cột Hệ số NL) khó khả thi chỉ bằng thêm người (giới hạn mặt bằng, cốp pha). Nên kết hợp: thêm tổ cốp pha/cốt thép, tăng ca tối, và tháo shoring cuốn chiếu ngay khi sàn đủ cường độ.</p></div>
+      <div class="card"><h3>Hạng mục ngoài baseline</h3><p>Dầm sàn tầng 1 khu vực bể không có trong baseline và là nguyên nhân chính kéo ngày hoàn thành phần hầm ra sau mốc gốc. Cần chốt có tính vào mốc phần hầm hay tách sang gói riêng, hoặc chạy song song với khu tháp bằng tổ đội riêng.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="n">4</span>Chi tiết từng hạng mục</h2>
+    <p>Sửa trực tiếp trên bảng – toàn bộ trang tự tính lại: tên hạng mục, ngày baseline (BL), ngày thực tế (TT), khối lượng. Ngày nhập dạng dd/mm/yyyy, lưu khi rời ô hoặc bấm Enter. Trễ = hoàn thành sau ngày baseline (đỏ), Vượt tiến độ = hoàn thành trước ngày baseline (xanh). Ô viền cam là đã sửa so với file gốc, bấm ↺ để trả về; ✕ để xóa (khôi phục được). Mọi chỉnh sửa được đồng bộ cùng dữ liệu Register – ai mở app cũng thấy số mới nhất.</p>
+    <p class="alert" id="td-err" hidden>Chưa lưu: ngày phải đúng dạng dd/mm/yyyy, ngày kết thúc không trước ngày bắt đầu, hạng mục mới cần tên và ngày thực tế.</p>
+    <div class="tf">
+      <input type="search" id="td-tf-q" placeholder="Tìm hạng mục…">
+      <select id="td-tf-st"><option value="">Tất cả tình trạng</option><option>Hoàn thành</option><option>Đúng tiến độ</option><option>Chưa đến hạn</option><option>Đang thi công – chậm</option><option>Chậm khởi công</option><option>Ngoài baseline</option></select>
+      <label><input type="checkbox" id="td-tf-late"> Chỉ hạng mục trễ</label>
+      <label><input type="checkbox" id="td-tf-open"> Chỉ hạng mục chưa xong</label>
+      <label><input type="checkbox" id="td-tf-adj"> Chỉ hạng mục đã điều chỉnh</label>
+      <label><input type="checkbox" id="td-tf-del"> Hiện hạng mục đã xóa</label>
+      <button class="btn" id="td-tf-reset">Xóa lọc</button>
+      <span class="count">Hiển thị <b id="td-tf-n">—</b> / <b id="td-tf-tot">—</b> hạng mục</span>
+    </div>
+    <details class="add">
+      <summary>+ Thêm hạng mục mới</summary>
+      <div class="addf">
+        <label>Tên hạng mục<input class="nm" id="td-a-ten" placeholder="VD: Thi công vách thang máy"></label>
+        <label>BL bắt đầu<input class="dt" id="td-a-bs" placeholder="dd/mm/yyyy"></label>
+        <label>BL kết thúc<input class="dt" id="td-a-bf" placeholder="dd/mm/yyyy"></label>
+        <label>TT bắt đầu<input class="dt" id="td-a-ts" placeholder="dd/mm/yyyy"></label>
+        <label>TT kết thúc<input class="dt" id="td-a-tf" placeholder="dd/mm/yyyy"></label>
+        <button class="btn" id="td-a-btn">Thêm vào bảng</button>
+      </div>
+    </details>
+    <div class="tblwrap">
+      <table>
+        <thead><tr>
+          <th class="l">Hạng mục</th><th>Tình trạng</th><th>BL bắt đầu</th><th>BL kết thúc</th><th>TT bắt đầu</th><th>TT kết thúc</th>
+          <th>Trễ hoặc sớm hơn kế hoạch (ngày)</th><th>% KH</th><th>% TT</th><th>Trễ/vượt % KH</th>
+          <th class="kl">Đơn vị</th><th class="kl">KL thiết kế</th><th class="kl">KL đã thi công</th><th class="kl">% KL</th>
+          <th class="nl">Hệ số NL</th><th class="nl">CN hiện có</th><th class="nl">CN cần</th><th class="nl">Bổ sung</th>
+        </tr></thead>
+        <tbody id="td-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="det">
+    <summary>Cách tính và giả định</summary>
+    <p>Nguồn: file DV02.3 tiến độ cập nhật ngày 30/11/2026 (cột Baseline = tiến độ gốc, cột Actual = ngày thực tế/dự báo ban đầu). Tên, ngày baseline, ngày thực tế, khối lượng và các hạng mục thêm/xóa trên trang được đồng bộ cùng Register và thay cho số liệu gốc. Thời lượng tính theo ngày lịch.</p>
+    <p>Mọi chỉ số tính lại đến ngày hôm nay (giờ Việt Nam) mỗi khi mở file hoặc khi có thay đổi. % thực tế suy ra tuyến tính theo thời gian từ ngày bắt đầu/kết thúc thực tế; % kế hoạch tương tự trên baseline.</p>
+    <p>Dòng Phần hầm lấy ngày sớm nhất/muộn nhất của các hạng mục con còn lại. Dòng Kết cấu (gồm cả phần thân chưa có trong file) giả định ngày kết thúc dịch đúng bằng mức dịch ngày kết thúc phần hầm so với số liệu gốc.</p>
+    <p>Hệ số nhân lực giả định năng suất mỗi công nhân không đổi và mặt bằng cho phép tăng người. Hạng mục có ngày kết thúc baseline đã qua ghi "không thể bù".</p>
+  </details>
+</div>
+</section>
 
   <h2 style="font-size:16px;margin-top:40px">Quy tắc tự động</h2>
   <p class="note">Theo chú thích của Register: <b>A</b> duyệt, <b>B</b> duyệt có bình luận, <b>C</b> không duyệt, <b>W</b> đợi duyệt, <b>H</b> hủy/khác. Hồ sơ đã nộp chưa có kết quả mà quá <b>Ngày duyệt yêu cầu</b> → <b>Trễ hạn duyệt</b>, số ngày trễ tính đến hôm nay. Ngày duyệt yêu cầu = Ngày nộp + số ngày thỏa thuận với TVGS dưới đây (khi ô đó để trống). Hồ sơ có phiên bản mới hơn được tính là “Đã có Rev mới”. Hồ sơ đã duyệt mà chưa có ngày nhận bản cứng được đánh dấu riêng. Hủy/Khác và bản cũ không tính vào tỷ lệ.</p>
@@ -362,6 +622,541 @@ legend{font-weight:600;font-size:13px;padding:0 4px}
 </script>
 <script id="seed" type="application/json">[{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-001","rev":1,"name":"Bản vẽ shopdrawing chi tiết thép móng cọc (Phần 2)","person":"Huy","sub":"2026-06-09","req":"2026-06-12","app":null,"tvgs":"","cdt":"","cmt":"","st":"H","hard":null,"note":"","row":8,"id":"SD-SUN-SOL-DV-SD02.3-ST-001-r1"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-003","rev":0,"name":"Chi tiết định vị kingpost cắm trong cọc khoan nhồi","person":"Đình","sub":"2026-03-13","req":"2026-03-16","app":"2026-03-25","tvgs":"14/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-25","note":"","row":9,"id":"SD-SUN-SOL-DV-SD02.3-ST-003-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-003A","rev":0,"name":"Tọa độ Kingpost cắm trong cọc khoan nhồi","person":"Đình","sub":"2026-01-28","req":"2026-01-31","app":"2026-02-03","tvgs":"29/01/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-02-03","note":"","row":10,"id":"SD-SUN-SOL-DV-SD02.3-ST-003A-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-004","rev":0,"name":"Bản vẽ shopdrawing tọa độ kingpost cắm trong đất","person":"Huy","sub":"2026-03-30","req":"2026-04-02","app":"2026-04-14","tvgs":"11/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-14","note":"","row":11,"id":"SD-SUN-SOL-DV-SD02.3-ST-004-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-005","rev":0,"name":"Bản vẽ shopdrawing chi tiết thép cọc khoan nhồi móng cẩu tháp","person":"Huy","sub":"2026-03-12","req":"2026-03-15","app":"2026-03-25","tvgs":"20/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-25","note":"","row":12,"id":"SD-SUN-SOL-DV-SD02.3-ST-005-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-006","rev":0,"name":"Bản vẽ shopdrawing chi tiết thép móng cẩu tháp","person":"Huy","sub":"2026-03-16","req":"2026-03-19","app":"2026-03-25","tvgs":"22/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-25","note":"","row":13,"id":"SD-SUN-SOL-DV-SD02.3-ST-006-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-007","rev":0,"name":"Bản vẽ shopdrawing chi tiết thép dầm đỉnh tường vây và thép chờ dầm tầng 1","person":"Huy","sub":"2026-04-15","req":"2026-04-18","app":"2026-04-28","tvgs":"26/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-28","note":"","row":14,"id":"SD-SUN-SOL-DV-SD02.3-ST-007-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-008","rev":0,"name":"Bản vẽ shopdrawing chi tiết tọa độ lưới trục định vị dầm sàn tầng 1","person":"Huy","sub":"2026-05-06","req":"2026-05-09","app":"2026-05-13","tvgs":"25/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-13","note":"","row":15,"id":"SD-SUN-SOL-DV-SD02.3-ST-008-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-009","rev":0,"name":"Bản vẽ shopdrawing chi tiết thép móng cọc (Phần 1)","person":"Huy","sub":"2026-05-06","req":"2026-05-09","app":"2026-06-22","tvgs":"30/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-20","note":"","row":16,"id":"SD-SUN-SOL-DV-SD02.3-ST-009-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-010","rev":0,"name":"Bản vẽ shopdrawing chi tiết thép móng cọc (Phần 2)","person":"Huy","sub":"2026-05-30","req":"2026-06-02","app":null,"tvgs":"","cdt":"","cmt":"","st":"C","hard":null,"note":"","row":17,"id":"SD-SUN-SOL-DV-SD02.3-ST-010-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-010","rev":1,"name":"Bản vẽ shopdrawing chi tiết thép móng cọc (Phần 2)","person":"Huy","sub":"2026-06-09","req":"2026-06-12","app":null,"tvgs":"","cdt":"","cmt":"","st":"C","hard":null,"note":"","row":18,"id":"SD-SUN-SOL-DV-SD02.3-ST-010-r1"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-010","rev":2,"name":"Bản vẽ shopdrawing chi tiết thép móng cọc (Phần 2)","person":"Huy","sub":"2026-06-26","req":"2026-06-29","app":"2026-07-30","tvgs":"29/06/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-07-30","note":"","row":19,"id":"SD-SUN-SOL-DV-SD02.3-ST-010-r2"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-011","rev":0,"name":"Bản vẽ shopdrawing chi tiết đào đất đài móng","person":"Huy","sub":"2026-05-21","req":"2026-05-24","app":"2026-06-12","tvgs":"22/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-12","note":"","row":20,"id":"SD-SUN-SOL-DV-SD02.3-ST-011-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-012","rev":0,"name":"Bản vẽ shopdrawing chi tiết thép chờ cột, vách (Phần 1)","person":"Huy","sub":"2026-06-11","req":"2026-06-14","app":null,"tvgs":"","cdt":"","cmt":"","st":"C","hard":null,"note":"","row":21,"id":"SD-SUN-SOL-DV-SD02.3-ST-012-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-012","rev":1,"name":"Bản vẽ shopdrawing chi tiết thép chờ cột, vách (Phần 1)","person":"Huy","sub":"2026-07-22","req":"2026-07-25","app":null,"tvgs":"","cdt":"","cmt":"","st":"C","hard":null,"note":"","row":22,"id":"SD-SUN-SOL-DV-SD02.3-ST-012-r1"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-012","rev":2,"name":"Bản vẽ shopdrawing chi tiết thép chờ cột, vách (Phần 1)","person":"Huy","sub":"2026-07-24","req":"2026-07-27","app":"2026-09-11","tvgs":"27/07/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-09-11","note":"","row":23,"id":"SD-SUN-SOL-DV-SD02.3-ST-012-r2"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-013","rev":0,"name":"Bản vẽ shopdrawing chi tiết thép chờ thang máy","person":"Huy","sub":"2026-08-22","req":"2026-08-25","app":"2026-09-11","tvgs":"24/08/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-09-11","note":"","row":24,"id":"SD-SUN-SOL-DV-SD02.3-ST-013-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-014","rev":0,"name":"Bản vẽ SD chi tiết thép sàn hầm B3 (Phần 1) - Zone 1","person":"Huy","sub":"2026-08-07","req":"2026-08-10","app":"2026-09-23","tvgs":"04/09/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-09-23","note":"","row":25,"id":"SD-SUN-SOL-DV-SD02.3-ST-014-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-015","rev":0,"name":"Bản vẽ SD chi tiết thép hố bơm hầm B3","person":"Huy","sub":"2026-08-18","req":"2026-08-21","app":"2026-09-11","tvgs":"24/08/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-09-11","note":"","row":26,"id":"SD-SUN-SOL-DV-SD02.3-ST-015-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-016","rev":0,"name":"Bản vẽ SD chi tiết thép sàn hầm B3 (Phần 2) - Zone 2","person":"Huy","sub":"2026-08-26","req":"2026-08-29","app":"2026-10-05","tvgs":"14/09/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-05","note":"","row":27,"id":"SD-SUN-SOL-DV-SD02.3-ST-016-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-017","rev":0,"name":"Bản vẽ SD định vị móng","person":"Huy","sub":"2026-08-26","req":"2026-08-29","app":"2026-09-11","tvgs":"28/08/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-09-11","note":"","row":28,"id":"SD-SUN-SOL-DV-SD02.3-ST-017-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-018","rev":0,"name":"Bản vẽ SD chi tiết thép sàn hầm B3 (Phần 3) - Zone 3","person":"Huy","sub":"2026-09-04","req":"2026-09-07","app":"2026-10-22","tvgs":"22/09/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-22","note":"","row":29,"id":"SD-SUN-SOL-DV-SD02.3-ST-018-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-019","rev":0,"name":"Bản vẽ SD chi tiết thép vách đơn hầm B3 lên tầng 1","person":"Ngô Phát","sub":"2026-09-13","req":"2026-09-16","app":"2026-10-09","tvgs":"22/09/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-09","note":"","row":30,"id":"SD-SUN-SOL-DV-SD02.3-ST-019-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-019","rev":1,"name":"Bản vẽ SD chi tiết thép vách đơn hầm B3 lên tầng 1","person":"Nhân","sub":"2026-11-25","req":"2026-11-28","app":null,"tvgs":"26/11/2026","cdt":"","cmt":"","st":"A","hard":"2026-10-09","note":"","row":31,"id":"SD-SUN-SOL-DV-SD02.3-ST-019-r1"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-020","rev":0,"name":"Bản vẽ SD chi tiết thép vách thang máy B3 lên B2","person":"Ngô Phát","sub":"2026-09-21","req":"2026-09-23","app":"2026-11-04","tvgs":"10/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-04","note":"","row":32,"id":"SD-SUN-SOL-DV-SD02.3-ST-020-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-021","rev":0,"name":"Bản vẽ SD chi tiết định vị cầu thang, ramp dốc","person":"Ngô Phát","sub":"2026-09-11","req":"2026-09-14","app":"2026-09-12","tvgs":"14/9/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-05","note":"","row":33,"id":"SD-SUN-SOL-DV-SD02.3-ST-021-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-022","rev":0,"name":"Bản vẽ SD chi tiết định vị lưới trục gửi và lỗ thông tầng","person":"Ngô Phát","sub":"2026-09-17","req":"2026-09-20","app":"2026-10-22","tvgs":"6/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-22","note":"","row":34,"id":"SD-SUN-SOL-DV-SD02.3-ST-022-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-023","rev":0,"name":"Bản vẽ SD chi tiết thép sàn hầm B3 (Phần 4) - Zone 4","person":"Huy","sub":"2026-09-18","req":"2026-09-21","app":"2026-10-22","tvgs":"01/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-22","note":"","row":35,"id":"SD-SUN-SOL-DV-SD02.3-ST-023-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-024","rev":0,"name":"Bản vẽ SD chi tiết thép Dầm B2","person":"Huy","sub":"2026-10-09","req":"2026-10-12","app":"2026-11-04","tvgs":"26/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-04","note":"","row":36,"id":"SD-SUN-SOL-DV-SD02.3-ST-024-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-025","rev":0,"name":"Bản vẽ SD định vị mũ cột, lỗ mở MEP, lỗ mở KP - Hầm B2","person":"Ngô Phát","sub":"2026-10-03","req":"2026-10-06","app":"2026-10-22","tvgs":"07/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-22","note":"","row":37,"id":"SD-SUN-SOL-DV-SD02.3-ST-025-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-025","rev":1,"name":"Bản vẽ SD định vị mũ cột, lỗ mở MEP, lỗ mở KP - Hầm B2","person":"Huy","sub":"2026-10-20","req":"2026-10-23","app":"2026-11-04","tvgs":"24/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-04","note":"","row":38,"id":"SD-SUN-SOL-DV-SD02.3-ST-025-r1"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-026","rev":0,"name":"Bản vẽ SD chi tiết thép sàn Hầm B2","person":"Huy","sub":"2026-10-10","req":"2026-10-13","app":"2026-11-04","tvgs":"24/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-04","note":"","row":39,"id":"SD-SUN-SOL-DV-SD02.3-ST-026-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-027","rev":0,"name":"Bản vẽ SD chi tiết thép vách thang máy tầng hầm B2 lên Hầm B1","person":"Ngô Phát","sub":"2026-10-23","req":"2026-10-26","app":"2026-11-04","tvgs":"04/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-04","note":"","row":40,"id":"SD-SUN-SOL-DV-SD02.3-ST-027-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-028","rev":0,"name":"Bản vẽ SD chi tiết thép vách thang máy B1 Lên T1","person":"Nhân","sub":"2026-10-27","req":"2026-10-30","app":null,"tvgs":"","cdt":"","cmt":"","st":null,"hard":null,"note":"chưa trình","row":41,"id":"SD-SUN-SOL-DV-SD02.3-ST-028-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-029","rev":0,"name":"Bản vẽ SD chi tiết thép dầm sàn Ram dốc B3 lên T1","person":"Ngô Phát","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":null,"hard":null,"note":"chưa trình","row":42,"id":"SD-SUN-SOL-DV-SD02.3-ST-029-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-030","rev":0,"name":"Bản vẽ SD chi tiết thép dầm - Hầm B1","person":"Nhân","sub":"2026-11-21","req":"2026-11-24","app":"2026-11-30","tvgs":"27/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-30","note":"","row":43,"id":"SD-SUN-SOL-DV-SD02.3-ST-030-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-031","rev":0,"name":"Bản vẽ SD chi tiết định vị cột, vách - Hầm B3 - Tầng 1","person":"Huy","sub":"2026-11-12","req":"2026-11-15","app":"2026-11-30","tvgs":"27/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-30","note":"","row":44,"id":"SD-SUN-SOL-DV-SD02.3-ST-031-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-032","rev":0,"name":"Bản vẽ SD chi tiết định thép sàn Zone 1 - Hầm B1","person":"Huy","sub":"2026-11-07","req":"2026-11-10","app":"2026-11-30","tvgs":"13/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-30","note":"","row":45,"id":"SD-SUN-SOL-DV-SD02.3-ST-032-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-033","rev":0,"name":"Bản vẽ SD chi tiết định thép sàn Zone 2 - Hầm B1","person":"Huy","sub":"2026-11-12","req":"2026-11-15","app":"2026-11-30","tvgs":"23/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-30","note":"","row":46,"id":"SD-SUN-SOL-DV-SD02.3-ST-033-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-034","rev":0,"name":"Bản vẽ SD mặt bằng định vị mũ cột, dầm, lỗ mở MEP, lỗ mở Kingpost hầm B1","person":"Nhân","sub":"2026-11-05","req":"2026-11-08","app":null,"tvgs":"07/11/2026","cdt":"","cmt":"","st":"H","hard":null,"note":"rev02","row":47,"id":"SD-SUN-SOL-DV-SD02.3-ST-034-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-034","rev":1,"name":"Bản vẽ SD mặt bằng định vị mũ cột, dầm, lỗ mở MEP, lỗ mở Kingpost hầm B1","person":"Nhân","sub":"2026-11-10","req":"2026-11-08","app":null,"tvgs":"13/11/2026","cdt":"","cmt":"","st":"H","hard":null,"note":"rev02","row":48,"id":"SD-SUN-SOL-DV-SD02.3-ST-034-r1"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-034","rev":2,"name":"Bản vẽ SD mặt bằng định vị mũ cột, dầm, lỗ mở MEP, lỗ mở Kingpost hầm B1","person":"Nhân","sub":"2026-11-21","req":"2026-11-24","app":"2026-11-30","tvgs":"27/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-30","note":"rev02","row":49,"id":"SD-SUN-SOL-DV-SD02.3-ST-034-r2"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-035","rev":0,"name":"Bản vẽ SD chi tiết định thép sàn Zone 4 - Hầm B1","person":"Huy","sub":"2026-11-13","req":"2026-11-16","app":"2026-11-30","tvgs":"17/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-30","note":"","row":50,"id":"SD-SUN-SOL-DV-SD02.3-ST-035-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-036","rev":0,"name":"Bản vẽ SD chi tiết định thép sàn Zone 3 - Hầm B1","person":"Huy","sub":"2026-11-14","req":"2026-11-17","app":"2026-11-30","tvgs":"18/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-30","note":"","row":51,"id":"SD-SUN-SOL-DV-SD02.3-ST-036-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-037","rev":0,"name":"Bản vẽ SD mặt bằng định vị dầm sàn, lỗ mở - Tầng 1","person":"Huy","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":null,"hard":null,"note":"","row":52,"id":"SD-SUN-SOL-DV-SD02.3-ST-037-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-038","rev":0,"name":"Bản vẽ SD chi tiết thép vách thang máy tầng hầm B1 lên tầng 1","person":"Nhân","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":null,"hard":null,"note":"","row":53,"id":"SD-SUN-SOL-DV-SD02.3-ST-038-r0"},{"cat":"SD","block":"DV02.3","group":"","code":"SUN-SOL-DV-SD02.3-ST-039","rev":0,"name":"Bản vẽ SD chi tiết định thép sàn Zone 1 - Tầng 1","person":"Huy","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":null,"hard":null,"note":"","row":54,"id":"SD-SUN-SOL-DV-SD02.3-ST-039-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-001","rev":0,"name":"Hồ Sơ Năng Lực Nhà Cung Cấp Bê Tông, Hồ Sơ Vật Liệu Bê Tông, Cấp Phối Bê Tông: Bê Tông Dic","person":"Minh Khải","sub":"2026-03-11","req":"2026-03-14","app":"2026-04-04","tvgs":"14/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-04","note":"","row":8,"id":"MAT-SUN-SOL-DV-MA-ST-001-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-002","rev":0,"name":"Hồ Sơ Năng Lực Nhà Cung Cấp Bê Tông, Hồ Sơ Vật Liệu Bê Tông, Cấp Phối Bê Tông: Bê Tông Thái Thành","person":"Minh Khải","sub":"2026-03-11","req":"2026-03-14","app":"2026-04-10","tvgs":"24/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-10","note":"","row":9,"id":"MAT-SUN-SOL-DV-MA-ST-002-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-003","rev":0,"name":"Hồ Sơ Năng Lực Nhà Cung Cấp Bê Tông, Hồ Sơ Vật Liệu Bê Tông, Cấp Phối Bê Tông: Bê Tông Thế Giới Nhà","person":"Minh Khải","sub":"2026-03-11","req":"2026-03-14","app":"2026-04-10","tvgs":"24/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-10","note":"","row":10,"id":"MAT-SUN-SOL-DV-MA-ST-003-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-004","rev":0,"name":"Hồ Sơ Năng Lực Nhà Cung Cấp Bê Tông, Hồ Sơ Vật Liệu Bê Tông, Cấp Phối Bê Tông: Bê Tông Hồng Tín","person":"Minh Khải","sub":"2026-03-11","req":"2026-03-14","app":null,"tvgs":"14/03/2026","cdt":"","cmt":"","st":"C","hard":null,"note":"","row":11,"id":"MAT-SUN-SOL-DV-MA-ST-004-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-005","rev":0,"name":"Hồ Sơ Năng Lực Nhà Cung Cấp Bê Tông, Hồ Sơ Vật Liệu Bê Tông, Cấp Phối Bê Tông: Bê Tông Trường Thịnh","person":"Minh Khải","sub":"2026-03-11","req":"2026-03-14","app":"2026-04-06","tvgs":"14/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-06","note":"","row":12,"id":"MAT-SUN-SOL-DV-MA-ST-005-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-006","rev":0,"name":"Hồ Sơ Năng Lực Nhà Cung Cấp Bê Tông, Hồ Sơ Vật Liệu Bê Tông, Cấp Phối Bê Tông: Bê Tông Đông Phong","person":"Minh Khải","sub":"2026-03-11","req":"2026-03-14","app":"2026-04-15","tvgs":"14/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-15","note":"","row":13,"id":"MAT-SUN-SOL-DV-MA-ST-006-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-007","rev":0,"name":"Hồ Sơ Năng Lực Nhà Cung Cấp Bê Tông, Hồ Sơ Vật Liệu Bê Tông, Cấp Phối Bê Tông: Bê Tông Negen","person":"Minh Khải","sub":"2026-03-11","req":"2026-03-14","app":"2026-04-04","tvgs":"14/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-04","note":"","row":14,"id":"MAT-SUN-SOL-DV-MA-ST-007-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-008","rev":0,"name":"Hồ Sơ Năng Lực Nhà Cung Cấp Bê Tông, Hồ Sơ Vật Liệu Bê Tông, Cấp Phối Bê Tông: Bê Tông Hodeco","person":"Minh Khải","sub":"2026-03-11","req":"2026-03-14","app":"2026-04-04","tvgs":"14/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-04","note":"","row":15,"id":"MAT-SUN-SOL-DV-MA-ST-008-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-009","rev":0,"name":"Hồ Sơ Bê Tông Nhà Cung Cấp Bình Phát","person":"Minh Khải","sub":"2026-05-27","req":"2026-05-30","app":"2026-06-15","tvgs":"08/06/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-15","note":"","row":16,"id":"MAT-SUN-SOL-DV-MA-ST-009-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-010","rev":0,"name":"Hồ Sơ Năng Lực Nhà Cung Cấp Bê Tông, Hồ Sơ Vật Liệu Bê Tông, Cấp Phối Bê Tông: Bê Tông Vạn Đức","person":"Minh Khải","sub":"2026-03-11","req":"2026-03-14","app":"2026-03-12","tvgs":"11/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-12","note":"","row":17,"id":"MAT-SUN-SOL-DV-MA-ST-010-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-011","rev":0,"name":"","person":"","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":null,"hard":null,"note":"","row":18,"id":"MAT-SUN-SOL-DV-MA-ST-011-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-012","rev":0,"name":"Hồ Sơ Vật Liệu Thép Vas Tuệ Minh","person":"Minh Khải","sub":"2026-03-05","req":"2026-03-08","app":"2026-03-11","tvgs":"06/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-11","note":"","row":19,"id":"MAT-SUN-SOL-DV-MA-ST-012-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-013","rev":0,"name":"Hồ Sơ Vật Liệu Thép Hoà Phát","person":"Minh Khải","sub":"2026-03-05","req":"2026-03-08","app":"2026-03-11","tvgs":"06/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-11","note":"","row":20,"id":"MAT-SUN-SOL-DV-MA-ST-013-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-014","rev":0,"name":"Hồ Sơ Vật Liệu Thép Miền Nam","person":"Minh Khải","sub":"2026-03-05","req":"2026-03-08","app":"2026-03-11","tvgs":"06/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-11","note":"","row":21,"id":"MAT-SUN-SOL-DV-MA-ST-014-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-015","rev":0,"name":"Hồ Sơ Vật Liệu Thép Vina Kyoei","person":"Minh Khải","sub":"2026-03-05","req":"2026-03-08","app":"2026-03-11","tvgs":"06/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-11","note":"","row":22,"id":"MAT-SUN-SOL-DV-MA-ST-015-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-016","rev":0,"name":"Hồ Sơ Vật Liệu Thép Pomina","person":"Minh Khải","sub":"2026-03-05","req":"2026-03-08","app":"2026-03-11","tvgs":"06/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-11","note":"","row":23,"id":"MAT-SUN-SOL-DV-MA-ST-016-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-017","rev":0,"name":"Báo Cáo Trialmix Bê Tông Dic","person":"Minh Khải","sub":"2026-05-15","req":"2026-05-18","app":"2026-05-20","tvgs":"19/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-20","note":"","row":24,"id":"MAT-SUN-SOL-DV-MA-ST-017-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-018","rev":0,"name":"Hồ Sơ Trialmix Bê Tông Nhà Cung Cấp Thái Thành","person":"Minh Khải","sub":"2026-05-21","req":"2026-05-24","app":"2026-06-15","tvgs":"22/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-15","note":"","row":25,"id":"MAT-SUN-SOL-DV-MA-ST-018-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-023","rev":0,"name":"Hồ Sơ Triamix Bê Tông Nhà Cung Cấp Mekong-negen","person":"Minh Khải","sub":"2026-07-03","req":"2026-07-06","app":"2026-07-07","tvgs":"06/07/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-07-07","note":"","row":26,"id":"MAT-SUN-SOL-DV-MA-ST-023-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-024","rev":0,"name":"Báo Cáo Trialmix Bê Tông Nhà Cung Cấp Hodeco","person":"Minh Khải","sub":"2026-05-20","req":"2026-05-23","app":"2026-05-23","tvgs":"22/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-23","note":"","row":27,"id":"MAT-SUN-SOL-DV-MA-ST-024-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-025","rev":0,"name":"Hồ Sơ Trialmix Bê Tông Nhà Cung Cấp Bình Phát","person":"Minh Khải","sub":"2026-07-03","req":"2026-07-06","app":"2026-07-07","tvgs":"06/07/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-07-07","note":"","row":28,"id":"MAT-SUN-SOL-DV-MA-ST-025-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-026","rev":0,"name":"Hồ Sơ Trialmix Bê Tông Nhà Cong Cấp Vạn Đức","person":"Minh Khải","sub":"2026-05-27","req":"2026-05-30","app":"2026-06-04","tvgs":"03/06/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-04","note":"","row":29,"id":"MAT-SUN-SOL-DV-MA-ST-026-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-027","rev":0,"name":"HSVL thép hình cán nóng V50x50x5mm-SS400, chiều dày mạ kẽm 75um","person":"Hoàng Phúc","sub":"2026-07-31","req":"2026-08-03","app":"2026-08-25","tvgs":"05/08/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-08-25","note":"","row":30,"id":"MAT-SUN-SOL-DV-MA-ST-027-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-028","rev":0,"name":"Hồ Sơ Vật Liệu Chống Thâm Gps (công Ty Tnhh Gps Việt Nam) Gps Linestop (thanh Trương Nở) Gps Waterstop V200 (băng Cản Nước Pvc) Gps Grout M60 (vữa Rót Không Co Ngót Gốc Xi Măng M60) Gps Later Th (phụ Gia Chống Thấm Và Tác Nhân Kết Nối)","person":"Minh Khải","sub":"2026-03-25","req":"2026-03-28","app":"2026-04-15","tvgs":"11/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-15","note":"","row":31,"id":"MAT-SUN-SOL-DV-MA-ST-028-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-029","rev":0,"name":"Hồ Sơ Vật Liệu Chống Thấm Phần Ngầm Gps","person":"Minh Khải","sub":"2026-05-27","req":"2026-05-30","app":"2026-06-15","tvgs":"01/06/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-15","note":"","row":32,"id":"MAT-SUN-SOL-DV-MA-ST-029-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-035","rev":0,"name":"Hồ Sơ Năng Lực Công Ty Tnhh Nối Cốt Thép Việt Nam (vrc)","person":"Minh Khải","sub":"2026-03-25","req":"2026-03-28","app":"2026-05-07","tvgs":"02/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-07","note":"","row":34,"id":"MAT-SUN-SOL-DV-MA-ST-035-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-036","rev":0,"name":"Hồ Sơ Năng Lực Công Ty Cổ Phần Cách Nhiệt Antaco (Mẫu vật liệu tấm xốp phủ bạc PE dày 10mm)","person":"Hoàng Phúc","sub":"2026-10-08","req":"2026-10-11","app":"2026-10-28","tvgs":"12/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-28","note":"","row":35,"id":"MAT-SUN-SOL-DV-MA-ST-036-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-037","rev":0,"name":"Hồ sơ vật liệu chống thấm leafseal","person":"Hoàng Nhân","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":null,"hard":null,"note":"","row":36,"id":"MAT-SUN-SOL-DV-MA-ST-037-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU KẾT CẤU","code":"SUN-SOL-DV-MA-ST-038","rev":0,"name":"Hồ sơ vật liệu vữa hoàn thiện bê tông","person":"Hoàng Nhân","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":null,"hard":null,"note":"","row":37,"id":"MAT-SUN-SOL-DV-MA-ST-038-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU HOÀN THIỆN","code":"SUN-SOL-DV-MA-AR-001","rev":0,"name":"Hồ sơ xi măng FICO","person":"Hoàng Phúc","sub":"2026-11-19","req":"2026-11-22","app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":39,"id":"MAT-SUN-SOL-DV-MA-AR-001-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU HOÀN THIỆN","code":"SUN-SOL-DV-MA-AR-002","rev":0,"name":"Hồ sơ xi măng VICEM Hạ Long PCB40","person":"Hoàng Phúc","sub":"2026-11-19","req":"2026-11-22","app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":40,"id":"MAT-SUN-SOL-DV-MA-AR-002-r0"},{"cat":"MAT","block":"Chung","group":"VẬT LIỆU HOÀN THIỆN","code":"SUN-SOL-DV-MA-AR-003","rev":0,"name":"Hồ sơ xi măng Thăng Long PCB40","person":"Hoàng Phúc","sub":"2026-11-19","req":"2026-11-22","app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":41,"id":"MAT-SUN-SOL-DV-MA-AR-003-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-001","rev":0,"name":"BPTC tổng thể phần hầm - khu cao tầng DV-02.3","person":"Huy","sub":"2026-03-30","req":"2026-04-02","app":"2026-04-14","tvgs":"11/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-14","note":"","row":9,"id":"MOS-SUN-SOL-DV-MS02.3-ST-001-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-001","rev":1,"name":"BPTC tổng thể phần hầm - khu cao tầng DV-02.3","person":"Huy","sub":"2026-05-21","req":"2026-05-24","app":"2026-06-22","tvgs":"30/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-22","note":"","row":10,"id":"MOS-SUN-SOL-DV-MS02.3-ST-001-r1"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-002","rev":0,"name":"BPTC móng cẩu tháp - khu cao tầng DV-02.3","person":"Huy","sub":"2026-03-17","req":"2026-03-20","app":"2026-03-25","tvgs":"22/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-13","note":"","row":11,"id":"MOS-SUN-SOL-DV-MS02.3-ST-002-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-003","rev":0,"name":"BPTC hạ kingpost trong cọc khoan nhồi - khu cao tầng DV-02.3","person":"Huy","sub":"2026-01-31","req":"2026-02-03","app":"2026-03-13","tvgs":"03/02/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-13","note":"","row":12,"id":"MOS-SUN-SOL-DV-MS02.3-ST-003-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-004","rev":0,"name":"BPTC hạ kingpost trong đất- khu cao tầng DV-02.3","person":"Huy","sub":"2026-03-30","req":"2026-04-02","app":"2026-04-18","tvgs":"07/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-18","note":"","row":13,"id":"MOS-SUN-SOL-DV-MS02.3-ST-004-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-005","rev":0,"name":"BPTC lắp dựng và tháo dỡ hệ giằng chống (Shoring) – khu cao tầng DV-02.3","person":"Huy","sub":"2026-06-06","req":"2026-06-09","app":"2026-06-12","tvgs":"27/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-12","note":"","row":14,"id":"MOS-SUN-SOL-DV-MS02.3-ST-005-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-005","rev":1,"name":"BPTC lắp dựng và tháo dỡ hệ giằng chống (Shoring) – khu cao tầng DV-02.3","person":"Huy","sub":"2026-07-23","req":"2026-07-26","app":"2026-08-19","tvgs":"10/08/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-08-19","note":"","row":15,"id":"MOS-SUN-SOL-DV-MS02.3-ST-005-r1"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-006","rev":0,"name":"BPTC ván khuôn móng cẩu tháp - khu cao tầng DV-02.3","person":"Huy","sub":"2026-04-09","req":"2026-04-12","app":"2026-04-28","tvgs":"23/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-28","note":"","row":16,"id":"MOS-SUN-SOL-DV-MS02.3-ST-006-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-007","rev":0,"name":"BPTC nối cốt thép bằng ống ren trụ theo phương pháp lăn cán ren trực tiếp (Coupler) - Khu cao tầng DV02.3, DV02.1","person":"Huy","sub":"2026-03-11","req":"2026-03-14","app":"2026-04-21","tvgs":"14/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-21","note":"","row":17,"id":"MOS-SUN-SOL-DV-MS02.3-ST-007-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-008","rev":0,"name":"BPTC chống rỉ thép - Khu cao tầng DV02.3, DV02.1","person":"Huy","sub":"2026-03-11","req":"2026-03-14","app":"2026-04-21","tvgs":"14/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-21","note":"","row":18,"id":"MOS-SUN-SOL-DV-MS02.3-ST-008-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-009","rev":0,"name":"BPTC khoan cấy thép vào bê tông - Khu cao tầng DV02.3, DV02.1","person":"Huy","sub":"2026-03-11","req":"2026-03-14","app":"2026-06-12","tvgs":"11/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-12","note":"","row":19,"id":"MOS-SUN-SOL-DV-MS02.3-ST-009-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-010","rev":0,"name":"BPTC Tẩy rỉ thép - Khu cao tầng DV02.3, DV02.1","person":"Huy","sub":"2026-03-11","req":"2026-03-14","app":"2026-04-21","tvgs":"14/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-21","note":"","row":20,"id":"MOS-SUN-SOL-DV-MS02.3-ST-010-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-011","rev":0,"name":"BPTC dầm đỉnh tường vây - Khu cao tầng DV02.3","person":"Huy","sub":"2026-04-13","req":"2026-04-16","app":"2026-04-28","tvgs":"25/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-28","note":"","row":21,"id":"MOS-SUN-SOL-DV-MS02.3-ST-011-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-012","rev":0,"name":"BPTC khoan giếng hạ MNN - Khu cao tầng DV02.3","person":"Huy","sub":"2026-04-16","req":"2026-04-19","app":"2026-04-28","tvgs":"25/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-28","note":"","row":22,"id":"MOS-SUN-SOL-DV-MS02.3-ST-012-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-013","rev":0,"name":"BPTC mặt bằng bố trí công tác tạm giai đoạn thi công phần hầm - Khu cao tầng DV02.3","person":"Huy","sub":"2026-04-20","req":"2026-04-23","app":"2026-04-28","tvgs":"25/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-28","note":"","row":23,"id":"MOS-SUN-SOL-DV-MS02.3-ST-013-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-014","rev":0,"name":"BPTC lắp dựng cẩu tháp CT1, CT2 - Khu cao tầng DV02.3","person":"Long","sub":"2026-04-18","req":"2026-04-21","app":"2026-04-28","tvgs":"24/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-04-28","note":"","row":24,"id":"MOS-SUN-SOL-DV-MS02.3-ST-014-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-015","rev":0,"name":"BPTC đào đất - Khu cao tầng DV02.3","person":"Huy","sub":"2026-05-12","req":"2026-05-15","app":"2026-05-22","tvgs":"19/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-22","note":"","row":25,"id":"MOS-SUN-SOL-DV-MS02.3-ST-015-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-016","rev":0,"name":"BPTC chống thấm phần hầm","person":"Khải","sub":"2026-05-27","req":"2026-05-30","app":"2026-07-10","tvgs":"09/06/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-07-10","note":"","row":26,"id":"MOS-SUN-SOL-DV-MS02.3-ST-016-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-017","rev":0,"name":"BPTC chống thấm phần hầm - Leafseal","person":"Khải","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":"H","hard":null,"note":"","row":27,"id":"MOS-SUN-SOL-DV-MS02.3-ST-017-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-018","rev":0,"name":"BPTC xử lý thép cột, vách vướng shoring","person":"Huy","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":"H","hard":null,"note":"","row":28,"id":"MOS-SUN-SOL-DV-MS02.3-ST-018-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-019","rev":0,"name":"BPTC cọc khoan nhồi D800 cho móng cẩu tháp","person":"Huy","sub":"2026-03-09","req":"2026-03-12","app":"2026-03-25","tvgs":"21/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-13","note":"","row":29,"id":"MOS-SUN-SOL-DV-MS02.3-ST-019-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-020","rev":0,"name":"BPTC đập đầu cọc khoan nhồi","person":"Huy","sub":"2026-03-16","req":"2026-03-19","app":"2026-03-25","tvgs":"22/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-03-13","note":"","row":30,"id":"MOS-SUN-SOL-DV-MS02.3-ST-020-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-021","rev":0,"name":"BPTC sàn đào - Khu cao tầng DV-02.3","person":"Huy","sub":"2026-06-03","req":"2026-06-06","app":"2026-06-12","tvgs":"04/06/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-12","note":"","row":31,"id":"MOS-SUN-SOL-DV-MS02.3-ST-021-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-022","rev":0,"name":"BPTC cốp pha đài móng - Khu cao tầng DV02.3","person":"Huy","sub":"2026-06-29","req":"2026-07-02","app":null,"tvgs":"","cdt":"","cmt":"","st":"C","hard":null,"note":"","row":32,"id":"MOS-SUN-SOL-DV-MS02.3-ST-022-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-022","rev":1,"name":"BPTC cốp pha đài móng - Khu cao tầng DV02.3","person":"Huy","sub":"2026-07-03","req":"2026-07-06","app":"2026-08-15","tvgs":"09/07/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-08-15","note":"","row":33,"id":"MOS-SUN-SOL-DV-MS02.3-ST-022-r1"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-023","rev":0,"name":"BPTC xử lý thép móng, sàn vướng kingpost","person":"Huy","sub":"2026-06-25","req":"2026-06-28","app":null,"tvgs":"","cdt":"","cmt":"","st":"C","hard":null,"note":"","row":34,"id":"MOS-SUN-SOL-DV-MS02.3-ST-023-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-023","rev":1,"name":"BPTC xử lý thép móng, sàn vướng kingpost","person":"Huy","sub":"2026-07-06","req":"2026-07-09","app":"2026-09-11","tvgs":"08/07/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-09-11","note":"","row":35,"id":"MOS-SUN-SOL-DV-MS02.3-ST-023-r1"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-024","rev":0,"name":"BPTC V5x50mm, mương hầm B3","person":"Huy","sub":"2026-08-31","req":"2026-09-03","app":"2026-09-23","tvgs":"30/08/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-09-23","note":"","row":36,"id":"MOS-SUN-SOL-DV-MS02.3-ST-024-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-025","rev":0,"name":"BPTC lấp đất dầm sàn hầm B3-DV02.3","person":"Huy","sub":"2026-08-26","req":"2026-08-29","app":"2026-09-23","tvgs":"30/08/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-09-23","note":"","row":37,"id":"MOS-SUN-SOL-DV-MS02.3-ST-025-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-026","rev":0,"name":"BPTC xử lý mạch ngừng, dải đổ sau sàn hầm B3-DV02.3","person":"Tấn Phát","sub":"2026-09-11","req":"2026-09-14","app":"2026-09-29","tvgs":"22/09/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-09-22","note":"","row":38,"id":"MOS-SUN-SOL-DV-MS02.3-ST-026-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-027","rev":0,"name":"BPTC thi công đổ bê tông tại nút giao cột, vách và dầm sàn chênh lệch cấp độ bề bê tông","person":"Tấn Phát","sub":"2026-10-06","req":"2026-10-09","app":"2026-10-09","tvgs":"06/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-09","note":"","row":39,"id":"MOS-SUN-SOL-DV-MS02.3-ST-027-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-028","rev":0,"name":"BPTC hệ chống dầm, sàn hầm B2","person":"Long","sub":"2026-10-05","req":"2026-10-08","app":"2026-10-20","tvgs":"08/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-08","note":"","row":40,"id":"MOS-SUN-SOL-DV-MS02.3-ST-028-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-029","rev":0,"name":"BPTC cốp pha vách bể nước - Hầm B3","person":"Huy","sub":"2026-10-27","req":"2026-10-30","app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":41,"id":"MOS-SUN-SOL-DV-MS02.3-ST-029-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-030","rev":0,"name":"BPTC cốp pha nhôm Cột Vách Tầng Hầm Khu Cao Tầng Dv02.3","person":"Long","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":null,"hard":null,"note":"","row":42,"id":"MOS-SUN-SOL-DV-MS02.3-ST-030-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-031","rev":0,"name":"BPTC Ván khuôn Cột Vách Tầng Hầm (phương án ván phủ phim)","person":"Long","sub":"2026-10-27","req":"2026-10-30","app":"2026-11-04","tvgs":"28/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-28","note":"","row":43,"id":"MOS-SUN-SOL-DV-MS02.3-ST-031-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-032","rev":0,"name":"BPTC Vận chuyển đất nội bộ sang các bãi đổ Phân Khu 3, The Maris, Nhà Sale","person":"Phúc","sub":"2026-10-12","req":"2026-10-15","app":"2026-10-23","tvgs":"16/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-23","note":"","row":44,"id":"MOS-SUN-SOL-DV-MS02.3-ST-032-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-033","rev":0,"name":"BPTC Bản Vẽ Biện Pháp Thi Công Lỗ Mở Vận Chuyển Thiết Bị Hầm","person":"Long","sub":"2026-11-02","req":"2026-11-05","app":"2026-11-16","tvgs":"04/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-16","note":"","row":45,"id":"MOS-SUN-SOL-DV-MS02.3-ST-033-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-034","rev":0,"name":"BPTC Mặt Bằng Công Tác Tạm Giai Đoạn Thi Công Phần Thân","person":"Long","sub":"2026-11-05","req":"2026-11-08","app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":46,"id":"MOS-SUN-SOL-DV-MS02.3-ST-034-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-035","rev":0,"name":"BPTC Xử lý vết nứt cầu kiện hầm","person":"Nhân","sub":"2026-11-05","req":"2026-11-08","app":null,"tvgs":"09/11/2026","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":47,"id":"MOS-SUN-SOL-DV-MS02.3-ST-035-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-036","rev":0,"name":"BPTC nhổ kingpost","person":"Nhân","sub":"2026-11-05","req":"2026-11-08","app":"2026-11-21","tvgs":"16/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-21","note":"","row":48,"id":"MOS-SUN-SOL-DV-MS02.3-ST-036-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-037","rev":0,"name":"Bptc An Toàn Lỗ Mở Thang Máy Và Lỗ Mở Kỹ Thuật","person":"Long","sub":"2026-11-11","req":"2026-11-14","app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":49,"id":"MOS-SUN-SOL-DV-MS02.3-ST-037-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-038","rev":0,"name":"Bptc Hệ Chống Dầm, Sàn Hầm B1 - Khu Cao Tầng Dv02.3","person":"Long","sub":"2026-11-12","req":"2026-11-15","app":"2026-11-21","tvgs":"16/11/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-21","note":"","row":50,"id":"MOS-SUN-SOL-DV-MS02.3-ST-038-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-039","rev":0,"name":"Bptc Tháo Dỡ Cốp Pha Dầm Sàn - Khu Cao Tầng Dv02.3","person":"Long","sub":"2026-11-16","req":"2026-11-19","app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":51,"id":"MOS-SUN-SOL-DV-MS02.3-ST-039-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-040","rev":0,"name":"Bptc Xử Lý Khuyết Tật Bê Tông - Khu Cao Tầng Dv02.3","person":"Huy","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":52,"id":"MOS-SUN-SOL-DV-MS02.3-ST-040-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-041","rev":0,"name":"Bptc Thi Công Mạch Ngừng Dầm Sàn Tầng 1 - Khu Cao Tầng Dv02.3","person":"Nhân","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":53,"id":"MOS-SUN-SOL-DV-MS02.3-ST-041-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-042","rev":0,"name":"BPTC cốp pha nhôm Cột Vách Phần Thân Khu Cao Tầng Dv02.3","person":"Long","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":54,"id":"MOS-SUN-SOL-DV-MS02.3-ST-042-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-043","rev":0,"name":"BPTC mạch ngừng sàn hầm B1","person":"Huy","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":55,"id":"MOS-SUN-SOL-DV-MS02.3-ST-043-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-044","rev":0,"name":"BPTC Hệ Chống Dầm, Sàn Tầng 1 - Khu Cao Tầng DV02.3","person":"Nhân","sub":"2026-11-25","req":"2026-11-27","app":null,"tvgs":"27/11/2026","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":56,"id":"MOS-SUN-SOL-DV-MS02.3-ST-044-r0"},{"cat":"MOS","block":"DV02.3","group":"CHUNG","code":"SUN-SOL-DV-MS02.3-ST-045","rev":0,"name":"BPTC lắp đặt tấm tường đúc sẵn Acotec - Khu Cao Tầng DV02.3","person":"Nhân","sub":null,"req":null,"app":null,"tvgs":"","cdt":"","cmt":"","st":null,"hard":null,"note":"","row":57,"id":"MOS-SUN-SOL-DV-MS02.3-ST-045-r0"},{"cat":"RFA","block":"DV02.3","group":"","code":"SUN-SOL-RFA02.3-001","rev":0,"name":"Đề xuất kết cấu phần ngầm","person":"Huy","sub":"2026-10-14","req":"2026-10-17","app":"2026-10-21","tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-21","note":"","row":11,"id":"RFA-SUN-SOL-RFA02.3-001-r0"},{"cat":"RFA","block":"DV02.3","group":"","code":"SUN-SOL-RFA02.3-002","rev":0,"name":"Đề xuất đai dầm bo – Hầm B2, B1","person":"Huy","sub":"2026-10-20","req":"2026-10-23","app":"2026-11-14","tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-16","note":"","row":12,"id":"RFA-SUN-SOL-RFA02.3-002-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-001","rev":0,"name":"Biểu mẫu hồ sơ dự án Biểu mẫu HSNT vật liệu, công việc kết cấu Biểu mẫu HSNT vật liệu, công việc xây tô","person":"Khải","sub":"2026-03-05","req":"2026-03-08","app":"2025-03-11","tvgs":"07/03/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2025-03-11","note":"","row":7,"id":"OTS-SUN-SOL-DV-HS-001-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-002","rev":0,"name":"Hồ sơ năng lực pháp lý nhà thầu SOL E&C","person":"Khải","sub":"2026-05-11","req":"2026-05-14","app":"2026-05-26","tvgs":"20/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-26","note":"","row":8,"id":"OTS-SUN-SOL-DV-HS-002-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-003","rev":0,"name":"Hồ sơ năng lực phòng LAD XD 1043","person":"Khải","sub":"2026-03-25","req":"2026-03-28","app":"2025-04-15","tvgs":"11/04/2025","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2025-04-15","note":"","row":9,"id":"OTS-SUN-SOL-DV-HS-003-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-004","rev":0,"name":"Hồ sơ năng lực đơn vị thẩm tra, thẩm định BKTECH","person":"Khải","sub":"2026-03-25","req":"2026-03-28","app":"2025-04-15","tvgs":"11/04/2025","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2025-04-15","note":"","row":10,"id":"OTS-SUN-SOL-DV-HS-004-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-006","rev":0,"name":"Hồ sơ năng lực đơn vị cung cấp và thi công hệ Gangform","person":"Khải","sub":"2026-07-04","req":"2026-07-07","app":"2026-08-10","tvgs":"30/07/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-08-10","note":"","row":12,"id":"OTS-SUN-SOL-DV-HS-006-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-007","rev":0,"name":"Kế hoạch quản lý chất lượng công trình","person":"Khải","sub":"2026-04-17","req":"2026-04-20","app":"2026-05-07","tvgs":"29/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-07","note":"","row":13,"id":"OTS-SUN-SOL-DV-HS-007-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-008","rev":0,"name":"Kế hoạch kiểm tra và nghiệm thu công việc (ITP)","person":"Khải","sub":"2026-04-17","req":"2026-04-20","app":"2026-05-07","tvgs":"22/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-07","note":"","row":14,"id":"OTS-SUN-SOL-DV-HS-008-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-010","rev":0,"name":"Đề cương thí nghiệm vật liệu xây dựng","person":"Khải","sub":"2026-03-25","req":"2026-03-28","app":"2025-04-15","tvgs":"11/04/2025","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2025-04-15","note":"","row":15,"id":"OTS-SUN-SOL-DV-HS-010-r0"},{"cat":"OTS","block":"DV02.3","group":"","code":"SUN-SOL-DV-HS-012B","rev":0,"name":"Đề cương trắc đạc-DV02.3","person":"Minh","sub":"2026-05-05","req":"2026-05-08","app":"2026-06-11","tvgs":"30/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-06-11","note":"","row":18,"id":"OTS-SUN-SOL-DV-HS-012B-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-013A","rev":0,"name":"Đề cương quan trắc khu cao tầng","person":"Khải","sub":"2026-05-07","req":"2026-05-10","app":"2026-05-20","tvgs":"14/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-20","note":"","row":19,"id":"OTS-SUN-SOL-DV-HS-013A-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-013B","rev":0,"name":"Đề cương quan trắc khu cao tầng","person":"Khải","sub":"2026-05-07","req":"2026-05-10","app":"2026-05-18","tvgs":"11/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-18","note":"","row":20,"id":"OTS-SUN-SOL-DV-HS-013B-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-014","rev":0,"name":"Đề cương siêu âm cọc khoan nhồi D800","person":"Khải","sub":"2026-04-17","req":"2026-04-20","app":"2026-05-11","tvgs":"21/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-11","note":"","row":21,"id":"OTS-SUN-SOL-DV-HS-014-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-016","rev":0,"name":"Hồ sơ năng lực Công ty TNHH Thương mại Xây dựng Bảo Huy Phú - Nhà thầu phụ thi công Shoring Kingpost","person":"Khải","sub":"2026-03-26","req":"2026-03-29","app":"2025-04-15","tvgs":"11/04/2025","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2025-04-15","note":"","row":22,"id":"OTS-SUN-SOL-DV-HS-016-r0"},{"cat":"OTS","block":"DV02.3","group":"","code":"SUN-SOL-DV-HS-017B","rev":0,"name":"HSNL đơn vị trặc đạc Lâm Gia Minh-Khu cao tầng lô dv02.3","person":"Minh","sub":"2026-05-05","req":"2026-05-08","app":"2026-05-18","tvgs":"07/05/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-18","note":"","row":24,"id":"OTS-SUN-SOL-DV-HS-017B-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-019","rev":0,"name":"Hồ sơ năng lực thi công hệ Shoring-Công ty TNHH HIROSE VIỆT NAM","person":"Khải","sub":"2026-04-04","req":"2026-04-07","app":"2026-05-07","tvgs":"28/04/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-05-07","note":"","row":25,"id":"OTS-SUN-SOL-DV-HS-019-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-021","rev":0,"name":"HSNL đơn vị thi công cọc khoan nhồi Hưng Gia Phát","person":"Khải","sub":"2026-04-10","req":"2026-04-13","app":null,"tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"H","hard":null,"note":"","row":27,"id":"OTS-SUN-SOL-DV-HS-021-r0"},{"cat":"OTS","block":"DV02.3","group":"","code":"SUN-SOL-DV-HS-030","rev":0,"name":"Đề cương quan trắc khu cao tầng DV02.3","person":"Khải","sub":"2026-07-25","req":"2026-07-28","app":"2026-08-30","tvgs":"28/08/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-08-30","note":"","row":36,"id":"OTS-SUN-SOL-DV-HS-030-r0"},{"cat":"OTS","block":"DV02.3","group":"","code":"SUN-SOL-DV-HS-035","rev":0,"name":"Báo cáo quan trắc tháng 06/2026 khu cao tầng DV02.3","person":"Phúc","sub":"2026-09-29","req":"2026-10-02","app":"2026-10-14","tvgs":"05/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-14","note":"","row":39,"id":"OTS-SUN-SOL-DV-HS-035-r0"},{"cat":"OTS","block":"DV02.3","group":"","code":"SUN-SOL-DV-HS-036","rev":0,"name":"Báo cáo quan trắc tháng 07/2026 khu cao tầng DV02.3","person":"Phúc","sub":"2026-09-29","req":"2026-10-02","app":"2026-10-14","tvgs":"05/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-14","note":"","row":40,"id":"OTS-SUN-SOL-DV-HS-036-r0"},{"cat":"OTS","block":"Chung","group":"","code":"SUN-SOL-DV-HS-038","rev":0,"name":"Đề cương khảo sát và quan trắc sự phát triển của vết nứt theo thời gian","person":"Phúc","sub":"2026-10-08","req":"2026-10-11","app":"2026-10-24","tvgs":"09/10/2026","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-24","note":"","row":42,"id":"OTS-SUN-SOL-DV-HS-038-r0"},{"cat":"OTS","block":"DV02.3","group":"","code":"SUN-SOL-DV-HS-039","rev":0,"name":"Đề cương quan trắc phần thân khu cao tầng DV02.3","person":"Phúc","sub":"2026-11-28","req":"2026-12-01","app":null,"tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":null,"note":"","row":43,"id":"OTS-SUN-SOL-DV-HS-039-r0"},{"cat":"OTS","block":"DV02.3","group":"","code":"SUN-SOL-DV-HS-041","rev":0,"name":"Báo cáo quan trắc tháng 10/2026 khu cao tầng DV02.3","person":"Phúc","sub":"2026-11-28","req":"2026-12-01","app":null,"tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":null,"note":"","row":45,"id":"OTS-SUN-SOL-DV-HS-041-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-001-Rev.00","rev":0,"name":"Làm Rõ Thông Tin Thiết Kế Chi Tiết Của Dầm Đỉnh Tường Vây - Khu Cao Tầng Dv-02.3","person":"Huy","sub":"2026-03-25","req":"2026-03-27","app":"2026-04-16","tvgs":"","cdt":"Mai Thanh Vĩnh","cmt":"RFI02.3 - 001 - Phản hồi","st":"A","hard":"2026-04-16","note":"","row":7,"id":"RFI-SUN-SOL-DV-RFI02.3-001-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-002-Rev.00","rev":0,"name":"Làm Rõ Thông Tin Cấp Phối Bê Tông - Khu Cao Tầng Dv-02.3","person":"Huy","sub":"2026-04-03","req":"2026-04-05","app":"2026-04-17","tvgs":"","cdt":"Mai Thanh Vĩnh","cmt":"RFI02.3 - 002 - Phản hồi","st":"A","hard":"2026-04-17","note":"","row":8,"id":"RFI-SUN-SOL-DV-RFI02.3-002-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-003-Rev.00","rev":0,"name":"Làm Rõ Thông Tin Thiết Kế Chi Tiết Của Dầm Đỉnh Tường Vây - Khu Cao Tầng Dv-02.3 (p2)","person":"Huy","sub":"2026-04-08","req":"2026-04-10","app":"2026-04-17","tvgs":"","cdt":"Mai Thanh Vĩnh","cmt":"RFI02.3 - 003 - Phản hồi","st":"A","hard":"2026-04-17","note":"","row":9,"id":"RFI-SUN-SOL-DV-RFI02.3-003-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-004-Rev.00","rev":0,"name":"Làm Rõ Thông Tin Thiết Kế Phần Hầm - Khu Cao Tầng Dv-02.3","person":"Huy","sub":"2026-06-11","req":"2026-06-13","app":"2026-07-13","tvgs":"","cdt":"Mai Thanh Vĩnh","cmt":"RFI02.3 - 004 - Phản hồi","st":"A","hard":"2026-07-13","note":"","row":10,"id":"RFI-SUN-SOL-DV-RFI02.3-004-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-005-Rev.00","rev":0,"name":"Xác Nhận Thông Tin Đồng Bộ Quy Cách Neo Thép Cột, Vách Vào Đài Móng Của Khu Cao Tầng Dv02.1, Dv02.3 Tương Tự Occ1, Occ2","person":"Huy","sub":"2026-07-07","req":"2026-07-09","app":"2026-07-10","tvgs":"","cdt":"Mai Thanh Vĩnh","cmt":"RFI02.3 - 005 - Phản hồi","st":"A","hard":"2026-07-10","note":"","row":11,"id":"RFI-SUN-SOL-DV-RFI02.3-005-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-006-Rev.00","rev":0,"name":"Cung Cấp Thông Tin Thiết Kế Kết Cấu Cầu Thang Bộ - Dv02.3","person":"Huy","sub":"2026-07-22","req":"2026-07-24","app":"2026-07-29","tvgs":"","cdt":"Trần Trung Thành","cmt":"RFI-02.3-006-Phản hồi","st":"A","hard":"2026-07-29","note":"","row":12,"id":"RFI-SUN-SOL-DV-RFI02.3-006-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-007-Rev.00","rev":0,"name":"Cung Cấp Thông Tin Thiết Kế Kết Cấu Cầu Thang Bộ Phần Thân - Dv02.3","person":"Huy","sub":"2026-08-05","req":"2026-08-07","app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":13,"id":"RFI-SUN-SOL-DV-RFI02.3-007-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-008-Rev.00","rev":0,"name":"Làm Rõ Thông Tin Kích Thước Cột, Vách - Dv02.3","person":"Huy","sub":"2026-08-07","req":"2026-08-09","app":"2026-08-15","tvgs":"","cdt":"Trần Trung Thành","cmt":"RFI-02.3-008-Phản hồi","st":"A","hard":"2026-08-15","note":"chưa có bản cứng","row":14,"id":"RFI-SUN-SOL-DV-RFI02.3-008-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-009-Rev.00","rev":0,"name":"Làm rõ thông tin sàn, vách thang máy và thang bộ hầm B2","person":"Tấn Phát","sub":"2026-09-28","req":"2026-09-30","app":"2026-11-14","tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-16","note":"","row":15,"id":"RFI-SUN-SOL-DV-RFI02.3-009-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-010-Rev.00","rev":0,"name":"Làm rõ thông tin kết cấu phần ngầm","person":"Huy","sub":"2026-10-15","req":"2026-10-17","app":"2026-10-21","tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-10-21","note":"","row":16,"id":"RFI-SUN-SOL-DV-RFI02.3-010-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-011-Rev.00","rev":0,"name":"Cung cấp thông tin lỗ mở gia cường & làm rõ chi tiết thép sàn B2 – Phần ngầm","person":"Huy","sub":"2026-10-24","req":"2026-10-26","app":"2026-11-14","tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-16","note":"","row":17,"id":"RFI-SUN-SOL-DV-RFI02.3-011-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-012-Rev.00","rev":0,"name":"Làm rõ chi tiết dầm ray thang máy","person":"Huy","sub":"2026-10-27","req":"2026-10-29","app":"2026-11-17","tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-26","note":"","row":18,"id":"RFI-SUN-SOL-DV-RFI02.3-012-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-013-Rev.00","rev":0,"name":"Làm rõ chi tiết bệ móng máy","person":"Huy","sub":"2026-10-28","req":"2026-10-30","app":"2026-11-17","tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-26","note":"","row":19,"id":"RFI-SUN-SOL-DV-RFI02.3-013-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-014-Rev.00","rev":0,"name":"Làm rõ thông tin kết cấu sàn hầm B1","person":"Huy","sub":"2026-11-11","req":"2026-11-13","app":"2026-11-17","tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-26","note":"","row":20,"id":"RFI-SUN-SOL-DV-RFI02.3-014-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-015-Rev.00","rev":0,"name":"Làm rõ thông tin kết cấu và kiến trúc phần thân (tầng 3-32)","person":"Huy","sub":"2026-11-14","req":"2026-11-16","app":"2026-11-18","tvgs":"","cdt":"Trần Trung Thành","cmt":"","st":"A","hard":"2026-11-26","note":"","row":21,"id":"RFI-SUN-SOL-DV-RFI02.3-015-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-016-Rev.00","rev":0,"name":"Làm rõ thông tin kết cấu sàn hầm B1","person":"Huy","sub":"2026-11-20","req":"2026-11-22","app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":22,"id":"RFI-SUN-SOL-DV-RFI02.3-016-Rev.00-r0"},{"cat":"RFI","block":"DV02.3","group":"","code":"SUN-SOL-DV-RFI02.3-017-Rev.00","rev":0,"name":"Làm rõ thông tin sàn che tầng 2 tại sàn tầng 3 các trục 1/B-C; 10/B-C; 13/B-C; 22/B-C","person":"Huy","sub":"2026-11-26","req":"2026-11-28","app":null,"tvgs":"","cdt":"","cmt":"","st":"W","hard":null,"note":"","row":23,"id":"RFI-SUN-SOL-DV-RFI02.3-017-Rev.00-r0"}]</script>
 <script id="nseed" type="application/json">[{"sol":"SUN-SOL-DV02.3-NCR-001-Rev.00","ncr":"11/NCR/TEXO","area":"DV02.3","recv":"2026-10-05","loc":"Sàn B3 Zone 1 – vị trí mạch ngừng","grp":"Chống thấm","desc":"Waterbar tại vị trí mạch ngừng sàn B3 Zone 1 sau khi đổ bê tông không đảm bảo chống thấm.","due":"2026-10-06","plan":null,"closed":"2026-11-17","person":"Phát","s1":true,"s2":true,"s3":true,"s4":true,"state":"Đã đóng","note":"Ảnh hiện trường ngày 05/10/2026.","progress":"Chưa có hồ sơ khắc phục trong bộ file đã gửi.","start":null,"file":"11_NCR_SOL_DV2_3_ZONE_1_05_10_26_-__MẠCH_NGỪNG_.pdf","fix":"","link":"","log":[],"id":"NCR-11-NCR-TEXO"},{"sol":"SUN-SOL-DV02.3-NCR-002-Rev.00","ncr":"13/NCR/TEXO","area":"DV02.3","recv":"2026-10-06","loc":"Sàn hầm B3 trục 1-5","grp":"Chống thấm","desc":"Màng chống thấm bị rách, các mối nối không xử lý, chiều dài mối nối không đảm bảo.","due":"2026-10-08","plan":null,"closed":"2026-10-17","person":"Huy","s1":true,"s2":true,"s3":true,"s4":true,"state":"Đã đóng","note":"Đóng muộn 5 ngày so với hạn 08/10/2026. File báo cáo khắc phục chỉ có trang 3–4 (Quá trình khắc phục, Ý kiến TVGS), liên kết với NCR 13 theo tiêu đề lỗi. Ngày ký đóng không ghi rõ – lấy theo ngày TVGS kiểm tra 13/10/2026.","progress":"07/10/2026: vệ sinh mặt bằng, đục nhám hố thu, tháo coffa; thay thế phần đoạn nối chưa đạt. 13/10/2026: mời TVGS kiểm tra sau khi khắc phục (có ảnh bảng nghiệm thu). Báo cáo đã có chữ ký BQLDA, TVGS, nhà thầu. Ý kiến TVGS (viết tay, một đoạn khó đọc): nhà thầu chủ động khắc phục các vị trí khác chưa đảm bảo … trước khi chuyển bước và nghiệm thu công tác tiếp theo.","start":null,"file":"13_NCR_SOL_DV2_3_CT_061026_-__màng_chống_thấm__-_SÀN_B3_TRỤC_1-5.pdf; SUN-SOL-DV-NCR-001-Rev_00-Mang_chong_tham_bi_rach__cac_moi_noi_khong_xu_ly__chieu_dai_moi_noi_khong_dam_bao.pdf","fix":"SUN-SOL-DV-NCR-001-Rev.00","link":"","log":[{"d":"2026-10-07","t":"Bước 1: vệ sinh quét dọn mặt bằng sau khi thống kê các vị trí lỗi; xử lý đục nhám hố thu, tháo coffa.","by":"SOL E&C","src":"SUN-SOL-DV-NCR-001-Rev_00 (trang 3–4); ảnh gắn mốc 7/10/26"},{"d":"2026-10-07","t":"Bước 2: thay thế phần đoạn nối màng chống thấm chưa đạt.","by":"SOL E&C","src":"SUN-SOL-DV-NCR-001-Rev_00 (trang 3–4); ảnh gắn mốc 7/10/26"},{"d":"2026-10-13","t":"Bước 3: mời TVGS kiểm tra sau khi khắc phục defect; chụp ảnh cùng bảng nghiệm thu.","by":"SOL E&C / TVGS","src":"SUN-SOL-DV-NCR-001-Rev_00 (trang 3–4); ảnh gắn mốc 13/10/2026"},{"d":null,"t":"TVGS ghi ý kiến (nhà thầu chủ động khắc phục các vị trí khác chưa đảm bảo trước khi chuyển bước và nghiệm thu công tác tiếp theo); BQLDA, TVGS (Nguyễn Đức Dũng), nhà thầu (Trần Minh Nhật) ký.","by":"BQLDA / TVGS / SOL E&C","src":"SUN-SOL-DV-NCR-001-Rev_00 (trang 3–4); ngày ký không ghi rõ"}],"id":"NCR-13-NCR-TEXO"},{"sol":"SUN-SOL-DV02.3-NCR-003-Rev.00","ncr":"14/NCR/TEXO","area":"DV02.3","recv":"2026-10-06","loc":"Sàn B3 Zone 1","grp":"Nứt sàn","desc":"Xuất hiện nhiều vết nứt sàn B3 Zone 1 sau khi đổ bê tông.","due":"2026-10-08","plan":null,"closed":null,"person":"Phát","s1":false,"s2":false,"s3":false,"s4":false,"state":"Chưa đóng","note":"Ảnh hiện trường ngày 06/10/2026.","progress":"Chưa có hồ sơ khắc phục trong bộ file đã gửi.","start":null,"file":"14_NCR_SOL_DV2_3_ZONE_1_06_10_26_-__NỨT_SÀN_B3_ZONE_1_.pdf","fix":"","link":"","log":[],"id":"NCR-14-NCR-TEXO"},{"sol":"SUN-SOL-DV02.3-NCR-004-Rev.00","ncr":"19/NCR/TEXO","area":"DV02.3","recv":"2026-10-16","loc":"Sàn B3 Zone 3","grp":"Nứt sàn","desc":"Xuất hiện nhiều vết nứt sàn B3 Zone 3 sau khi đổ bê tông.","due":"2026-10-17","plan":null,"closed":null,"person":"Phát","s1":false,"s2":false,"s3":false,"s4":false,"state":"Chưa đóng","note":"Tên file ghi REV03. Phiếu không nêu hạn khắc phục cụ thể.","progress":"Chưa có hồ sơ khắc phục / báo cáo quan trắc trong bộ file đã gửi.","start":"2026-10-17","file":"19_NCR_SOL_DV2_3_ZONE_3_16_10_26_-__NỨT_SÀN_B3_ZONE_3__REV03.pdf","fix":"","link":"","log":[],"id":"NCR-19-NCR-TEXO"},{"sol":"SUN-SOL-DV02.3-NCR-005-Rev.00","ncr":"20/NCR/TEXO","area":"DV02.3","recv":"2026-10-26","loc":"Mương thu nước sàn B3","grp":"Sai kích thước/hình học","desc":"Mương thu nước sàn B3 không đảm bảo kích thước; thép V mương lượn, hở bê tông sau khi đổ bê tông.","due":"2026-12-05","plan":null,"closed":null,"person":"Phát/ Huy","s1":false,"s2":false,"s3":false,"s4":false,"state":"Chưa đóng","note":"Ảnh hiện trường ngày 22–24/10/2026.","progress":"Chưa có hồ sơ khắc phục trong bộ file đã gửi.","start":null,"file":"20_NCR_SOL_DV2_3_MƯƠNG_SÀN_B3_24_10_26_-__MƯƠNG_SÀN_KHÔNG_ĐẢM_BẢO_KÍCH_THƯỚC_.pdf","fix":"","link":"","log":[],"id":"NCR-20-NCR-TEXO"},{"sol":"SUN-SOL-DV02.3-NCR-006-Rev.00","ncr":"22/NCR/TEXO","area":"DV02.3","recv":"2026-10-27","loc":"Sàn B3 Zone 2, 4","grp":"Nứt sàn","desc":"Xuất hiện nhiều vết nứt sàn B3 Zone 2, 4 sau khi đổ bê tông.","due":"2026-10-28","plan":null,"closed":null,"person":"Huy","s1":false,"s2":false,"s3":false,"s4":false,"state":"Chưa đóng","note":"Phiếu không nêu hạn khắc phục. Ảnh hiện trường ngày 27/10/2026.","progress":"Chưa có số liệu quan trắc / hồ sơ khắc phục trong bộ file đã gửi.","start":"2026-10-28","file":"22_NCR_SOL_DV2_3_ZONE_2__4_27_10_26_-__NỨT_SÀN_B3_ZONE_2__4_.pdf","fix":"","link":"","log":[],"id":"NCR-22-NCR-TEXO"},{"sol":"SUN-SOL-DV02.3-NCR-007-Rev.00","ncr":"31/NCR/TEXO","area":"DV02.3","recv":"2026-11-10","loc":"Sàn B2 Zone 1","grp":"Nứt sàn","desc":"Xuất hiện nhiều vết nứt sàn B2 Zone 1 sau khi đổ bê tông.","due":"2026-11-10","plan":null,"closed":null,"person":"Phát","s1":false,"s2":false,"s3":false,"s4":false,"state":"Chưa đóng","note":"Phiếu ghi hạn bắt đầu “11/10/2026” – có thể nhầm, đã nhập 11/11/2026; cần xác nhận lại. Phiếu không nêu hạn khắc phục.","progress":"Mới phát hành; chưa có số liệu quan trắc / hồ sơ khắc phục trong bộ file đã gửi.","start":"2026-11-11","file":"31_NCR_SOL_DV2_3_ZONE_1_10_11_26_-__NỨT_SÀN_B2_ZONE_1_.pdf","fix":"","link":"","log":[],"id":"NCR-31-NCR-TEXO"},{"sol":"SUN-SOL-DV02.3-NCR-008-Rev.00","ncr":"32/NCR/TEXO","area":"DV02.3","recv":"2026-11-10","loc":"Cột, vách B3","grp":"Khuyết tật bề mặt BT","desc":"Sau khi đổ bê tông cột B3: bề mặt bê tông gồ ghề, lồi lõm, bong tróc, bể cạnh.","due":"2026-12-02","plan":null,"closed":null,"person":"Phát/ Huy","s1":false,"s2":false,"s3":false,"s4":false,"state":"Chưa đóng","note":"Tên file ghi rev01. Ảnh hiện trường ngày 10/11/2026.","progress":"Mới phát hành; chưa có hồ sơ khắc phục trong bộ file đã gửi.","start":null,"file":"32_NCR_SOL_DV2_3_BÊ_TÔNG_CỘT_10_11_26_-__BỀ_MẶT_BÊ_TÔNG_CỘT_BONG_TRÓC__GỒ_GỀ__BỂ_CẠNH__rev01.pdf","fix":"","link":"","log":[],"id":"NCR-32-NCR-TEXO"}]</script>
+<script>(function(){
+
+const TASKS = [{"stt": 1, "cap": 0, "cong_viec": "1. KẾT CẤU", "bl_bat_dau": "2026-05-17", "bl_ket_thuc": "2027-10-20", "tt_bat_dau": "2026-05-17", "tt_ket_thuc": "2027-10-23"}, {"stt": 2, "cap": 1, "cong_viec": "1.1 PHẦN HẦM", "bl_bat_dau": "2026-05-17", "bl_ket_thuc": "2026-12-30", "tt_bat_dau": "2026-05-17", "tt_ket_thuc": "2027-01-27"}, {"stt": 3, "cap": 2, "cong_viec": "Thi công capping beam", "bl_bat_dau": "2026-05-17", "bl_ket_thuc": "2026-06-15", "tt_bat_dau": "2026-05-17", "tt_ket_thuc": "2026-06-15"}, {"stt": 4, "cap": 2, "cong_viec": "Đào đất đợt 1", "bl_bat_dau": "2026-06-10", "bl_ket_thuc": "2026-06-30", "tt_bat_dau": "2026-06-10", "tt_ket_thuc": "2026-06-30"}, {"stt": 5, "cap": 2, "cong_viec": "Thi công hệ shoring lớp 1", "bl_bat_dau": "2026-06-17", "bl_ket_thuc": "2026-07-07", "tt_bat_dau": "2026-06-17", "tt_ket_thuc": "2026-07-07"}, {"stt": 6, "cap": 2, "cong_viec": "Đào đất đợt 2", "bl_bat_dau": "2026-06-27", "bl_ket_thuc": "2026-07-17", "tt_bat_dau": "2026-06-27", "tt_ket_thuc": "2026-07-17"}, {"stt": 7, "cap": 2, "cong_viec": "Thi công hệ shoring lớp 2", "bl_bat_dau": "2026-07-04", "bl_ket_thuc": "2026-07-24", "tt_bat_dau": "2026-07-04", "tt_ket_thuc": "2026-07-24"}, {"stt": 8, "cap": 2, "cong_viec": "Đào đất đợt 3", "bl_bat_dau": "2026-07-25", "bl_ket_thuc": "2026-08-14", "tt_bat_dau": "2026-07-25", "tt_ket_thuc": "2026-08-14"}, {"stt": 9, "cap": 2, "cong_viec": "Thi công shoring lớp 3", "bl_bat_dau": "2026-08-15", "bl_ket_thuc": "2026-09-04", "tt_bat_dau": "2026-08-15", "tt_ket_thuc": "2026-09-04"}, {"stt": 10, "cap": 2, "cong_viec": "Thi công đào đất lớp 4", "bl_bat_dau": "2026-09-05", "bl_ket_thuc": "2026-09-25", "tt_bat_dau": "2026-09-05", "tt_ket_thuc": "2026-09-25"}, {"stt": 11, "cap": 2, "cong_viec": "Đào đất và thi công đài móng, hố pit", "bl_bat_dau": "2026-08-15", "bl_ket_thuc": "2026-09-18", "tt_bat_dau": "2026-08-15", "tt_ket_thuc": "2026-09-18"}, {"stt": 12, "cap": 2, "cong_viec": "Thi công sàn B3", "bl_bat_dau": "2026-09-19", "bl_ket_thuc": "2026-10-20", "tt_bat_dau": "2026-09-19", "tt_ket_thuc": "2026-10-20"}, {"stt": 13, "cap": 2, "cong_viec": "Thi công tháo Shoring lớp 3", "bl_bat_dau": "2026-09-26", "bl_ket_thuc": "2026-10-15", "tt_bat_dau": "2026-09-26", "tt_ket_thuc": "2026-10-15"}, {"stt": 14, "cap": 2, "cong_viec": "Thi công cột vách hầm B3-B2", "bl_bat_dau": "2026-10-11", "bl_ket_thuc": "2026-10-30", "tt_bat_dau": "2026-10-11", "tt_ket_thuc": "2026-10-30"}, {"stt": 15, "cap": 2, "cong_viec": "Thi công sàn B2", "bl_bat_dau": "2026-10-15", "bl_ket_thuc": "2026-11-13", "tt_bat_dau": "2026-10-15", "tt_ket_thuc": "2026-11-13"}, {"stt": 16, "cap": 2, "cong_viec": "Thi công tháo Shoring lớp 2", "bl_bat_dau": "2026-10-30", "bl_ket_thuc": "2026-11-12", "tt_bat_dau": "2026-10-30", "tt_ket_thuc": "2026-11-12"}, {"stt": 17, "cap": 2, "cong_viec": "Thi công cột, vách hầm B2-B1", "bl_bat_dau": "2026-11-03", "bl_ket_thuc": "2026-12-02", "tt_bat_dau": "2026-11-06", "tt_ket_thuc": "2026-12-05"}, {"stt": 18, "cap": 2, "cong_viec": "Thi công dầm sàn B1", "bl_bat_dau": "2026-11-08", "bl_ket_thuc": "2026-12-07", "tt_bat_dau": "2026-11-19", "tt_ket_thuc": "2026-12-18"}, {"stt": 19, "cap": 2, "cong_viec": "Thi công tháo Shoring lớp 1", "bl_bat_dau": "2026-11-23", "bl_ket_thuc": "2026-12-06", "tt_bat_dau": "2026-12-09", "tt_ket_thuc": "2026-12-23"}, {"stt": 20, "cap": 2, "cong_viec": "Thi công cột, vách hầm B1-T1", "bl_bat_dau": "2026-11-28", "bl_ket_thuc": "2026-12-17", "tt_bat_dau": "2026-12-09", "tt_ket_thuc": "2026-12-23"}, {"stt": 21, "cap": 2, "cong_viec": "Thi công dầm sàn tầng 1 _Khu vực tháp", "bl_bat_dau": "2026-12-07", "bl_ket_thuc": "2026-12-30", "tt_bat_dau": "2026-12-09", "tt_ket_thuc": "2027-01-07"}, {"stt": 22, "cap": 2, "cong_viec": "Thi công dầm sàn tầng 1 _Khu vực bể", "bl_bat_dau": null, "bl_ket_thuc": null, "tt_bat_dau": "2027-01-08", "tt_ket_thuc": "2027-01-27"}];
+const KEY = 'dv02r.tiendo';
+const DAY = 864e5;
+const toD = (s) => s ? Date.parse(s + 'T00:00:00Z') : null;
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+const homNay = () => iso(Math.floor((Date.now() + 7 * 3600e3) / DAY) * DAY);
+const vn = (s) => { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
+const vnShort = (t) => { const s = iso(t); return s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4); };
+const parseVN = (t) => {
+  const m = String(t || '').trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+  if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3], dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCDate() !== d || dt.getUTCMonth() !== mo - 1 || y < 2020 || y > 2035) return null;
+  return iso(dt);
+};
+const pct = (v) => v == null ? '—' : (v * 100).toFixed(1).replace('.', ',') + '%';
+const pct0 = (v) => v == null ? '—' : Math.round(v * 100) + '%';
+const sg = (v) => v == null ? '—' : (v > 0 ? '+' : '') + v;
+const lechNgay = (v, cap) => { if (v == null) return '—'; const t = v > 0 ? 'Trễ ' + v + ' ngày' : v < 0 ? 'Vượt tiến độ ' + (-v) + ' ngày' : 'Đúng kế hoạch'; return cap === false ? t.toLowerCase() : t; };
+const lechPct = (v) => { if (v == null) return '—'; const a = Math.abs(v * 100).toFixed(1).replace('.', ','); return v < 0 ? 'Trễ ' + a + '%' : v > 0 ? 'Vượt tiến độ ' + a + '%' : 'Đúng kế hoạch'; };
+const lechColor = (v) => v > 0 ? 'var(--bad)' : v < 0 ? 'var(--ok)' : 'var(--fg)';
+function setBig(id, v) { const e = $(id); if (!e) return; e.textContent = v == null ? '—' : v > 0 ? 'Trễ ' + v : v < 0 ? 'Vượt ' + (-v) : 'Đúng hạn'; const box = e.closest('.big'); if (box) { box.style.color = lechColor(v); const sm = box.querySelector('small'); if (sm) sm.hidden = !v; } }
+const $ = (id) => document.getElementById('td-' + id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const color = (t) => ({'Hoàn thành':'var(--ok)','Hoàn thành trễ':'var(--ok)','Đúng tiến độ':'var(--ok)','Đang thi công – chậm':'var(--warn)','Chậm khởi công':'var(--bad)'}[t] || 'var(--muted)');
+
+let state = {tt: {}, hm: {}, kl: {}, goc: {}};
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) state = Object.assign(state, s); } catch (e) {}
+if (!state.goc) state.goc = {};
+const BASE = () => (state.goc.file && Array.isArray(state.goc.file.tasks) && state.goc.file.tasks.length) ? state.goc.file.tasks : TASKS;
+const crew = {};
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+let DB = null;
+function syncChip(cls, txt) { const c = $('sync'); if (!c) return; c.querySelector('.dot').style.background = cls === 'on' ? 'var(--ok)' : cls === 'warn' ? 'var(--warn)' : ''; c.querySelector('span:last-child').textContent = txt; }
+function put(kind, stt, value) {
+  if (value == null) delete state[kind][stt]; else state[kind][stt] = value;
+  save(); render();
+  if (!DB) return;
+  const data = value == null ? {_del: true, ts: Date.now()} : {v: value, ts: Date.now()};
+  Promise.resolve().then(() => DB.doc('tiendo/' + kind + '-' + stt).set(data)).catch(() => { err(true); syncChip('warn', 'Chưa lưu lên máy chủ'); });
+}
+function attach(db) {
+  if (!db || DB) return; DB = db;
+  syncChip('', 'Đang đồng bộ…');
+  try {
+    db.collection('tiendo').onSnapshot((s) => {
+      const st = {tt: {}, hm: {}, kl: {}, goc: {}};
+      s.docs.forEach((d) => { const x = d.data(); if (!x || x._del) return; const i = d.id.indexOf('-'); const k = d.id.slice(0, i), stt = d.id.slice(i + 1); if (st[k]) st[k][stt] = x.v; });
+      if (!s.docs.length && (Object.keys(state.tt).length || Object.keys(state.hm).length || Object.keys(state.kl).length)) {
+        const local = state; ['tt', 'hm', 'kl'].forEach((k) => Object.keys(local[k]).forEach((stt) => DB.doc('tiendo/' + k + '-' + stt).set({v: local[k][stt], ts: Date.now()}).catch(() => {})));
+      } else { state = st; save(); }
+      syncChip('on', 'Đồng bộ trực tuyến'); if (last) { render(); info(); }
+    }, () => syncChip('warn', 'Mất kết nối đồng bộ'));
+  } catch (e) { DB = null; syncChip('warn', 'Lưu trên máy này'); }
+}
+function err(show) { $('err').hidden = !show; }
+
+function compute() {
+  const S = toD(homNay());
+  const has = (h, k) => !!h && Object.prototype.hasOwnProperty.call(h, k);
+  const pctAt = (s, f) => { if (s == null || f == null) return null; const n = (f - s) / DAY + 1, d = (S - s) / DAY + 1; return Math.round(Math.max(0, Math.min(1, d / n)) * 1e4) / 1e4; };
+  const TK = BASE();
+  const fileStt = new Set(TK.map((t) => t.stt));
+  const tuFile = TK.map((t) => {
+    const h = t.cap === 2 ? state.hm[t.stt] : null;
+    return Object.assign({}, t, {
+      cong_viec: (h && h.cong_viec) || t.cong_viec,
+      bl_bat_dau: has(h, 'bl_bat_dau') ? (h.bl_bat_dau || null) : t.bl_bat_dau,
+      bl_ket_thuc: has(h, 'bl_ket_thuc') ? (h.bl_ket_thuc || null) : t.bl_ket_thuc,
+      xoa: !!(h && h.xoa), moi: false,
+      bl_dc: !!(h && ((h.cong_viec && h.cong_viec !== t.cong_viec) || has(h, 'bl_bat_dau') || has(h, 'bl_ket_thuc')))
+    });
+  });
+  const moi = Object.values(state.hm).filter((h) => !fileStt.has(+h.stt) && h.cong_viec && h.tt_bat_dau && h.tt_ket_thuc)
+    .map((h) => ({stt: +h.stt, cap: 2, cong_viec: h.cong_viec, bl_bat_dau: h.bl_bat_dau || null, bl_ket_thuc: h.bl_ket_thuc || null, tt_bat_dau: h.tt_bat_dau, tt_ket_thuc: h.tt_ket_thuc, xoa: !!h.xoa, moi: true, bl_dc: false}))
+    .sort((a, b) => a.stt - b.stt);
+  const rows = tuFile.concat(moi).map((t) => {
+    const a = t.cap === 2 ? state.tt[t.stt] : null;
+    return Object.assign(t, {tt_bat_dau: (a && a.tt_bat_dau) || t.tt_bat_dau, tt_ket_thuc: (a && a.tt_ket_thuc) || t.tt_ket_thuc, tt_dc: !!a});
+  });
+  const leaf = rows.filter((r) => r.cap === 2 && !r.xoa);
+  const ham = rows.find((r) => r.cap === 1), kc = rows.find((r) => r.cap === 0);
+  const hamG = TK.find((t) => t.cap === 1), kcG = TK.find((t) => t.cap === 0);
+  const mn = (a) => iso(Math.min(...a)), mx = (a) => iso(Math.max(...a));
+  if (ham && leaf.length) {
+    ham.tt_bat_dau = mn(leaf.map((r) => toD(r.tt_bat_dau))); ham.tt_ket_thuc = mx(leaf.map((r) => toD(r.tt_ket_thuc)));
+    const b = leaf.filter((r) => r.bl_bat_dau && r.bl_ket_thuc);
+    if (b.length) { ham.bl_bat_dau = mn(b.map((r) => toD(r.bl_bat_dau))); ham.bl_ket_thuc = mx(b.map((r) => toD(r.bl_ket_thuc))); }
+  }
+  if (kc && ham && hamG && kcG && hamG.bl_ket_thuc && kcG.bl_ket_thuc) {
+    kc.tt_bat_dau = iso(Math.min(toD(kcG.tt_bat_dau), toD(ham.tt_bat_dau)));
+    kc.tt_ket_thuc = iso(toD(kcG.tt_ket_thuc) + (toD(ham.tt_ket_thuc) - toD(hamG.tt_ket_thuc)));
+    kc.bl_bat_dau = iso(Math.min(toD(kcG.bl_bat_dau), toD(ham.bl_bat_dau)));
+    kc.bl_ket_thuc = iso(toD(kcG.bl_ket_thuc) + (toD(ham.bl_ket_thuc) - toD(hamG.bl_ket_thuc)));
+  }
+  rows.forEach((r) => {
+    const as = toD(r.tt_bat_dau), af = toD(r.tt_ket_thuc);
+    let bs = toD(r.bl_bat_dau), bf = toD(r.bl_ket_thuc);
+    if (bs == null || bf == null) { bs = null; bf = null; }
+    const dur = (af - as) / DAY + 1, ap = pctAt(as, af), bp = pctAt(bs, bf);
+    const lk = bf != null ? (af - bf) / DAY : null, lp = bp != null ? Math.round((ap - bp) * 1e4) / 1e4 : null;
+    let tt;
+    if (bs == null) tt = 'Ngoài baseline';
+    else if (ap >= 1 && lk <= 0) tt = 'Hoàn thành';
+    else if (ap >= 1) tt = 'Hoàn thành trễ';
+    else if (ap === 0 && bp === 0 && lk <= 0) tt = 'Chưa đến hạn';
+    else if (lk <= 0 && lp >= 0) tt = 'Đúng tiến độ';
+    else if (ap === 0) tt = 'Chậm khởi công';
+    else tt = 'Đang thi công – chậm';
+    const con = Math.round((1 - ap) * dur * 10) / 10;
+    let hs = null;
+    if (bf != null && con > 0 && lk > 0) { const av = (bf - Math.max(S + DAY, as)) / DAY + 1; hs = av > 0 ? Math.round(con / av * 100) / 100 : null; }
+    else if (bf != null && con > 0) hs = 1;
+    Object.assign(r, {pct_tt: ap, pct_kh: bp, lech_kt: lk, lech_pct: lp, tinh_trang: tt, he_so: hs});
+  });
+  const s = toD(homNay());
+  const thap = leaf.find((r) => /tầng 1\s*_?\s*khu vực tháp/i.test(String(r.cong_viec))) || (BASE() === TASKS ? leaf.find((r) => r.stt === 21) : null);
+  const fc = thap && thap.bl_ket_thuc ? (toD(thap.tt_ket_thuc) - s) / DAY : null, bl = thap && thap.bl_ket_thuc ? (toD(thap.bl_ket_thuc) - s) / DAY : null;
+  const sum = {
+    ngay: homNay(), tong: leaf.length,
+    ht: leaf.filter((r) => r.tinh_trang.startsWith('Hoàn thành')).length,
+    cham: leaf.filter((r) => r.tinh_trang === 'Đang thi công – chậm' || r.tinh_trang === 'Chậm khởi công').length,
+    nbl: leaf.filter((r) => r.tinh_trang === 'Ngoài baseline').length,
+    ham, kc, fc, bl,
+    gang: fc != null && bl > 0 ? Math.max(0, fc / bl - 1) : null,
+    gang_lech: fc != null ? Math.max(0, fc - bl) : null
+  };
+  return {rows, sum};
+}
+
+function setText(id, t) { const e = $(id); if (e) e.textContent = t; }
+
+function renderSummary(sum) {
+  const h = sum.ham || {}, k = sum.kc || {};
+  setText('v-ngay', vn(sum.ngay)); setText('v-ham-tt', pct(h.pct_tt)); setText('v-ham-kh', pct(h.pct_kh));
+  setText('v-ham-tre', lechNgay(h.lech_kt, false)); $('v-ham-tre').style.color = lechColor(h.lech_kt); setText('v-cham', String(sum.cham)); setText('v-gang', pct0(sum.gang));
+  setText('k-ham-tt', pct(h.pct_tt)); setText('k-ham-kh', pct(h.pct_kh));
+  setText('k-ham-lech', lechPct(h.lech_pct).toLowerCase()); $('k-ham-lech').style.color = h.lech_pct < 0 ? 'var(--bad)' : 'var(--ok)';
+  setBig('k-ham-tre', h.lech_kt); setText('k-ham-bl', vn(h.bl_ket_thuc)); setText('k-ham-db', vn(h.tt_ket_thuc));
+  setBig('k-kc-tre', k.lech_kt); setText('k-kc-bl', vn(k.bl_ket_thuc)); setText('k-kc-db', vn(k.tt_ket_thuc));
+  setText('k-ht', String(sum.ht)); setText('k-tong', String(sum.tong)); setText('k-cham', String(sum.cham)); setText('k-nbl', String(sum.nbl));
+  setText('r-gang', pct0(sum.gang)); setText('r-fc', sum.fc == null ? '—' : String(sum.fc)); setText('r-bl', sum.bl == null ? '—' : String(sum.bl)); setText('r-lech', sum.gang_lech == null ? '—' : String(sum.gang_lech));
+  const bar = $('k-bar'); bar.replaceChildren();
+  if (h.pct_tt != null) { const f = el('span', 'f'); f.style.width = h.pct_tt * 100 + '%'; const kk = el('span', 'k'); kk.style.left = 'calc(' + h.pct_kh * 100 + '% - 1px)'; kk.title = 'Kế hoạch'; bar.append(f, kk); }
+}
+
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+function tipFor(box, r) {
+  const tip = box.querySelector('.tip'); tip.replaceChildren();
+  tip.appendChild(el('b', null, r.cong_viec));
+  tip.appendChild(el('div', null, r.tinh_trang + (r.tt_dc || r.bl_dc ? ' · đã điều chỉnh' : '')));
+  tip.appendChild(el('div', 'm', 'Baseline: ' + (vn(r.bl_bat_dau) || '—') + ' → ' + (vn(r.bl_ket_thuc) || '—')));
+  tip.appendChild(el('div', 'm', 'Thực tế: ' + vn(r.tt_bat_dau) + ' → ' + vn(r.tt_ket_thuc)));
+  if (r.lech_kt != null) tip.appendChild(el('div', 'm', 'Hoàn thành: ' + lechNgay(r.lech_kt, false) + ' so với baseline'));
+  if (r.pct_kh != null) tip.appendChild(el('div', 'm', '% KH ' + pct(r.pct_kh) + ' · % TT ' + pct(r.pct_tt)));
+  return tip;
+}
+function hover(g, box, r, W) {
+  const hit = sv('rect', {x: 0, y: 0, width: W, height: g.getBBox ? 1 : 1, fill: 'transparent'}, g);
+  return hit;
+}
+function bindTip(target, box, r) {
+  target.addEventListener('pointermove', (ev) => {
+    const tip = tipFor(box, r); tip.hidden = false;
+    const b = box.getBoundingClientRect();
+    let x = ev.clientX - b.left + 12, y = ev.clientY - b.top + 12;
+    if (x + tip.offsetWidth > b.width) x = Math.max(0, ev.clientX - b.left - tip.offsetWidth - 12);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+  target.addEventListener('pointerleave', () => { box.querySelector('.tip').hidden = true; });
+}
+
+function renderGantt(rows, sum) {
+  const box = $('gantt'); box.replaceChildren();
+  let list = rows.filter((r) => r.cap === 2 && !r.xoa);
+  if ($('g-only').checked) { const done = list.filter((r) => r.pct_tt >= 1); list = done.slice(-3).concat(list.filter((r) => r.pct_tt < 1)); }
+  const W = box.clientWidth || 600, rowH = 38, mt = 22, mr = 10, ml = 6, mb = 6, H = mt + list.length * rowH + mb;
+  const today = toD(sum.ngay);
+  const all = list.flatMap((r) => [r.bl_bat_dau, r.bl_ket_thuc, r.tt_bat_dau, r.tt_ket_thuc]).filter(Boolean).map(toD).concat([today]);
+  const lo = Math.min(...all) - 3 * DAY, hi = Math.max(...all) + 4 * DAY;
+  const x = (t) => ml + (t - lo) / (hi - lo) * (W - ml - mr);
+  const svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Biểu đồ Gantt tiến độ thực tế so với baseline'}, box);
+  const nt = Math.max(2, Math.floor(W / 110)), step = (hi - lo) / nt;
+  for (let i = 0; i <= nt; i++) {
+    const t = lo + step * i, xx = x(t);
+    sv('line', {x1: xx, x2: xx, y1: mt, y2: H - mb, stroke: 'var(--grid)'}, svg);
+    const tx = sv('text', {x: Math.min(Math.max(xx, 24), W - 28), y: 12, 'text-anchor': 'middle'}, svg); tx.textContent = vnShort(t);
+  }
+  list.forEach((r, i) => {
+    const g = sv('g', {transform: `translate(0,${mt + i * rowH})`}, svg);
+    const t = sv('text', {x: ml, y: 12}, g); t.textContent = r.cong_viec + (r.tt_dc || r.bl_dc ? ' •' : ''); t.style.fill = 'var(--fg)'; t.style.fontSize = '11.5px';
+    if (r.bl_bat_dau && r.bl_ket_thuc) sv('rect', {x: x(toD(r.bl_bat_dau)), y: 17, width: Math.max(2, x(toD(r.bl_ket_thuc) + DAY) - x(toD(r.bl_bat_dau))), height: 5, rx: 2.5, fill: 'var(--base)'}, g);
+    sv('rect', {x: x(toD(r.tt_bat_dau)), y: 24, width: Math.max(2, x(toD(r.tt_ket_thuc) + DAY) - x(toD(r.tt_bat_dau))), height: 9, rx: 4.5, fill: color(r.tinh_trang)}, g);
+    if (r.lech_kt) { const lt = sv('text', {x: Math.min(W - mr - 64, x(toD(r.tt_ket_thuc) + DAY) + 4), y: 32}, g); lt.textContent = (r.lech_kt > 0 ? 'Trễ ' : 'Vượt ') + Math.abs(r.lech_kt) + 'n'; lt.style.fill = lechColor(r.lech_kt); }
+    const hit = sv('rect', {x: 0, y: 0, width: W, height: rowH, fill: 'transparent'}, g);
+    bindTip(hit, box, r);
+  });
+  sv('line', {x1: x(today), x2: x(today), y1: mt - 4, y2: H - mb, stroke: 'var(--bad)', 'stroke-dasharray': '4 3', opacity: .7}, svg);
+  const tl = sv('text', {x: Math.min(W - mr - 40, x(today) + 4), y: H - mb - 2}, svg); tl.textContent = 'Hôm nay'; tl.style.fill = 'var(--bad)';
+  box.appendChild(Object.assign(el('div', 'tip'), {hidden: true}));
+}
+
+function renderPct(rows) {
+  const box = $('pct'); box.replaceChildren();
+  const list = rows.filter((r) => r.cap === 2 && !r.xoa && r.pct_tt < 1 && r.pct_kh != null);
+  if (!list.length) { box.textContent = 'Không còn hạng mục nào đang dở dang có baseline.'; return; }
+  const W = box.clientWidth || 600, rowH = 56, mt = 6, mr = 48, ml = 6, mb = 22, H = mt + list.length * rowH + mb;
+  const x = (v) => ml + v * (W - ml - mr);
+  const svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Phần trăm kế hoạch và thực tế của các hạng mục chưa hoàn thành'}, box);
+  for (let i = 0; i <= 5; i++) { const v = i / 5; sv('line', {x1: x(v), x2: x(v), y1: mt, y2: H - mb, stroke: 'var(--grid)'}, svg); const t = sv('text', {x: x(v), y: H - 4, 'text-anchor': 'middle'}, svg); t.textContent = Math.round(v * 100) + '%'; }
+  list.forEach((r, i) => {
+    const g = sv('g', {transform: `translate(0,${mt + i * rowH})`}, svg);
+    const t = sv('text', {x: ml, y: 11}, g); t.textContent = r.cong_viec; t.style.fill = 'var(--fg)'; t.style.fontSize = '11.5px';
+    sv('rect', {x: x(0), y: 18, height: 10, width: Math.max(1, x(r.pct_kh) - x(0)), rx: 5, fill: 'var(--base)'}, g);
+    sv('rect', {x: x(0), y: 34, height: 10, width: Math.max(1, x(r.pct_tt) - x(0)), rx: 5, fill: 'var(--warn)'}, g);
+    const a = sv('text', {x: x(r.pct_kh) + 4, y: 27}, g); a.textContent = pct(r.pct_kh);
+    const b = sv('text', {x: x(r.pct_tt) + 4, y: 43}, g); b.textContent = pct(r.pct_tt); b.style.fill = 'var(--fg)';
+    bindTip(sv('rect', {x: 0, y: 0, width: W, height: rowH, fill: 'transparent'}, g), box, r);
+  });
+  box.appendChild(Object.assign(el('div', 'tip'), {hidden: true}));
+}
+
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+function pick(rows) {
+  const q = norm($('tf-q').value).trim(), st = $('tf-st').value, late = $('tf-late').checked, open = $('tf-open').checked, adj = $('tf-adj').checked, del = $('tf-del').checked;
+  const on = q || st || late || open || adj;
+  const hit = rows.filter((r) => r.cap === 2 && (del || !r.xoa) && (!q || norm(r.cong_viec).includes(q)) && (!st || r.tinh_trang === st) && (!late || r.lech_kt > 0) && (!open || r.pct_tt < 1) && (!adj || r.tt_dc || r.bl_dc || r.moi));
+  return {list: on ? hit : rows.filter((r) => r.cap < 2 || del || !r.xoa), n: hit.length, tot: rows.filter((r) => r.cap === 2 && !r.xoa).length};
+}
+
+function setHM(stt, patch) { put('hm', stt, Object.assign({}, state.hm[stt] || {}, patch, {stt})); }
+
+function renderTable(rows) {
+  const tb = $('tbody'); tb.replaceChildren();
+  const p = pick(rows); setText('tf-n', String(p.n)); setText('tf-tot', String(p.tot));
+  if (!p.list.length) { const tr = tb.insertRow(), c = tr.insertCell(); c.colSpan = 18; c.className = 'l'; c.textContent = 'Không có hạng mục nào khớp bộ lọc.'; return; }
+  p.list.forEach((r) => {
+    const tr = tb.insertRow(); if (r.cap < 2) tr.className = 'g'; if (r.xoa) tr.classList.add('xoa');
+    const td = (t, cls) => { const c = tr.insertCell(); if (cls) c.className = cls; c.textContent = t; return c; };
+    const edit = r.cap === 2 && !r.xoa;
+    // tên
+    if (r.cap === 2) {
+      const c = tr.insertCell(); c.className = 'l'; const w = el('div', 'nmc');
+      if (r.xoa) {
+        w.appendChild(el('span', null, r.cong_viec));
+        const b = el('button', 'mini-btn', '↺ Khôi phục'); b.onclick = () => setHM(r.stt, {xoa: false}); w.appendChild(b);
+      } else {
+        const i = el('input', 'nm' + (r.bl_dc ? ' adj' : '')); i.value = r.cong_viec; i.setAttribute('aria-label', 'Tên hạng mục');
+        i.addEventListener('change', () => { const t = i.value.trim(); if (t && t !== r.cong_viec) setHM(r.stt, {cong_viec: t}); else i.value = r.cong_viec; });
+        w.appendChild(i);
+        if (r.moi) w.appendChild(el('span', 'new', 'Mới'));
+        const x = el('button', 'mini-btn x', '✕'); x.title = 'Xóa hạng mục (khôi phục được)'; x.onclick = () => setHM(r.stt, {xoa: true}); w.appendChild(x);
+      }
+      c.appendChild(w);
+    } else td(r.cong_viec, 'l');
+    const pill = el('span', 'pill', r.tinh_trang); pill.style.color = color(r.tinh_trang); tr.insertCell().appendChild(pill);
+    const dateIn = (cell, v, adj) => { const i = el('input', 'dt' + (adj ? ' adj' : '')); i.placeholder = 'dd/mm/yyyy'; i.inputMode = 'numeric'; i.value = vn(v); cell.appendChild(i); return i; };
+    if (edit) {
+      const cB = tr.insertCell(), cE = tr.insertCell();
+      const bS = dateIn(cB, r.bl_bat_dau, r.bl_dc), bE = dateIn(cE, r.bl_ket_thuc, r.bl_dc);
+      const cb = () => {
+        const s1 = bS.value.trim() ? parseVN(bS.value) : '', e1 = bE.value.trim() ? parseVN(bE.value) : '';
+        if (s1 === null || e1 === null || (s1 && e1 && e1 < s1)) { err(true); return; }
+        if (!!s1 !== !!e1) return;
+        if (s1 === (r.bl_bat_dau || '') && e1 === (r.bl_ket_thuc || '')) return;
+        err(false); setHM(r.stt, {bl_bat_dau: s1 || null, bl_ket_thuc: e1 || null});
+      };
+      bS.addEventListener('change', cb); bE.addEventListener('change', cb);
+      if (r.bl_dc && !r.moi) { const u = el('button', 'mini-btn', '↺'); u.title = 'Trả tên và baseline về gốc'; u.onclick = () => { const h = Object.assign({}, state.hm[r.stt] || {}); delete h.cong_viec; delete h.bl_bat_dau; delete h.bl_ket_thuc; put('hm', r.stt, Object.keys(h).some((k) => k !== 'stt' && h[k]) ? h : null); }; cE.appendChild(u); }
+      const cS = tr.insertCell(), cF = tr.insertCell();
+      const tS = dateIn(cS, r.tt_bat_dau, r.tt_dc), tF = dateIn(cF, r.tt_ket_thuc, r.tt_dc);
+      const ct = () => {
+        const s1 = parseVN(tS.value), e1 = parseVN(tF.value);
+        if (!s1 || !e1 || e1 < s1) { err(true); return; }
+        if (s1 === r.tt_bat_dau && e1 === r.tt_ket_thuc) return;
+        err(false); put('tt', r.stt, {tt_bat_dau: s1, tt_ket_thuc: e1});
+      };
+      tS.addEventListener('change', ct); tF.addEventListener('change', ct);
+      if (r.tt_dc) { const u = el('button', 'mini-btn', '↺'); u.title = 'Trả ngày thực tế về gốc'; u.onclick = () => put('tt', r.stt, null); cF.appendChild(u); }
+    } else { td(vn(r.bl_bat_dau) || '—'); td(vn(r.bl_ket_thuc) || '—'); td(vn(r.tt_bat_dau)); td(vn(r.tt_ket_thuc)); }
+    const tag = (t, cls) => { const c = tr.insertCell(); c.appendChild(el('span', 'tag ' + cls, t)); };
+    if (r.lech_kt == null) td('—'); else tag(lechNgay(r.lech_kt), r.lech_kt > 0 ? 'bad' : 'ok');
+    td(pct(r.pct_kh));
+    const mc = tr.insertCell(), mini = el('span', 'mini'), bb = el('span', 'b'), bi = el('i'); bi.style.width = r.pct_tt * 100 + '%'; bi.style.background = color(r.tinh_trang); bb.appendChild(bi); mini.append(bb, el('span', null, pct(r.pct_tt))); mc.appendChild(mini);
+    if (r.lech_pct == null) td('—'); else tag(lechPct(r.lech_pct), r.lech_pct < 0 ? 'bad' : 'ok');
+    if (edit) {
+      const k = state.kl[r.stt] || {};
+      const mk = (f, num, w, ph) => {
+        const c = tr.insertCell(); c.className = 'kl'; const i = el('input'); i.style.width = w; i.placeholder = ph; if (num) { i.type = 'number'; i.min = '0'; i.step = 'any'; }
+        i.value = k[f] == null ? '' : k[f];
+        i.addEventListener('change', () => { const v = i.value.trim(); put('kl', r.stt, Object.assign({}, state.kl[r.stt] || {}, {[f]: num ? (v === '' ? null : Number(v)) : v})); });
+        c.appendChild(i);
+      };
+      mk('don_vi', false, '56px', 'm³, tấn…'); mk('kl_tk', true, '84px', 'KL TK'); mk('kl_tc', true, '84px', 'KL đã TC');
+      const pk = Number(k.kl_tk) > 0 ? Number(k.kl_tc || 0) / Number(k.kl_tk) : null;
+      const pc = td(pct(pk), 'kl'); if (pk != null && r.pct_kh != null) pc.style.color = pk + 1e-9 < r.pct_kh ? 'var(--bad)' : 'var(--ok)';
+    } else { td('—', 'kl'); td('—', 'kl'); td('—', 'kl'); td('—', 'kl'); }
+    const late = edit && r.pct_tt < 1 && r.lech_kt > 0;
+    const hs = td(!late ? '—' : r.he_so == null ? 'không thể bù' : r.he_so.toFixed(2).replace('.', ',') + '×', 'nl');
+    if (late) hs.style.color = r.he_so == null || r.he_so > 1.5 ? 'var(--bad)' : 'var(--warn)';
+    const ic = tr.insertCell(); ic.className = 'nl'; const need = td('—', 'nl'), add = td('—', 'nl');
+    if (late && r.he_so != null) {
+      const i = el('input'); i.type = 'number'; i.min = '0'; i.placeholder = 'số CN'; if (crew[r.stt] != null) i.value = crew[r.stt];
+      const calc = () => { const n = parseFloat(i.value); if (!(n > 0)) { crew[r.stt] = null; need.textContent = '—'; add.textContent = '—'; return; } crew[r.stt] = n; const q = Math.ceil(n * r.he_so); need.textContent = q; add.textContent = '+' + (q - n); add.style.color = 'var(--bad)'; };
+      i.addEventListener('input', calc); calc(); ic.appendChild(i);
+    } else ic.textContent = '—';
+  });
+}
+
+let last = null;
+function renderOverview(rows, sum) {
+  const g = (id) => document.getElementById(id); if (!g('tdov')) return;
+  const st = (id, t, cls) => { const e = g(id); if (!e) return; e.textContent = t; e.className = cls || ''; };
+  const h = sum.ham || {}, k = sum.kc || {};
+  const cl = (v) => v > 0 ? 'c-late' : v < 0 ? 'c-done' : '';
+  const big = (v) => v == null ? '—' : v > 0 ? 'Trễ ' + v + ' ngày' : v < 0 ? 'Vượt ' + (-v) + ' ngày' : 'Đúng kế hoạch';
+  st('tdov-ngay', 'Tính đến ' + vn(sum.ngay) + ' · ' + (state.goc.file ? 'dữ liệu từ “' + state.goc.file.ten_file + '”' : 'dữ liệu gốc ngày 30/11/2026'));
+  st('tdov-ham', pct(h.pct_tt)); st('tdov-ham-kh', 'Kế hoạch ' + pct(h.pct_kh));
+  st('tdov-ham-tre', big(h.lech_kt), cl(h.lech_kt)); st('tdov-ham-dt', 'Dự báo xong ' + vn(h.tt_ket_thuc) + ' (KH ' + vn(h.bl_ket_thuc) + ')');
+  st('tdov-kc-tre', big(k.lech_kt), cl(k.lech_kt)); st('tdov-kc-dt', 'Dự báo xong ' + vn(k.tt_ket_thuc) + ' (KH ' + vn(k.bl_ket_thuc) + ')');
+  st('tdov-cham', String(sum.cham), sum.cham ? 'c-late' : 'c-done'); st('tdov-ht', sum.ht + '/' + sum.tong + ' hạng mục đã xong');
+  st('tdov-gang', sum.gang == null ? '—' : '+' + pct0(sum.gang));
+  const tb = g('tdov-tb'); tb.replaceChildren();
+  const list = rows.filter((r) => r.cap === 2 && !r.xoa && r.pct_tt < 1 && r.lech_kt > 0).sort((a, b) => b.lech_kt - a.lech_kt);
+  if (!list.length) { const tr = tb.insertRow(), c = tr.insertCell(); c.colSpan = 6; c.textContent = 'Không có hạng mục nào trễ tiến độ.'; return; }
+  list.forEach((r) => {
+    const tr = tb.insertRow();
+    const td = (t, cls) => { const c = tr.insertCell(); c.textContent = t; if (cls) c.className = cls; return c; };
+    td(r.cong_viec); const sc = td(r.tinh_trang); sc.style.color = color(r.tinh_trang);
+    td(pct(r.pct_kh), 'num'); td(pct(r.pct_tt), 'num'); td(lechNgay(r.lech_kt), 'num c-late'); td(vn(r.tt_ket_thuc), 'dt');
+  });
+}
+function renderStats(rows) {
+  const box = $('st-kpis'); if (!box) return;
+  const leaf = rows.filter((r) => r.cap === 2 && !r.xoa), n = leaf.length || 1;
+  const late = leaf.filter((r) => r.lech_kt > 0), early = leaf.filter((r) => r.lech_kt < 0);
+  const dang = leaf.filter((r) => r.pct_tt > 0 && r.pct_tt < 1), chua = leaf.filter((r) => r.pct_tt === 0), xong = leaf.filter((r) => r.pct_tt >= 1);
+  const bl = leaf.filter((r) => r.pct_kh != null);
+  const avg = (a, f) => a.length ? a.reduce((s, r) => s + f(r), 0) / a.length : null;
+  const maxLate = late.reduce((m, r) => r.lech_kt > (m ? m.lech_kt : 0) ? r : m, null);
+  const k = [
+    ['Tổng hạng mục', String(leaf.length)],
+    ['Đã hoàn thành', xong.length + ' (' + pct0(xong.length / n) + ')'],
+    ['Đang thi công', String(dang.length)],
+    ['Chưa bắt đầu', String(chua.length)],
+    ['Trễ tiến độ', String(late.length), 'var(--bad)'],
+    ['Vượt tiến độ', String(early.length), 'var(--ok)'],
+    ['% KH bình quân', pct(avg(bl, (r) => r.pct_kh))],
+    ['% TT bình quân', pct(avg(bl, (r) => r.pct_tt))],
+    ['Trễ lớn nhất', maxLate ? maxLate.lech_kt + ' ngày' : '—', 'var(--bad)']
+  ];
+  box.replaceChildren(...k.map(([l, v, c]) => { const d = el('div'); d.append(el('span', null, l)); const b = el('b', null, v); if (c) b.style.color = c; d.append(b); if (l === 'Trễ lớn nhất' && maxLate) d.title = maxLate.cong_viec; return d; }));
+  // theo tình trạng
+  const order = ['Hoàn thành', 'Hoàn thành trễ', 'Đúng tiến độ', 'Chưa đến hạn', 'Đang thi công – chậm', 'Chậm khởi công', 'Ngoài baseline'];
+  const tb = $('st-tt'); tb.replaceChildren();
+  let tot = 0, totLate = 0;
+  order.forEach((t) => {
+    const g = leaf.filter((r) => r.tinh_trang === t); if (!g.length) return;
+    const lt = g.filter((r) => r.lech_kt > 0).reduce((s, r) => s + r.lech_kt, 0);
+    tot += g.length; totLate += lt;
+    const tr = tb.insertRow(); tr.className = 'clk'; tr.title = 'Lọc bảng chi tiết theo "' + t + '"';
+    const c0 = tr.insertCell(); c0.className = 'l0'; const p = el('span', 'pill', t); p.style.color = color(t); c0.appendChild(p);
+    tr.insertCell().textContent = g.length; tr.insertCell().textContent = pct(g.length / n);
+    const c3 = tr.insertCell(); c3.textContent = lt ? lt : '—'; if (lt) c3.style.color = 'var(--bad)';
+    tr.insertCell().textContent = lt ? (lt / g.length).toFixed(1).replace('.', ',') : '—';
+    tr.onclick = () => { const sel = $('tf-st'); if ([...sel.options].some((o) => o.value === t)) { sel.value = t; renderTable(last.rows); $('tbody').closest('.sec').scrollIntoView({behavior: 'smooth'}); } };
+  });
+  const ft = tb.insertRow(); ft.className = 'tot';
+  [['Tổng', 'l0'], [String(tot)], ['100%'], [totLate ? String(totLate) : '—'], [late.length ? (late.reduce((s, r) => s + r.lech_kt, 0) / late.length).toFixed(1).replace('.', ',') + ' (TB hạng mục trễ)' : '—']].forEach(([t, c]) => { const x = ft.insertCell(); x.textContent = t; if (c) x.className = c; x.style.fontWeight = '700'; });
+  // mức độ trễ
+  const groups = [['Trễ trên 14 ngày', (r) => r.lech_kt > 14, 'var(--bad)'], ['Trễ 8–14 ngày', (r) => r.lech_kt > 7 && r.lech_kt <= 14, 'var(--bad)'], ['Trễ 1–7 ngày', (r) => r.lech_kt > 0 && r.lech_kt <= 7, 'var(--warn)'], ['Đúng kế hoạch', (r) => r.lech_kt === 0, 'var(--fg)'], ['Vượt tiến độ', (r) => r.lech_kt < 0, 'var(--ok)'], ['Ngoài baseline', (r) => r.lech_kt == null, 'var(--muted)']];
+  const tm = $('st-muc'); tm.replaceChildren();
+  groups.forEach(([l, f, c]) => {
+    const g = leaf.filter(f); const tr = tm.insertRow();
+    const a = tr.insertCell(); a.className = 'l0'; a.textContent = l; a.style.color = c; a.style.fontWeight = '600';
+    tr.insertCell().textContent = g.length;
+    const z = tr.insertCell(); z.className = 'st-names'; z.textContent = g.length ? g.map((r) => r.cong_viec + (r.lech_kt ? ' (' + Math.abs(r.lech_kt) + 'n)' : '')).join(' · ') : '—';
+  });
+  // theo tháng
+  const cb = $('st-thang'); cb.replaceChildren();
+  const mk = (s) => s ? s.slice(0, 7) : null;
+  const months = [...new Set(leaf.flatMap((r) => [mk(r.bl_ket_thuc), mk(r.tt_ket_thuc)]).filter(Boolean))].sort();
+  if (!months.length) { cb.textContent = '—'; return; }
+  const data = months.map((m) => ({m, kh: leaf.filter((r) => mk(r.bl_ket_thuc) === m).length, db: leaf.filter((r) => mk(r.tt_ket_thuc) === m).length}));
+  const W = cb.clientWidth || 520, H = 180, ml = 26, mr = 6, mt = 14, mb = 26, mx = Math.max(1, ...data.map((d) => Math.max(d.kh, d.db)));
+  const bw = (W - ml - mr) / data.length, y = (v) => H - mb - v / mx * (H - mt - mb);
+  const svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Số hạng mục kết thúc theo tháng: kế hoạch và dự báo'}, cb);
+  for (let i = 0; i <= mx; i += Math.max(1, Math.ceil(mx / 4))) { sv('line', {x1: ml, x2: W - mr, y1: y(i), y2: y(i), stroke: 'var(--grid)'}, svg); const t = sv('text', {x: ml - 6, y: y(i) + 4, 'text-anchor': 'end'}, svg); t.textContent = i; }
+  data.forEach((d, i) => {
+    const x0 = ml + i * bw, w = Math.max(3, bw * 0.34);
+    const r1 = sv('rect', {x: x0 + bw * 0.14, y: y(d.kh), width: w, height: H - mb - y(d.kh), rx: 2, fill: 'var(--base)'}, svg);
+    const r2 = sv('rect', {x: x0 + bw * 0.14 + w + 2, y: y(d.db), width: w, height: H - mb - y(d.db), rx: 2, fill: 'var(--warn)'}, svg);
+    const tl = sv('title', {}, r1); tl.textContent = 'Tháng ' + d.m.slice(5) + '/' + d.m.slice(0, 4) + ': ' + d.kh + ' hạng mục xong theo kế hoạch';
+    const t2 = sv('title', {}, r2); t2.textContent = 'Tháng ' + d.m.slice(5) + '/' + d.m.slice(0, 4) + ': ' + d.db + ' hạng mục xong theo dự báo';
+    if (d.kh) { const a = sv('text', {x: x0 + bw * 0.14 + w / 2, y: y(d.kh) - 3, 'text-anchor': 'middle'}, svg); a.textContent = d.kh; }
+    if (d.db) { const b = sv('text', {x: x0 + bw * 0.14 + w * 1.5 + 2, y: y(d.db) - 3, 'text-anchor': 'middle'}, svg); b.textContent = d.db; b.style.fill = 'var(--fg)'; }
+    const lb = sv('text', {x: x0 + bw / 2, y: H - 8, 'text-anchor': 'middle'}, svg); lb.textContent = d.m.slice(5) + '/' + d.m.slice(2, 4);
+  });
+}
+function render() { last = compute(); renderStats(last.rows); renderSummary(last.sum); renderGantt(last.rows, last.sum); renderPct(last.rows); renderTable(last.rows); renderOverview(last.rows, last.sum); }
+
+['tf-q', 'tf-st', 'tf-late', 'tf-open', 'tf-adj', 'tf-del'].forEach((id) => $(id).addEventListener('input', () => renderTable(last.rows)));
+$('tf-reset').onclick = () => { $('tf-q').value = ''; $('tf-st').value = ''; ['tf-late', 'tf-open', 'tf-adj', 'tf-del'].forEach((id) => $(id).checked = false); renderTable(last.rows); };
+$('g-only').onchange = () => renderGantt(last.rows, last.sum);
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!$('tf-q').closest('.hidden')) { renderGantt(last.rows, last.sum); renderPct(last.rows); } }, 150); });
+
+$('a-btn').onclick = () => {
+  const v = (id) => $(id).value.trim(), dv = (id) => v(id) ? parseVN(v(id)) : '';
+  const ten = v('a-ten'), bs = dv('a-bs'), bf = dv('a-bf'), ts = dv('a-ts'), tf = dv('a-tf');
+  if ([bs, bf, ts, tf].includes(null) || !ten || !ts || !tf || tf < ts || (!!bs !== !!bf) || (bs && bf < bs)) { err(true); return; }
+  err(false);
+  const used = BASE().map((t) => t.stt).concat(Object.keys(state.hm).map(Number));
+  const stt = Math.max(999, ...used) + 1;
+  ['a-ten', 'a-bs', 'a-bf', 'a-ts', 'a-tf'].forEach((id) => $(id).value = '');
+  put('hm', stt, {stt, cong_viec: ten, bl_bat_dau: bs || null, bl_ket_thuc: bf || null, tt_bat_dau: ts, tt_ket_thuc: tf});
+};
+
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+$('b-csv').onclick = () => {
+  const head = ['Hạng mục', 'Tình trạng', 'BL bắt đầu', 'BL kết thúc', 'TT bắt đầu', 'TT kết thúc', 'Trễ hoặc sớm hơn kế hoạch (ngày)', '% KH', '% TT', 'Đơn vị', 'KL thiết kế', 'KL đã thi công', 'Hệ số NL'];
+  const q = (x) => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
+  const lines = [head.map(q).join(';')].concat(last.rows.filter((r) => !r.xoa).map((r) => { const k = state.kl[r.stt] || {}; return [r.cong_viec, r.tinh_trang, vn(r.bl_bat_dau), vn(r.bl_ket_thuc), vn(r.tt_bat_dau), vn(r.tt_ket_thuc), lechNgay(r.lech_kt), pct(r.pct_kh), pct(r.pct_tt), k.don_vi, k.kl_tk, k.kl_tc, r.he_so].map(q).join(';'); }));
+  download('DV02.3_tien_do_' + homNay() + '.csv', '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+};
+
+let resetArm = 0;
+$('b-reset').onclick = () => {
+  const b = $('b-reset');
+  if (Date.now() - resetArm > 4000) { resetArm = Date.now(); b.textContent = 'Bấm lần nữa để xác nhận xóa'; setTimeout(() => { b.textContent = 'Xóa mọi chỉnh sửa'; }, 4000); return; }
+  resetArm = 0; b.textContent = 'Xóa mọi chỉnh sửa';
+  ['tt', 'hm', 'kl', 'goc'].forEach((k) => Object.keys(state[k]).forEach((stt) => put(k, stt, null))); info();
+};
+
+/* ---------- Nhập file Excel tiến độ ---------- */
+let XLP = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (XLP) return XLP;
+  XLP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = () => res(window.XLSX); sc.onerror = () => { XLP = null; rej(new Error('Không tải được thư viện đọc Excel – kiểm tra kết nối mạng')); }; document.head.appendChild(sc); });
+  return XLP;
+}
+const nrm = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
+function cellDate(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return iso(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()));
+  if (typeof v === 'number') return v > 30000 && v < 80000 ? iso(Math.round((v - 25569) * DAY)) : null;
+  const m = String(v).match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+  if (!m) return null;
+  let y = +m[3]; if (y < 100) y += 2000;
+  const t = Date.UTC(y, +m[2] - 1, +m[1]); const x = new Date(t);
+  return x.getUTCDate() === +m[1] && x.getUTCMonth() === +m[2] - 1 ? iso(t) : null;
+}
+function parseTienDo(wb, X) {
+  for (const name of wb.SheetNames) {
+    const rows = X.utils.sheet_to_json(wb.Sheets[name], {header: 1, raw: true, defval: null});
+    for (let hi = 0; hi < Math.min(rows.length, 15); hi++) {
+      const H = (rows[hi] || []).map(nrm);
+      const find = (...keys) => H.findIndex((h) => keys.some((k) => h === k));
+      const cName = find('task name', 'tên công việc', 'hạng mục', 'công việc', 'nội dung công việc');
+      const cBS = find('baseline start', 'bắt đầu kế hoạch', 'bl bắt đầu', 'baseline bắt đầu');
+      const cBF = find('baseline finish', 'kết thúc kế hoạch', 'bl kết thúc', 'baseline kết thúc');
+      let cS = find('start', 'bắt đầu', 'bắt đầu thực tế', 'tt bắt đầu', 'actual start');
+      let cF = find('finish', 'kết thúc', 'kết thúc thực tế', 'tt kết thúc', 'actual finish');
+      if (cName < 0 || cBS < 0 || cBF < 0 || cS < 0 || cF < 0) continue;
+      const out = [];
+      for (let r = hi + 1; r < rows.length; r++) {
+        const row = rows[r] || []; const raw = row[cName];
+        if (raw == null || String(raw).trim() === '') continue;
+        const ts = cellDate(row[cS]), tf = cellDate(row[cF]);
+        if (!ts || !tf) continue;
+        let bs = cellDate(row[cBS]), bf = cellDate(row[cBF]); if (!bs || !bf) { bs = null; bf = null; }
+        const str = String(raw), lead = str.length - str.replace(/^[\s ]+/, '').length;
+        out.push({ten: str.trim(), lead, bl_bat_dau: bs, bl_ket_thuc: bf, tt_bat_dau: ts, tt_ket_thuc: tf});
+      }
+      if (!out.length) continue;
+      const leads = [...new Set(out.map((o) => o.lead))].sort((a, b) => a - b);
+      const lvl = (o) => {
+        if (leads.length > 1) return Math.min(2, leads.indexOf(o.lead));
+        if (/^\d+\.\d+/.test(o.ten)) return 1; if (/^\d+\./.test(o.ten)) return 0; return 2;
+      };
+      return {sheet: name, tasks: out.map((o, i) => ({stt: i + 1, cap: lvl(o), cong_viec: o.ten, bl_bat_dau: o.bl_bat_dau, bl_ket_thuc: o.bl_ket_thuc, tt_bat_dau: o.tt_bat_dau, tt_ket_thuc: o.tt_ket_thuc}))};
+    }
+  }
+  return null;
+}
+function info() {
+  const f = state.goc.file, e = $('src');
+  if (e) e.textContent = f ? `Dữ liệu gốc: “${f.ten_file}” (${f.tasks.length} dòng), nhập lúc ${new Date(f.luc).toLocaleString('vi-VN')}.` : 'Dữ liệu gốc: file DV02.3 tiến độ cập nhật ngày 30/11/2026.';
+}
+$('b-xlsx').onclick = () => $('f-xlsx').click();
+$('f-xlsx').onchange = async (e) => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  const msg = $('imp'); msg.hidden = false; msg.className = 'imp'; msg.textContent = 'Đang đọc ' + file.name + '…';
+  try {
+    const X = await loadXLSX();
+    const wb = X.read(await file.arrayBuffer(), {type: 'array', cellDates: true});
+    const p = parseTienDo(wb, X);
+    if (!p) throw new Error('Không tìm thấy bảng có các cột Task Name, Start, Finish, Baseline Start, Baseline Finish.');
+    // Ghép dữ liệu đã nhập trên trang theo tên hạng mục
+    const old = BASE(), byName = new Map();
+    p.tasks.forEach((t) => { if (!byName.has(nrm(t.cong_viec))) byName.set(nrm(t.cong_viec), t.stt); });
+    const map = (oldStt) => { const o = old.find((t) => t.stt === +oldStt); return o ? byName.get(nrm((state.hm[oldStt] && state.hm[oldStt].cong_viec) || o.cong_viec)) || byName.get(nrm(o.cong_viec)) : null; };
+    const cp = (o) => JSON.parse(JSON.stringify(o || {}));
+    const oldKL = cp(state.kl), oldHM = cp(state.hm), oldTT = cp(state.tt);
+    let kept = 0, dropped = 0;
+    Object.keys(oldKL).forEach((k) => { put('kl', k, null); const n = map(k); if (n) { put('kl', n, oldKL[k]); kept++; } });
+    Object.keys(oldHM).forEach((k) => {
+      const h = oldHM[k]; put('hm', k, null);
+      if (+k >= 100 && !old.some((t) => t.stt === +k)) { put('hm', k, h); kept++; return; }   // hạng mục thêm trên trang: giữ nguyên
+      if (h && h.xoa) { const n = map(k); if (n) { put('hm', n, {stt: n, xoa: true}); kept++; } }
+      else dropped++;
+    });
+    Object.keys(oldTT).forEach((k) => { put('tt', k, null); dropped++; });
+    put('goc', 'file', {ten_file: file.name, sheet: p.sheet, luc: Date.now(), tasks: p.tasks});
+    info();
+    msg.textContent = `Đã cập nhật từ “${file.name}” (sheet ${p.sheet}): ${p.tasks.length} dòng. Ngày baseline/thực tế lấy theo file mới` + (dropped ? `; ${dropped} chỉnh sửa ngày/tên trên trang được thay bằng số liệu file` : '') + (kept ? `; giữ lại ${kept} mục khối lượng/hạng mục đã xóa/hạng mục thêm` : '') + '.';
+  } catch (x) { msg.className = 'imp bad'; msg.textContent = 'Không nhập được: ' + (x && x.message || x); }
+};
+$('b-goc').onclick = () => {
+  if (!state.goc.file) return;
+  put('goc', 'file', null); info();
+  const msg = $('imp'); msg.hidden = false; msg.className = 'imp'; msg.textContent = 'Đã quay về dữ liệu gốc ngày 30/11/2026.';
+};
+info();
+
+render();
+window.tdRender = render;
+if (window.__regDb !== undefined) attach(window.__regDb);
+window.addEventListener('regdb', () => attach(window.__regDb));
+
+})();
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -413,6 +1208,8 @@ const lateTxt=r=>r._s==='late'?r._d:r._s==='wait'?`còn ${r._left}`:'';
 function render(){
   const v=(location.hash||'#tong-quan').slice(1);
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  const td=v==='tien-do';document.querySelector('main').classList.toggle('td-mode',td);$('#v-tien-do').classList.toggle('hidden',!td);
+  if(td){window.tdRender&&window.tdRender();return}
   ['tong-quan','danh-sach','bao-cao'].forEach(k=>$('#v-'+k).classList.toggle('hidden',k!==v&&!(k==='tong-quan'&&!['danh-sach','bao-cao'].includes(v))));
   const rows=filt();
   if(v==='danh-sach')renderList(rows);else if(v==='bao-cao')renderReport(rows);else renderDash(rows);
@@ -735,6 +1532,7 @@ BASE=JSON.parse(document.getElementById('seed').textContent);build();srcInfo();
 (async()=>{
   db=window.claude&&claude.use?await claude.use('db'):null;
   if(!db){const a=await tryApi();if(a&&a!=='off')db=a}
+  window.__regDb=db||null;window.dispatchEvent(new Event('regdb'));
   if(!db){EDITS=LS.get('edits')||{};DATASETS=LS.get('ds')||{};NEDITS=LS.get('nedits')||{};NSET=LS.get('nset');build();nbuild();srcInfo();if(!/Chưa bật/.test($('#sync').textContent))setSync('warn','Lưu trên máy này (không đồng bộ)');return}
   const user=window.claude&&claude.use?await claude.use('user'):null;if(user){myId=await user.id();if(await user.can('data.write')===false)canWrite=false}
   const timer=setTimeout(()=>setSync('warn','Chưa kết nối được – dữ liệu có thể chưa mới'),10000);
