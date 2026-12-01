@@ -274,7 +274,7 @@ main.td-mode>:not(#v-tien-do){display:none!important}
   <header class="hero">
     <div class="chips"><span class="chip">Dự án DV02.3 · Kết cấu</span><span class="chip"><span class="dot"></span>Tính đến <b id="td-v-ngay">—</b></span></div>
     <h2>DV02.3 – Tiến độ thi công thực tế so với baseline</h2>
-    <p class="lead">Phần hầm đạt <b id="td-v-ham-tt">—</b> so với kế hoạch <b id="td-v-ham-kh">—</b>, dự báo lệch ngày hoàn thành <b class="c-bad"><span id="td-v-ham-tre">—</span> ngày</b>. Có <b id="td-v-cham">—</b> hạng mục đang chậm; cần tăng khoảng <b class="c-warn" id="td-v-gang">—</b> nhân lực trên chuỗi găng để sàn tầng 1 khu tháp về đúng ngày baseline.</p>
+    <p class="lead">Phần hầm đạt <b id="td-v-ham-tt">—</b> so với kế hoạch <b id="td-v-ham-kh">—</b>, dự báo hoàn thành <b><span id="td-v-ham-tre">—</span></b> so với baseline. Có <b id="td-v-cham">—</b> hạng mục đang chậm; cần tăng khoảng <b class="c-warn" id="td-v-gang">—</b> nhân lực trên chuỗi găng để sàn tầng 1 khu tháp về đúng ngày baseline.</p>
     <div class="tools">
       <button class="btn pri" id="td-b-xlsx">Nhập file Excel tiến độ</button>
       <input type="file" id="td-f-xlsx" accept=".xlsx,.xlsm,.xls" hidden>
@@ -288,9 +288,9 @@ main.td-mode>:not(#v-tien-do){display:none!important}
   </header>
 
   <div class="cards">
-    <div class="card warn"><h3>Phần hầm – % hoàn thành</h3><div class="big" id="td-k-ham-tt">—</div><div class="sub">Kế hoạch <span id="td-k-ham-kh">—</span> · lệch <span class="c-bad" id="td-k-ham-lech">—</span></div><div class="bar" id="td-k-bar"></div></div>
-    <div class="card bad"><h3>Phần hầm – lệch ngày hoàn thành</h3><div class="big c-bad"><span id="td-k-ham-tre">—</span><small>ngày</small></div><div class="sub">Baseline <span id="td-k-ham-bl">—</span> → dự báo <span id="td-k-ham-db">—</span></div></div>
-    <div class="card warn"><h3>Toàn bộ kết cấu – lệch ngày hoàn thành</h3><div class="big c-warn"><span id="td-k-kc-tre">—</span><small>ngày</small></div><div class="sub">Baseline <span id="td-k-kc-bl">—</span> → dự báo <span id="td-k-kc-db">—</span></div></div>
+    <div class="card warn"><h3>Phần hầm – % hoàn thành</h3><div class="big" id="td-k-ham-tt">—</div><div class="sub">Kế hoạch <span id="td-k-ham-kh">—</span> · <span class="c-bad" id="td-k-ham-lech">—</span></div><div class="bar" id="td-k-bar"></div></div>
+    <div class="card bad"><h3>Phần hầm – trễ/vượt tiến độ</h3><div class="big"><span id="td-k-ham-tre">—</span><small>ngày</small></div><div class="sub">Baseline <span id="td-k-ham-bl">—</span> → dự báo <span id="td-k-ham-db">—</span></div></div>
+    <div class="card warn"><h3>Toàn bộ kết cấu – trễ/vượt tiến độ</h3><div class="big"><span id="td-k-kc-tre">—</span><small>ngày</small></div><div class="sub">Baseline <span id="td-k-kc-bl">—</span> → dự báo <span id="td-k-kc-db">—</span></div></div>
     <div class="card ok"><h3>Hạng mục phần hầm</h3><div class="big"><span id="td-k-ht">—</span>/<span id="td-k-tong">—</span><small>hạng mục</small></div><div class="sub">đã xong · <span class="c-bad"><span id="td-k-cham">—</span> chậm</span> · <span id="td-k-nbl">—</span> ngoài baseline</div></div>
   </div>
 
@@ -322,7 +322,7 @@ main.td-mode>:not(#v-tien-do){display:none!important}
 
   <section class="sec">
     <h2><span class="n">4</span>Chi tiết từng hạng mục</h2>
-    <p>Sửa trực tiếp trên bảng – toàn bộ trang tự tính lại: tên hạng mục, ngày baseline (BL), ngày thực tế (TT), khối lượng. Ngày nhập dạng dd/mm/yyyy, lưu khi rời ô hoặc bấm Enter. Ô viền cam là đã sửa so với file gốc, bấm ↺ để trả về; ✕ để xóa (khôi phục được). Mọi chỉnh sửa được đồng bộ cùng dữ liệu Register – ai mở app cũng thấy số mới nhất.</p>
+    <p>Sửa trực tiếp trên bảng – toàn bộ trang tự tính lại: tên hạng mục, ngày baseline (BL), ngày thực tế (TT), khối lượng. Ngày nhập dạng dd/mm/yyyy, lưu khi rời ô hoặc bấm Enter. Trễ = hoàn thành sau ngày baseline (đỏ), Vượt tiến độ = hoàn thành trước ngày baseline (xanh). Ô viền cam là đã sửa so với file gốc, bấm ↺ để trả về; ✕ để xóa (khôi phục được). Mọi chỉnh sửa được đồng bộ cùng dữ liệu Register – ai mở app cũng thấy số mới nhất.</p>
     <p class="alert" id="td-err" hidden>Chưa lưu: ngày phải đúng dạng dd/mm/yyyy, ngày kết thúc không trước ngày bắt đầu, hạng mục mới cần tên và ngày thực tế.</p>
     <div class="tf">
       <input type="search" id="td-tf-q" placeholder="Tìm hạng mục…">
@@ -349,7 +349,7 @@ main.td-mode>:not(#v-tien-do){display:none!important}
       <table>
         <thead><tr>
           <th class="l">Hạng mục</th><th>Tình trạng</th><th>BL bắt đầu</th><th>BL kết thúc</th><th>TT bắt đầu</th><th>TT kết thúc</th>
-          <th>Lệch KT (ngày)</th><th>% KH</th><th>% TT</th><th>Lệch %</th>
+          <th>Trễ hoặc sớm hơn kế hoạch (ngày)</th><th>% KH</th><th>% TT</th><th>Trễ/vượt % KH</th>
           <th class="kl">Đơn vị</th><th class="kl">KL thiết kế</th><th class="kl">KL đã thi công</th><th class="kl">% KL</th>
           <th class="nl">Hệ số NL</th><th class="nl">CN hiện có</th><th class="nl">CN cần</th><th class="nl">Bổ sung</th>
         </tr></thead>

@@ -18,6 +18,10 @@ const parseVN = (t) => {
 const pct = (v) => v == null ? '—' : (v * 100).toFixed(1).replace('.', ',') + '%';
 const pct0 = (v) => v == null ? '—' : Math.round(v * 100) + '%';
 const sg = (v) => v == null ? '—' : (v > 0 ? '+' : '') + v;
+const lechNgay = (v, cap) => { if (v == null) return '—'; const t = v > 0 ? 'Trễ ' + v + ' ngày' : v < 0 ? 'Vượt tiến độ ' + (-v) + ' ngày' : 'Đúng kế hoạch'; return cap === false ? t.toLowerCase() : t; };
+const lechPct = (v) => { if (v == null) return '—'; const a = Math.abs(v * 100).toFixed(1).replace('.', ','); return v < 0 ? 'Trễ ' + a + '%' : v > 0 ? 'Vượt tiến độ ' + a + '%' : 'Đúng kế hoạch'; };
+const lechColor = (v) => v > 0 ? 'var(--bad)' : v < 0 ? 'var(--ok)' : 'var(--fg)';
+function setBig(id, v) { const e = $(id); if (!e) return; e.textContent = v == null ? '—' : v > 0 ? 'Trễ ' + v : v < 0 ? 'Vượt ' + (-v) : 'Đúng hạn'; const box = e.closest('.big'); if (box) { box.style.color = lechColor(v); const sm = box.querySelector('small'); if (sm) sm.hidden = !v; } }
 const $ = (id) => document.getElementById('td-' + id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const color = (t) => ({'Hoàn thành':'var(--ok)','Hoàn thành trễ':'var(--ok)','Đúng tiến độ':'var(--ok)','Đang thi công – chậm':'var(--warn)','Chậm khởi công':'var(--bad)'}[t] || 'var(--muted)');
@@ -131,11 +135,11 @@ function setText(id, t) { const e = $(id); if (e) e.textContent = t; }
 function renderSummary(sum) {
   const h = sum.ham || {}, k = sum.kc || {};
   setText('v-ngay', vn(sum.ngay)); setText('v-ham-tt', pct(h.pct_tt)); setText('v-ham-kh', pct(h.pct_kh));
-  setText('v-ham-tre', sg(h.lech_kt)); setText('v-cham', String(sum.cham)); setText('v-gang', pct0(sum.gang));
+  setText('v-ham-tre', lechNgay(h.lech_kt, false)); $('v-ham-tre').style.color = lechColor(h.lech_kt); setText('v-cham', String(sum.cham)); setText('v-gang', pct0(sum.gang));
   setText('k-ham-tt', pct(h.pct_tt)); setText('k-ham-kh', pct(h.pct_kh));
-  setText('k-ham-lech', h.lech_pct == null ? '—' : (h.lech_pct > 0 ? '+' : '') + (h.lech_pct * 100).toFixed(1).replace('.', ',') + ' đ%');
-  setText('k-ham-tre', sg(h.lech_kt)); setText('k-ham-bl', vn(h.bl_ket_thuc)); setText('k-ham-db', vn(h.tt_ket_thuc));
-  setText('k-kc-tre', sg(k.lech_kt)); setText('k-kc-bl', vn(k.bl_ket_thuc)); setText('k-kc-db', vn(k.tt_ket_thuc));
+  setText('k-ham-lech', lechPct(h.lech_pct).toLowerCase()); $('k-ham-lech').style.color = h.lech_pct < 0 ? 'var(--bad)' : 'var(--ok)';
+  setBig('k-ham-tre', h.lech_kt); setText('k-ham-bl', vn(h.bl_ket_thuc)); setText('k-ham-db', vn(h.tt_ket_thuc));
+  setBig('k-kc-tre', k.lech_kt); setText('k-kc-bl', vn(k.bl_ket_thuc)); setText('k-kc-db', vn(k.tt_ket_thuc));
   setText('k-ht', String(sum.ht)); setText('k-tong', String(sum.tong)); setText('k-cham', String(sum.cham)); setText('k-nbl', String(sum.nbl));
   setText('r-gang', pct0(sum.gang)); setText('r-fc', sum.fc == null ? '—' : String(sum.fc)); setText('r-bl', sum.bl == null ? '—' : String(sum.bl)); setText('r-lech', sum.gang_lech == null ? '—' : String(sum.gang_lech));
   const bar = $('k-bar'); bar.replaceChildren();
@@ -150,7 +154,7 @@ function tipFor(box, r) {
   tip.appendChild(el('div', null, r.tinh_trang + (r.tt_dc || r.bl_dc ? ' · đã điều chỉnh' : '')));
   tip.appendChild(el('div', 'm', 'Baseline: ' + (vn(r.bl_bat_dau) || '—') + ' → ' + (vn(r.bl_ket_thuc) || '—')));
   tip.appendChild(el('div', 'm', 'Thực tế: ' + vn(r.tt_bat_dau) + ' → ' + vn(r.tt_ket_thuc)));
-  if (r.lech_kt != null) tip.appendChild(el('div', 'm', 'Lệch kết thúc: ' + sg(r.lech_kt) + ' ngày'));
+  if (r.lech_kt != null) tip.appendChild(el('div', 'm', 'Hoàn thành: ' + lechNgay(r.lech_kt, false) + ' so với baseline'));
   if (r.pct_kh != null) tip.appendChild(el('div', 'm', '% KH ' + pct(r.pct_kh) + ' · % TT ' + pct(r.pct_tt)));
   return tip;
 }
@@ -190,7 +194,7 @@ function renderGantt(rows, sum) {
     const t = sv('text', {x: ml, y: 12}, g); t.textContent = r.cong_viec + (r.tt_dc || r.bl_dc ? ' •' : ''); t.style.fill = 'var(--fg)'; t.style.fontSize = '11.5px';
     if (r.bl_bat_dau && r.bl_ket_thuc) sv('rect', {x: x(toD(r.bl_bat_dau)), y: 17, width: Math.max(2, x(toD(r.bl_ket_thuc) + DAY) - x(toD(r.bl_bat_dau))), height: 5, rx: 2.5, fill: 'var(--base)'}, g);
     sv('rect', {x: x(toD(r.tt_bat_dau)), y: 24, width: Math.max(2, x(toD(r.tt_ket_thuc) + DAY) - x(toD(r.tt_bat_dau))), height: 9, rx: 4.5, fill: color(r.tinh_trang)}, g);
-    if (r.lech_kt > 0) { const lt = sv('text', {x: Math.min(W - mr - 30, x(toD(r.tt_ket_thuc) + DAY) + 4), y: 32}, g); lt.textContent = '+' + r.lech_kt + 'n'; lt.style.fill = 'var(--bad)'; }
+    if (r.lech_kt) { const lt = sv('text', {x: Math.min(W - mr - 64, x(toD(r.tt_ket_thuc) + DAY) + 4), y: 32}, g); lt.textContent = (r.lech_kt > 0 ? 'Trễ ' : 'Vượt ') + Math.abs(r.lech_kt) + 'n'; lt.style.fill = lechColor(r.lech_kt); }
     const hit = sv('rect', {x: 0, y: 0, width: W, height: rowH, fill: 'transparent'}, g);
     bindTip(hit, box, r);
   });
@@ -278,10 +282,10 @@ function renderTable(rows) {
       if (r.tt_dc) { const u = el('button', 'mini-btn', '↺'); u.title = 'Trả ngày thực tế về gốc'; u.onclick = () => put('tt', r.stt, null); cF.appendChild(u); }
     } else { td(vn(r.bl_bat_dau) || '—'); td(vn(r.bl_ket_thuc) || '—'); td(vn(r.tt_bat_dau)); td(vn(r.tt_ket_thuc)); }
     const tag = (t, cls) => { const c = tr.insertCell(); c.appendChild(el('span', 'tag ' + cls, t)); };
-    if (r.lech_kt == null) td('—'); else tag(sg(r.lech_kt), r.lech_kt > 0 ? 'bad' : 'ok');
+    if (r.lech_kt == null) td('—'); else tag(lechNgay(r.lech_kt), r.lech_kt > 0 ? 'bad' : 'ok');
     td(pct(r.pct_kh));
     const mc = tr.insertCell(), mini = el('span', 'mini'), bb = el('span', 'b'), bi = el('i'); bi.style.width = r.pct_tt * 100 + '%'; bi.style.background = color(r.tinh_trang); bb.appendChild(bi); mini.append(bb, el('span', null, pct(r.pct_tt))); mc.appendChild(mini);
-    if (r.lech_pct == null) td('—'); else tag((r.lech_pct > 0 ? '+' : '') + (r.lech_pct * 100).toFixed(1).replace('.', ','), r.lech_pct < 0 ? 'bad' : 'ok');
+    if (r.lech_pct == null) td('—'); else tag(lechPct(r.lech_pct), r.lech_pct < 0 ? 'bad' : 'ok');
     if (edit) {
       const k = state.kl[r.stt] || {};
       const mk = (f, num, w, ph) => {
@@ -327,9 +331,9 @@ $('a-btn').onclick = () => {
 
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 $('b-csv').onclick = () => {
-  const head = ['Hạng mục', 'Tình trạng', 'BL bắt đầu', 'BL kết thúc', 'TT bắt đầu', 'TT kết thúc', 'Lệch KT (ngày)', '% KH', '% TT', 'Đơn vị', 'KL thiết kế', 'KL đã thi công', 'Hệ số NL'];
+  const head = ['Hạng mục', 'Tình trạng', 'BL bắt đầu', 'BL kết thúc', 'TT bắt đầu', 'TT kết thúc', 'Trễ hoặc sớm hơn kế hoạch (ngày)', '% KH', '% TT', 'Đơn vị', 'KL thiết kế', 'KL đã thi công', 'Hệ số NL'];
   const q = (x) => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
-  const lines = [head.map(q).join(';')].concat(last.rows.filter((r) => !r.xoa).map((r) => { const k = state.kl[r.stt] || {}; return [r.cong_viec, r.tinh_trang, vn(r.bl_bat_dau), vn(r.bl_ket_thuc), vn(r.tt_bat_dau), vn(r.tt_ket_thuc), r.lech_kt, pct(r.pct_kh), pct(r.pct_tt), k.don_vi, k.kl_tk, k.kl_tc, r.he_so].map(q).join(';'); }));
+  const lines = [head.map(q).join(';')].concat(last.rows.filter((r) => !r.xoa).map((r) => { const k = state.kl[r.stt] || {}; return [r.cong_viec, r.tinh_trang, vn(r.bl_bat_dau), vn(r.bl_ket_thuc), vn(r.tt_bat_dau), vn(r.tt_ket_thuc), lechNgay(r.lech_kt), pct(r.pct_kh), pct(r.pct_tt), k.don_vi, k.kl_tk, k.kl_tc, r.he_so].map(q).join(';'); }));
   download('DV02.3_tien_do_' + homNay() + '.csv', '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
 };
 
