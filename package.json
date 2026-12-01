@@ -1,7 +1,0 @@
-{
-  "name": "register-dv023",
-  "version": "1.0.0",
-  "private": true,
-  "description": "App theo dõi trình duyệt hồ sơ và NCR – Sun Blanca DV02.3 (trang tĩnh, không cần build)",
-  "scripts": { "build": "echo 'Static site – no build step'" }
-}
