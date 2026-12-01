@@ -100,6 +100,18 @@ legend{font-weight:600;font-size:13px;padding:0 4px}
 @media(max-width:600px){.barrow{grid-template-columns:minmax(0,1fr) 52px}.barrow .stackbar{grid-column:1/-1;grid-row:2}.grid2{grid-template-columns:minmax(0,1fr)}
 .stack .code{white-space:normal;overflow-wrap:anywhere}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 
+/* ---------- Tóm tắt tiến độ ở Tổng quan ---------- */
+.tdov{margin-top:28px;border:2px solid var(--ink);padding:16px 18px;font-family:"Times New Roman",Times,serif}
+.tdov *{font-family:"Times New Roman",Times,serif!important}
+.tdov-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.tdov-head h2{margin:0;font-size:22px}
+.tdov-link{font-weight:600;color:var(--blue);text-decoration:none}
+.tdov-kpis{margin-top:12px;border-width:1px}
+.tdov-kpis .kpi{text-decoration:none;color:var(--ink)}
+.tdov-kpis .kpi:hover{background:var(--panel)}
+.tdov-list{margin-top:16px}.tdov-list h3{margin:0 0 6px}
+.tdov .c-late{color:var(--late)}.tdov .c-done{color:var(--done)}
+
 /* ---------- Tab Tiến độ thi công ---------- */
 #v-tien-do{--fg:var(--ink);--muted:var(--mute);--ok:var(--done);--warn:#d98a1a;--bad:var(--late);--base:light-dark(#c9cdd4,#4a5468);--grid:light-dark(#eef0f3,#232b3b);--r:8px;font-size:14px}
 main.td-mode>:not(#v-tien-do){display:none!important}
@@ -110,6 +122,20 @@ main.td-mode>:not(#v-tien-do){display:none!important}
 #v-tien-do td{vertical-align:middle}
 #v-tien-do .hero h2{font-size:clamp(20px,2.6vw,28px);margin:0;font-weight:700}
 #v-tien-do .sec h2{margin:0 0 4px}
+#v-tien-do .stat-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#v-tien-do .stat-kpis div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+#v-tien-do .stat-kpis span{display:block;font-size:12px;color:var(--muted)}
+#v-tien-do .stat-kpis b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+#v-tien-do .st-h{font-size:15px;margin:0 0 8px}
+#v-tien-do .st-tbl td.l0,#v-tien-do .st-tbl th.l0{text-align:left;white-space:normal}
+#v-tien-do .st-tbl td.l0{min-width:160px}
+#v-tien-do .st-tbl tbody tr.clk{cursor:pointer}
+#v-tien-do .st-tbl tfoot td{font-weight:700;border-top:2px solid var(--line)}
+#v-tien-do .st-names{text-align:left!important;white-space:normal!important;font-size:12.5px;color:var(--muted)}
+#v-tien-do,#v-tien-do *,#v-tien-do input,#v-tien-do select,#v-tien-do button,#v-tien-do svg text{font-family:"Times New Roman",Times,serif!important}
+#v-tien-do{font-size:15px}
+#v-tien-do .hero h2,#v-tien-do .big{font-weight:700}
+#v-tien-do .big small{font-weight:400}
 #v-tien-do .imp{margin:12px 0 0;padding:8px 12px;border-radius:6px;font-size:13px;background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--fg)}
 #v-tien-do .imp.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
 #v-tien-do .src{margin:8px 0 0;font-size:12px;color:var(--muted)}
@@ -237,6 +263,18 @@ main.td-mode>:not(#v-tien-do){display:none!important}
 
   <section id="v-tong-quan">
     <div class="kpis" id="kpis"></div>
+    <div class="tdov" id="tdov">
+      <div class="tdov-head"><h2>Tiến độ thi công kết cấu</h2><a class="tdov-link" href="#tien-do">Xem chi tiết tiến độ →</a></div>
+      <div class="sub" id="tdov-ngay"></div>
+      <div class="kpis tdov-kpis">
+        <a class="kpi" href="#tien-do"><span>Phần hầm – % hoàn thành</span><b id="tdov-ham">—</b><i id="tdov-ham-kh">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Phần hầm – so với kế hoạch</span><b id="tdov-ham-tre">—</b><i id="tdov-ham-dt">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Kết cấu – so với kế hoạch</span><b id="tdov-kc-tre">—</b><i id="tdov-kc-dt">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Hạng mục đang chậm</span><b id="tdov-cham">—</b><i id="tdov-ht">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Tăng nhân lực chuỗi găng</span><b id="tdov-gang">—</b><i>để sàn T1 khu tháp về đúng kế hoạch</i></a>
+      </div>
+      <div class="tdov-list"><h3>Hạng mục trễ tiến độ</h3><div class="scroll"><table class="stack"><thead><tr><th>Hạng mục</th><th>Tình trạng</th><th class="num">% KH</th><th class="num">% TT</th><th class="num">So với kế hoạch</th><th>Kết thúc dự báo</th></tr></thead><tbody id="tdov-tb"></tbody></table></div></div>
+    </div>
     <div class="cols">
       <div><h2>Tình trạng theo loại hồ sơ</h2><div class="bars" id="bars"></div><div class="legend" id="legend"></div></div>
       <div><h2>Trễ hạn duyệt – cần đôn đốc</h2><div id="urgent"></div></div>
@@ -293,6 +331,25 @@ main.td-mode>:not(#v-tien-do){display:none!important}
     <div class="card warn"><h3>Toàn bộ kết cấu – trễ/vượt tiến độ</h3><div class="big"><span id="td-k-kc-tre">—</span><small>ngày</small></div><div class="sub">Baseline <span id="td-k-kc-bl">—</span> → dự báo <span id="td-k-kc-db">—</span></div></div>
     <div class="card ok"><h3>Hạng mục phần hầm</h3><div class="big"><span id="td-k-ht">—</span>/<span id="td-k-tong">—</span><small>hạng mục</small></div><div class="sub">đã xong · <span class="c-bad"><span id="td-k-cham">—</span> chậm</span> · <span id="td-k-nbl">—</span> ngoài baseline</div></div>
   </div>
+
+  <section class="sec" id="td-thongke">
+    <h2><span class="n">★</span>Thống kê tiến độ</h2>
+    <p>Tổng hợp toàn bộ hạng mục con (không tính dòng Kết cấu / Phần hầm), tính đến hôm nay. Bấm một dòng ở bảng tình trạng để lọc bảng chi tiết bên dưới.</p>
+    <div class="stat-kpis" id="td-st-kpis"></div>
+    <div class="two" style="margin-top:14px">
+      <div>
+        <h3 class="st-h">Theo tình trạng</h3>
+        <div class="tblwrap" style="max-height:none"><table class="st-tbl"><thead><tr><th class="l0">Tình trạng</th><th>Số hạng mục</th><th>Tỷ lệ</th><th>Tổng ngày trễ</th><th>Trễ TB (ngày)</th></tr></thead><tbody id="td-st-tt"></tbody></table></div>
+      </div>
+      <div>
+        <h3 class="st-h">Theo tháng kết thúc: kế hoạch vs dự báo</h3>
+        <div class="legend"><span><i style="background:var(--base)"></i>Số hạng mục xong theo kế hoạch</span><span><i style="background:var(--warn)"></i>Số hạng mục xong theo dự báo</span></div>
+        <div class="chart" id="td-st-thang" style="min-height:160px"></div>
+      </div>
+    </div>
+    <h3 class="st-h" style="margin-top:16px">Mức độ trễ tiến độ</h3>
+    <div class="tblwrap" style="max-height:none"><table class="st-tbl"><thead><tr><th class="l0">Nhóm</th><th>Số hạng mục</th><th class="l0">Hạng mục</th></tr></thead><tbody id="td-st-muc"></tbody></table></div>
+  </section>
 
   <div class="two">
     <section class="sec">

@@ -311,7 +311,96 @@ function renderTable(rows) {
 }
 
 let last = null;
-function render() { last = compute(); renderSummary(last.sum); renderGantt(last.rows, last.sum); renderPct(last.rows); renderTable(last.rows); }
+function renderOverview(rows, sum) {
+  const g = (id) => document.getElementById(id); if (!g('tdov')) return;
+  const st = (id, t, cls) => { const e = g(id); if (!e) return; e.textContent = t; e.className = cls || ''; };
+  const h = sum.ham || {}, k = sum.kc || {};
+  const cl = (v) => v > 0 ? 'c-late' : v < 0 ? 'c-done' : '';
+  const big = (v) => v == null ? '—' : v > 0 ? 'Trễ ' + v + ' ngày' : v < 0 ? 'Vượt ' + (-v) + ' ngày' : 'Đúng kế hoạch';
+  st('tdov-ngay', 'Tính đến ' + vn(sum.ngay) + ' · ' + (state.goc.file ? 'dữ liệu từ “' + state.goc.file.ten_file + '”' : 'dữ liệu gốc ngày 30/11/2026'));
+  st('tdov-ham', pct(h.pct_tt)); st('tdov-ham-kh', 'Kế hoạch ' + pct(h.pct_kh));
+  st('tdov-ham-tre', big(h.lech_kt), cl(h.lech_kt)); st('tdov-ham-dt', 'Dự báo xong ' + vn(h.tt_ket_thuc) + ' (KH ' + vn(h.bl_ket_thuc) + ')');
+  st('tdov-kc-tre', big(k.lech_kt), cl(k.lech_kt)); st('tdov-kc-dt', 'Dự báo xong ' + vn(k.tt_ket_thuc) + ' (KH ' + vn(k.bl_ket_thuc) + ')');
+  st('tdov-cham', String(sum.cham), sum.cham ? 'c-late' : 'c-done'); st('tdov-ht', sum.ht + '/' + sum.tong + ' hạng mục đã xong');
+  st('tdov-gang', sum.gang == null ? '—' : '+' + pct0(sum.gang));
+  const tb = g('tdov-tb'); tb.replaceChildren();
+  const list = rows.filter((r) => r.cap === 2 && !r.xoa && r.pct_tt < 1 && r.lech_kt > 0).sort((a, b) => b.lech_kt - a.lech_kt);
+  if (!list.length) { const tr = tb.insertRow(), c = tr.insertCell(); c.colSpan = 6; c.textContent = 'Không có hạng mục nào trễ tiến độ.'; return; }
+  list.forEach((r) => {
+    const tr = tb.insertRow();
+    const td = (t, cls) => { const c = tr.insertCell(); c.textContent = t; if (cls) c.className = cls; return c; };
+    td(r.cong_viec); const sc = td(r.tinh_trang); sc.style.color = color(r.tinh_trang);
+    td(pct(r.pct_kh), 'num'); td(pct(r.pct_tt), 'num'); td(lechNgay(r.lech_kt), 'num c-late'); td(vn(r.tt_ket_thuc), 'dt');
+  });
+}
+function renderStats(rows) {
+  const box = $('st-kpis'); if (!box) return;
+  const leaf = rows.filter((r) => r.cap === 2 && !r.xoa), n = leaf.length || 1;
+  const late = leaf.filter((r) => r.lech_kt > 0), early = leaf.filter((r) => r.lech_kt < 0);
+  const dang = leaf.filter((r) => r.pct_tt > 0 && r.pct_tt < 1), chua = leaf.filter((r) => r.pct_tt === 0), xong = leaf.filter((r) => r.pct_tt >= 1);
+  const bl = leaf.filter((r) => r.pct_kh != null);
+  const avg = (a, f) => a.length ? a.reduce((s, r) => s + f(r), 0) / a.length : null;
+  const maxLate = late.reduce((m, r) => r.lech_kt > (m ? m.lech_kt : 0) ? r : m, null);
+  const k = [
+    ['Tổng hạng mục', String(leaf.length)],
+    ['Đã hoàn thành', xong.length + ' (' + pct0(xong.length / n) + ')'],
+    ['Đang thi công', String(dang.length)],
+    ['Chưa bắt đầu', String(chua.length)],
+    ['Trễ tiến độ', String(late.length), 'var(--bad)'],
+    ['Vượt tiến độ', String(early.length), 'var(--ok)'],
+    ['% KH bình quân', pct(avg(bl, (r) => r.pct_kh))],
+    ['% TT bình quân', pct(avg(bl, (r) => r.pct_tt))],
+    ['Trễ lớn nhất', maxLate ? maxLate.lech_kt + ' ngày' : '—', 'var(--bad)']
+  ];
+  box.replaceChildren(...k.map(([l, v, c]) => { const d = el('div'); d.append(el('span', null, l)); const b = el('b', null, v); if (c) b.style.color = c; d.append(b); if (l === 'Trễ lớn nhất' && maxLate) d.title = maxLate.cong_viec; return d; }));
+  // theo tình trạng
+  const order = ['Hoàn thành', 'Hoàn thành trễ', 'Đúng tiến độ', 'Chưa đến hạn', 'Đang thi công – chậm', 'Chậm khởi công', 'Ngoài baseline'];
+  const tb = $('st-tt'); tb.replaceChildren();
+  let tot = 0, totLate = 0;
+  order.forEach((t) => {
+    const g = leaf.filter((r) => r.tinh_trang === t); if (!g.length) return;
+    const lt = g.filter((r) => r.lech_kt > 0).reduce((s, r) => s + r.lech_kt, 0);
+    tot += g.length; totLate += lt;
+    const tr = tb.insertRow(); tr.className = 'clk'; tr.title = 'Lọc bảng chi tiết theo "' + t + '"';
+    const c0 = tr.insertCell(); c0.className = 'l0'; const p = el('span', 'pill', t); p.style.color = color(t); c0.appendChild(p);
+    tr.insertCell().textContent = g.length; tr.insertCell().textContent = pct(g.length / n);
+    const c3 = tr.insertCell(); c3.textContent = lt ? lt : '—'; if (lt) c3.style.color = 'var(--bad)';
+    tr.insertCell().textContent = lt ? (lt / g.length).toFixed(1).replace('.', ',') : '—';
+    tr.onclick = () => { const sel = $('tf-st'); if ([...sel.options].some((o) => o.value === t)) { sel.value = t; renderTable(last.rows); $('tbody').closest('.sec').scrollIntoView({behavior: 'smooth'}); } };
+  });
+  const ft = tb.insertRow(); ft.className = 'tot';
+  [['Tổng', 'l0'], [String(tot)], ['100%'], [totLate ? String(totLate) : '—'], [late.length ? (late.reduce((s, r) => s + r.lech_kt, 0) / late.length).toFixed(1).replace('.', ',') + ' (TB hạng mục trễ)' : '—']].forEach(([t, c]) => { const x = ft.insertCell(); x.textContent = t; if (c) x.className = c; x.style.fontWeight = '700'; });
+  // mức độ trễ
+  const groups = [['Trễ trên 14 ngày', (r) => r.lech_kt > 14, 'var(--bad)'], ['Trễ 8–14 ngày', (r) => r.lech_kt > 7 && r.lech_kt <= 14, 'var(--bad)'], ['Trễ 1–7 ngày', (r) => r.lech_kt > 0 && r.lech_kt <= 7, 'var(--warn)'], ['Đúng kế hoạch', (r) => r.lech_kt === 0, 'var(--fg)'], ['Vượt tiến độ', (r) => r.lech_kt < 0, 'var(--ok)'], ['Ngoài baseline', (r) => r.lech_kt == null, 'var(--muted)']];
+  const tm = $('st-muc'); tm.replaceChildren();
+  groups.forEach(([l, f, c]) => {
+    const g = leaf.filter(f); const tr = tm.insertRow();
+    const a = tr.insertCell(); a.className = 'l0'; a.textContent = l; a.style.color = c; a.style.fontWeight = '600';
+    tr.insertCell().textContent = g.length;
+    const z = tr.insertCell(); z.className = 'st-names'; z.textContent = g.length ? g.map((r) => r.cong_viec + (r.lech_kt ? ' (' + Math.abs(r.lech_kt) + 'n)' : '')).join(' · ') : '—';
+  });
+  // theo tháng
+  const cb = $('st-thang'); cb.replaceChildren();
+  const mk = (s) => s ? s.slice(0, 7) : null;
+  const months = [...new Set(leaf.flatMap((r) => [mk(r.bl_ket_thuc), mk(r.tt_ket_thuc)]).filter(Boolean))].sort();
+  if (!months.length) { cb.textContent = '—'; return; }
+  const data = months.map((m) => ({m, kh: leaf.filter((r) => mk(r.bl_ket_thuc) === m).length, db: leaf.filter((r) => mk(r.tt_ket_thuc) === m).length}));
+  const W = cb.clientWidth || 520, H = 180, ml = 26, mr = 6, mt = 14, mb = 26, mx = Math.max(1, ...data.map((d) => Math.max(d.kh, d.db)));
+  const bw = (W - ml - mr) / data.length, y = (v) => H - mb - v / mx * (H - mt - mb);
+  const svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Số hạng mục kết thúc theo tháng: kế hoạch và dự báo'}, cb);
+  for (let i = 0; i <= mx; i += Math.max(1, Math.ceil(mx / 4))) { sv('line', {x1: ml, x2: W - mr, y1: y(i), y2: y(i), stroke: 'var(--grid)'}, svg); const t = sv('text', {x: ml - 6, y: y(i) + 4, 'text-anchor': 'end'}, svg); t.textContent = i; }
+  data.forEach((d, i) => {
+    const x0 = ml + i * bw, w = Math.max(3, bw * 0.34);
+    const r1 = sv('rect', {x: x0 + bw * 0.14, y: y(d.kh), width: w, height: H - mb - y(d.kh), rx: 2, fill: 'var(--base)'}, svg);
+    const r2 = sv('rect', {x: x0 + bw * 0.14 + w + 2, y: y(d.db), width: w, height: H - mb - y(d.db), rx: 2, fill: 'var(--warn)'}, svg);
+    const tl = sv('title', {}, r1); tl.textContent = 'Tháng ' + d.m.slice(5) + '/' + d.m.slice(0, 4) + ': ' + d.kh + ' hạng mục xong theo kế hoạch';
+    const t2 = sv('title', {}, r2); t2.textContent = 'Tháng ' + d.m.slice(5) + '/' + d.m.slice(0, 4) + ': ' + d.db + ' hạng mục xong theo dự báo';
+    if (d.kh) { const a = sv('text', {x: x0 + bw * 0.14 + w / 2, y: y(d.kh) - 3, 'text-anchor': 'middle'}, svg); a.textContent = d.kh; }
+    if (d.db) { const b = sv('text', {x: x0 + bw * 0.14 + w * 1.5 + 2, y: y(d.db) - 3, 'text-anchor': 'middle'}, svg); b.textContent = d.db; b.style.fill = 'var(--fg)'; }
+    const lb = sv('text', {x: x0 + bw / 2, y: H - 8, 'text-anchor': 'middle'}, svg); lb.textContent = d.m.slice(5) + '/' + d.m.slice(2, 4);
+  });
+}
+function render() { last = compute(); renderStats(last.rows); renderSummary(last.sum); renderGantt(last.rows, last.sum); renderPct(last.rows); renderTable(last.rows); renderOverview(last.rows, last.sum); }
 
 ['tf-q', 'tf-st', 'tf-late', 'tf-open', 'tf-adj', 'tf-del'].forEach((id) => $(id).addEventListener('input', () => renderTable(last.rows)));
 $('tf-reset').onclick = () => { $('tf-q').value = ''; $('tf-st').value = ''; ['tf-late', 'tf-open', 'tf-adj', 'tf-del'].forEach((id) => $(id).checked = false); renderTable(last.rows); };
