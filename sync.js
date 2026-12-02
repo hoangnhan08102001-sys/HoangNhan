@@ -1,5 +1,5 @@
 // Đồng bộ dữ liệu Register DV02.3 giữa các máy – lưu trong Upstash Redis (Vercel Storage).
-const COLS = ['regedits', 'ncredits', 'regsets', 'ncrset', 'tiendo', 'settings'];
+const COLS = ['regedits', 'ncredits', 'regsets', 'ncrset', 'tiendo'];
 const ID = /^[A-Za-z0-9._~:@+-]{1,200}$/;
 function env() {
   const e = process.env, k = Object.keys(e);
