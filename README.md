@@ -12,6 +12,8 @@ App web (PWA) cài được lên iPhone, Android và máy tính. Dữ liệu đ�
 | QAQC › Kế hoạch nghiệm thu | Kế hoạch và kết quả nghiệm thu theo ngày |
 | Tiến độ thi công | Tiến độ kết cấu, so sánh kế hoạch – thực tế, hạng mục chậm |
 | Nhập / xuất Excel | Nhập file Register/NCR/Tiến độ; “Tải Register Excel” xuất toàn bộ theo mẫu gốc |
+| QAQC › Bê tông, mặt bằng & hồ sơ (`be-tong.html`) | Theo dõi đợt đổ bê tông, báo cáo khối lượng & hao hụt, mặt bằng thi công (cột / vách / sàn, zone, sản lượng, nhật ký ảnh), kế hoạch thí nghiệm, danh mục hồ sơ chất lượng (IPC), hồ sơ vật liệu đầu vào |
+| Đồng bộ sản lượng → Tiến độ | Khối lượng trên mặt bằng tự ghi vào cột KL TK / KL đã TC của tab Tiến độ thi công (gắn hạng mục Register trong “Khối lượng & kế hoạch”) |
 | Cập nhật từ SharePoint | Tự tải file Excel từ link SharePoint loại “Anyone with the link” (tối đa 15 phút/lần khi mở app) |
 
 ## Cấu trúc thư mục (đúng như trên GitHub)
@@ -25,6 +27,10 @@ vercel.json           Cấu hình Vercel
 api/sync.js           Đồng bộ Register, NCR, Tiến độ, cài đặt
 api/nghiem-thu-sync.js Đồng bộ Kế hoạch nghiệm thu
 api/sp-fetch.js       Tải file Excel từ SharePoint
+be-tong.html          Bê tông, mặt bằng thi công, kế hoạch thí nghiệm, hồ sơ CL & vật liệu
+qc-runtime.js         Lớp kết nối máy chủ cho be-tong.html (PIN, đồng bộ, tệp)
+api/qc-sync.js        Đồng bộ dữ liệu be-tong.html
+api/qc-blob.js        Lưu ảnh / PDF mặt bằng, ảnh hiện trường (tối đa 4 MB mỗi tệp)
 ```
 Không thêm package.json (Vercel sẽ báo lỗi “No Output Directory”).
 
@@ -53,3 +59,10 @@ Kéo xuống cuối trang chính, mục SharePoint: dán link chia sẻ của fi
 | Báo lỗi mã PIN / HTTP 401 | Nhập lại đúng mã PIN; kiểm tra `APP_PIN` trên Vercel |
 | “Link yêu cầu đăng nhập…” | Tạo lại link SharePoint loại Anyone, dán lại, Lưu link |
 | App không thấy bản mới | Ctrl+Shift+R; trên điện thoại đóng hẳn app rồi mở lại |
+
+## Chuyển dữ liệu từ trang Claude “Theo dõi đổ bê tông” sang app (làm 1 lần)
+1. Mở trang Claude “Theo dõi đổ bê tông”, bấm **Xuất sao lưu** (góc trên, cạnh trạng thái đồng bộ) → tải file `SAO LUU theo doi do be tong - <ngày>.json`.
+2. Mở app › QAQC › **Bê tông, mặt bằng & hồ sơ**, nhập PIN, bấm **Nhập sao lưu** và chọn file trên. Chờ báo “Đã nhập … bản ghi và … tệp”.
+3. Không đưa file sao lưu lên GitHub (chứa dữ liệu dự án).
+
+Ghi chú: ảnh / PDF lưu trong Upstash Redis, mỗi tệp tối đa 4 MB (ảnh lớn tự nén). Tệp xem qua đường dẫn `/_blob/<mã>` (mã ngẫu nhiên 32 ký tự).
