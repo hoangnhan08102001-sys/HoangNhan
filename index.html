@@ -43,6 +43,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
 nav a{flex:none;padding:10px 16px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
 nav a.on{color:var(--ink);border-color:var(--blue)}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 14px}
+.subnav a{padding:7px 16px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;background:var(--panel)}
+.subnav a.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 select,input,textarea{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 input[type=search]{flex:1 1 220px}
@@ -105,6 +108,7 @@ legend{font-weight:600;font-size:13px;padding:0 4px}
 .ms-pop .acts button{min-height:34px;padding:4px 10px;font-size:13px}
 .ms-opt{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer}.ms-opt input{width:18px;height:18px;min-height:0}
 .sw{width:12px;height:12px;border-radius:2px;background:var(--c);flex:none}
+.spgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 14px}.spgrid label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.spgrid input{width:100%}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){.barrow{grid-template-columns:minmax(0,1fr) 52px}.barrow .stackbar{grid-column:1/-1;grid-row:2}.grid2{grid-template-columns:minmax(0,1fr)}
 .stack .code{white-space:normal;overflow-wrap:anywhere}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -257,11 +261,13 @@ main.td-mode>:not(#v-tien-do){display:none!important}
   </div>
   <nav>
     <a href="#tong-quan" data-v="tong-quan">Tổng quan</a>
-    <a href="#danh-sach" data-v="danh-sach">Danh sách hồ sơ</a>
-    <a href="#bao-cao" data-v="bao-cao">Báo cáo tuần</a>
+    <a href="#danh-sach" data-v="qaqc">QAQC</a>
     <a href="#tien-do" data-v="tien-do">Tiến độ thi công</a>
-    <a href="nghiem-thu.html">Kế hoạch nghiệm thu</a>
   </nav>
+  <div class="subnav hidden" id="qaqcNav" role="group" aria-label="Mục QAQC">
+    <a href="#danh-sach" class="on" aria-current="page">Register trình duyệt</a>
+    <a href="nghiem-thu.html">Kế hoạch nghiệm thu</a>
+  </div>
 </header>
 
 <main class="band">
@@ -302,6 +308,7 @@ main.td-mode>:not(#v-tien-do){display:none!important}
         <div id="fStList"></div></div></details>
       <input type="search" id="q" placeholder="Tìm theo mã, mô tả, người phụ trách, ghi chú…">
       <button id="btnGrid" class="pri" aria-pressed="false">Sửa trực tiếp trên bảng</button>
+      <button id="btnListX">Xuất Excel danh sách</button>
     </div>
     <div class="count" id="count"></div>
     <p class="note hidden" id="gridHelp">Gõ hoặc chọn trực tiếp vào ô, nhấn Tab hoặc bấm ra ngoài là tự lưu. Nhập Ngày nộp mà để trống Ngày duyệt yêu cầu thì ứng dụng tự tính theo số ngày thỏa thuận với TVGS. Bấm “Chi tiết” để sửa mã, phiên bản, người duyệt hoặc tạo phiên bản mới.</p>
@@ -309,13 +316,6 @@ main.td-mode>:not(#v-tien-do){display:none!important}
     <div class="scroll" id="tblWrap"><table class="stack" id="tbl"><thead><tr><th>Mã số / Mô tả</th><th>Loại</th><th>Phụ trách</th><th>Tình trạng</th><th>Ngày nộp</th><th>Duyệt yêu cầu</th><th>Duyệt thực tế</th><th class="num">Trễ (ngày)</th><th>Bản cứng</th><th>Bình luận / Ghi chú</th></tr></thead><tbody></tbody></table></div>
   </section>
 
-  <section id="v-bao-cao" class="hidden">
-    <div class="filters" style="margin-top:12px">
-      <label class="note">Báo cáo đến ngày <input type="date" id="repEnd"></label>
-      <button id="btnCopy">Sao chép nội dung báo cáo</button>
-    </div>
-    <div class="rep" id="rep"></div>
-  </section>
 
 <section id="v-tien-do" class="hidden">
 <div class="wrap">
@@ -442,6 +442,16 @@ main.td-mode>:not(#v-tien-do){display:none!important}
     <button id="btnBak">Xuất bản sao lưu</button><button id="btnRes">Nhập bản sao lưu</button><input type="file" id="fileBak" accept=".json" class="hidden">
     <span id="srcInfo"></span>
   </div>
+  <section class="spbox hidden" id="spBox">
+    <h2 style="font-size:16px;margin:28px 0 6px">Tự động cập nhật từ SharePoint</h2>
+    <p class="note">Dán link chia sẻ loại <b>“Anyone with the link”</b> (chỉ xem, tắt “Block download”) của từng file. App kiểm tra file trên SharePoint mỗi khi mở (tối đa 15 phút một lần) và chỉ nhập lại khi file đã thay đổi. Khi file thay đổi, số liệu trong file thay cho các chỉnh sửa trước đó trong app của loại hồ sơ đó.</p>
+    <div class="spgrid">
+      <label>File Register (SD, MAT, MOS, RFA, OTS, RFI…)<input id="spReg" placeholder="https://….sharepoint.com/:x:/…"></label>
+      <label>File theo dõi NCR<input id="spNcr" placeholder="https://….sharepoint.com/:x:/…"></label>
+      <label>File tiến độ thi công<input id="spTd" placeholder="https://….sharepoint.com/:x:/…"></label>
+    </div>
+    <div class="acts" style="margin-top:10px"><button id="spSave">Lưu link</button><button class="pri" id="spRun">Cập nhật từ SharePoint ngay</button><span class="note" id="spStat"></span></div>
+  </section>
 </main>
 
 <dialog id="dlg"><form class="dlg" id="frm" method="dialog">
@@ -1208,12 +1218,12 @@ const lateTxt=r=>r._s==='late'?r._d:r._s==='wait'?`còn ${r._left}`:'';
 
 function render(){
   const v=(location.hash||'#tong-quan').slice(1);
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='qaqc'&&v==='danh-sach')));$('#qaqcNav').classList.toggle('hidden',v!=='danh-sach');
   const td=v==='tien-do';document.querySelector('main').classList.toggle('td-mode',td);$('#v-tien-do').classList.toggle('hidden',!td);
   if(td){window.tdRender&&window.tdRender();return}
-  ['tong-quan','danh-sach','bao-cao'].forEach(k=>$('#v-'+k).classList.toggle('hidden',k!==v&&!(k==='tong-quan'&&!['danh-sach','bao-cao'].includes(v))));
+  ['tong-quan','danh-sach'].forEach(k=>$('#v-'+k).classList.toggle('hidden',k!==v&&!(k==='tong-quan'&&v!=='danh-sach')));
   const rows=filt();
-  if(v==='danh-sach')renderList(rows);else if(v==='bao-cao')renderReport(rows);else renderDash(rows);
+  if(v==='danh-sach')renderList(rows);else renderDash(rows);
 }
 function counts(rows){const n=k=>rows.filter(r=>r._s===k).length;const act=rows.filter(r=>ACTIVE.includes(r._s)).length;return{act,done:n('done'),wait:n('wait'),late:n('late'),redo:n('redo'),todo:n('todo'),cancel:n('cancel'),noHard:rows.filter(r=>r._nh).length}}
 function renderDash(rows){
@@ -1236,10 +1246,13 @@ function mini(rs,f,h){return`<div class="scroll"><table class="stack"><thead><tr
 
 /* ---------- Danh sách + sửa trên bảng ---------- */
 let GRID=false,pendingRender=false;
-function renderList(rows){
+function listRows(rows){
   const q=$('#q').value.trim().toLowerCase(),all=!SEL.size;
   const src=(all||SEL.has('hidden'))?rows.concat(filt(HIDDEN)):rows;
-  const rs=src.filter(r=>(all||(HIDDEN.includes(r)?SEL.has('hidden'):(SEL.has(r._s)||(SEL.has('nohard')&&r._nh))))&&(!q||[r.code,r.name,r.person,r.note,r.cmt].join(' ').toLowerCase().includes(q)));
+  return src.filter(r=>(all||(HIDDEN.includes(r)?SEL.has('hidden'):(SEL.has(r._s)||(SEL.has('nohard')&&r._nh))))&&(!q||[r.code,r.name,r.person,r.note,r.cmt].join(' ').toLowerCase().includes(q)));
+}
+function renderList(rows){
+  const rs=listRows(rows);
   $('#count').textContent=`${rs.length} hồ sơ`;
   $('#gridWrap').classList.toggle('hidden',!GRID);$('#gridHelp').classList.toggle('hidden',!GRID);$('#tblWrap').classList.toggle('hidden',GRID);
   if(GRID){
@@ -1334,7 +1347,7 @@ $('#nHide').onclick=()=>{if(!nHideArm){nHideArm=true;$('#nHide').textContent='B�
 
 /* ---------- Báo cáo ---------- */
 function repData(rows){
-  const end=ms($('#repEnd').value)||TODAY,start=end-6*DAY,inP=s=>s&&ms(s)>=start&&ms(s)<=end;
+  const end=TODAY,start=end-6*DAY,inP=s=>s&&ms(s)>=start&&ms(s)<=end;
   const cats=Object.keys(CATS).filter(c=>rows.some(r=>r.cat===c));
   return{start,end,sum:cats.map(c=>{const rs=rows.filter(r=>r.cat===c),k=counts(rs);return{c,...k,pct:k.act?Math.round(k.done/k.act*100):0,sub:rs.filter(r=>inP(r.sub)).length,app:rs.filter(r=>inP(r.app)).length}}),
     late:rows.filter(r=>r._s==='late').sort((a,b)=>b._d-a._d),redo:rows.filter(r=>r._s==='redo'),noHard:rows.filter(r=>r._nh),
@@ -1415,15 +1428,16 @@ let XL=null;
 function loadXLSX(){if(XL)return XL;XL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>{XL=null;rej(new Error('Không tải được thư viện Excel – kiểm tra kết nối mạng'))};document.head.appendChild(s)});return XL}
 async function saveFile(filename,blob){const dl=window.claude&&claude.use?await claude.use('downloads'):{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove()}};if(!dl)return toast('Trình xem này không hỗ trợ tải file');await dl.save({filename,data:blob})}
 $('#btnImport').onclick=()=>{if(!canWrite)return toast('Bạn chỉ có quyền xem');$('#file').click()};
-$('#file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
-  try{toast('Đang đọc '+file.name+'…',true);const X=await loadXLSX();const wb=X.read(await file.arrayBuffer(),{type:'array'});
+async function importFile(file){
+  {toast('Đang đọc '+file.name+'…',true);const X=await loadXLSX();const wb=X.read(await file.arrayBuffer(),{type:'array'});
     const sheets={};for(const n of wb.SheetNames){const ws=wb.Sheets[n];if(!ws['!ref'])continue;const rg=X.utils.decode_range(ws['!ref']);rg.s.r=0;rg.s.c=0;if(rg.e.r>3000)rg.e.r=3000;sheets[n]=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:true,range:rg})}
     const{rows,found}=RegisterParser.parse(sheets);const nrows=RegisterParser.parseNCR(sheets);
-    if(!found.length&&!nrows.length)return toast('Không thấy sheet Register (SD/MAT/MOS/SUD/RFA/OTS/RFI) hoặc sheet theo dõi NCR đúng mẫu');
+    if(!found.length&&!nrows.length)throw new Error('Không thấy sheet Register (SD/MAT/MOS/SUD/RFA/OTS/RFI) hoặc sheet theo dõi NCR đúng mẫu');
     if(nrows.length){const x={rows:nrows,ts:Date.now(),file:file.name.slice(0,120),by:myId||null};if(db)await db.doc('ncrset/all').set(x);NSET=x}
     const ts=Date.now();for(const c of found){const rs=rows.filter(r=>r.cat===c);if(db)await db.doc('regsets/'+c).set({rows:rs,ts,file:file.name.slice(0,120),by:myId||null});DATASETS[c]={rows:rs,ts,file:file.name}}
     saveLocal();build();nbuild();srcInfo();toast([found.length?`${rows.length} hồ sơ (${found.join(', ')})`:'',nrows.length?`${nrows.length} NCR`:''].filter(Boolean).join(' và ')+` đã cập nhật từ ${file.name}`+(db?' cho cả nhóm':''));
-  }catch(err){toast('Nhập file lỗi: '+(err&&err.message||err))}};
+    return{found,rows:rows.length,ncr:nrows.length}}}
+$('#file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{await importFile(file)}catch(err){toast('Nhập file lỗi: '+(err&&err.message||err))}};
 $('#btnXlsx').onclick=async()=>{try{const X=await loadXLSX();const wb=X.utils.book_new();const rows=ROWS.filter(r=>r._s!=='sup'||true);
   const D=s=>{if(!s)return'';const[y,m,d]=s.split('-');return new Date(+y,+m-1,+d)};
   const H=['STT','Dự án','Gói HĐ','Mã số trình duyệt','Phiên bản','Mô tả','Người phụ trách hồ sơ','Ngày nộp','Ngày duyệt yêu cầu','Ngày duyệt thực tế','Phê duyệt - TVGS','Phê duyệt - CĐT','Bình luận (Nếu có)','Tình trạng','Ngày nhận bản cứng','Ngày trễ','Ghi chú (Nếu có)'];
@@ -1439,7 +1453,19 @@ $('#btnXlsx').onclick=async()=>{try{const X=await loadXLSX();const wb=X.utils.bo
    const wl=X.utils.aoa_to_sheet(lg,{cellDates:true,dateNF:'dd/mm/yyyy'});wl['!cols']=[12,9,14,80,20,40].map(w=>({wch:w}));X.utils.book_append_sheet(wb,wl,'Nhat ky NCR')}
   const d=repData(filt());X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([[`Tổng hợp đến ${fmt(isoT(d.end))}`],[],['Loại','Theo dõi','Đã duyệt','Đợi duyệt','Trễ hạn','Không duyệt','Chưa nộp','Hủy/Khác','Thiếu bản cứng','% duyệt'],...d.sum.map(s=>[CATS[s.c],s.act,s.done,s.wait,s.late,s.redo,s.todo,s.cancel,s.noHard,s.pct/100])]),'Tong hop');
   await saveFile(`Register-SunBlanca-DV02-${isoT(TODAY)}.xlsx`,new Blob([X.write(wb,{type:'array',bookType:'xlsx',cellDates:true})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}catch(e){toast('Không tải được: '+(e&&e.message||e))}};
-$('#btnCopy').onclick=async()=>{try{await navigator.clipboard.writeText(reportText());toast('Đã sao chép – dán vào email hoặc Zalo')}catch(e){toast('Trình duyệt chặn sao chép')}};
+$('#btnListX').onclick=async()=>{try{const rs=listRows(filt());if(!rs.length)return toast('Không có hồ sơ nào theo bộ lọc hiện tại');
+  const X=await loadXLSX();const D=v=>{if(!v)return'';const[y,m,d]=String(v).split('-');return d?new Date(+y,+m-1,+d):v};
+  const H=['STT','Loại','Khối','Mã số','Phiên bản','Mô tả','Người phụ trách','Ngày nộp','Ngày duyệt yêu cầu','Ngày duyệt thực tế','Phê duyệt - TVGS','Phê duyệt - CĐT','Kết quả','Tình trạng (app)','Trễ (ngày)','Ngày nhận bản cứng','Bình luận','Ghi chú'];
+  const lab=[];const st=$('#fStLab').textContent.trim();if(st&&st!=='Tình trạng')lab.push(/^Tình trạng/i.test(st)?st:'Tình trạng: '+st);
+  for(const [id,t] of [['#fBlock','Khối'],['#fCat','Loại'],['#fPerson','Phụ trách']]){const el=$(id);if(el&&el.value)lab.push(t+': '+el.options[el.selectedIndex].text)}
+  const q=$('#q').value.trim();if(q)lab.push('Tìm: '+q);
+  const a=[['DANH SÁCH HỒ SƠ – SUN BLANCA DV02.3'],['Ngày xuất:',D(isoT(TODAY))],['Bộ lọc:',lab.join(' · ')||'Tất cả'],[],H];
+  rs.forEach((r,i)=>a.push([i+1,r.cat,r.block||'',r.code||'',r._ncr?'':(+r.rev||0),r.name||'',r.person||'',D(r.sub),D(r._ncr?r.req:reqOf(r)),D(r.app),r.tvgs||'',r.cdt||'',r.st||'',r._l||'',r._s==='late'?r._d:'',D(r.hard),r.cmt||'',r.note||'']));
+  const wb=X.utils.book_new();const ws=X.utils.aoa_to_sheet(a,{cellDates:true,dateNF:'dd/mm/yyyy'});
+  ws['!cols']=[5,7,9,32,8,60,16,12,12,12,14,14,8,26,9,12,30,30].map(w=>({wch:w}));ws['!autofilter']={ref:X.utils.encode_range({s:{r:4,c:0},e:{r:4+rs.length,c:H.length-1}})};
+  X.utils.book_append_sheet(wb,ws,'Danh sach');
+  await saveFile(`Danh-sach-ho-so-DV02.3-${isoT(TODAY)}.xlsx`,new Blob([X.write(wb,{type:'array',bookType:'xlsx',cellDates:true})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  toast(`Đã xuất ${rs.length} hồ sơ ra Excel`)}catch(e){toast('Không xuất được: '+(e&&e.message||e))}};
 $('#btnAdd').onclick=()=>{if($('#fCat').value==='NCR'){if(!canWrite)return toast('Bạn chỉ có quyền xem');return openNCR(null)}openEdit(null)};
 
 /* ---------- Sao lưu ---------- */
@@ -1469,8 +1495,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#fSt'))$('#fSt').ope
 syncSel();
 $('#nDays').innerHTML='<span>Số ngày duyệt thỏa thuận với TVGS:</span>'+Object.keys(NDEF).map(c=>`<label>${c} <input type="number" min="1" data-nd="${c}" value="${N[c]}"></label>`).join('');
 $('#nDays').addEventListener('change',e=>{const c=e.target.dataset.nd;if(!c)return;N[c]=Math.max(1,+e.target.value||NDEF[c]);LS.set('ndays',N);build()});
-$('#repEnd').value=isoT(TODAY);
-['#fBlock','#fCat','#fPerson','#repEnd'].forEach(s=>$(s).addEventListener('change',render));
+['#fBlock','#fCat','#fPerson'].forEach(s=>$(s).addEventListener('change',render));
 let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,150)});
 window.addEventListener('hashchange',render);
 document.addEventListener('click',e=>{
@@ -1527,6 +1552,32 @@ async function tryApi(){
   }catch(e){}
   api.start();return api;
 }
+/* ---------- Tự cập nhật từ SharePoint (bản Vercel) ---------- */
+let SP={},SPST={},spBusy=false;
+const SPK=[['reg','#spReg','Register'],['ncr','#spNcr','NCR'],['td','#spTd','Tiến độ']];
+function spShow(){for(const[k,sel]of SPK)if(document.activeElement!==$(sel))$(sel).value=SP[k]||'';
+  const t=SPST.at?`Lần kiểm tra gần nhất ${new Date(SPST.at).toLocaleString('vi-VN')}${SPST.msg?' – '+SPST.msg:''}`:'Chưa cập nhật lần nào.';$('#spStat').textContent=t}
+async function spFetch(url){const p=LS.get('pin');const r=await fetch('/api/sp-fetch?u='+encodeURIComponent(url),{headers:p?{'X-App-Pin':String(p)}:{},cache:'no-store'});
+  if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}return{blob:await r.blob(),hash:r.headers.get('X-File-Hash')||''}}
+async function spRun(force){
+  if(spBusy||!db||!db.api)return;const ks=SPK.filter(([k])=>SP[k]);if(!ks.length){if(force)toast('Chưa có link SharePoint nào – dán link rồi bấm Lưu link');return}
+  spBusy=true;$('#spRun').disabled=true;const st={...SPST,at:Date.now()},done=[],errs=[];
+  try{await db.doc('settings/spstate').set(st)}catch(e){}
+  for(const[k,,name]of ks){
+    try{const{blob,hash}=await spFetch(SP[k]);
+      if(!force&&hash&&st[k+'Hash']===hash)continue;
+      const file=new File([blob],name+' (SharePoint).xlsx',{type:blob.type});
+      if(k==='td'){const inp=document.getElementById('td-f-xlsx');const dt=new DataTransfer();dt.items.add(file);inp.files=dt.files;inp.dispatchEvent(new Event('change'));}
+      else await importFile(file);
+      st[k+'Hash']=hash;done.push(name)}
+    catch(e){errs.push(name+': '+(e&&e.message||e))}}
+  st.msg=errs.length?'Lỗi – '+errs.join('; '):done.length?'Đã cập nhật '+done.join(', '):'File không đổi';SPST=st;
+  try{await db.doc('settings/spstate').set(st)}catch(e){}
+  spShow();spBusy=false;$('#spRun').disabled=false;if(force||done.length||errs.length)toast(st.msg)}
+$('#spSave').onclick=async()=>{if(!canWrite)return toast('Bạn chỉ có quyền xem');const v={};
+  for(const[k,sel]of SPK){const u=$(sel).value.trim();if(u&&!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(u))return toast('Link phải là link SharePoint dạng https://….sharepoint.com/…');v[k]=u}
+  try{await db.doc('settings/sp').set({...v,ts:Date.now()});SP=v;SPST={...SPST,regHash:'',ncrHash:'',tdHash:''};toast('Đã lưu link – đang cập nhật…');spRun(true)}catch(e){failWrite(e)}};
+$('#spRun').onclick=()=>spRun(true);
 /* ---------- Khởi động ---------- */
 NBASE=JSON.parse(document.getElementById('nseed').textContent);nbuild();
 BASE=JSON.parse(document.getElementById('seed').textContent);build();srcInfo();
@@ -1542,6 +1593,9 @@ BASE=JSON.parse(document.getElementById('seed').textContent);build();srcInfo();
   db.collection('regsets').onSnapshot(s=>{DATASETS={};s.docs.forEach(d=>{const x=d.data();if(x&&Array.isArray(x.rows))DATASETS[d.id]=x});build();srcInfo();if(!s.metadata.fromCache)ok(1)},err);
   db.collection('ncrset').onSnapshot(s=>{NSET=null;s.docs.forEach(d=>{const x=d.data();if(x&&Array.isArray(x.rows))NSET=x});nbuild();if(!s.metadata.fromCache)ok(3)},err);
   db.collection('ncredits').onSnapshot(s=>{NEDITS={};s.docs.forEach(d=>{NEDITS[d.id]=d.data()});nbuild();if(!s.metadata.fromCache)ok(4)},err);
+  if(db.api){$('#spBox').classList.remove('hidden');let spFirst=true;
+    db.collection('settings').onSnapshot(s=>{s.docs.forEach(d=>{if(d.id==='sp')SP=d.data()||{};if(d.id==='spstate')SPST=d.data()||{}});spShow();
+      if(spFirst){spFirst=false;if(!SPST.at||Date.now()-SPST.at>15*60*1000)setTimeout(()=>spRun(false),1500)}});}
   db.collection('regedits').onSnapshot(s=>{EDITS={};s.docs.forEach(d=>{EDITS[d.id]=d.data()});build();if(!s.metadata.fromCache)ok(2)},err);
 })();
 render();
