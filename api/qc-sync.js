@@ -2,7 +2,7 @@
 // Mỗi bộ sưu tập là một hash "qc:<tên>"; "qc:ver" tăng sau mỗi lần ghi, "qc:cv" ghi phiên bản của từng bộ.
 // GET  /api/qc-sync?v=<phiên bản máy đang có>  → chỉ trả các bộ đã thay đổi
 // POST /api/qc-sync  {items:[{path:"pours/abc", data:{…}} | {path:"pours/abc", del:true} | {path:"pours/abc", patch:{…}}]}
-const COLS = ['pours', 'plans', 'log', 'hscl', 'vl', 'mbrep', 'cfg', 'users'];
+const COLS = ['pours', 'plans', 'log', 'hscl', 'vl', 'mbrep', 'cfg', 'users', 'sanluong', 'ipc', 'haohut', 'slreports', 'slplans'];
 const ID = /^[A-Za-z0-9._~:@+-]{1,200}$/;
 function env() {
   const e = process.env, k = Object.keys(e);
