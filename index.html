@@ -43,9 +43,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
 nav a{flex:none;padding:10px 16px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
 nav a.on{color:var(--ink);border-color:var(--blue)}
-.subnav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 14px}
-.subnav a{padding:7px 16px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;background:var(--panel)}
-.subnav a.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.navsel{flex:none;font-family:inherit;font-weight:600;font-size:inherit;padding-left:16px!important;color:var(--mute);background-color:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 30px 10px 14px;min-height:0;width:auto;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat}.navsel.on{color:var(--ink);border-bottom-color:var(--blue)}.navsel:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}.navsel option{color:#000;background:#fff;font-weight:500}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 select,input,textarea{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 input[type=search]{flex:1 1 220px}
@@ -241,15 +239,57 @@ main.td-mode>:not(#v-tien-do){display:none!important}
 #v-tien-do .new{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:99px;font-size:10px;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
 #v-tien-do details.det{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 18px;font-size:13px;color:var(--muted)}
 #v-tien-do details.det summary{cursor:pointer;color:var(--fg);font-weight:600}
+#v-tien-do .tdov{margin:0 0 20px;background:#fff}#v-tien-do .tdov th,#v-tien-do .tdov td{text-align:left!important;text-transform:none!important;letter-spacing:0!important}#v-tien-do .tdov .num{text-align:right!important}#v-tien-do .tdov td{color:var(--ink)}#v-tien-do .tdov td.c-late{color:var(--late)}#v-tien-do .tdov .kpi i{font-style:normal}
+#regDash{margin-top:14px}#regDash .kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}#regDash .cols{margin-top:6px}
+.adm{margin-top:18px}
+.adm-h{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.adm-h h2{margin:0;font-size:22px}
+.adm-st{font-size:13px;color:var(--mute)}
+.adm-band{margin-top:20px}
+.adm-band h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:17px;text-transform:uppercase;letter-spacing:.04em;color:#17324D}
+.adm-band h3 span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#17324D;color:#fff;font-size:13px;letter-spacing:0}
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.adm-card{display:block;background:#fff;border:1px solid var(--line);border-left:5px solid #17324D;border-radius:10px;padding:14px 16px;color:var(--ink);text-decoration:none}
+.adm-card:hover{border-color:#2E6FAE;box-shadow:0 2px 10px rgba(23,50,77,.08)}
+.adm-t{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px}
+.adm-t i{font-style:normal;font-weight:600;font-size:13px;color:#2E6FAE}
+.adm-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px 14px;margin-top:10px}
+.adm-f div{min-width:0}
+.adm-f b{display:block;font-size:22px;line-height:1.15;font-weight:800}
+.adm-f span{display:block;font-size:12px;color:var(--mute);line-height:1.35}
+.adm-f .bad b{color:var(--late)}.adm-f .ok b{color:var(--done)}
+.adm-f .bar{height:6px;background:#EBEFF3;border-radius:3px;margin-top:4px;overflow:hidden}.adm-f .bar i{display:block;height:100%;background:#2E6FAE}
+.adm-n{margin:10px 0 0;font-size:12px;color:var(--mute)}
+.adm-wide{grid-column:1/-1}a.adm-t{color:var(--ink);text-decoration:none}
+.adm-zt{display:grid;gap:6px;margin-top:10px}
+.adm-z{display:grid;grid-template-columns:minmax(90px,1.1fr) 90px minmax(80px,1.4fr) minmax(120px,1.2fr) 90px;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.adm-z:hover{border-color:#2E6FAE;background:#F7FAFD}.adm-z.all{background:#F1F5F9}
+.adm-z .zn{font-weight:700}.adm-z .zp{font-size:20px;font-weight:800;white-space:nowrap}.adm-z .zp.bad,.adm-z .zo.bad{color:var(--late)}.adm-z .zp.ok{color:var(--done)}
+.adm-z .zb{position:relative;height:10px;background:#EBEFF3;border-radius:5px}.adm-z .zb i{position:absolute;top:0;bottom:0;background:#2E6FAE;border-radius:5px}.adm-z .zb i.bad{background:var(--late)}.adm-z .zb s{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#16263A}
+.adm-z .zm{font-size:12px;color:var(--mute);line-height:1.35}.adm-z .zo{font-weight:800;font-size:16px;text-align:right}.adm-z .zo small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
+@media(max-width:640px){.adm-z{grid-template-columns:1fr auto;row-gap:4px}.adm-z .zb{grid-column:1/-1}.adm-z .zm{grid-column:1}.adm-z .zo{grid-column:2;grid-row:3}}
+.adm-z.hd{border:0;padding:0 10px;font-size:12px;color:var(--mute);font-weight:600;background:none}.adm-z.hd:hover{background:none}
+.adm-z.hd span:last-child{text-align:right}.adm-z.hd em{display:flex;justify-content:space-between;font-style:normal;font-weight:500;font-size:11px;margin-top:2px}.adm-z.hd em b{font-weight:500}
+.adm-z .zn small,.adm-z .zp small{display:block;font-size:11px;font-weight:500;color:var(--mute)}.adm-z .zm b{color:var(--ink)}
+@media(max-width:640px){.adm-z.hd{display:none}}
+.adm-off{font-size:13px;color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme.css">
+<script src="dmy-date.js"></script>
 </head>
-<body>
+<body class="th-index">
+<nav class="appnav flat" aria-label="App">
+    <a href="#tong-quan" data-v="tong-quan">Admin</a>
+    <select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="#danh-sach">QAQC › Register</option><option value="nghiem-thu.html">QAQC › Nghiệm thu</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option></select>
+    <select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng theo mặt bằng</option></select>
+    <select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option></select>
+  <script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
 <header class="band">
   <div class="top">
-    <div>
-      <h1>Register trình duyệt hồ sơ · Sun Blanca DV02.3</h1>
-      <div class="sub">SUNGROUP – Blanca Vũng Tàu · Khu cao tầng DV02.3 · Hôm nay <span id="today"></span></div>
+    <div class="th-brand"><img class="th-logo" src="img/logo-sol.png" alt="SOL E&amp;C"><div>
+      <h1>Báo cáo tình trạng hồ sơ</h1>
+      <div class="sub">SUNGROUP – Blanca Vũng Tàu · Khu cao tầng DV02.3 · Hôm nay <span id="today"></span></div></div>
     </div>
     <div class="acts">
       <span class="chip" id="sync"><span class="dot"></span><span>Đang kết nối…</span></span>
@@ -259,17 +299,7 @@ main.td-mode>:not(#v-tien-do){display:none!important}
       <input type="file" id="file" accept=".xlsx,.xlsm,.xls" class="hidden">
     </div>
   </div>
-  <nav>
-    <a href="#tong-quan" data-v="tong-quan">Tổng quan</a>
-    <a href="#danh-sach" data-v="qaqc">QAQC</a>
-    <a href="#tien-do" data-v="tien-do">Tiến độ thi công</a>
-    <a href="be-tong.html#mb-all">Mặt bằng thi công</a>
-  </nav>
-  <div class="subnav hidden" id="qaqcNav" role="group" aria-label="Mục QAQC">
-    <a href="#danh-sach" class="on" aria-current="page">Register trình duyệt</a>
-    <a href="nghiem-thu.html">Kế hoạch nghiệm thu</a>
-    <a href="be-tong.html">Bê tông, mặt bằng &amp; hồ sơ</a>
-  </div>
+
 </header>
 
 <main class="band">
@@ -280,19 +310,35 @@ main.td-mode>:not(#v-tien-do){display:none!important}
   </div>
 
   <section id="v-tong-quan">
-    <div class="kpis" id="kpis"></div>
-    <div class="tdov" id="tdov">
-      <div class="tdov-head"><h2>Tiến độ thi công kết cấu</h2><a class="tdov-link" href="#tien-do">Xem chi tiết tiến độ →</a></div>
-      <div class="sub" id="tdov-ngay"></div>
-      <div class="kpis tdov-kpis">
-        <a class="kpi" href="#tien-do"><span>Phần hầm – % hoàn thành</span><b id="tdov-ham">—</b><i id="tdov-ham-kh">—</i></a>
-        <a class="kpi" href="#tien-do"><span>Phần hầm – so với kế hoạch</span><b id="tdov-ham-tre">—</b><i id="tdov-ham-dt">—</i></a>
-        <a class="kpi" href="#tien-do"><span>Kết cấu – so với kế hoạch</span><b id="tdov-kc-tre">—</b><i id="tdov-kc-dt">—</i></a>
-        <a class="kpi" href="#tien-do"><span>Hạng mục đang chậm</span><b id="tdov-cham">—</b><i id="tdov-ht">—</i></a>
-        <a class="kpi" href="#tien-do"><span>Tăng nhân lực chuỗi găng</span><b id="tdov-gang">—</b><i>để sàn T1 khu tháp về đúng kế hoạch</i></a>
-      </div>
-      <div class="tdov-list"><h3>Hạng mục trễ tiến độ</h3><div class="scroll"><table class="stack"><thead><tr><th>Hạng mục</th><th>Tình trạng</th><th class="num">% KH</th><th class="num">% TT</th><th class="num">So với kế hoạch</th><th>Kết thúc dự báo</th></tr></thead><tbody id="tdov-tb"></tbody></table></div></div>
+    <div class="adm" id="adm">
+      <div class="adm-h"><h2>Tổng hợp dự án DV02.3</h2><span class="adm-st" id="admSt">Đang tải số liệu…</span></div>
+      <section class="adm-band"><h3><span>1</span>Planning</h3>
+        <div class="adm-grid">
+          <a class="adm-card" href="#tien-do"><div class="adm-t">Tiến độ thi công<i>Mở →</i></div><div class="adm-f" id="admTd"></div><p class="adm-n" id="admTdN"></p></a>
+          <a class="adm-card" href="sl-mat-bang.html"><div class="adm-t">Sản lượng theo mặt bằng<i>Mở →</i></div><div class="adm-f" id="admSm"></div><p class="adm-n" id="admSmN"></p></a>
+        </div>
+      </section>
+      <section class="adm-band"><h3><span>2</span>QAQC</h3>
+        <div class="adm-grid">
+          <a class="adm-card" href="#danh-sach"><div class="adm-t">Register trình duyệt<i>Mở →</i></div><div class="adm-f" id="admReg"></div></a>
+          <a class="adm-card" href="nghiem-thu.html"><div class="adm-t">Kế hoạch nghiệm thu<i>Mở →</i></div><div class="adm-f" id="admNt"></div><p class="adm-n" id="admNtN"></p></a>
+          <a class="adm-card" href="be-tong.html#hs-all"><div class="adm-t">Hồ sơ chất lượng<i>Mở →</i></div><div class="adm-f" id="admHs"></div></a>
+          <a class="adm-card" href="be-tong.html#vl-all"><div class="adm-t">Hồ sơ vật liệu đầu vào<i>Mở →</i></div><div class="adm-f" id="admVl"></div></a>
+          <a class="adm-card" href="be-tong.html#kh-all"><div class="adm-t">Kế hoạch thí nghiệm<i>Mở →</i></div><div class="adm-f" id="admKh"></div><p class="adm-n">Lịch nén R7 / R28 theo các đợt đổ đã ghi</p></a>
+        </div>
+      </section>
+      <section class="adm-band"><h3><span>3</span>QS</h3>
+        <div class="adm-grid">
+          <div class="adm-card adm-wide"><a class="adm-t" href="hao-hut.html">Báo cáo hao hụt bê tông theo khu<i>Mở →</i></a><div id="admHh"></div><p class="adm-n" id="admHhN"></p></div>
+          <a class="adm-card adm-wide" href="ipc.html"><div class="adm-t">Theo dõi IPC<i>Mở →</i></div><div class="adm-f" id="admIpc"></div><p class="adm-n" id="admIpcN"></p></a>
+        </div>
+      </section>
     </div>
+  </section>
+
+  <section id="v-danh-sach" class="hidden">
+    <div id="regDash">
+    <div class="kpis" id="kpis"></div>
     <div class="cols">
       <div><h2>Tình trạng theo loại hồ sơ</h2><div class="bars" id="bars"></div><div class="legend" id="legend"></div></div>
       <div><h2>Trễ hạn duyệt – cần đôn đốc</h2><div id="urgent"></div></div>
@@ -301,9 +347,7 @@ main.td-mode>:not(#v-tien-do){display:none!important}
       <div><h2>Không duyệt (C) – cần trình lại</h2><div id="redoList"></div></div>
       <div><h2>Đến hạn duyệt trong 7 ngày</h2><div id="dueList"></div></div>
     </div>
-  </section>
-
-  <section id="v-danh-sach" class="hidden">
+    </div>
     <div class="filters" style="margin-top:12px">
       <details class="ms" id="fSt"><summary id="fStLab">Tình trạng</summary><div class="ms-pop">
         <div class="acts"><button type="button" data-preset="active">Đang theo dõi</button><button type="button" data-preset="all">Chọn tất cả</button><button type="button" data-preset="none">Bỏ chọn</button></div>
@@ -321,6 +365,18 @@ main.td-mode>:not(#v-tien-do){display:none!important}
 
 <section id="v-tien-do" class="hidden">
 <div class="wrap">
+    <div class="tdov" id="tdov">
+      <div class="tdov-head"><h2>Tiến độ thi công kết cấu</h2><a class="tdov-link" href="#td-thongke">Xem thống kê chi tiết ↓</a></div>
+      <div class="sub" id="tdov-ngay"></div>
+      <div class="kpis tdov-kpis">
+        <a class="kpi" href="#tien-do"><span>Phần hầm – % hoàn thành</span><b id="tdov-ham">—</b><i id="tdov-ham-kh">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Phần hầm – so với kế hoạch</span><b id="tdov-ham-tre">—</b><i id="tdov-ham-dt">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Kết cấu – so với kế hoạch</span><b id="tdov-kc-tre">—</b><i id="tdov-kc-dt">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Hạng mục đang chậm</span><b id="tdov-cham">—</b><i id="tdov-ht">—</i></a>
+        <a class="kpi" href="#tien-do"><span>Tăng nhân lực chuỗi găng</span><b id="tdov-gang">—</b><i>để sàn T1 khu tháp về đúng kế hoạch</i></a>
+      </div>
+      <div class="tdov-list"><h3>Hạng mục trễ tiến độ</h3><div class="scroll"><table class="stack"><thead><tr><th>Hạng mục</th><th>Tình trạng</th><th class="num">% KH</th><th class="num">% TT</th><th class="num">So với kế hoạch</th><th>Kết thúc dự báo</th></tr></thead><tbody id="tdov-tb"></tbody></table></div></div>
+    </div>
   <header class="hero">
     <div class="chips"><span class="chip">Dự án DV02.3 · Kết cấu</span><span class="chip"><span class="dot"></span>Tính đến <b id="td-v-ngay">—</b></span></div>
     <h2>DV02.3 – Tiến độ thi công thực tế so với baseline</h2>
@@ -1218,14 +1274,15 @@ const filt=(src=ROWS)=>{const b=$('#fBlock').value,c=$('#fCat').value,p=$('#fPer
 const badge=r=>`<span class="badge ${['todo','cancel','sup'].includes(r._s)?'lt':''}" style="--c:var(--${r._s})">${esc(r._l)}</span>${r._nh?'<br><span class="flag">Chưa nhận bản cứng</span>':''}`;
 const lateTxt=r=>r._s==='late'?r._d:r._s==='wait'?`còn ${r._left}`:'';
 
+window.navSync=()=>render();
 function render(){
   const v=(location.hash||'#tong-quan').slice(1);
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='qaqc'&&v==='danh-sach')));$('#qaqcNav').classList.toggle('hidden',v!=='danh-sach');
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='qaqc'&&v==='danh-sach')));{const q=$('#qaqcSel'),pl=$('#planSel');if(q){q.value=v==='danh-sach'?'#danh-sach':'';q.classList.toggle('on',v==='danh-sach')}if(pl){pl.value=v==='tien-do'?'#tien-do':'';pl.classList.toggle('on',v==='tien-do')}window.qaqcFit&&qaqcFit()}
   const td=v==='tien-do';document.querySelector('main').classList.toggle('td-mode',td);$('#v-tien-do').classList.toggle('hidden',!td);
   if(td){window.tdRender&&window.tdRender();return}
   ['tong-quan','danh-sach'].forEach(k=>$('#v-'+k).classList.toggle('hidden',k!==v&&!(k==='tong-quan'&&v!=='danh-sach')));
   const rows=filt();
-  if(v==='danh-sach')renderList(rows);else renderDash(rows);
+  renderDash(rows);if(v==='danh-sach')renderList(rows);
 }
 function counts(rows){const n=k=>rows.filter(r=>r._s===k).length;const act=rows.filter(r=>ACTIVE.includes(r._s)).length;return{act,done:n('done'),wait:n('wait'),late:n('late'),redo:n('redo'),todo:n('todo'),cancel:n('cancel'),noHard:rows.filter(r=>r._nh).length}}
 function renderDash(rows){
@@ -1604,5 +1661,87 @@ render();
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script>
+/* ===== Trang Admin: tổng hợp số liệu của mọi sheet (Planning → QAQC → QS) ===== */
+{
+const $a=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=(v,d=1)=>v==null||!isFinite(v)?'—':nf(v*100,d)+'%';
+const ty=v=>v==null?'—':nf(v/1e9,2)+' tỷ';
+const fig=(arr)=>arr.map(([v,l,c,bar])=>`<div class="${c||''}"><b>${v}</b><span>${l}</span>${bar!=null?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,bar))}%"></i></div>`:''}</div>`).join('');
+const off='<p class="adm-off">Chưa kết nối máy chủ – mở sheet để xem.</p>';
+const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+const addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const pin=()=>{try{return JSON.parse(localStorage.getItem('dv02r.pin')||'null')||localStorage.getItem('ntSOL_pin')||''}catch(e){return ''}};
+const get=async(u)=>{const p=pin();const r=await fetch(u,{headers:p?{'X-App-Pin':String(p)}:{},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+const getTxt=async(u)=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.text()};
+
+/* Planning › Tiến độ: lấy từ khung tiến độ kết cấu đã tính sẵn */
+function td(){const t=id=>($a(id)||{}).textContent||'—',c=id=>(($a(id)||{}).className||'').includes('c-late')?'bad':'';
+ $a('admTd').innerHTML=fig([[t('tdov-ham'),'Phần hầm hoàn thành · '+t('tdov-ham-kh').toLowerCase()],[t('tdov-ham-tre'),'Phần hầm so với kế hoạch',c('tdov-ham-tre')],[t('tdov-kc-tre'),'Kết cấu so với kế hoạch',c('tdov-kc-tre')],[t('tdov-cham'),'Hạng mục đang chậm',c('tdov-cham')]]);
+ $a('admTdN').textContent=t('tdov-ngay')}
+/* QAQC › Register: lấy từ hàng ô số liệu */
+function reg(){const m={};document.querySelectorAll('#kpis .kpi').forEach(k=>{m[k.dataset.f||'']={n:k.querySelector('b').textContent,l:k.querySelector('span').textContent}});
+ const g=(f,c)=>m[f]?[m[f].n,m[f].l,c&&+m[f].n?c:'']:null;
+ $a('admReg').innerHTML=fig([g(''),g('done'),g('late','bad'),g('redo','bad'),g('ncr','bad')].filter(Boolean))}
+
+/* Planning › Sản lượng: số liệu gốc 03/12/2026 + sản lượng ngày nhập trên app */
+const SL=[['thep_san_b1','Thép sàn B1',150,37],['thep_cot_b2','Thép cột B2',94,73],['bt_cot_b2','Bê tông cột B2',94,51],['copha_b1','Cốp pha dầm sàn B1',6180,2100]];
+function sl(daily){const a=(daily||[]).filter(d=>d&&d.ngay>'2026-12-03');const last=a.map(d=>d.ngay).sort().pop()||'2026-12-03';
+ $a('admSl').innerHTML=fig(SL.map(([k,n,t,lk])=>{const v=lk+a.reduce((s,d)=>s+(+d[k]||0),0);return [pc(v/t),n,'',v/t*100]}));
+ $a('admSlN').textContent='Cập nhật đến '+last.split('-').reverse().join('/')+(daily?'':' · chưa kết nối máy chủ, đang xem số liệu gốc')}
+/* Planning › Sản lượng theo mặt bằng (báo cáo ngày có ảnh) */
+const SMT=[['thep_san','Thép sàn B1',150,'tấn'],['thep_cot','Thép cột B2',94,'cây'],['bt_cot','Bê tông cột B2',94,'cây'],['cp_dam','Cốp pha dầm sàn B1',6180,'m²']];
+function sm(reps,live,cust){const T=SMT.concat((cust||[]).map(x=>[x.k,x.n,+x.tot||0,x.u||'']));const ds=Object.keys(reps||{}).sort();if(!ds.length){$a('admSm').innerHTML=off;return}const r=reps[ds[ds.length-1]],it=r.items||{};
+ $a('admSm').innerHTML=fig(T.map(([k,n,t,u])=>{const x=it[k]||{};return [t?pc((+x.lk||0)/t):'—',n+' · +'+nf(+x.kl||0)+' '+u+' trong ngày','',t?(+x.lk||0)/t*100:0]}));
+ $a('admSmN').textContent='Báo cáo ngày '+ds[ds.length-1].split('-').reverse().join('/')+' · '+ds.length+' ngày đã báo cáo'+(live?'':' · chưa kết nối máy chủ')}
+/* QAQC › Kế hoạch nghiệm thu */
+function nt(items){if(!items){$a('admNt').innerHTML=off;return}const T=items.filter(x=>x.d===today);
+ $a('admNt').innerHTML=fig([[T.length,'Công việc hôm nay'],[items.filter(x=>!x.st&&x.d>=today).length,'Chờ nghiệm thu (từ hôm nay)'],[items.filter(x=>x.st==='ok').length,'Đã đạt'],[items.filter(x=>x.st==='ng'||x.st==='pp').length,'Không đạt / hoãn','bad']]);
+ $a('admNtN').textContent=items.length+' công việc trong kế hoạch'}
+/* QAQC › Hồ sơ CL, vật liệu, thí nghiệm (dữ liệu trang Bê tông) */
+function qc(d){if(!d){['admHs','admVl','admKh'].forEach(i=>$a(i).innerHTML=off);return}
+ const hs=Object.values(d.hscl||{}),vl=Object.values(d.vl||{}),po=Object.values(d.pours||{});
+ $a('admHs').innerHTML=fig([[hs.length,'Hồ sơ'],[new Set(hs.map(x=>x.ipc).filter(Boolean)).size,'Đợt IPC']]);
+ $a('admVl').innerHTML=fig([[new Set(vl.map(x=>x.bb).filter(Boolean)).size,'Biên bản nghiệm thu'],[vl.length,'Dòng vật liệu'],[vl.filter(x=>x.kq||x.kqD).length,'Có KQ thí nghiệm']]);
+ const E=[];po.forEach(r=>{if(!r.date)return;if(!r.n7&&!r.n28&&!r.kx7)E.push(r.kd7||addD(r.date,7));if(!r.n28&&!r.kx28)E.push(r.kd28||addD(r.date,28))});
+ $a('admKh').innerHTML=fig([[E.filter(x=>x<today).length,'Lượt nén quá hạn',E.some(x=>x<today)?'bad':''],[E.filter(x=>x===today).length,'Cần nén hôm nay'],[E.filter(x=>x>today&&x<=addD(today,7)).length,'Nén trong 7 ngày tới'],[po.length,'Đợt đổ đã ghi']])}
+/* QS › Hao hụt bê tông */
+function hh(pours,src){const T=rs=>{const t=rs.reduce((a,r)=>a+(+r.theory||0),0),a=rs.reduce((s,r)=>s+(+r.actual||0),0);return{t,a,l:a-t,p:t?(a-t)/t:null,n:rs.length,o:rs.filter(r=>+r.theory&&(r.actual-r.theory)/r.theory>0.02).length}};
+ const Z=[['','Tất cả 3 khu'],['OCC1','Khu OCC1'],['DV02.1','Khu DV02.1'],['DV02.3','Khu DV02.3']];
+ const hdr='<div class="adm-z hd"><span>Khu vực</span><span>% hao hụt</span><span>So với định mức 2%<em><b>−2%</b><b>0%</b><b>+2% (ĐM)</b></em></span><span>Khối lượng bê tông</span><span>Đợt vượt định mức</span></div>';
+ $a('admHh').innerHTML='<div class="adm-zt">'+hdr+Z.map(([z,l])=>{const x=T(z?pours.filter(r=>r.zone===z):pours);const w=Math.min(50,Math.abs(x.p||0)/0.02*50);
+  const ev=x.p>0.02?'Vượt định mức':x.p<=0?'Hụt âm (TT < LT)':'Trong định mức';
+  return `<a class="adm-z${z?'':' all'}" href="hao-hut.html#${z||'all'}" title="Mở báo cáo hao hụt ${esc(l)}"><span class="zn">${l}<small>${x.n} đợt đổ</small></span><span class="zp ${x.p>0.02?'bad':x.p<=0?'ok':''}">${pc(x.p,2)}<small>${ev}</small></span><span class="zb"><i class="${x.p>0.02?'bad':''}" style="${x.p<0?'right:50%':'left:50%'};width:${w}%"></i><s></s></span><span class="zm">Hao hụt: <b>${nf(x.l,1)} m³</b><br>Lý thuyết ${nf(x.t,1)} m³ · Thực tế ${nf(x.a,1)} m³</span><span class="zo ${x.o?'bad':''}">${x.o} / ${x.n}<small>${x.n?Math.round(x.o/x.n*100):0}% số đợt</small></span></a>`}).join('')+'</div>';
+ $a('admHhN').textContent=src+'. % hao hụt = (KL thực tế − KL lý thuyết) / KL lý thuyết. Bấm một dòng để xem chi tiết khu đó.'}
+/* QS › IPC */
+function ipc(rows,src){const sum=k=>rows.reduce((a,r)=>a+(+r[k]||0),0),tn=sum('pm_tn'),paid=sum('da_tt'),debt=sum('cong_no');const od=rows.filter(r=>r.cong_no>0&&r.tre_tt>0);
+ $a('admIpc').innerHTML=fig([[ty(paid),'Đã thanh toán · '+(tn?Math.round(paid/tn*100):0)+'% thực nhận','',tn?paid/tn*100:0],[ty(debt),'Công nợ',debt>0?'bad':''],[od.length,'Khoản quá hạn TT · '+ty(od.reduce((a,r)=>a+r.cong_no,0)),od.length?'bad':''],[rows.filter(r=>r.tt==='Đã duyệt').length+'/'+rows.length,'Hồ sơ đã duyệt']]);$a('admIpcN').textContent=src}
+
+let QC=null;
+async function load(){
+ let ok=0,fail=0;
+ const qcP=get('/api/qc-sync?v=-1').then(j=>{QC=j.data||{};ok++}).catch(()=>{QC=null;fail++});
+ const ntP=get('/api/nghiem-thu-sync').then(j=>{nt(Array.isArray(j.items)?j.items:Object.values(j.items||{}));ok++}).catch(()=>{nt(null);fail++});
+ const hhP=fetch('hao-hut-data.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);
+ const ipP=getTxt('ipc.html').then(t=>JSON.parse(t.match(/\nconst D=(\{.*?\});\n/)[1])).catch(()=>null);
+ await qcP;
+ const qcd=QC;qc(qcd);
+ const SR=await getTxt('sl-mat-bang.html').then(t=>JSON.parse(t.match(/\nconst SEED_R=(\{.*?\});\n/)[1])).catch(()=>({}));sm(Object.assign({},SR,(qcd&&qcd.slreports)||{}),!!qcd,(qcd&&qcd.cfg&&qcd.cfg.slitems&&qcd.cfg.slitems.items)||[]);
+ const H=await hhP,hm=qcd&&qcd.haohut&&qcd.haohut.main;
+ if(hm&&hm.v===2&&Array.isArray(hm.pours))hh(hm.pours,'3 khu OCC1, DV02.1, DV02.3 · số liệu nhập từ “'+(hm.file||'')+'”');else if(H)hh(H.pours,'3 khu OCC1, DV02.1, DV02.3 · file “'+H.meta.file+'”');else $a('admHh').innerHTML=off;
+ const I=await ipP,im=qcd&&qcd.ipc&&qcd.ipc.main;
+ if(im&&Array.isArray(im.rows))ipc(im.rows,'Cập nhật '+(im.upd||'').split('-').reverse().join('/')+' (đã nhập trên app)');else if(I)ipc(I.rows,'Số liệu file IPC ngày 03/12/2026');else $a('admIpc').innerHTML=off;
+ await ntP;
+ $a('admSt').textContent=fail?'Một phần chưa kết nối máy chủ (kiểm tra mạng / mã PIN) · '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
+const syncLocal=()=>{td();reg()};
+new MutationObserver(syncLocal).observe(document.getElementById('kpis'),{childList:true,subtree:true});
+new MutationObserver(syncLocal).observe(document.getElementById('tdov'),{childList:true,subtree:true,characterData:true});
+syncLocal();load();
+addEventListener('hashchange',()=>{if((location.hash||'#tong-quan')==='#tong-quan'){syncLocal();load()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(location.hash||'#tong-quan')==='#tong-quan')load()});
+}
+</script>
 </body>
 </html>

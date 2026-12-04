@@ -1,0 +1,45 @@
+/* Giao diện chung cho mọi trang của app (theo mẫu trang Sản lượng):
+   font Be Vietnam Pro, nền xám nhạt #F4F6F8, thẻ trắng, mực xanh đen, dải đầu trang xanh navy có logo SOL E&C.
+   Nạp SAU <style> riêng của từng trang để ghi đè. */
+:root{color-scheme:light!important;--th-paper:#F4F6F8;--th-sheet:#fff;--th-ink:#16263A;--th-ink2:#4A5A6C;--th-line:#D8DEE5;--th-navy:#17324D;--th-strip:#0F2236;--th-blue:#2E6FAE;--th-acc:#F4B183}
+body,body *{font-family:"Be Vietnam Pro",system-ui,"Segoe UI",Roboto,Arial,sans-serif!important}
+body{background:var(--th-paper)!important;color:var(--th-ink)}
+
+/* Thanh tab trên cùng */
+.appnav,nav.appnav{background:var(--th-strip)!important;padding:0 max(4vw,16px)!important;margin:0!important;border:0!important;display:block}
+.appnav .w,.appnav .wrap,nav.appnav.flat{max-width:1280px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0!important}
+nav.appnav.flat{max-width:none}
+.appnav a{flex:none;color:#cfd5df!important;text-decoration:none;font-weight:600!important;font-size:14px!important;padding:10px 14px!important;border-bottom:3px solid transparent!important;background:none!important}
+.appnav a.on{color:#fff!important;border-bottom-color:var(--th-acc)!important}
+.appnav .navsel{flex:none;font-weight:600!important;background-color:transparent!important;border:0;border-radius:0!important;min-height:0!important;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
+.appnav .navsel{color:#cfd5df!important;font-size:14px!important;padding:10px 30px 10px 14px!important;border-bottom:3px solid transparent!important}
+.appnav .navsel.on{color:#fff!important;border-bottom-color:var(--th-acc)!important}
+.appnav .navsel option{color:#000}
+
+/* Dải đầu trang có logo */
+.th-logo{height:46px;width:auto;display:block;flex:none}
+.th-brand{display:flex;align-items:center;gap:14px}
+.th-brand h1{font-size:22px!important;font-weight:800!important;line-height:1.25!important;margin:0!important;color:#fff!important}
+.th-brand .sub,.th-brand p{font-size:13px!important;opacity:.75;color:#fff!important;margin:2px 0 0!important}
+@media(max-width:600px){.th-logo{height:38px}.th-brand h1{font-size:19px!important}}
+
+/* Trang chính (Admin, Register, Planning) */
+.th-index{--bg:#F4F6F8;--panel:#fff;--ink:#16263A;--mute:#4A5A6C;--line:#D8DEE5;--blue:#2E6FAE}
+.th-index header.band{background:var(--th-navy);color:#fff;border-bottom:0;padding-top:16px;padding-bottom:16px}
+.th-index header .chip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.th-index header button{background:#fff;color:var(--th-ink);border-color:#fff}
+.th-index header button.pri{background:var(--th-acc);border-color:var(--th-acc);color:#1b0d03}
+.th-index main{background:var(--th-paper)}
+.th-index .kpi,.th-index .scroll,.th-index .tdov,.th-index .cols>div{background-color:var(--th-sheet)}
+
+/* Kế hoạch nghiệm thu */
+.th-nt{--bg:#F4F6F8;--card:#fff;--ink:#16263A;--mut:#4A5A6C;--line:#D8DEE5;--sub:#EEF2F6}
+.th-nt>header{background:var(--th-navy)!important;color:#fff!important;border-bottom:0!important}
+.th-nt>header .logo{background:none!important;padding:0!important}
+.th-nt>header .logo img{height:46px!important}
+.th-nt>header .kpi,.th-nt>header .kpi b{color:#fff}
+
+/* Bê tông, mặt bằng & hồ sơ */
+.th-bt{--bg:#F4F6F8;--card:#fff;--ink:#16263A;--mute:#4A5A6C;--line:#D8DEE5;--band:#17324D;--bandink:#fff}
+.th-bt .views a{font-size:14px!important;border-color:rgba(255,255,255,.3)}
+.th-bt .bkb{border-color:rgba(255,255,255,.35)}

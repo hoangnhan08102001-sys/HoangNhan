@@ -26,7 +26,7 @@
   }
 
   /* ---------- cơ sở dữ liệu ---------- */
-  const COLS = ['pours', 'plans', 'log', 'hscl', 'vl', 'mbrep', 'cfg', 'users'];
+  const COLS = ['pours', 'plans', 'log', 'hscl', 'vl', 'mbrep', 'cfg', 'users', 'sanluong', 'ipc', 'haohut', 'slreports', 'slplans'];
   let ver = -1, cache = {}, loaded = false, inflight = 0, lastFull = 0, writable = true;
   const subs = {}, errs = {};
   const snap = (c) => { const o = cache[c] || {}; const docs = Object.keys(o).map((id) => ({ id, exists: true, data: () => o[id] })); return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false, hasPendingWrites: inflight > 0 } }; };

@@ -28,7 +28,7 @@ h1{font:700 clamp(32px,5vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0;tex
 .sync{font-size:13px;color:#b9bec2;display:flex;align-items:center;gap:6px;margin-top:4px}
 .appnav{background:#14171d;padding:0 max(4vw,16px)}.appnav .w{max-width:1240px;margin:0 auto;display:flex;gap:4px;overflow-x:auto}
 .appnav a{flex:none;color:#cfd5df;text-decoration:none;font:600 14px Barlow,system-ui,sans-serif;padding:10px 14px;border-bottom:3px solid transparent}.appnav a.on{color:#fff;border-color:var(--acc)}
-.appnav .sn{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0 10px;max-width:1240px;margin:0 auto}.appnav .sn a{padding:6px 14px;border:1px solid #3a414d;border-radius:99px;font-size:13px}.appnav .sn a.on{background:var(--acc);border-color:var(--acc);color:#1b0d03}
+.appnav .sn{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0 10px;max-width:1240px;margin:0 auto}.navsel{flex:none;font-family:Barlow,system-ui,sans-serif;font-weight:600;font-size:14px;color:#cfd5df;background-color:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 30px 10px 14px;min-height:0;width:auto;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat}.navsel.on{color:#fff;border-bottom-color:var(--acc)}.navsel:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}.navsel option{color:#000;background:#fff;font-weight:500}
 .bkb{font:600 12px Barlow;min-height:28px;padding:0 10px;border-radius:6px;border:1px solid #4a5157;background:transparent;color:#d6d9dc;cursor:pointer}.bkb:hover{border-color:#8a9197}
 .dot{width:8px;height:8px;border-radius:50%;background:#888;flex:none}.dot.on{background:#3ecf75}
 .zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:20px}
@@ -254,7 +254,7 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
 .lgd time{font:700 16px/1.4 "Barlow Condensed";color:var(--mute)}
 .lgd .ch{font-size:14px;color:var(--mute);margin-top:2px}.lgd .ch b{color:var(--ink);font-weight:600}
 .lgd .ac{font:600 12px Barlow;border-radius:4px;padding:1px 6px;margin-right:6px;background:var(--acc);color:#1b0d03;vertical-align:2px}.lgd .ac.e{background:var(--line);color:var(--ink)}.lgd .ac.x{background:var(--fail);color:#fff}
-.dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .dk div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}.dk b{display:block;font:700 28px/1.1 "Barlow Condensed"}.dk span{font-size:13px;color:var(--mute)}.dk .w b{color:var(--fail)}
 .dcard{background:#fff;color:#1b2a3a;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px;color-scheme:light}
 .dhd{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
@@ -282,15 +282,15 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body class="th-bt">
 <script src="qc-runtime.js"></script>
-<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">Tổng quan</a><a class="on" href="./#danh-sach">QAQC</a><a href="./#tien-do">Tiến độ thi công</a></div><div class="sn" role="group" aria-label="Mục QAQC"><a href="./#danh-sach">Register trình duyệt</a><a href="nghiem-thu.html">Kế hoạch nghiệm thu</a><a class="on" href="be-tong.html" aria-current="page">Bê tông, mặt bằng &amp; hồ sơ</a></div></nav>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">Admin</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="nghiem-thu.html">QAQC › Nghiệm thu</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option></select><select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="./#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng theo mặt bằng</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav><script>{const sync=()=>{if(!/^(hs|vl|kh|log)-/.test(location.hash.slice(1))){location.replace("#hs-all");return}const h=location.hash.slice(1),v=(h.match(/^(dash|mb|hs|vl|kh|log)-/)||[])[1]||"list",s=document.getElementById("qaqcSel"),q=v==="hs"||v==="vl"||v==="kh";if(s){s.value=q?"be-tong.html#"+v+"-all":"";s.classList.toggle("on",q)}const vw=document.querySelector("nav.views");if(vw)vw.style.display="none";const h1=document.querySelector(".band.top h1");if(h1)h1.textContent={hs:"Danh mục hồ sơ chất lượng",vl:"Danh mục hồ sơ vật liệu đầu vào",kh:"Kế hoạch thí nghiệm",mb:"Mặt bằng theo dõi tình trạng thi công",log:"Nhật ký cập nhật"}[v]||"Theo dõi đổ bê tông";["vHs","vKh","vVl"].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display="none"});{const t=document.getElementById("qsSel");if(t){t.value=q?"":"be-tong.html#"+(v==="list"?"all":v+"-all");t.classList.toggle("on",!q)}}window.qaqcFit&&qaqcFit()};addEventListener("hashchange",sync);window.navSync=sync;sync();document.addEventListener("DOMContentLoaded",sync)}</script>
 <section class="band top"><div class="wrap">
- <h1>Theo dõi đổ bê tông</h1>
- <p class="sub">Khu đô thị đường 3 Tháng 2, Vũng Tàu · QA/QC SOL E&amp;C · chọn khu, nhấn vào một dòng để cập nhật</p>
+ <div class="th-brand"><img class="th-logo" src="img/logo-sol.png" alt="SOL E&amp;C"><div><h1>Theo dõi đổ bê tông</h1><p class="sub">Khu đô thị đường 3 Tháng 2, Vũng Tàu · QA/QC SOL E&amp;C · chọn khu, nhấn vào một dòng để cập nhật</p></div></div>
  <div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Đang kết nối dữ liệu…</span><span style="flex:1"></span><button type="button" class="bkb" id="bkOut" title="Tải toàn bộ dữ liệu và tệp thành một file .json để chuyển sang app khác hoặc lưu trữ">Xuất sao lưu</button><button type="button" class="bkb" id="bkIn" hidden title="Nhập file sao lưu .json vào app">Nhập sao lưu</button><input type="file" id="bkF" accept=".json,application/json" hidden></div>
- <nav class="views" aria-label="Chế độ xem"><a id="vList" href="#">Theo dõi tình trạng bê tông</a><a id="vDash" href="#dash-all">Báo cáo khối lượng bê tông</a><a id="vMb" href="#mb-all">Mặt bằng theo dõi tình trạng thi công</a><a id="vHs" href="#hs-all">Danh mục hồ sơ chất lượng</a><a id="vKh" href="#kh-all">Kế hoạch thí nghiệm</a><a id="vVl" href="#vl-all">Danh mục hồ sơ vật liệu đầu vào</a><a id="vLog" href="#log-all" style="display:none" aria-hidden="true" tabindex="-1">Nhật ký cập nhật</a></nav>
+ <nav class="views" aria-label="Chế độ xem"><a id="vList" href="#">Theo dõi tình trạng bê tông</a><a id="vDash" href="#dash-all">Báo cáo hao hụt bê tông</a><a id="vMb" href="#mb-all">Mặt bằng theo dõi tình trạng thi công</a><a id="vHs" href="#hs-all">Danh mục hồ sơ chất lượng</a><a id="vKh" href="#kh-all">Kế hoạch thí nghiệm</a><a id="vVl" href="#vl-all">Danh mục hồ sơ vật liệu đầu vào</a><a id="vLog" href="#log-all" style="display:none" aria-hidden="true" tabindex="-1">Nhật ký cập nhật</a></nav>
  <nav class="zones" id="zones" aria-label="Khu"></nav>
  <div class="flt" id="flt" role="search" aria-label="Bộ lọc đợt đổ"><b>Lọc</b>
   <select id="fZn" aria-label="Lọc theo khu"><option value="all">Tất cả khu</option><option value="occ1">Khu OCC1</option><option value="dv02-1">Khu DV02.1</option><option value="dv02-3">Khu DV02.3</option><option value="chung">Chung</option></select>
@@ -326,7 +326,7 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
  <div class="bar khNo"><select id="khT" aria-label="Loại nén"><option value="">Nén R7 + R28</option><option value="R7">Chỉ nén R7</option><option value="R28">Chỉ nén R28</option></select>
   <label class="hsDl">từ<span class="dp"><input type="text" id="khD1" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Từ ngày"><input type="date" id="khD1p" tabindex="-1" aria-hidden="true"><button type="button" class="dpb" data-dp="khD1p" aria-label="Chọn ngày trên lịch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.5"/></svg></button></span></label>
   <label class="hsDl">đến<span class="dp"><input type="text" id="khD2" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Đến ngày"><input type="date" id="khD2p" tabindex="-1" aria-hidden="true"><button type="button" class="dpb" data-dp="khD2p" aria-label="Chọn ngày trên lịch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.5"/></svg></button></span></label>
-  <span style="flex:1"></span><button class="btn" type="button" id="khPr">In</button><button class="btn pri" type="button" id="khXl">Xuất Excel</button></div>
+  <span style="flex:1"></span><button class="btn" type="button" id="khPr">In</button><button class="btn" type="button" id="khIn" title="Nhập file kế hoạch thí nghiệm đã cập nhật (ngày nén, số biên bản KQTN, đã nén)">Nhập Excel</button><input type="file" id="khInF" accept=".xlsx,.xls,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden><button class="btn pri" type="button" id="khXl">Xuất Excel</button></div>
  <div class="bar khNo"><input id="khQ" type="search" placeholder="Tìm hạng mục, NCC, mác, giám sát…" aria-label="Tìm trong lịch" style="flex:1 1 240px"><select id="khG" aria-label="Lọc nhóm hạng mục"></select><select id="khN" aria-label="Lọc nhà cung cấp"></select><select id="khM" aria-label="Lọc mác bê tông"></select><label class="chk" style="font-size:14px"><input type="checkbox" id="khX"> <span id="khXl2">Hiện dòng đã xoá khỏi lịch</span></label><button class="btn pri" type="button" id="khClr" hidden>Bỏ lọc</button></div>
  <div class="khBulk khNo" id="khB" role="region" aria-label="Thao tác với các dòng đã chọn" hidden></div>
  <p class="note khNo"><b>Lịch tự động:</b> mỗi đợt đổ chưa nén R7 được xếp vào ngày đổ + 7, chưa nén R28 vào ngày đổ + 28. Mẫu đã quá hạn mà chưa nén được dời vào hôm nay và ghi số ngày trễ. Đợt đã tích “Đã nén” tự rời khỏi lịch. Bấm <b>Đã nén</b> để xác nhận ngay, hoặc bấm vào dòng để mở đợt đổ. Áp dụng cả khu và bộ lọc chung phía trên.</p>
@@ -459,6 +459,8 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
   <fieldset><legend>03. Kết quả thí nghiệm</legend><label>Ngày bắt đầu<input name="tnS" id="hsTnS" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off"></label><label>Ngày kết quả<input name="tnK" id="hsTnK" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off"></label><label class="chk"><input name="kq" type="checkbox"> Có kết quả thí nghiệm (KQTN)</label></fieldset>
   <label class="w">Ghi chú<input name="note" placeholder="VD: Trang 13"></label>
  </div><div class="foot"><span class="hint" id="hsW"></span><div><button class="btn dang" id="hsDel" type="button">Xoá</button><button class="btn" id="hsC" type="button">Huỷ</button><button class="btn pri" id="hsS" type="submit">Lưu</button></div></div></form></dialog>
+<dialog id="khImp"><form method="dialog"><header id="khImpT">Nhập Excel</header><div id="khImpB" style="padding:14px 18px"></div>
+ <div class="foot"><span class="hint">Kiểm tra trước khi nhập — chưa có gì được lưu.</span><div><button class="btn" id="khImpC" type="button">Huỷ</button><button class="btn pri" id="khImpGo" type="button" hidden>Nhập</button></div></div></form></dialog>
 <dialog id="hsImp"><form method="dialog"><header id="hsImpT">Nhập Excel</header><div id="hsImpB" style="padding:14px 18px"></div>
  <div class="foot"><span class="hint">Kiểm tra trước khi nhập — chưa có gì được lưu.</span><div><button class="btn" id="hsImpC" type="button">Huỷ</button><button class="btn pri" id="hsImpGo" type="button" hidden>Nhập</button></div></div></form></dialog>
 <dialog id="sch"><form id="schF"><header>Lên lịch thí nghiệm</header><div class="fg">
@@ -570,7 +572,7 @@ function render(){
  $('#dashView').hidden=view!=='dash';$('#vDash').className=view==='dash'?'sel':'';$('#vDash').href='#dash-'+zone;
  if(view==='dash')renderDash();
  $('#hsView').hidden=view!=='hs';$('#vHs').className=view==='hs'?'sel':'';$('#vHs').href='#hs-'+zone;
- for(const id of ['pipe','legend','kpis','flt'])$('#'+id).style.display=view==='hs'||view==='vl'?'none':'';
+ for(const id of ['pipe','legend','kpis','flt'])$('#'+id).style.display=view==='list'||view==='dash'?'':'none';
  if(view==='hs')renderHs();
  $('#khView').hidden=view!=='kh';$('#vKh').className=view==='kh'?'sel':'';$('#vKh').href='#kh-'+zone;
  if(view==='kh')renderKh();
@@ -926,7 +928,7 @@ function renderHs(){hsDupCalc();$('#hsWn').innerHTML='';const q=$('#hsQ').value.
  for(const id of ['hsIpc','hsLo','hsSt','hsToa','hsD1','hsD2'])$('#'+id).classList.toggle('on',!!{hsIpc,hsLo,hsSt,hsToa,hsD1,hsD2}[id]);
  {const n=[hsIpc,hsLo,hsSt,hsToa,hsD1,hsD2,$('#hsQ').value.trim()].filter(Boolean).length;$('#hsClr').hidden=!n;$('#hsClr').textContent=`Bỏ lọc (${n})`}
  hsSetZ(hsZ);$('#hsGcv').checked=hsGom.has('cv');$('#hsGvl').checked=hsGom.has('vl');
- $('#hsAdd').disabled=$('#hsXl').disabled=!db||!canWrite;$('#hsIn').disabled=!db||!canWrite;$('#hsXl').disabled=!zr.length;
+ $('#hsAdd').disabled=!db||!canWrite;$('#hsIn').disabled=false;$('#hsIn').title=db&&canWrite?'Nhập file danh mục hồ sơ (mẫu 06.HSCL) đã cập nhật':'Cần kết nối máy chủ và mã PIN để lưu hồ sơ nhập vào';$('#hsXl').disabled=false;$('#hsXl').textContent=zr.length?'Xuất Excel':'Tải file mẫu';$('#hsXl').title=zr.length?'Xuất danh mục hồ sơ đang lọc ra Excel (mẫu 06.HSCL)':'Chưa có hồ sơ – tải file mẫu 06.HSCL để điền rồi bấm Nhập Excel';
  const nT=zr.filter(x=>hsStat(x).thieu).length,nC=zr.filter(x=>hsStat(x).cho).length;
  $('#hsK').innerHTML=`<div><b>${zr.length}</b><span>Hồ sơ${zc?' · '+ZONES.find(z=>z[0]===zone)[1]+' + vật liệu chung':''}</span></div><div><b>${new Set(zr.map(x=>x.ipc)).size}</b><span>Đợt IPC</span></div>
   <div><b>${zr.length-nT}</b><span>Đủ phiếu YC + BBNT</span></div><div class="${nT?'w':''}"><b>${nT}</b><span>Thiếu phiếu YC / BBNT</span></div>
@@ -995,10 +997,11 @@ async function hsSeed(){const b=$('#hsSeed');b.disabled=true;
   for(let i=0;i<L.length;i+=20){await Promise.all(L.slice(i,i+20).map(x=>{const {row,...o}=x;o.src='DANH_MUC_HO_SO_IPC.09.xlsx · dòng '+row;o.at=at;o.by=me||null;return db.doc('hscl/h'+String(x.order).padStart(4,'0')).set(o)}));b.textContent=`Đang nạp ${Math.min(L.length,i+20)}/${L.length}…`}
   alertMsg(`Đã nạp ${L.length} hồ sơ từ file Excel.`)}catch(err){b.disabled=false;alertMsg('Không nạp được: '+(err?.message||'lỗi'))}}
 async function hsExport(){const btn=$('#hsXl'),t0=btn.textContent;btn.disabled=true;btn.textContent='Đang tạo file…';
- try{const X=await loadXlsx(),q=$('#hsQ').value.trim().toLowerCase(),L=hsRows.filter(x=>hsPass(x,q)),zc=zcode();if(!L.length){alertMsg('Không có hồ sơ để xuất.');return}
+ try{const X=await loadXlsx(),q=$('#hsQ').value.trim().toLowerCase(),L=hsRows.filter(x=>hsPass(x,q)),zc=zcode();const TPL=!L.length;
   const aoa=[['Dự án: Khu đô thị đường 3 tháng 2, phường 10, phường 11, Thành phố Vũng Tàu'],['Gói thầu:  Thi công kết cấu và hoàn thiện thô phần hầm, thân cao tầng các tòa DV02.1, DV02.3'],['Địa điểm: Đường 3 tháng 2, phường Rạch Dừa, phường Phước Thắng, TP. HCM'],
    ['STT','ĐỐI TƯỢNG NGHIỆM THU','VỊ TRÍ','VẬT TƯ ĐẦU VÀO',null,'01.PHIẾU YÊU CẦU',null,'02.BIÊN BẢN NGHIỆM THU',null,'03.KẾT QUẢ THÍ NGHIỆM',null,null,'GHI CHÚ'],
    [null,null,null,'Đơn vị','Khối lượng','NGÀY','MÃ HỒ SƠ','NGÀY','MÃ HỒ SƠ','NGÀY BẮT ĐẦU','NGÀY KẾT QUẢ','KQTN',null]],dates=[],secs=[];
+  if(TPL){secs.push(aoa.length);aoa.push([null,'IPC01']);secs.push(aoa.length);aoa.push([null,HS_LO[Object.keys(HS_LO)[0]]||'NGHIỆM THU CÔNG VIỆC']);secs.push(aoa.length);aoa.push([null,'TÒA DV02.3']);aoa.push([1,'(Ví dụ) Cốt thép cột P2 trục 2/A, B2 lên B1','Hầm B2','Tấn',1.2,null,'SUN-SOL-…-YC-001',null,'SUN-SOL-…-BB-001',null,null,null,'Xoá dòng ví dụ này trước khi nhập']);}
   const G=new Map();for(const x of L){if(!G.has(x.ipc))G.set(x.ipc,[]);G.get(x.ipc).push(x)}
   for(const ip of [...G.keys()].sort((a,b)=>hsIpcKey(a)-hsIpcKey(b))){secs.push(aoa.length);aoa.push([null,ip]);let lo=null,to=null;
    for(const x of G.get(ip).sort((a,b)=>(a.order||0)-(b.order||0))){if(x.loai!==lo){lo=x.loai;to=null;secs.push(aoa.length);aoa.push([null,HS_LO[lo]||lo])}
@@ -1012,7 +1015,7 @@ async function hsExport(){const btn=$('#hsXl'),t0=btn.textContent;btn.disabled=t
   const data=X.write(wb,{bookType:'xlsx',type:'array'}),blob=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   if(!dlNs){try{dlNs=await window.claude?.use('downloads')}catch(_){}}
   if(!dlNs){alertMsg('Trình xem này không hỗ trợ tải file xuống.');return}
-  await dlNs.save({filename:`DANH MUC HO SO CHAT LUONG${zc?' '+zc:''}${hsIpc?' '+hsIpc:''} - ${today}.xlsx`,data:blob})}
+  await dlNs.save({filename:TPL?'MAU DANH MUC HO SO CHAT LUONG (06.HSCL).xlsx':`DANH MUC HO SO CHAT LUONG${zc?' '+zc:''}${hsIpc?' '+hsIpc:''} - ${today}.xlsx`,data:blob})}
  catch(err){alertMsg('Không xuất được Excel: '+(err?.message||'lỗi'))}finally{btn.disabled=false;btn.textContent=t0}}
 $('#hsXl').onclick=hsExport;
 // ---- Nhập Excel cho danh mục hồ sơ ----
@@ -1082,7 +1085,7 @@ $('#hsImpGo').onclick=async()=>{if(!hsImpP||!db)return;const go=hsImpP.filter(x=
    ok++}catch(_){fail++}}));b.textContent=`Đang nhập ${Math.min(go.length,i+15)}/${go.length}…`}
  $('#hsImp').close();hsImpP=null;alertMsg(`Đã nhập ${ok} hồ sơ từ ${hsImpFile}${fail?` · ${fail} hồ sơ lỗi không lưu được`:''}.`)};
 $('#hsImpC').onclick=()=>{$('#hsImp').close();hsImpP=null};
-$('#hsIn').onclick=()=>$('#hsInF').click();
+$('#hsIn').onclick=()=>{if(!db||!canWrite){alertMsg('Chưa kết nối máy chủ hoặc chưa nhập mã PIN nên chưa nhập được hồ sơ. Kiểm tra mạng, tải lại trang (Ctrl+Shift+R) và nhập mã PIN của đội.');return}$('#hsInF').click()};
 $('#hsInF').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)hsImport(f)});
 // ===== Danh mục hồ sơ vật liệu đầu vào =====
 const VL_SEED='/_blob/449f711a63b8796ec64ddf1f0b35874a',VL_CAT={THEP:'Thép cốt bê tông',THEPV:'Thép hình V',VLCT:'Vật liệu chống thấm',VLCP:'Coupler',SHORING:'Shoring / chống tạm',KP:'Kingpost',CU:'Cừ Larsen',BULONG:'Bulong neo'};
@@ -1295,7 +1298,7 @@ const khNote=x=>x.x?'Đã xoá khỏi lịch':x.late?`Trễ ${x.late} ngày (${x
 function renderKh(){const L=khList(),zc=zcode(),ns=L.reduce((a,x)=>a+(+x.r.samples||0),0),late=L.filter(x=>x.late).length,cT=t=>L.filter(x=>x.t===t).length;
  $('#khT').value=khT;$('#khT').classList.toggle('on',!!khT);
  $('#khD1').value=khD1?fd(khD1):'';$('#khD2').value=khD2?fd(khD2):'';$('#khD1p').value=khD1;$('#khD2p').value=khD2;$('#khD1').classList.remove('bad');$('#khD2').classList.remove('bad');
- for(const b of document.querySelectorAll('#khView [data-kp]'))b.classList.toggle('on',b.dataset.kp===khPre);$('#khXl').disabled=!L.length;
+ for(const b of document.querySelectorAll('#khView [data-kp]'))b.classList.toggle('on',b.dataset.kp===khPre);$('#khXl').disabled=false;$('#khXl').textContent=L.length?'Xuất Excel':'Tải file mẫu';$('#khIn').title=db&&canWrite?'Nhập file kế hoạch thí nghiệm đã cập nhật (ngày nén, số biên bản KQTN, đã nén)':'Cần kết nối máy chủ và mã PIN để lưu dữ liệu nhập vào';
  {const B=khBase(),opt=(k,v,al)=>{let u=[...new Set(B.map(x=>x.r[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'vi'));if(v&&!u.includes(v))u=[v,...u];return `<option value="">${al}</option>`+u.map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(o)} (${B.filter(x=>x.r[k]===o).length})</option>`).join('')};
   $('#khG').innerHTML=opt('grp',khG,'Mọi nhóm hạng mục');$('#khN').innerHTML=opt('ncc',khN,'Mọi nhà cung cấp');$('#khM').innerHTML=opt('mac',khM,'Mọi mác bê tông');
   for(const [id,v] of [['khG',khG],['khN',khN],['khM',khM],['khQ',khQ]])$('#'+id).classList.toggle('on',!!v);if($('#khQ')!==document.activeElement)$('#khQ').value=khQ;
@@ -1345,21 +1348,73 @@ $('#khView').addEventListener('click',e=>{const p=e.target.closest('[data-kp]');
  const tr=e.target.closest('tr[data-id]');if(tr)open(tr.dataset.id)});
 $('#khView').addEventListener('keydown',e=>{if(e.target.classList?.contains('khSb')){if(e.key==='Enter'){e.preventDefault();e.target.blur()}return}if(e.target.closest('[data-kn]'))return;const tr=e.target.closest('tr[data-id]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(tr.dataset.id)}if(e.key==='Enter'&&/^khD[12]$/.test(e.target.id)){e.preventDefault();e.target.blur()}});
 async function khExport(){const btn=$('#khXl'),t0=btn.textContent;btn.disabled=true;btn.textContent='Đang tạo file…';
- try{const X=await loadXlsx(),L=khList(),zc=zcode();if(!L.length){alertMsg('Không có mẫu nào để xuất.');return}
+ try{const X=await loadXlsx(),L=khList(),zc=zcode(),TPL=!L.length;
   const aoa=[['DỰ ÁN: KHU ĐÔ THỊ ĐƯỜNG 3 THÁNG 2 THÀNH PHỐ VŨNG TÀU',null,null,null,null,null,null,null,null,null,'Ngày lập: '+fd(today)],['KẾ HOẠCH THÍ NGHIỆM/ DANH MỤC XUẤT KẾT QUẢ THÍ NGHIỆM'],[khPer()+(zc?' · Khu '+ZONES.find(z=>z[0]===zone)[1]:'')+fltTxt()],
-   ['STT','HẠNG MỤC','VỊ TRÍ','SỐ TỔ','MÁC BÊ TÔNG','NGÀY LẤY MẪU','NGÀY R7','NGÀY R28','LOẠI NÉN','NGÀY NÉN','NCC','SỐ BIÊN BẢN KQTN','GHI CHÚ']],dates=[],days_=[];let cur=null,n=0;
+   ['STT','HẠNG MỤC','VỊ TRÍ','SỐ TỔ','MÁC BÊ TÔNG','NGÀY LẤY MẪU','NGÀY R7','NGÀY R28','LOẠI NÉN','NGÀY NÉN','NCC','SỐ BIÊN BẢN KQTN','GHI CHÚ','ĐÃ NÉN (x)','ID (không sửa)']],dates=[],days_=[];let cur=null,n=0;
   for(const x of L){if(x.at!==cur){cur=x.at;days_.push(aoa.length);aoa.push([null,khDay(cur)])}const r=x.r,ri=aoa.length;
-   aoa.push([++n,r.name||'',r.zone==='CHUNG'?'Chung':r.zone||'',r.samples??null,r.mac||null,xSer(r.date),xSer(addD(r.date,7)),xSer(addD(r.date,28)),x.t,xSer(x.at),r.ncc||null,r['sb'+x.t.slice(1)]||null,khNote(x)||null]);dates.push([ri,5],[ri,6],[ri,7],[ri,9])}
+   aoa.push([++n,r.name||'',r.zone==='CHUNG'?'Chung':r.zone||'',r.samples??null,r.mac||null,xSer(r.date),xSer(addD(r.date,7)),xSer(addD(r.date,28)),x.t,xSer(x.at),r.ncc||null,r['sb'+x.t.slice(1)]||null,khNote(x)||null,null,r.id]);dates.push([ri,5],[ri,6],[ri,7],[ri,9])}
+  if(TPL)aoa.push([null,'(Chưa có lượt nén nào trong kỳ đang lọc — xuất lịch có dữ liệu để cập nhật ngày nén, số biên bản KQTN, đánh x ở cột ĐÃ NÉN rồi bấm Nhập Excel)']);
   aoa.push([null,`Tổng cộng: ${L.length} lượt nén`,null,L.reduce((a,x)=>a+(+x.r.samples||0),0)]);aoa.push([]);const sr=aoa.length;aoa.push(['ĐẠI DIỆN BAN QUẢN LÝ DỰ ÁN',null,null,null,'ĐẠI DIỆN TƯ VẤN GIÁM SÁT',null,null,null,null,'ĐẠI DIỆN NHÀ THẦU SOL E&C']);
   const ws=X.utils.aoa_to_sheet(aoa);for(const [r,c] of dates){const a=X.utils.encode_cell({r,c});if(ws[a])ws[a].z='dd/mm/yyyy'}
   ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:9}},{s:{r:0,c:10},e:{r:0,c:12}},{s:{r:1,c:0},e:{r:1,c:12}},{s:{r:2,c:0},e:{r:2,c:12}},{s:{r:sr,c:0},e:{r:sr,c:3}},{s:{r:sr,c:4},e:{r:sr,c:8}},{s:{r:sr,c:9},e:{r:sr,c:12}},...days_.map(r=>({s:{r,c:1},e:{r,c:12}}))];
-  ws['!cols']=[6,58,10,8,16,14,13,13,10,14,14,20,26].map(w=>({wch:w}));
+  ws['!cols']=[6,58,10,8,16,14,13,13,10,14,14,20,26,11,14].map(w=>({wch:w}));
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'KE HOACH TN');
   const data=X.write(wb,{bookType:'xlsx',type:'array'}),blob=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   if(!dlNs){try{dlNs=await window.claude?.use('downloads')}catch(_){}}
   if(!dlNs){alertMsg('Trình xem này không hỗ trợ tải file xuống.');return}
-  await dlNs.save({filename:`KE HOACH THI NGHIEM${zc?' '+zc:''} ${khOd?'tre han':(khD1||'')+(khD2&&khD2!==khD1?' den '+khD2:'')}.xlsx`.replace(/\s+/g,' '),data:blob})}
+  await dlNs.save({filename:`${TPL?'MAU ':''}KE HOACH THI NGHIEM${zc?' '+zc:''} ${khOd?'tre han':(khD1||'')+(khD2&&khD2!==khD1?' den '+khD2:'')}.xlsx`.replace(/\s+/g,' '),data:blob})}
  catch(err){alertMsg('Không xuất được Excel: '+(err?.message||'lỗi'))}finally{btn.disabled=false;btn.textContent=t0}}
+
+
+// ---- nhập Excel kế hoạch thí nghiệm: cập nhật ngày nén, số BB KQTN, đã nén vào đợt đổ ----
+const KH_MAP={'stt':'stt','hạng mục':'name','vị trí':'zone','khu':'zone','ngày lấy mẫu':'date','ngày đổ':'date','loại nén':'t','ngày nén':'at','số biên bản kqtn':'sb','số bb kqtn':'sb','đã nén':'done','đã nén (x)':'done','id':'id','id (không sửa)':'id','ghi chú':'note'};
+let khImpP=null,khImpFile='';
+function khParse(aoa){let hr=-1,map={};
+ for(let r=0;r<Math.min(12,aoa.length);r++){const m={};(aoa[r]||[]).forEach((v,c)=>{const k=KH_MAP[xNorm(v)];if(k&&!Object.values(m).includes(k))m[c]=k});const ks=Object.values(m);if(ks.includes('name')&&ks.includes('t')){hr=r;map=m;break}}
+ if(hr<0)return null;const out=[],err=[];
+ for(let r=hr+1;r<aoa.length;r++){const row=aoa[r]||[],o={},bad=[];for(const c in map){const v=row[c];if(v==null||v==='')continue;o[map[c]]=v}
+  const tm=/^r\s*(7|28)$/i.exec(String(o.t??'').trim());if(!tm){if(o.t!=null&&o.name)err.push({row:r+1,t:'Loại nén "'+o.t+'" không phải R7 / R28'});continue}
+  const x={row:r+1,s:tm[1],name:o.name!=null?String(o.name).replace(/\s+/g,' ').trim():'',zone:o.zone!=null?xZone(o.zone):null,id:o.id!=null?String(o.id).trim():'',bad};
+  if(o.date!=null){const d=xDate(o.date);if(d===undefined)bad.push('ngày lấy mẫu "'+o.date+'"');else x.date=d}
+  if(o.at!=null){const d=xDate(o.at);if(d===undefined)bad.push('ngày nén "'+o.at+'"');else x.at=d}
+  if(o.sb!=null)x.sb=String(o.sb).replace(/\s+/g,' ').trim();
+  if(o.done!=null)x.done=o.done===true||/^(x|có|co|yes|1|✓|v|đã nén|da nen)$/i.test(String(o.done).trim());
+  out.push(x)}
+ return{out,err}}
+function khPlan(items){const byID={},byK={};for(const r of rows){byID[r.id]=r;if(r.date)byK[[r.zone,xNorm(r.name),r.date].join('|')]=r}
+ const seen=new Set(),P=[];
+ for(const x of items){const ex=(x.id&&byID[x.id])||(x.zone&&x.date&&byK[[x.zone,xNorm(x.name),x.date].join('|')]);
+  if(!ex){P.push({...x,act:'miss'});continue}const k=ex.id+'|'+x.s;if(seen.has(k)){P.push({...x,act:'dup',ex});continue}seen.add(k);
+  const s=x.s,ch={},lst=[],nf='n'+s,done=s==='7'?(ex.n7||ex.n28):ex.n28;
+  if(x.done&&!ex[nf]){ch[nf]=true;lst.push({f:LBL[nf]||'Đã nén R'+s,a:'không',b:'có'})}
+  if(x.at&&!done&&!ch[nf]){const due=ex['kd'+s]||addD(ex.date,+s),cur=due<today?today:due;
+   if(x.at!==due&&x.at!==cur){ch['kd'+s]=x.at;lst.push({f:'Lịch nén R'+s,a:fd(due),b:fd(x.at)})}
+   if(ex['kx'+s]&&ch['kd'+s]){ch['kx'+s]=false;lst.push({f:'Lịch nén R'+s,a:'đã xoá khỏi lịch',b:'đưa lại vào lịch'})}}
+  if(x.sb&&x.sb!==(ex['sb'+s]||'')){ch['sb'+s]=x.sb;lst.push({f:LBL['sb'+s]||'Số BB KQTN R'+s,a:ex['sb'+s]||'—',b:x.sb})}
+  P.push({...x,act:lst.length?'upd':'same',ex,ch,lst})}
+ return P}
+async function khImport(file){const box=$('#khImpB');khImpFile=file.name;$('#khImpT').textContent='Nhập Excel kế hoạch thí nghiệm · '+file.name;box.innerHTML='<p>Đang đọc file…</p>';$('#khImpGo').hidden=true;$('#khImp').showModal();
+ try{const X=await loadXlsx(),wb=X.read(await file.arrayBuffer(),{type:'array'});let p=null,sn='';
+  for(const nm of wb.SheetNames){const q=khParse(X.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:null,blankrows:true}));if(q){p=q;sn=nm;break}}
+  if(!p){box.innerHTML='<p>Không tìm thấy sheet có cột <b>HẠNG MỤC</b> và <b>LOẠI NÉN</b>. Hãy dùng file xuất từ nút <b>Xuất Excel</b> của trang Kế hoạch thí nghiệm.</p>';return}
+  const P=khImpP=khPlan(p.out),c=k=>P.filter(x=>x.act===k).length,bad=P.filter(x=>x.bad.length).length+p.err.length+c('miss')+c('dup'),go=P.filter(x=>x.act==='upd');
+  const A={upd:['Cập nhật','#1e63d6'],same:['Không đổi','#8d949a'],miss:['Không tìm thấy','#d8322f'],dup:['Trùng dòng','#d8322f']};
+  box.innerHTML=`<p style="margin:0 0 8px">Sheet <b>${esc(sn)}</b> · ${P.length} lượt nén trong file</p>
+  <div class="dk" style="margin-bottom:10px"><div><b style="color:#1e63d6">${go.length}</b><span>Lượt được cập nhật</span></div><div><b>${c('same')}</b><span>Không thay đổi</span></div><div class="${bad?'w':''}"><b>${bad}</b><span>Dòng lỗi / bỏ qua</span></div></div>
+  <p class="hint" style="margin:0 0 8px">Ghép theo cột ID, nếu không có thì theo Vị trí + Hạng mục + Ngày lấy mẫu. Cập nhật được: <b>Ngày nén</b> (dời lịch nén), <b>Số biên bản KQTN</b>, và dấu <b>x</b> ở cột <b>ĐÃ NÉN</b>. Ô trống không xoá dữ liệu đang có; không tạo đợt đổ mới.</p>
+  <div class="tw" style="max-height:46vh;overflow:auto"><table class="imt"><thead><tr><th>Dòng Excel</th><th>Kết quả</th><th>Hạng mục</th><th>Loại</th><th>Thay đổi / lỗi</th></tr></thead><tbody>
+  ${p.err.map(x=>`<tr><td>${x.row}</td><td><span class="pill" style="background:#d8322f;color:#fff">Bỏ qua</span></td><td></td><td></td><td class="bad">${esc(x.t)}</td></tr>`).join('')}
+  ${P.filter(x=>x.act!=='same'||x.bad.length).slice(0,400).map(x=>`<tr><td>${x.row}</td><td><span class="pill" style="background:${A[x.act][1]};color:#fff">${A[x.act][0]}</span></td><td>${esc(x.name)}${x.ex?`<small class="hint" style="display:block">${esc(x.ex.zone==='CHUNG'?'Chung':x.ex.zone||'')} · đổ ${fd(x.ex.date)}</small>`:''}</td><td class="nw">R${x.s}</td><td>${x.act==='upd'?x.lst.map(l=>`${esc(l.f)}: ${esc(l.a)} → <b>${esc(l.b)}</b>`).join(' · '):x.act==='miss'?'Không có đợt đổ khớp ID / vị trí + hạng mục + ngày lấy mẫu':x.act==='dup'?'Trùng với dòng khác trong file (cùng đợt, cùng loại nén)':''}${x.bad.length?`<div class="bad">Không đọc được: ${esc(x.bad.join(', '))}</div>`:''}</td></tr>`).join('')||'<tr><td colspan="5">Dữ liệu trong file giống hệt dữ liệu trên trang.</td></tr>'}
+  </tbody></table></div>`;
+  $('#khImpGo').hidden=!go.length||!canWrite;$('#khImpGo').disabled=false;$('#khImpGo').textContent=`Nhập ${go.length} lượt`}
+ catch(err){box.innerHTML='<p class="bad">Không đọc được file: '+esc(err?.message||'lỗi')+'</p>'}}
+$('#khImpGo').onclick=async()=>{if(!khImpP||!db)return;const by={},b=$('#khImpGo'),at=new Date().toISOString();b.disabled=true;let ok=0,fail=0;
+ for(const x of khImpP.filter(x=>x.act==='upd')){const g=by[x.ex.id]=by[x.ex.id]||{r:x.ex,ch:{},lst:[]};Object.assign(g.ch,x.ch);g.lst.push(...x.lst)}
+ const G=Object.values(by);for(let i=0;i<G.length;i+=15){await Promise.all(G.slice(i,i+15).map(async g=>{try{await db.doc('pours/'+g.r.id).update({...g.ch,at,by:me||null});logIt({pid:g.r.id,name:g.r.name,zone:g.r.zone,act:'edit',ch:[...g.lst,{f:'Nguồn',a:'—',b:'Nhập Excel kế hoạch thí nghiệm'}],at});ok++}catch(_){fail++}}));b.textContent=`Đang nhập ${Math.min(G.length,i+15)}/${G.length}…`}
+ $('#khImp').close();khImpP=null;alertMsg(`Đã nhập kế hoạch thí nghiệm từ ${khImpFile}: cập nhật ${ok} đợt đổ${fail?` · ${fail} đợt lỗi không lưu được`:''}.`)};
+$('#khImpC').onclick=()=>{$('#khImp').close();khImpP=null};
+$('#khIn').onclick=()=>{if(!db||!canWrite){alertMsg('Chưa kết nối máy chủ hoặc chưa nhập mã PIN nên chưa nhập được dữ liệu. Kiểm tra mạng, tải lại trang (Ctrl+Shift+R) và nhập mã PIN của đội.');return}$('#khInF').click()};
+$('#khInF').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)khImport(f)});
 
 
 
