@@ -106,6 +106,7 @@ legend{font-weight:600;font-size:13px;padding:0 4px}
 .ms-pop .acts button{min-height:34px;padding:4px 10px;font-size:13px}
 .ms-opt{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer}.ms-opt input{width:18px;height:18px;min-height:0}
 .sw{width:12px;height:12px;border-radius:2px;background:var(--c);flex:none}
+.msbox{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.msbox button{margin-left:6px}.msbox code{font-size:12px;background:#EEF2F6;padding:1px 5px;border-radius:4px;word-break:break-all}
 .spgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 14px}.spgrid label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.spgrid input{width:100%}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){.barrow{grid-template-columns:minmax(0,1fr) 52px}.barrow .stackbar{grid-column:1/-1;grid-row:2}.grid2{grid-template-columns:minmax(0,1fr)}
@@ -508,6 +509,13 @@ main.td-mode>:not(#v-tien-do){display:none!important}
       <label>File theo dõi NCR<input id="spNcr" placeholder="https://….sharepoint.com/:x:/…"></label>
       <label>File tiến độ thi công<input id="spTd" placeholder="https://….sharepoint.com/:x:/…"></label>
     </div>
+    <div class="msbox"><b>Tài khoản Microsoft:</b> <span id="msWho">Chưa đăng nhập</span>
+      <button id="msIn" type="button">Đăng nhập Microsoft</button><button id="msOut" type="button" class="hidden">Đăng xuất</button>
+      <p class="note" style="margin:6px 0 0">Đã đăng nhập thì app đọc file bằng quyền SharePoint của chính bạn – dùng được link nội bộ công ty (không cần link “Anyone”). Chưa đăng nhập thì app chỉ đọc được link “Anyone with the link”.</p>
+      <details style="margin-top:6px"><summary>Cài đặt đăng nhập Microsoft (dành cho IT)</summary>
+        <div class="spgrid" style="margin-top:8px"><label>Directory (tenant) ID<input id="msTen" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off"></label><label>Application (client) ID<input id="msCli" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off"></label></div>
+        <p class="note" style="margin:6px 0">Redirect URI (loại <b>Single-page application</b>): <code id="msRedir"></code> · Quyền Microsoft Graph (Delegated): <code>User.Read</code>, <code>Files.Read.All</code>, <code>Sites.Read.All</code>.</p>
+        <button id="msSave" type="button">Lưu cài đặt</button></details></div>
     <div class="acts" style="margin-top:10px"><button id="spSave">Lưu link</button><button class="pri" id="spRun">Cập nhật từ SharePoint ngay</button><span class="note" id="spStat"></span></div>
   </section>
 </main>
@@ -1616,14 +1624,44 @@ let SP={},SPST={},spBusy=false;
 const SPK=[['reg','#spReg','Register'],['ncr','#spNcr','NCR'],['td','#spTd','Tiến độ']];
 function spShow(){for(const[k,sel]of SPK)if(document.activeElement!==$(sel))$(sel).value=SP[k]||'';
   const t=SPST.at?`Lần kiểm tra gần nhất ${new Date(SPST.at).toLocaleString('vi-VN')}${SPST.msg?' – '+SPST.msg:''}`:'Chưa cập nhật lần nào.';$('#spStat').textContent=t}
-async function spFetch(url){const p=LS.get('pin');const r=await fetch('/api/sp-fetch?u='+encodeURIComponent(url),{headers:p?{'X-App-Pin':String(p)}:{},cache:'no-store'});
-  if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}return{blob:await r.blob(),hash:r.headers.get('X-File-Hash')||''}}
+/* Đăng nhập Microsoft (MSAL) – đọc file SharePoint bằng quyền của người dùng qua Microsoft Graph */
+let MS={},msApp=null,msAcc=null,msLib=null;const MS_SC=['User.Read','Files.Read.All','Sites.Read.All'];
+const msRedir=()=>location.origin+'/auth.html';
+function msLoad(){if(msLib)return msLib;msLib=new Promise((ok,no)=>{if(window.msal)return ok(window.msal);const s=document.createElement('script');s.src='msal-browser.min.js';s.onload=()=>ok(window.msal);s.onerror=()=>{msLib=null;no(new Error('Không tải được thư viện đăng nhập Microsoft'))};document.head.appendChild(s)});return msLib}
+async function msInit(){if(!MS.client)return null;if(msApp&&msApp._cid===MS.client+'|'+MS.tenant)return msApp;const L=await msLoad();
+  const a=new L.PublicClientApplication({auth:{clientId:MS.client,authority:'https://login.microsoftonline.com/'+(MS.tenant||'organizations'),redirectUri:msRedir()},cache:{cacheLocation:'localStorage'}});
+  await a.initialize();a._cid=MS.client+'|'+MS.tenant;msApp=a;msAcc=a.getAllAccounts()[0]||null;msShow();return a}
+function msShow(){const set=!!MS.client;$('#msWho').textContent=!set?'Chưa cài đặt (IT nhập Tenant ID / Client ID bên dưới)':msAcc?(msAcc.name?msAcc.name+' · ':'')+msAcc.username:'Chưa đăng nhập';
+  $('#msIn').classList.toggle('hidden',!set||!!msAcc);$('#msOut').classList.toggle('hidden',!msAcc);$('#msRedir').textContent=msRedir();
+  if(document.activeElement!==$('#msTen'))$('#msTen').value=MS.tenant||'';if(document.activeElement!==$('#msCli'))$('#msCli').value=MS.client||''}
+async function msToken(interactive){const a=await msInit();if(!a)throw new Error('Chưa cài đặt đăng nhập Microsoft');
+  if(msAcc){try{return(await a.acquireTokenSilent({scopes:MS_SC,account:msAcc})).accessToken}catch(e){if(!interactive)throw new Error('Phiên đăng nhập Microsoft đã hết – bấm Đăng nhập Microsoft')}}
+  if(!interactive)throw new Error('Chưa đăng nhập Microsoft');
+  const r=await a.acquireTokenPopup({scopes:MS_SC,account:msAcc||undefined,prompt:msAcc?undefined:'select_account'});msAcc=r.account;msShow();return r.accessToken}
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-');
+async function gGet(tok,path,raw){const r=await fetch('https://graph.microsoft.com/v1.0'+path,{headers:{Authorization:'Bearer '+tok}});
+  if(!r.ok){let m='Microsoft Graph '+r.status;try{const j=await r.json();m=(j.error&&j.error.message)||m}catch(e){}if(r.status===403||r.status===401)m='Tài khoản Microsoft này không có quyền mở file ('+m+')';if(r.status===404)m='Không tìm thấy file (link sai hoặc file đã bị đổi tên / di chuyển)';const e=new Error(m);e.status=r.status;throw e}
+  return raw?r:r.json()}
+async function gItem(tok,url){try{return await gGet(tok,'/shares/u!'+b64u(url)+'/driveItem?$select=id,name,cTag,eTag,parentReference,lastModifiedDateTime')}
+  catch(e){const u=new URL(url),m=decodeURIComponent(u.pathname).match(/^(\/(?:sites|teams)\/[^/]+)\/(Shared Documents|Documents|Tài liệu Dùng chung)\/(.+)$/i);if(!m)throw e;
+    return gGet(tok,'/sites/'+u.hostname+':'+m[1]+':/drive/root:/'+m[3].split('/').map(encodeURIComponent).join('/')+'?$select=id,name,cTag,eTag,parentReference,lastModifiedDateTime')}}
+async function spFetch(url,interactive){
+  if(MS.client&&(msAcc||interactive)){const tok=await msToken(interactive),it=await gItem(tok,url);
+    const r=await gGet(tok,'/drives/'+it.parentReference.driveId+'/items/'+it.id+'/content',true);return{blob:await r.blob(),hash:'g:'+(it.cTag||it.eTag||it.lastModifiedDateTime||'')}}
+  const p=LS.get('pin');const r=await fetch('/api/sp-fetch?u='+encodeURIComponent(url),{headers:p?{'X-App-Pin':String(p)}:{},cache:'no-store'});
+  if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}if(/đăng nhập|login/i.test(m)&&MS.client)m+=' – bấm “Đăng nhập Microsoft” để đọc link nội bộ';throw new Error(m)}return{blob:await r.blob(),hash:r.headers.get('X-File-Hash')||''}}
+$('#msIn').onclick=async()=>{try{await msToken(true);toast('Đã đăng nhập Microsoft – đang cập nhật…');spRun(true)}catch(e){toast('Đăng nhập Microsoft không thành công: '+(e&&e.message||e))}};
+$('#msOut').onclick=async()=>{try{const a=await msInit();const acc=msAcc;msAcc=null;msShow();if(a&&acc)await a.clearCache({account:acc})}catch(e){}toast('Đã đăng xuất Microsoft trên máy này')};
+$('#msSave').onclick=async()=>{if(!canWrite)return toast('Bạn chỉ có quyền xem');const g=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,t=$('#msTen').value.trim(),c=$('#msCli').value.trim();
+  if(c&&!g.test(c))return toast('Client ID phải dạng xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');if(t&&!g.test(t)&&!/^[a-z0-9.-]+\.onmicrosoft\.com$|^[a-z0-9.-]+\.[a-z]{2,}$/i.test(t))return toast('Tenant ID không hợp lệ');
+  try{await db.doc('settings/ms').set({tenant:t,client:c,ts:Date.now()});MS={tenant:t,client:c};msApp=null;msAcc=null;await msInit().catch(()=>{});msShow();toast('Đã lưu cài đặt đăng nhập Microsoft')}catch(e){failWrite(e)}};
 async function spRun(force){
   if(spBusy||!db||!db.api)return;const ks=SPK.filter(([k])=>SP[k]);if(!ks.length){if(force)toast('Chưa có link SharePoint nào – dán link rồi bấm Lưu link');return}
+  if(!force&&MS.client){try{await msInit()}catch(e){}if(!msAcc)return}
   spBusy=true;$('#spRun').disabled=true;const st={...SPST,at:Date.now()},done=[],errs=[];
   try{await db.doc('settings/spstate').set(st)}catch(e){}
   for(const[k,,name]of ks){
-    try{const{blob,hash}=await spFetch(SP[k]);
+    try{const{blob,hash}=await spFetch(SP[k],force);
       if(!force&&hash&&st[k+'Hash']===hash)continue;
       const file=new File([blob],name+' (SharePoint).xlsx',{type:blob.type});
       if(k==='td'){const inp=document.getElementById('td-f-xlsx');const dt=new DataTransfer();dt.items.add(file);inp.files=dt.files;inp.dispatchEvent(new Event('change'));}
@@ -1653,7 +1691,7 @@ BASE=JSON.parse(document.getElementById('seed').textContent);build();srcInfo();
   db.collection('ncrset').onSnapshot(s=>{NSET=null;s.docs.forEach(d=>{const x=d.data();if(x&&Array.isArray(x.rows))NSET=x});nbuild();if(!s.metadata.fromCache)ok(3)},err);
   db.collection('ncredits').onSnapshot(s=>{NEDITS={};s.docs.forEach(d=>{NEDITS[d.id]=d.data()});nbuild();if(!s.metadata.fromCache)ok(4)},err);
   if(db.api){$('#spBox').classList.remove('hidden');let spFirst=true;
-    db.collection('settings').onSnapshot(s=>{s.docs.forEach(d=>{if(d.id==='sp')SP=d.data()||{};if(d.id==='spstate')SPST=d.data()||{}});spShow();
+    db.collection('settings').onSnapshot(async s=>{s.docs.forEach(d=>{if(d.id==='sp')SP=d.data()||{};if(d.id==='spstate')SPST=d.data()||{};if(d.id==='ms'){const m=d.data()||{};if(m.client!==MS.client||m.tenant!==MS.tenant){MS=m;msApp=null;msAcc=null}}});spShow();msShow();if(MS.client){try{await msInit()}catch(e){}}
       if(spFirst){spFirst=false;if(!SPST.at||Date.now()-SPST.at>15*60*1000)setTimeout(()=>spRun(false),1500)}});}
   db.collection('regedits').onSnapshot(s=>{EDITS={};s.docs.forEach(d=>{EDITS[d.id]=d.data()});build();if(!s.metadata.fromCache)ok(2)},err);
 })();
