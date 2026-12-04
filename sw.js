@@ -1,5 +1,5 @@
-const CACHE='register-dv023-v36';
-const CORE=['./','./index.html','./nghiem-thu.html','./be-tong.html','./san-luong.html','./sl-mat-bang.html','./ipc.html','./hao-hut.html','./hao-hut-data.json','./theme.css','./dmy-date.js','./img/logo-sol.png','./qc-runtime.js','./auth.js','./phan-quyen.html','./msal-browser.min.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const CACHE='register-dv023-v37';
+const CORE=['./','./index.html','./nghiem-thu.html','./be-tong.html','./san-luong.html','./sl-mat-bang.html','./ipc.html','./hao-hut.html','./hao-hut-data.json','./theme.css','./dmy-date.js','./img/logo-sol.png','./qc-runtime.js','./auth.js','./phan-quyen.html','./msal-browser.min.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./favicon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
