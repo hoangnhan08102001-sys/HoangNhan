@@ -125,6 +125,8 @@
       }
       if (S.enabled && S.me) { const n = document.createElement('span'); n.textContent = S.me.name || S.me.email; n.title = S.me.email; d.appendChild(n); }
       if (S.me && S.me.owner) { const a = document.createElement('a'); a.href = 'phan-quyen.html'; a.textContent = 'Phân quyền & lịch sử'; d.appendChild(a); }
+      if (!S.enabled && S.cfg.client && !S.me) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Đăng nhập'; b.title = 'Đăng nhập Microsoft (tài khoản công ty)'; b.onclick = async () => { try { await login(); location.reload(); } catch (e) { b.textContent = 'Đăng nhập lỗi – thử lại'; b.title = errMsg(e); } }; d.appendChild(b); }
+      if (!S.enabled && S.me) { const n = document.createElement('span'); n.textContent = S.me.name || S.me.email; n.title = S.me.email; d.appendChild(n); }
       if (S.enabled && S.me) { const b = document.createElement('button'); b.textContent = 'Đăng xuất'; b.onclick = logout; d.appendChild(b); }
       if (d.childNodes.length) nav.appendChild(d);
     }
