@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="auth.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Báo cáo sản lượng DV02.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -170,13 +170,13 @@ body.pdf #plan{min-width:0}
 <script src="dmy-date.js"></script>
 </head>
 <body>
-<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">Admin</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="nghiem-thu.html">QAQC › Nghiệm thu</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option></select><select class="navsel on" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>Planning</option><option value="./#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html" selected>Planning › Sản lượng theo mặt bằng</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel on" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>Planning</option><option value="./#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html" selected>Planning › Sản lượng theo mặt bằng</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
 <div id="capture">
 <header class="top">
   <div class="wrap">
     <div class="th-brand"><img class="th-logo" src="img/logo-sol.png" alt="SOL E&amp;C"><div>
-      <p class="eyebrow">Sun Blanca – DV02.3 · Hầm B1 → Tầng 1</p>
       <h1>Báo cáo sản lượng thi công – <span class="hl">Khu cao tầng DV02.3</span></h1>
+      <p class="sub">Dự án: Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca) · DV02.3 · Hầm B1 → Tầng 1</p>
       <div class="meta"><span>Chủ đầu tư: <b>Sun Group</b></span><span>Nhà thầu: <b>SOL E&amp;C</b></span><span>Ngày báo cáo (ngày/tháng/năm): <b id="hdDate">—</b></span></div>
     </div></div>
     
@@ -373,7 +373,7 @@ const dn=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864
 const ds=n=>{const t=new Date(n*864e5);return t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0')};
 const vn=s=>{if(!s)return '—';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 const vns=s=>{const [y,m,d]=s.split('-');return d+'/'+m};
-const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const today=()=>{if(window.appAuth&&window.appAuth.asOf)return window.appAuth.asOf;const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
 const colr=c=>c.startsWith('var(')?css(c.slice(6,-1)):c;
 const isDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -381,7 +381,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 
 /* ---------- Trạng thái ---------- */
 const st={reports:{},plans:[],sel:null,edit:false,pending:null,pendingS:null,ek:'col',selSlab:null,selSet:new Set(),selComp:null,zone:'b1',zoom:1,labels:false,item:'bt_cot',live:false,canWrite:false,db:null,assets:null,sample:null,downloads:null};
-function cleanReport(d,id){if(!d||!isDate(d.date||id))return null;RAWR[d.date||id]=d;const r={date:d.date||id,items:{},statuses:{},slabs:{},imageId:typeof d.imageId==='string'?d.imageId:null,note:typeof d.note==='string'?d.note:''};
+function cleanReport(d,id){if(!d||!isDate(d.date||id))return null;RAWR[d.date||id]=d;const r={date:d.date||id,items:{},statuses:{},slabs:{},imageId:typeof d.imageId==='string'?d.imageId:null,imageAuto:!!d.imageAuto,note:typeof d.note==='string'?d.note:''};
  for(const it of ITEMS){const v=(d.items||{})[it.k]||{};r.items[it.k]={kl:Number.isFinite(+v.kl)?+v.kl:0,lk:Number.isFinite(+v.lk)?+v.lk:0}}
  if(d.steps&&typeof d.steps==='object'){for(const c of COMPS){const v=+d.steps[c.id];r.statuses[c.id]=Number.isInteger(v)&&v>=0&&v<=7?v:0}}
  else{const s=d.statuses||{};for(const c of COMPS){const v=+s[c.id];r.statuses[c.id]=v===2?7:v===1?1:0}}
@@ -528,7 +528,7 @@ function cancelEdit(){st.edit=false;st.pending=null;st.pendingS=null;st.selSet=n
 $('#btnEdit').addEventListener('click',()=>{if(!cur())return;if(st.edit){cancelEdit();return}st.edit=true;st.pending=Object.assign({},cur().statuses);st.pendingS=Object.assign({},cur().slabs||{});st.ek=st.selSlab&&!st.selComp?'slab':'col';st.selSet=st.ek==='slab'?new Set([st.selSlab]):st.selComp?new Set([st.selComp]):new Set();renderPlan();renderEB();$('#editbar').classList.add('on');$('#btnEdit').textContent='Thoát chỉnh sửa';updEditCount()});
 $('#editCancel').addEventListener('click',cancelEdit);
 $('#editSave').addEventListener('click',async()=>{const r=cur();if(!r||!st.db)return;const b=$('#editSave');b.disabled=true;
- try{await st.db.doc('slreports/'+r.date).set({date:r.date,items:r.items,steps:st.pending,slabs:st.pendingS,imageId:r.imageId,updatedAt:new Date().toISOString()});toast('Đã lưu trạng thái ngày '+vn(r.date));st.edit=false;st.pending=null;st.pendingS=null;st.selSet=new Set();$('#editbar').classList.remove('on');$('#btnEdit').textContent='Chỉnh trạng thái'}
+ try{await st.db.doc('slreports/'+r.date).set({date:r.date,items:r.items,steps:st.pending,slabs:st.pendingS,imageId:r.imageId,imageAuto:!!r.imageAuto,updatedAt:new Date().toISOString()});toast('Đã lưu trạng thái ngày '+vn(r.date));setTimeout(()=>{if(!r.imageId||r.imageAuto)autoImage(r.date)},400);st.edit=false;st.pending=null;st.pendingS=null;st.selSet=new Set();$('#editbar').classList.remove('on');$('#btnEdit').textContent='Chỉnh trạng thái'}
  catch(e){toast(e&&e.code==='invalid_argument'?'Bạn không có quyền ghi dữ liệu':'Không lưu được – thử lại')}b.disabled=false;renderAll()});
 
 /* ---------- Donut ---------- */
@@ -647,9 +647,10 @@ $('#lb').addEventListener('click',()=>$('#lb').classList.remove('on'));
 /* ---------- Nhật ký ---------- */
 function renderLog(){const ks=dates().reverse();if(!ks.length){$('#log').innerHTML='<div class="empty">Chưa có báo cáo nào.</div>';return}
  $('#log').innerHTML=ks.map(d=>{const r=st.reports[d];const bt=COMPS.filter(c=>r.statuses[c.id]&4).length;
-  return '<div class="logc">'+(r.imageId?'<img alt="Ảnh báo cáo '+esc(vn(d))+'" src="'+imgSrc(r.imageId)+'">':'<div class="ph">Không có ảnh</div>')+'<div class="b"><strong>'+esc(vn(d))+'</strong>'+ITEMS.map(it=>'<span>'+esc(it.n)+': <b>+'+nf(r.items[it.k].kl,1)+'</b> · lũy kế '+nf(r.items[it.k].lk)+'/'+nf(it.tot)+'</span>').join('')+'<span class="sub">Mặt bằng: '+bt+'/'+COMPS.length+' cấu kiện đã đổ BT</span><button class="btn" type="button" data-d="'+esc(d)+'">Xem báo cáo ngày này</button></div></div>'}).join('')}
+  return '<div class="logc">'+(r.imageId?'<img alt="Ảnh báo cáo '+esc(vn(d))+'" src="'+imgSrc(r.imageId)+'">':'<div class="ph">Không có ảnh'+(st.live&&st.canWrite?'<br><button class="btn" type="button" data-mk="'+esc(d)+'">Tạo ảnh báo cáo</button>':'')+'</div>')+'<div class="b"><strong>'+esc(vn(d))+'</strong>'+ITEMS.map(it=>'<span>'+esc(it.n)+': <b>+'+nf(r.items[it.k].kl,1)+'</b> · lũy kế '+nf(r.items[it.k].lk)+'/'+nf(it.tot)+'</span>').join('')+'<span class="sub">Mặt bằng: '+bt+'/'+COMPS.length+' cấu kiện đã đổ BT</span><button class="btn" type="button" data-d="'+esc(d)+'">Xem báo cáo ngày này</button></div></div>'}).join('')}
 $('#log').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;st.sel=b.dataset.d;renderAll();showTab('mb');scrollTo({top:0})});
 $('#log').addEventListener('click',e=>{if(e.target.tagName==='IMG')openLB(e.target.src)});
+$('#log').addEventListener('click',async e=>{const b=e.target.closest('button[data-mk]');if(!b)return;b.disabled=true;b.textContent='Đang tạo ảnh…';if(await autoImage(b.dataset.mk,true))toast('Đã tạo ảnh báo cáo ngày '+vn(b.dataset.mk));else{b.disabled=false;b.textContent='Tạo ảnh báo cáo'}});
 
 /* ---------- Render tổng ---------- */
 function renderAll(){renderDates();renderKPI();renderPlan();renderZones();renderItemSeg();drawSC();renderDonut();renderCmp();renderLog();
@@ -692,13 +693,46 @@ $('#mSave').addEventListener('click',async()=>{const d=$('#mDate').value;const s
   if(mFile){if(!st.assets)throw{code:'noassets'};ss.textContent='Đang tải ảnh lên…';const up=await st.assets.upload(mFile);imageId=up.id}
   const items={};for(const it of ITEMS)items[it.k]={kl:+$('#kl-'+it.k).value||0,lk:+$('#lk-'+it.k).value||0};
   const pv=prevReport(d);const statuses=ex?ex.statuses:Object.assign({},(pv||cur()||FALLBACK_REPORT).statuses);
-  const slabs=ex?ex.slabs:Object.assign({},(pv||cur()||FALLBACK_REPORT).slabs||{});await st.db.doc('slreports/'+d).set({date:d,items,steps:statuses,slabs,imageId,updatedAt:new Date().toISOString()});
+  const slabs=ex?ex.slabs:Object.assign({},(pv||cur()||FALLBACK_REPORT).slabs||{});const imageAuto=mFile?false:!!(ex&&ex.imageAuto);await st.db.doc('slreports/'+d).set({date:d,items,steps:statuses,slabs,imageId,imageAuto,updatedAt:new Date().toISOString()});const needImg=!mFile&&(!imageId||imageAuto);
   const ps=$('#pStart').value,pe=$('#pEnd').value;
   if(isDate(ps)&&isDate(pe)&&pe>=ps){const pi={};for(const it of ITEMS){const b=+$('#pb-'+it.k).value||0;pi[it.k]={base:b,target:b+(+$('#pt-'+it.k).value||0)}};
    const old=st.plans.find(p=>p.start===ps);if(!old||old.end!==pe||ITEMS.some(it=>old.items[it.k].base!==pi[it.k].base||old.items[it.k].target!==pi[it.k].target))await st.db.doc('slplans/'+ps).set({start:ps,end:pe,items:pi})}
-  st.sel=d;closeModal();toast('Đã lưu báo cáo ngày '+vn(d))}
+  st.sel=d;closeModal();toast('Đã lưu báo cáo ngày '+vn(d)+(needImg?' – đang tạo ảnh báo cáo…':''));if(needImg)setTimeout(async()=>{if(await autoImage(d))toast('Đã tạo ảnh báo cáo ngày '+vn(d))},400)}
  catch(e){ss.className='status err';ss.textContent=e&&e.code==='noassets'?'Không tải được ảnh trong chế độ xem này.':e&&e.code==='invalid_argument'?'Bạn không có quyền ghi dữ liệu.':e&&e.code==='quota_exceeded'?'Hết dung lượng lưu trữ.':'Không lưu được – thử lại.'}
  b.disabled=false});
+
+
+/* ---------- Ảnh báo cáo ngày tự tạo (mặt bằng + bảng khối lượng) ---------- */
+async function makeReportImage(d){const r=st.reports[d];if(!r)throw new Error('Không có báo cáo ngày '+d);
+ const root=document.documentElement,prevTheme=root.dataset.theme,prevSel=st.sel,prevZoom=st.zoom,prevEdit=st.edit,prevSelC=st.selComp,prevSelS=st.selSlab;
+ let svgTxt,col={};
+ try{root.dataset.theme='light';st.sel=d;st.zoom=1;st.edit=false;st.selComp=null;st.selSlab=null;renderPlan();
+  const sv=$('#plan').cloneNode(true);sv.setAttribute('xmlns','http://www.w3.org/2000/svg');sv.setAttribute('width','1800');sv.setAttribute('height',String(Math.round(1800*VB.h/VB.w)));sv.removeAttribute('style');sv.setAttribute('font-family','Times New Roman, Times, serif');
+  svgTxt=new XMLSerializer().serializeToString(sv);for(const it of ITEMS)col[it.k]=css(String(it.c).replace(/^var\(--|\)$/g,''))}
+ finally{if(prevTheme)root.dataset.theme=prevTheme;else delete root.dataset.theme;st.sel=prevSel;st.zoom=prevZoom;st.edit=prevEdit;st.selComp=prevSelC;st.selSlab=prevSelS;renderPlan()}
+ const load=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('Không vẽ được ảnh'));im.src=src});
+ const plan=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgTxt));let logo=null;try{logo=await load('img/logo-sol.png')}catch(e){}
+ const W=1800,pad=24,hb=78,pw=W-2*pad,ph=Math.round(pw*VB.h/VB.w),rowH=40,th=rowH*(ITEMS.length+1),H=hb+pad+ph+pad+th+pad+34;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const F='"Times New Roman",Times,serif';
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#17324D';g.fillRect(0,0,W,hb);
+ g.fillStyle='#fff';g.font='700 34px '+F;g.textBaseline='middle';g.fillText('SẢN LƯỢNG ĐÃ THI CÔNG KHU DV02.3: '+vn(d),pad,hb/2);
+ if(logo){const lh=54,lw=logo.width*lh/logo.height;g.drawImage(logo,W-pad-lw,(hb-lh)/2,lw,lh)}
+ g.drawImage(plan,pad,hb+pad,pw,ph);g.strokeStyle='#D8DEE5';g.lineWidth=1;g.strokeRect(pad,hb+pad,pw,ph);
+ // bảng khối lượng
+ const tx=Math.round(W*0.22),tw=Math.round(W*0.56),cw=[0.07,0.37,0.1,0.15,0.16,0.15].map(f=>f*tw),ty=hb+pad+ph+pad,hd=['','Công tác','ĐV','KL thi công','Lũy kế','% hoàn thành'];
+ const cell=(i,row,txt,o={})=>{let x=tx;for(let k=0;k<i;k++)x+=cw[k];g.fillStyle=o.bg||'#fff';g.fillRect(x,ty+row*rowH,cw[i],rowH);g.strokeStyle='#9aa4ae';g.strokeRect(x,ty+row*rowH,cw[i],rowH);
+  if(o.sw){g.fillStyle=o.sw;g.fillRect(x+10,ty+row*rowH+9,cw[i]-20,rowH-18)}if(txt!=null){g.fillStyle=o.fg||'#16263A';g.font=(o.b?'700 ':'')+'21px '+F;g.textAlign=o.l?'left':'center';g.fillText(String(txt),o.l?x+10:x+cw[i]/2,ty+row*rowH+rowH/2)}g.textAlign='left'};
+ hd.forEach((h,i)=>cell(i,0,h,{bg:'#EEF2F6',b:1}));
+ ITEMS.forEach((it,j)=>{const v=r.items[it.k]||{kl:0,lk:0};const pc=it.tot?v.lk/it.tot*100:0;cell(0,j+1,null,{sw:col[it.k]});cell(1,j+1,it.n,{l:1});cell(2,j+1,it.u);cell(3,j+1,(v.kl>0?'+':'')+nf(v.kl,1),{b:1});cell(4,j+1,nf(v.lk)+'/'+nf(it.tot));cell(5,j+1,nf(pc,1)+'%')});
+ const bt=COMPS.filter(x=>(r.statuses[x.id]||0)&4).length;g.fillStyle='#4A5A6C';g.font='18px '+F;g.textBaseline='middle';
+ g.fillText('Mặt bằng: '+bt+'/'+COMPS.length+' cấu kiện đã đổ bê tông · ảnh tạo tự động từ app ngày '+vn(today()),pad,H-20);g.textAlign='right';g.fillText('SUN BLANCA – DV02.3',W-pad,H-20);g.textAlign='left';
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));if(!blob)throw new Error('Không tạo được ảnh');
+ return new File([blob],'Bao cao san luong DV02.3 '+d.split('-').reverse().join('.')+'.jpg',{type:'image/jpeg'})}
+async function autoImage(d,force){const r=st.reports[d];if(!r||!st.db||!st.assets)return false;if(r.imageId&&!r.imageAuto&&!force)return false;
+ try{const f=await makeReportImage(d);const up=await st.assets.upload(f);const raw=RAWR[d]||{};
+  await st.db.doc('slreports/'+d).set(Object.assign({},raw,{date:d,imageId:up.id,imageAuto:true,updatedAt:new Date().toISOString()}));
+  if(r.imageId&&r.imageAuto&&r.imageId!==up.id)st.assets.delete(r.imageId).catch(()=>{});return true}
+ catch(e){console.warn('autoImage',e);toast('Đã lưu số liệu nhưng chưa tạo được ảnh báo cáo: '+(e&&e.message||'lỗi'));return false}}
 
 /* ---------- Xuất PDF ---------- */
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}

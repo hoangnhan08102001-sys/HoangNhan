@@ -2,7 +2,7 @@
    font Be Vietnam Pro, nền xám nhạt #F4F6F8, thẻ trắng, mực xanh đen, dải đầu trang xanh navy có logo SOL E&C.
    Nạp SAU <style> riêng của từng trang để ghi đè. */
 :root{color-scheme:light!important;--th-paper:#F4F6F8;--th-sheet:#fff;--th-ink:#16263A;--th-ink2:#4A5A6C;--th-line:#D8DEE5;--th-navy:#17324D;--th-strip:#0F2236;--th-blue:#2E6FAE;--th-acc:#F4B183}
-body,body *{font-family:"Be Vietnam Pro",system-ui,"Segoe UI",Roboto,Arial,sans-serif!important}
+body,body *{font-family:"Times New Roman",Times,"Liberation Serif",serif!important}
 body{background:var(--th-paper)!important;color:var(--th-ink)}
 
 /* Thanh tab trên cùng */
@@ -43,3 +43,16 @@ nav.appnav.flat{max-width:none}
 .th-bt{--bg:#F4F6F8;--card:#fff;--ink:#16263A;--mute:#4A5A6C;--line:#D8DEE5;--band:#17324D;--bandink:#fff}
 .th-bt .views a{font-size:14px!important;border-color:rgba(255,255,255,.3)}
 .th-bt .bkb{border-color:rgba(255,255,255,.35)}
+
+/* ===== Chữ theo TCVN / Nghị định 30/2020/NĐ-CP: Times New Roman (Unicode TCVN 6909:2001)
+   Tiêu đề 14pt đậm · đề mục 13pt đậm · nội dung 13pt · bảng, ô nhập, nút 12pt · ghi chú 11pt ===== */
+html body{font-size:13pt!important;line-height:1.4}
+body p,body li,body dd,body dt,body summary,body label,body legend,body .msg,body .take{font-size:13pt!important}
+body h1,.th-brand h1{font-size:14pt!important;font-weight:700!important}
+body h2,body h3,body h4,body h5{font-size:13pt!important;font-weight:700!important}
+body table,body td,body th,body caption{font-size:12pt!important}
+body input,body select,body textarea,body button,body .btn,body .tl,body .khBtn{font-size:12pt!important}
+.appnav a,.appnav .navsel{font-size:13pt!important}
+body .note,body .hint,body small,body .sm,body .sub,body .th-brand .sub,body .th-brand p,body .foot,body .cnt,body .pill,body .khS,body .khTag,body th small,body td small{font-size:11pt!important}
+@media(max-width:600px){html body{font-size:12pt!important}body h1,.th-brand h1{font-size:13pt!important}body p,body li,body label{font-size:12pt!important}}
+@media print{html body{font-size:13pt!important}body table,body td,body th{font-size:11pt!important}}

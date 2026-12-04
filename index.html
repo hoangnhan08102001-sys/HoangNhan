@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="auth.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Register hồ sơ &amp; Tiến độ DV02.3</title>
 <meta name="theme-color" content="#1f4e8c">
@@ -53,6 +53,17 @@ input[type=search]{flex:1 1 220px}
 .kpi span{font-size:13px;color:var(--mute)}.kpi i{font-style:normal;font-size:12px;color:var(--mute);display:block;margin-top:4px}
 .kpi.alert b{color:var(--late)}
 .bars{display:grid;gap:12px;margin-top:8px}
+.tbt{margin-top:22px}.tbt h2{margin:0 0 6px}
+.tlg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11pt;color:var(--mute);margin-bottom:8px}.tlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tbw{background:var(--panel,#fff);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table.tbc{width:100%;min-width:860px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.tbc th{font-weight:600;color:var(--mute);text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:color-mix(in srgb,var(--line) 25%,transparent)}
+table.tbc td{text-align:right;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbc tbody tr{cursor:pointer}table.tbc tbody tr:hover td{background:color-mix(in srgb,var(--blue) 6%,transparent)}
+table.tbc th.l,table.tbc td.l{text-align:left}table.tbc td.l b{margin-right:6px}table.tbc td.l small{color:var(--mute)}
+table.tbc td.ov{color:#b3261e;font-weight:700}table.tbc td.z{color:var(--mute)}
+table.tbc tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--line)}
+.tbar{display:flex;width:100%;min-width:120px;height:8px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--line) 60%,transparent)}.tbar span{height:100%;cursor:pointer}
 .barrow{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center}
 .barrow .lab{font-weight:600}.barrow .lab small{display:block;font-weight:400;color:var(--mute);font-size:12px}
 .stackbar{display:flex;height:26px;border-radius:3px;overflow:hidden;background:var(--panel)}
@@ -281,8 +292,8 @@ main.td-mode>:not(#v-tien-do){display:none!important}
 </head>
 <body class="th-index">
 <nav class="appnav flat" aria-label="App">
-    <a href="#tong-quan" data-v="tong-quan">Admin</a>
-    <select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="#danh-sach">QAQC › Register</option><option value="nghiem-thu.html">QAQC › Nghiệm thu</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option></select>
+    <a href="#tong-quan" data-v="tong-quan">General</a>
+    <select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select>
     <select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng theo mặt bằng</option></select>
     <select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option></select>
   <script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
@@ -290,7 +301,7 @@ main.td-mode>:not(#v-tien-do){display:none!important}
   <div class="top">
     <div class="th-brand"><img class="th-logo" src="img/logo-sol.png" alt="SOL E&amp;C"><div>
       <h1>Báo cáo tình trạng hồ sơ</h1>
-      <div class="sub">SUNGROUP – Blanca Vũng Tàu · Khu cao tầng DV02.3 · Hôm nay <span id="today"></span></div></div>
+      <div class="sub">Dự án: Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca) · Khu cao tầng DV02.3 · Hôm nay <span id="today"></span></div></div>
     </div>
     <div class="acts">
       <span class="chip" id="sync"><span class="dot"></span><span>Đang kết nối…</span></span>
@@ -340,13 +351,14 @@ main.td-mode>:not(#v-tien-do){display:none!important}
   <section id="v-danh-sach" class="hidden">
     <div id="regDash">
     <div class="kpis" id="kpis"></div>
+    <div class="tbt"><h2>Theo loại hồ sơ</h2><div class="tlg" id="legend"></div><div class="tbw" id="bars"></div></div>
     <div class="cols">
-      <div><h2>Tình trạng theo loại hồ sơ</h2><div class="bars" id="bars"></div><div class="legend" id="legend"></div></div>
       <div><h2>Trễ hạn duyệt – cần đôn đốc</h2><div id="urgent"></div></div>
+      <div><h2>Không duyệt (C) – cần trình lại</h2><div id="redoList"></div></div>
     </div>
     <div class="cols">
-      <div><h2>Không duyệt (C) – cần trình lại</h2><div id="redoList"></div></div>
       <div><h2>Đến hạn duyệt trong 7 ngày</h2><div id="dueList"></div></div>
+      <div></div>
     </div>
     </div>
     <div class="filters" style="margin-top:12px">
@@ -436,8 +448,17 @@ main.td-mode>:not(#v-tien-do){display:none!important}
     </section>
   </div>
 
+  <section class="sec" id="td-sc-sec">
+    <h2><span class="n">3</span>Đường cong S (S-curve) – % lũy kế kế hoạch so với thực tế</h2>
+    <p>Mỗi hạng mục có baseline được tính tỷ trọng theo số ngày thi công baseline, khối lượng trong hạng mục coi như làm đều theo ngày. Đường xám = kế hoạch (baseline); đường cam liền = thực tế đến hôm nay, nét đứt = dự báo theo ngày thực tế/dự báo. Rê chuột lên biểu đồ để xem số liệu từng ngày.</p>
+    <div class="legend"><span><i style="background:var(--base)"></i>Kế hoạch (baseline)</span><span><i style="background:var(--warn)"></i>Thực tế</span><span><i style="background:repeating-linear-gradient(90deg,var(--warn) 0 4px,transparent 4px 7px)"></i>Dự báo</span><span><i style="background:var(--bad)"></i>Hôm nay</span></div>
+    <div class="stat-kpis" id="td-sc-k" style="margin:10px 0"></div>
+    <div class="chart" id="td-scurve"></div>
+    <p class="src" id="td-sc-note"></p>
+  </section>
+
   <section class="sec">
-    <h2><span class="n">3</span>Nhân lực để đáp ứng tiến độ</h2>
+    <h2><span class="n">4</span>Nhân lực để đáp ứng tiến độ</h2>
     <p>Hệ số = khối lượng còn lại (ngày-tổ theo năng suất hiện tại) ÷ số ngày còn lại đến ngày kết thúc baseline. Nhập số công nhân hiện có ở bảng dưới để ra số người cần.</p>
     <div class="rec">
       <div class="card main"><h3>Phương án khuyến nghị – bù chuỗi găng</h3><div class="big c-warn">+<span id="td-r-gang">—</span></div><p>Chuỗi B2-B1 → sàn B1 → cột vách B1-T1 → sàn T1 khu tháp còn <b id="td-r-fc">—</b> ngày theo dự báo, nhưng chỉ còn <b id="td-r-bl">—</b> ngày đến mốc baseline của sàn T1 khu tháp. Tăng nhân lực (hoặc tăng ca) tương ứng trên toàn chuỗi để rút <b id="td-r-lech">—</b> ngày.</p></div>
@@ -447,7 +468,7 @@ main.td-mode>:not(#v-tien-do){display:none!important}
   </section>
 
   <section class="sec">
-    <h2><span class="n">4</span>Chi tiết từng hạng mục</h2>
+    <h2><span class="n">5</span>Chi tiết từng hạng mục</h2>
     <p>Sửa trực tiếp trên bảng – toàn bộ trang tự tính lại: tên hạng mục, ngày baseline (BL), ngày thực tế (TT), khối lượng. Ngày nhập dạng dd/mm/yyyy, lưu khi rời ô hoặc bấm Enter. Trễ = hoàn thành sau ngày baseline (đỏ), Vượt tiến độ = hoàn thành trước ngày baseline (xanh). Ô viền cam là đã sửa so với file gốc, bấm ↺ để trả về; ✕ để xóa (khôi phục được). Mọi chỉnh sửa được đồng bộ cùng dữ liệu Register – ai mở app cũng thấy số mới nhất.</p>
     <p class="alert" id="td-err" hidden>Chưa lưu: ngày phải đúng dạng dd/mm/yyyy, ngày kết thúc không trước ngày bắt đầu, hạng mục mới cần tên và ngày thực tế.</p>
     <div class="tf">
@@ -706,7 +727,7 @@ const KEY = 'dv02r.tiendo';
 const DAY = 864e5;
 const toD = (s) => s ? Date.parse(s + 'T00:00:00Z') : null;
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
-const homNay = () => iso(Math.floor((Date.now() + 7 * 3600e3) / DAY) * DAY);
+const homNay = () => (window.appAuth && window.appAuth.asOf) || iso(Math.floor((Date.now() + 7 * 3600e3) / DAY) * DAY);
 const vn = (s) => { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
 const vnShort = (t) => { const s = iso(t); return s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4); };
 const parseVN = (t) => {
@@ -902,6 +923,52 @@ function renderGantt(rows, sum) {
   sv('line', {x1: x(today), x2: x(today), y1: mt - 4, y2: H - mb, stroke: 'var(--bad)', 'stroke-dasharray': '4 3', opacity: .7}, svg);
   const tl = sv('text', {x: Math.min(W - mr - 40, x(today) + 4), y: H - mb - 2}, svg); tl.textContent = 'Hôm nay'; tl.style.fill = 'var(--bad)';
   box.appendChild(Object.assign(el('div', 'tip'), {hidden: true}));
+}
+
+function renderScurve(rows, sum) {
+  const box = $('scurve'); if (!box) return; box.replaceChildren();
+  const all = rows.filter((r) => r.cap === 2 && !r.xoa), L = all.filter((r) => r.bl_bat_dau && r.bl_ket_thuc && r.tt_bat_dau && r.tt_ket_thuc);
+  const skip = all.length - L.length;
+  if (!L.length) { box.textContent = 'Chưa có hạng mục nào đủ ngày baseline và ngày thực tế để vẽ đường cong S.'; $('sc-k').replaceChildren(); return; }
+  const it = L.map((r) => { const bs = toD(r.bl_bat_dau), bf = toD(r.bl_ket_thuc) + DAY, as = toD(r.tt_bat_dau), af = toD(r.tt_ket_thuc) + DAY; return {r, bs, bf, as, af, w: Math.max(DAY, bf - bs)}; });
+  const W0 = it.reduce((a, o) => a + o.w, 0), today = toD(sum.ngay) + DAY;
+  const frac = (t, s, f) => t <= s ? 0 : t >= f ? 1 : (t - s) / (f - s);
+  const kh = (t) => it.reduce((a, o) => a + o.w * frac(t, o.bs, o.bf), 0) / W0, tt = (t) => it.reduce((a, o) => a + o.w * frac(t, o.as, o.af), 0) / W0;
+  const lo = Math.min(...it.map((o) => Math.min(o.bs, o.as))), hi = Math.max(...it.map((o) => Math.max(o.bf, o.af)), today);
+  const Wd = box.clientWidth || 700, H = 340, ml = 44, mr = 16, mt = 14, mb = 30;
+  const x = (t) => ml + (t - lo) / (hi - lo) * (Wd - ml - mr), y = (v) => mt + (1 - v) * (H - mt - mb);
+  const svg = sv('svg', {viewBox: `0 0 ${Wd} ${H}`, height: H, role: 'img', 'aria-label': 'Đường cong S tiến độ lũy kế kế hoạch so với thực tế'}, box);
+  for (let i = 0; i <= 5; i++) { const v = i / 5; sv('line', {x1: ml, x2: Wd - mr, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); const t = sv('text', {x: ml - 6, y: y(v) + 4, 'text-anchor': 'end'}, svg); t.textContent = Math.round(v * 100) + '%'; }
+  const nt = Math.max(2, Math.floor((Wd - ml - mr) / 90)), st = (hi - lo) / nt;
+  for (let i = 0; i <= nt; i++) { const t = lo + st * i, xx = x(t); sv('line', {x1: xx, x2: xx, y1: mt, y2: H - mb, stroke: 'var(--grid)'}, svg); const tx = sv('text', {x: Math.min(Math.max(xx, ml + 16), Wd - mr - 20), y: H - 10, 'text-anchor': 'middle'}, svg); tx.textContent = vnShort(t - (i === nt ? DAY : 0)); }
+  const N = Math.min(400, Math.max(40, Math.round((hi - lo) / DAY))), dt = (hi - lo) / N, pts = [];
+  for (let i = 0; i <= N; i++) { const t = lo + dt * i; pts.push({t, k: kh(t), a: tt(t)}); }
+  const path = (arr, key) => arr.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p[key]).toFixed(1)).join('');
+  sv('path', {d: path(pts, 'k'), fill: 'none', stroke: 'var(--base)', 'stroke-width': 3}, svg);
+  const past = pts.filter((p) => p.t <= today).concat([{t: today, k: kh(today), a: tt(today)}]), fut = [{t: today, k: kh(today), a: tt(today)}].concat(pts.filter((p) => p.t > today));
+  if (past.length > 1) sv('path', {d: path(past, 'a'), fill: 'none', stroke: 'var(--warn)', 'stroke-width': 3}, svg);
+  if (fut.length > 1) sv('path', {d: path(fut, 'a'), fill: 'none', stroke: 'var(--warn)', 'stroke-width': 2.5, 'stroke-dasharray': '6 4', opacity: .85}, svg);
+  const kT = kh(today), aT = tt(today);
+  sv('line', {x1: x(today), x2: x(today), y1: mt, y2: H - mb, stroke: 'var(--bad)', 'stroke-dasharray': '4 3', opacity: .8}, svg);
+  sv('circle', {cx: x(today), cy: y(kT), r: 4.5, fill: 'var(--base)', stroke: '#fff', 'stroke-width': 1.5}, svg);
+  sv('circle', {cx: x(today), cy: y(aT), r: 4.5, fill: 'var(--warn)', stroke: '#fff', 'stroke-width': 1.5}, svg);
+  const lb = sv('text', {x: Math.min(Wd - mr - 70, x(today) + 6), y: mt + 12}, svg); lb.textContent = 'Hôm nay'; lb.style.fill = 'var(--bad)';
+  const bEnd = Math.max(...it.map((o) => o.bf)) - DAY, aEnd = Math.max(...it.map((o) => o.af)) - DAY;
+  // con trỏ
+  const cur = sv('g', {opacity: 0}, svg), cl = sv('line', {y1: mt, y2: H - mb, stroke: 'var(--fg)', 'stroke-width': 1, opacity: .35}, cur);
+  const tip = Object.assign(el('div', 'tip'), {hidden: true}); box.appendChild(tip);
+  const hit = sv('rect', {x: ml, y: mt, width: Wd - ml - mr, height: H - mt - mb, fill: 'transparent'}, svg);
+  hit.addEventListener('pointermove', (ev) => { const b = svg.getBoundingClientRect(), px = (ev.clientX - b.left) * Wd / b.width, t = Math.round((lo + (px - ml) / (Wd - ml - mr) * (hi - lo)) / DAY) * DAY;
+    const k = kh(t + DAY), a = tt(t + DAY); cl.setAttribute('x1', x(t + DAY)); cl.setAttribute('x2', x(t + DAY)); cur.setAttribute('opacity', 1);
+    tip.replaceChildren(el('b', null, vn(iso(t))), el('div', 'm', 'Kế hoạch: ' + pct(k)), el('div', 'm', (t + DAY > today ? 'Dự báo: ' : 'Thực tế: ') + pct(a)), el('div', 'm', 'Chênh lệch: ' + (a - k >= 0 ? '+' : '') + (Math.round((a - k) * 1000) / 10).toLocaleString('vi-VN') + '%'));
+    tip.hidden = false; const bb = box.getBoundingClientRect(); let lx = ev.clientX - bb.left + 12; if (lx + tip.offsetWidth > bb.width) lx = ev.clientX - bb.left - tip.offsetWidth - 12; tip.style.left = lx + 'px'; tip.style.top = (ev.clientY - bb.top + 12) + 'px'; });
+  hit.addEventListener('pointerleave', () => { tip.hidden = true; cur.setAttribute('opacity', 0); });
+  const d = aT - kT, kp = $('sc-k'); kp.replaceChildren();
+  const add = (lab, val, col) => { const dv = el('div'), sp = el('span', null, lab), b = el('b', null, val); if (col) b.style.color = col; dv.append(sp, b); kp.appendChild(dv); };
+  add('Kế hoạch lũy kế đến hôm nay', pct(kT)); add('Thực tế lũy kế đến hôm nay', pct(aT), 'var(--warn)');
+  add('Chênh lệch', (d >= 0 ? '+' : '') + (Math.round(d * 1000) / 10).toLocaleString('vi-VN') + '%', d < 0 ? 'var(--bad)' : 'var(--ok)');
+  add('Hoàn thành theo baseline', vn(iso(bEnd))); add('Dự báo hoàn thành', vn(iso(aEnd)), aEnd > bEnd ? 'var(--bad)' : 'var(--ok)');
+  setText('sc-note', L.length + ' hạng mục có baseline được đưa vào đường cong' + (skip ? ' · ' + skip + ' hạng mục ngoài baseline / thiếu ngày không tính' : '') + '. Tỷ trọng theo số ngày baseline của từng hạng mục.');
 }
 
 function renderPct(rows) {
@@ -1101,7 +1168,7 @@ function renderStats(rows) {
     const lb = sv('text', {x: x0 + bw / 2, y: H - 8, 'text-anchor': 'middle'}, svg); lb.textContent = d.m.slice(5) + '/' + d.m.slice(2, 4);
   });
 }
-function render() { last = compute(); renderStats(last.rows); renderSummary(last.sum); renderGantt(last.rows, last.sum); renderPct(last.rows); renderTable(last.rows); renderOverview(last.rows, last.sum); }
+function render() { last = compute(); renderStats(last.rows); renderSummary(last.sum); renderGantt(last.rows, last.sum); renderPct(last.rows); renderScurve(last.rows, last.sum); renderTable(last.rows); renderOverview(last.rows, last.sum); }
 
 ['tf-q', 'tf-st', 'tf-late', 'tf-open', 'tf-adj', 'tf-del'].forEach((id) => $(id).addEventListener('input', () => renderTable(last.rows)));
 $('tf-reset').onclick = () => { $('tf-q').value = ''; $('tf-st').value = ''; ['tf-late', 'tf-open', 'tf-adj', 'tf-del'].forEach((id) => $(id).checked = false); renderTable(last.rows); };
@@ -1298,10 +1365,14 @@ function renderDash(rows){
   const K=[['Hồ sơ đang theo dõi',k.act,'không gồm Hủy/Khác và bản cũ',''],['Đã duyệt (A/B)',k.done,pct+'% số hồ sơ','done'],['Đợi duyệt trong hạn',k.wait,'chưa tới ngày duyệt yêu cầu','wait'],['Trễ hạn duyệt',k.late,'quá ngày duyệt yêu cầu','late'],['Không duyệt (C)',k.redo,'cần trình lại','redo'],['Chưa nộp',k.todo,'đã có mã, chưa có ngày nộp','todo'],['Chưa nhận bản cứng',k.noHard,'đã duyệt, thiếu ngày nhận','nohard']];
   {const nc=ncounts(nfilt());K.push(['NCR chưa đóng',nc.t-nc.closed,`${nc.over} quá hạn khắc phục · ${nc.closed}/${nc.t} đã đóng`,'ncr'])}
   $('#kpis').innerHTML=K.map(([l,n,i,f])=>`<button class="kpi ${(f==='late'||f==='redo'||f==='ncr')&&n?'alert':''}" data-f="${f}"><span>${l}</span><b>${n}</b><i>${i}</i></button>`).join('');
-  const cats=Object.keys(CATS).filter(c=>rows.some(r=>r.cat===c&&ACTIVE.includes(r._s)));
-  $('#bars').innerHTML=cats.map(c=>{const rs=rows.filter(r=>r.cat===c&&ACTIVE.includes(r._s)),d=rs.filter(r=>r._s==='done').length;
-    return`<div class="barrow"><div class="lab">${esc(c)}<small>${rs.length} hồ sơ</small></div><div class="stackbar">${ACTIVE.map(s=>{const n=rs.filter(r=>r._s===s).length;return n?`<span style="width:${n/rs.length*100}%;background:var(--${s})" title="${esc(STS[s])}: ${n}" data-c="${c}" data-s="${s}"></span>`:''}).join('')}</div><div class="pct">${Math.round(d/rs.length*100)}%</div></div>`}).join('')||'<div class="empty">Không có hồ sơ</div>';
-  $('#legend').innerHTML=ACTIVE.map(s=>`<span style="--c:var(--${s})">${STS[s]}</span>`).join('');
+  {const TS=[['late','Quá hạn','#b3261e'],['wait','Đang chờ','#2E6FAE'],['redo','Cần xử lý','#d9711c'],['todo','Chưa trình','#c8961e'],['done','Đã duyệt','#2a8a57']];
+   const dd=r=>{if(r._s!=='done'||!r.sub||!r.app)return null;const v=(Date.parse(r.app)-Date.parse(r.sub))/864e5;return isFinite(v)&&v>=0?v:null};
+   const line=(lab,sub,rs,c,foot)=>{const n=k=>rs.filter(r=>r._s===k).length,tot=rs.length,nh=rs.filter(r=>r._nh).length,ds=rs.map(dd).filter(v=>v!=null),avg=ds.length?(ds.reduce((a,b)=>a+b,0)/ds.length).toLocaleString('vi-VN',{maximumFractionDigits:1,minimumFractionDigits:1}):'—';
+    const td=(v,cl)=>`<td class="${v?cl||'':'z'}">${v}</td>`;
+    return `<tr${foot?'':` data-cat="${esc(c)}"`}><td class="l"><b>${esc(lab)}</b><small>${esc(sub)}</small></td><td>${tot}</td><td class="l"><div class="tbar">${TS.map(([k,l,col])=>{const v=n(k);return v?`<span style="width:${v/tot*100}%;background:${col}" title="${l}: ${v}"${foot?'':` data-c="${esc(c)}" data-s="${k}"`}></span>`:''}).join('')}</div></td>${td(n('late'),'ov')}${td(n('wait'))}${td(n('redo'))}${td(n('todo'))}${td(n('done'))}${td(nh)}<td>${avg}</td></tr>`};
+   const cats=Object.keys(CATS).filter(c=>rows.some(r=>r.cat===c&&ACTIVE.includes(r._s))),act=rows.filter(r=>ACTIVE.includes(r._s));
+   $('#bars').innerHTML=cats.length?`<table class="tbc"><thead><tr><th class="l">Loại</th><th>Theo dõi</th><th class="l">Phân bổ</th>${TS.map(([,l])=>`<th>${l}</th>`).join('')}<th>Thiếu bản cứng</th><th>TG duyệt TB<br><small>(ngày)</small></th></tr></thead><tbody>${cats.map(c=>line(c,(CATS[c]||'').replace(/^[A-Z]+\s*–\s*/,''),rows.filter(r=>r.cat===c&&ACTIVE.includes(r._s)),c)).join('')}</tbody><tfoot>${line('Tổng cộng','',act,'',1)}</tfoot></table>`:'<div class="empty">Không có hồ sơ</div>';
+   $('#legend').innerHTML=TS.map(([,l,col])=>`<span><i style="background:${col}"></i>${l}</span>`).join('')+'<span>· TG duyệt TB = số ngày từ ngày nộp đến ngày duyệt (hồ sơ đã duyệt)</span>'}
   const late=rows.filter(r=>r._s==='late').sort((a,b)=>b._d-a._d);
   $('#urgent').innerHTML=late.length?mini(late,r=>`<span class="over">${r._d} ngày</span>`,'Trễ'):'<div class="empty">Không có hồ sơ trễ hạn duyệt</div>';
   const redo=rows.filter(r=>r._s==='redo');
@@ -1569,7 +1640,8 @@ document.addEventListener('click',e=>{
   const stp=e.target.closest('#tbl [data-step]');if(stp)return toggleStep(stp.closest('tr').dataset.id,stp.dataset.step);
   const tr=e.target.closest('tr[data-id]');if(tr&&!e.target.closest('#grid'))return NROWS.some(o=>o.id===tr.dataset.id)?openNCR(tr.dataset.id):openEdit(tr.dataset.id);
   const k=e.target.closest('.kpi[data-f]');if(k){if(k.dataset.f==='ncr'){$('#fCat').value='NCR';setSel(ACTIVE);location.hash='danh-sach';render();return}setSel(k.dataset.f?[k.dataset.f]:ACTIVE);location.hash='danh-sach';render();return}
-  const sp=e.target.closest('.stackbar span');if(sp){$('#fCat').value=sp.dataset.c;setSel([sp.dataset.s]);location.hash='danh-sach';render()}
+  {const tr=e.target.closest('table.tbc tbody tr[data-cat]');if(tr&&!e.target.closest('.tbar span')){$('#fCat').value=tr.dataset.cat;setSel(ACTIVE);location.hash='danh-sach';render();return}}
+  const sp=e.target.closest('.stackbar span,.tbar span');if(sp){$('#fCat').value=sp.dataset.c;setSel([sp.dataset.s]);location.hash='danh-sach';render()}
 });
 let tt;function toast(m,stay){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);if(!stay)tt=setTimeout(()=>t.classList.remove('on'),3500)}
 function setSync(cls,txt){const c=$('#sync');c.querySelector('.dot').className='dot '+cls;c.querySelector('span:last-child').textContent=txt}
@@ -1588,7 +1660,7 @@ function makeApiDb(){
     for(const c in subs)emit(c);
   }
   async function post(items){const r=await fetch('/api/sync',{method:'POST',headers:H(),body:JSON.stringify({items})});
-    if(!r.ok)throw{code:r.status===401?'invalid_argument':'unavailable',message:'Lưu lên máy chủ lỗi (HTTP '+r.status+')'};return r.json()}
+    if(!r.ok)throw{code:r.status===401||r.status===403?'invalid_argument':'unavailable',message:'Lưu lên máy chủ lỗi (HTTP '+r.status+')'};return r.json()}
   return{
     api:true,cache:()=>cache,pull,post,
     doc:path=>({set:async data=>{await post([{path,data}]);const[c,id]=path.split('/');(cache[c]=cache[c]||{})[id]=data;setTimeout(()=>pull().catch(()=>{}),300)}}),
@@ -1637,7 +1709,11 @@ function msShow(){const set=!!MS.client;$('#msWho').textContent=!set?'Chưa cài
 async function msToken(interactive){const a=await msInit();if(!a)throw new Error('Chưa cài đặt đăng nhập Microsoft');
   if(msAcc){try{return(await a.acquireTokenSilent({scopes:MS_SC,account:msAcc})).accessToken}catch(e){if(!interactive)throw new Error('Phiên đăng nhập Microsoft đã hết – bấm Đăng nhập Microsoft')}}
   if(!interactive)throw new Error('Chưa đăng nhập Microsoft');
-  const r=await a.acquireTokenPopup({scopes:MS_SC,account:msAcc||undefined,prompt:msAcc?undefined:'select_account'});msAcc=r.account;msShow();return r.accessToken}
+  const req={scopes:MS_SC,account:msAcc||undefined,prompt:msAcc?undefined:'select_account'};let r;
+  msClearIx();try{r=await a.acquireTokenPopup(req)}catch(e){if(e&&e.errorCode==='interaction_in_progress'){msClearIx();r=await a.acquireTokenPopup(req)}else throw e}
+  msAcc=r.account;msShow();return r.accessToken}
+function msClearIx(){for(const st of [sessionStorage,localStorage]){try{for(const k of Object.keys(st))if(/interaction\.status/.test(k))st.removeItem(k)}catch(e){}}}
+const msErr=e=>{const c=e&&e.errorCode||'';return c==='popup_window_error'||c==='empty_window_error'?'Trình duyệt đã chặn cửa sổ đăng nhập – bấm biểu tượng chặn popup trên thanh địa chỉ, chọn “Luôn cho phép”, rồi bấm lại':c==='user_cancelled'?'Bạn đã đóng cửa sổ đăng nhập':c==='consent_required'||/AADSTS65001|AADSTS90094/.test(e&&e.message||'')?'Cần quản trị Microsoft 365 đồng ý quyền cho ứng dụng':(e&&e.message||String(e))};
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-');
 async function gGet(tok,path,raw){const r=await fetch('https://graph.microsoft.com/v1.0'+path,{headers:{Authorization:'Bearer '+tok}});
   if(!r.ok){let m='Microsoft Graph '+r.status;try{const j=await r.json();m=(j.error&&j.error.message)||m}catch(e){}if(r.status===403||r.status===401)m='Tài khoản Microsoft này không có quyền mở file ('+m+')';if(r.status===404)m='Không tìm thấy file (link sai hoặc file đã bị đổi tên / di chuyển)';const e=new Error(m);e.status=r.status;throw e}
@@ -1650,7 +1726,7 @@ async function spFetch(url,interactive){
     const r=await gGet(tok,'/drives/'+it.parentReference.driveId+'/items/'+it.id+'/content',true);return{blob:await r.blob(),hash:'g:'+(it.cTag||it.eTag||it.lastModifiedDateTime||'')}}
   const p=LS.get('pin');const r=await fetch('/api/sp-fetch?u='+encodeURIComponent(url),{headers:p?{'X-App-Pin':String(p)}:{},cache:'no-store'});
   if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}if(/đăng nhập|login/i.test(m)&&MS.client)m+=' – bấm “Đăng nhập Microsoft” để đọc link nội bộ';throw new Error(m)}return{blob:await r.blob(),hash:r.headers.get('X-File-Hash')||''}}
-$('#msIn').onclick=async()=>{try{await msToken(true);toast('Đã đăng nhập Microsoft – đang cập nhật…');spRun(true)}catch(e){toast('Đăng nhập Microsoft không thành công: '+(e&&e.message||e))}};
+$('#msIn').onclick=async()=>{try{await msToken(true);toast('Đã đăng nhập Microsoft – đang cập nhật…');spRun(true)}catch(e){toast('Đăng nhập Microsoft không thành công: '+msErr(e))}};
 $('#msOut').onclick=async()=>{try{const a=await msInit();const acc=msAcc;msAcc=null;msShow();if(a&&acc)await a.clearCache({account:acc})}catch(e){}toast('Đã đăng xuất Microsoft trên máy này')};
 $('#msSave').onclick=async()=>{if(!canWrite)return toast('Bạn chỉ có quyền xem');const g=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,t=$('#msTen').value.trim(),c=$('#msCli').value.trim();
   if(c&&!g.test(c))return toast('Client ID phải dạng xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');if(t&&!g.test(t)&&!/^[a-z0-9.-]+\.onmicrosoft\.com$|^[a-z0-9.-]+\.[a-z]{2,}$/i.test(t))return toast('Tenant ID không hợp lệ');
@@ -1768,9 +1844,9 @@ async function load(){
  const qcd=QC;qc(qcd);
  const SR=await getTxt('sl-mat-bang.html').then(t=>JSON.parse(t.match(/\nconst SEED_R=(\{.*?\});\n/)[1])).catch(()=>({}));sm(Object.assign({},SR,(qcd&&qcd.slreports)||{}),!!qcd,(qcd&&qcd.cfg&&qcd.cfg.slitems&&qcd.cfg.slitems.items)||[]);
  const H=await hhP,hm=qcd&&qcd.haohut&&qcd.haohut.main;
- if(hm&&hm.v===2&&Array.isArray(hm.pours))hh(hm.pours,'3 khu OCC1, DV02.1, DV02.3 · số liệu nhập từ “'+(hm.file||'')+'”');else if(H)hh(H.pours,'3 khu OCC1, DV02.1, DV02.3 · file “'+H.meta.file+'”');else $a('admHh').innerHTML=off;
- const I=await ipP,im=qcd&&qcd.ipc&&qcd.ipc.main;
- if(im&&Array.isArray(im.rows))ipc(im.rows,'Cập nhật '+(im.upd||'').split('-').reverse().join('/')+' (đã nhập trên app)');else if(I)ipc(I.rows,'Số liệu file IPC ngày 03/12/2026');else $a('admIpc').innerHTML=off;
+ if(hm&&hm.v===2&&Array.isArray(hm.pours))hh(hm.pours,'3 khu OCC1, DV02.1, DV02.3 · số liệu nhập từ “'+(hm.file||'')+'”');else if(H)hh(H.pours,'Khu DV02.3 · file “'+H.meta.file+'” · OCC1, DV02.1 chưa có số liệu');else $a('admHh').innerHTML=off;
+ const I=await ipP,im=qcd&&qcd.ipc&&(qcd.ipc.state&&Array.isArray(qcd.ipc.state.rows)?Object.assign({upd:(qcd.ipc.state.params||{}).upd},qcd.ipc.state):qcd.ipc.main);
+ if(im&&Array.isArray(im.rows))ipc(im.rows,'Cập nhật '+(im.upd||'').split('-').reverse().join('/')+' (đã nhập trên app)');else if(I)ipc(I.rows,'Số liệu IPC lưu sẵn trên trang');else $a('admIpc').innerHTML=off;
  await ntP;
  $a('admSt').textContent=fail?'Một phần chưa kết nối máy chủ (kiểm tra mạng / mã PIN) · '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
 const syncLocal=()=>{td();reg()};

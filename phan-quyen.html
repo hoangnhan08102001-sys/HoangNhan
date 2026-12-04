@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân quyền người dùng – Sun Blanca DV02.3</title>
+<script src="auth.js"></script>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F6F8;color:#16263A}
+.band{background:#17324D;color:#fff;padding:16px max(4vw,16px)}
+.band .in{max-width:1280px;margin:0 auto}
+main{max-width:1280px;margin:0 auto;padding:18px max(4vw,16px) 48px}
+.card{background:#fff;border:1px solid #D8DEE5;border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 6px}
+.note{color:#4A5A6C}
+.btn{border:1px solid #9aa4ae;background:#fff;color:#16263A;border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn.pri{background:#17324D;border-color:#17324D;color:#fff}.btn.dang{border-color:#d93b40;color:#b3261e}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tw{overflow:auto;border:1px solid #D8DEE5;border-radius:8px;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:1100px}
+th,td{border-bottom:1px solid #E5E9EE;padding:6px 8px;text-align:center;vertical-align:middle}
+th{background:#EEF2F6;position:sticky;top:0;z-index:1}
+td.l,th.l{text-align:left}
+td input[type=text],td input[type=email]{width:100%;min-width:160px;padding:5px 7px;border:1px solid #c9ced4;border-radius:5px}
+select.pg{padding:3px 4px;border:1px solid #c9ced4;border-radius:5px;background:#fff}
+select.pg.v{background:#E3ECF7}select.pg.e{background:#DFF3E6}
+.st{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700}
+.st.on{background:#DFF3E6;color:#1E7A43}.st.off{background:#FFF1CC;color:#7A4F00}
+.msg{margin-top:8px;min-height:1.2em}.msg.bad{color:#b3261e}.msg.ok{color:#1E7A43}
+ol li{margin:4px 0}
+table.ht{min-width:1000px}table.ht td{text-align:left;vertical-align:top;font-size:11pt}table.ht td.c{text-align:center}table.ht td small{display:block;color:#4A5A6C}
+.ha{display:inline-block;padding:1px 8px;border-radius:99px;font-weight:700;font-size:11pt}.ha.add{background:#DFF3E6;color:#1E7A43}.ha.edit{background:#E3ECF7;color:#1E4F8A}.ha.del{background:#FDE7E6;color:#b3261e}
+.hc b{font-weight:600}.hc s{color:#b3261e}.hc u{text-decoration:none;color:#1E7A43}
+#lich-su select,#lich-su input[type=date]{padding:5px 6px;border:1px solid #c9ced4;border-radius:6px;background:#fff}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="./#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng theo mặt bằng</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
+<header class="band"><div class="in th-brand"><img class="th-logo" src="img/logo-sol.png" alt="SOL E&amp;C"><div><h1>Phân quyền &amp; lịch sử chỉnh sửa</h1><p class="sub">Dự án: Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca) · Ai được xem, ai được sửa từng trang của app · đăng nhập bằng tài khoản Microsoft công ty</p></div></div></header>
+<main>
+ <section class="card" id="stBox"><h2>Trạng thái</h2><div id="stTxt" class="note">Đang tải…</div><div class="row" id="stAct" style="margin-top:10px"></div><div class="msg" id="stMsg"></div></section>
+ <section class="card" id="tbBox" hidden>
+  <h2>Danh sách người dùng và quyền</h2>
+  <p class="note">Mỗi ô chọn: <b>—</b> không được xem · <b>Xem</b> chỉ xem · <b>Sửa</b> xem và sửa. Cột <b>Admin</b>: toàn quyền mọi trang và được sửa trang Phân quyền này. Trang Admin (tổng quan) ai có quyền là xem được, nhưng chỉ hiện số liệu của các trang người đó được xem. Người không có trong danh sách sẽ không vào được app.</p>
+  <div class="row"><input type="email" id="nEm" placeholder="email@solenc.vn" style="padding:6px 8px;border:1px solid #c9ced4;border-radius:6px;min-width:260px"><input type="text" id="nNm" placeholder="Họ tên (tuỳ chọn)" style="padding:6px 8px;border:1px solid #c9ced4;border-radius:6px;min-width:200px"><button class="btn" id="nAdd" type="button">+ Thêm người</button>
+   <span style="flex:1"></span><button class="btn" id="xOut" type="button">Xuất Excel</button><button class="btn" id="xIn" type="button">Nhập Excel</button><input type="file" id="xInF" accept=".xlsx,.xls" hidden></div>
+  <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="save" type="button">Lưu phân quyền</button><span class="msg" id="svMsg"></span></div>
+ </section>
+
+ <section class="card" id="ban-luu" hidden>
+  <h2>Bản lưu dữ liệu theo ngày</h2>
+  <p class="note">App tự lưu: mỗi khi có người chỉnh sửa, máy chủ chụp lại toàn bộ dữ liệu của mục vừa sửa thành bản lưu của ngày hôm đó (bản cuối ngày đè lên bản trước trong ngày). Ngày không có ai sửa thì dùng bản của ngày gần nhất trước đó. Giữ 400 ngày. Bấm <b>Xem</b> để mở app ở chế độ chỉ xem đúng ngày đó, hoặc <b>Tải về</b> để lấy bản sao lưu (.json) toàn bộ dữ liệu cuối ngày.</p>
+  <div class="tw" style="max-height:50vh"><table class="ht"><thead><tr><th class="l">Ngày</th><th class="l">Mục có thay đổi trong ngày</th><th>Số lần sửa</th><th></th></tr></thead><tbody id="bB"></tbody></table></div>
+ </section>
+
+ <section class="card" id="lich-su" hidden>
+  <h2>Lịch sử chỉnh sửa</h2>
+  <p class="note">Mỗi lần lưu dữ liệu, máy chủ ghi lại người sửa (email Microsoft đã đăng nhập; khi chưa bật phân quyền thì ghi tên trên máy + “mã PIN chung”), thời gian, trang, mục và giá trị trước → sau. Giữ 20.000 lần sửa gần nhất. Chỉ chủ app xem được.</p>
+  <div class="row"><select id="hU" aria-label="Người sửa"><option value="">Mọi người</option></select><select id="hP" aria-label="Trang"><option value="">Mọi trang</option></select>
+   <label>Từ <input type="date" id="hD1"></label><label>đến <input type="date" id="hD2"></label><input type="search" id="hQ" placeholder="Tìm mục, giá trị…" style="flex:1 1 200px;padding:6px 8px;border:1px solid #c9ced4;border-radius:6px">
+   <button class="btn" id="hRe" type="button">Tải lại</button><button class="btn" id="hXl" type="button">Xuất Excel</button><span class="note" id="hN"></span></div>
+  <div class="tw" style="max-height:70vh"><table class="ht"><thead><tr><th class="l">Thời gian</th><th class="l">Người sửa</th><th class="l">Trang</th><th class="l">Mục</th><th>Thao tác</th><th class="l">Thay đổi (trước → sau)</th></tr></thead><tbody id="hB"></tbody></table></div>
+ </section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PG=[['reg','Register'],['nt','KH nghiệm thu'],['hs','Hồ sơ CL'],['vl','Hồ sơ VL'],['kh','KH thí nghiệm'],['td','Tiến độ'],['sl','Sản lượng MB'],['hh','Hao hụt BT'],['ipc','IPC']];
+const GRP=[['QAQC',5],['Planning',2],['QS',2]];
+let R=[],J=null,dirty=false;
+const pin=()=>{try{return JSON.parse(localStorage.getItem('dv02r.pin')||'null')}catch(e){return null}};
+async function api(method,body){const t=await appAuth.token().catch(()=>null),h={'Content-Type':'application/json'};if(t)h.Authorization='Bearer '+t;const p=pin();if(p)h['X-App-Pin']=String(p);
+ const r=await fetch('/api/perm'+(method==='GET'?'?all=1':''),{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.message||j.error||('HTTP '+r.status));return j}
+const msg=(id,t,c)=>{const e=$(id);e.textContent=t||'';e.className='msg'+(c?' '+c:'')};
+function head(){ $('#th').innerHTML=`<tr><th class="l" rowspan="2">Email</th><th class="l" rowspan="2">Họ tên</th><th rowspan="2">Admin</th>${GRP.map(([g,n])=>`<th colspan="${n}">${g}</th>`).join('')}<th rowspan="2">Nhanh</th><th rowspan="2"></th></tr><tr>${PG.map(([,l])=>`<th>${l}</th>`).join('')}</tr>`}
+function draw(){head();const me=appAuth.me&&appAuth.me.email;
+ $('#tb').innerHTML=R.length?R.map((r,i)=>`<tr data-i="${i}"><td class="l">${esc(r.e)}${r.e===me?' <small>(bạn)</small>':''}</td><td class="l"><input type="text" data-f="n" value="${esc(r.n||'')}"></td><td><input type="checkbox" data-f="a"${r.a?' checked':''}></td>${PG.map(([k])=>{const v=r.a?'e':(r.p[k]||'');return `<td><select class="pg ${v}" data-k="${k}"${r.a?' disabled':''}><option value=""${v===''?' selected':''}>—</option><option value="v"${v==='v'?' selected':''}>Xem</option><option value="e"${v==='e'?' selected':''}>Sửa</option></select></td>`}).join('')}<td style="white-space:nowrap"><button class="btn" data-q="v" type="button">Xem hết</button> <button class="btn" data-q="e" type="button">Sửa hết</button></td><td><button class="btn dang" data-del type="button">Xoá</button></td></tr>`).join(''):'<tr><td colspan="14" class="note">Chưa có ai trong danh sách – thêm email ở trên.</td></tr>'}
+function fromJ(p){const m=new Map();for(const e of p.admins||[])m.set(e,{e,n:'',a:true,p:{}});for(const [e,u] of Object.entries(p.users||{})){const x=m.get(e)||{e,a:false};x.n=u.n||'';x.p={...(u.p||{})};m.set(e,x)}R=[...m.values()].sort((a,b)=>(b.a-a.a)||a.e.localeCompare(b.e))}
+function toP(){const admins=R.filter(r=>r.a).map(r=>r.e),users={};for(const r of R)users[r.e]={n:r.n||'',p:r.a?{}:r.p};return{admins,users}}
+async function load(){await appAuth.ready;msg('#stMsg','');
+ try{J=await api('GET')}catch(e){$('#stTxt').textContent='Không tải được: '+e.message;return}
+ const c=J.cfg||{},me=J.me,act=$('#stAct');act.innerHTML='';
+ const b=(t,f,cls)=>{const x=document.createElement('button');x.className='btn'+(cls?' '+cls:'');x.type='button';x.textContent=t;x.onclick=async()=>{x.disabled=true;try{await f()}catch(e){msg('#stMsg',e.message,'bad')}x.disabled=false};act.appendChild(x)};
+ if(!c.client){$('#stTxt').innerHTML='Chưa cài đặt đăng nhập Microsoft. Vào <a href="./#danh-sach">QAQC › Register</a>, cuối trang mở “Cài đặt đăng nhập Microsoft (dành cho IT)”, nhập Tenant ID và Client ID rồi quay lại đây.';$('#tbBox').hidden=true;return}
+ if(!J.enabled){
+  $('#stTxt').innerHTML=`<span class="st off">Chưa bật phân quyền</span> – app đang dùng mã PIN chung của đội. Các bước bật:<ol><li>Đăng nhập Microsoft ${me?`<b>✓ ${esc(me.email)}</b>`:'(bấm nút bên dưới)'}</li><li>Có mã PIN của đội trên máy này ${J.pinOk?'<b>✓</b>':'– chưa đúng: mở trang Admin, nhập mã PIN rồi quay lại'}</li><li>Thêm người dùng và cấp quyền ở bảng bên dưới, bấm <b>Lưu phân quyền</b></li><li>Bấm <b>Bật phân quyền</b>. Bạn sẽ là Admin đầu tiên. Từ lúc này mọi người phải đăng nhập Microsoft, mã PIN chung không còn dùng được.</li></ol>`;
+  if(!me)b('Đăng nhập Microsoft',async()=>{await appAuth.login();location.reload()},'pri');
+  else if(J.pinOk)b('Bật phân quyền',async()=>{if(dirty)throw new Error('Hãy bấm “Lưu phân quyền” trước khi bật.');if(!confirm('Bật phân quyền? Sau khi bật, chỉ những người có trong danh sách mới vào được app.'))return;await api('POST',{action:'enable'});location.reload()},'pri');
+  $('#tbBox').hidden=!(me&&me.owner&&J.pinOk);
+ }else{
+  $('#stTxt').innerHTML=`<span class="st on">Đã bật phân quyền</span> – mọi người đăng nhập bằng tài khoản Microsoft công ty. ${J.perm&&J.perm.at?'Cập nhật lần cuối '+new Date(J.perm.at).toLocaleString('vi-VN')+(J.perm.by?' bởi '+esc(J.perm.by):'')+'.':''}`;
+  if(me&&me.owner)b('Tắt phân quyền (quay lại mã PIN chung)',async()=>{if(!confirm('Tắt phân quyền? Ai có mã PIN chung sẽ lại sửa được mọi trang.'))return;await api('POST',{action:'disable'});location.reload()},'dang');
+  $('#tbBox').hidden=!(me&&me.owner);
+ }
+ if(me&&!me.owner){$('#stTxt').innerHTML='Trang Phân quyền, Lịch sử chỉnh sửa và Bản lưu theo ngày chỉ dành cho chủ app. Tài khoản '+esc(me.email)+' không có quyền xem.';act.innerHTML='';$('#tbBox').hidden=true}
+ if(!me){const ow=document.createElement('p');ow.className='note';ow.textContent='Chỉ chủ app (đăng nhập Microsoft) mới xem được trang này.';$('#stTxt').appendChild(ow);if(!act.childNodes.length)b('Đăng nhập Microsoft',async()=>{await appAuth.login();location.reload()},'pri')}
+ if(J.perm){fromJ(J.perm);dirty=false;draw()}}
+$('#tb').addEventListener('change',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const r=R[+tr.dataset.i];const t=e.target;
+ if(t.dataset.f==='n')r.n=t.value.trim();else if(t.dataset.f==='a'){r.a=t.checked;draw()}else if(t.dataset.k){if(t.value)r.p[t.dataset.k]=t.value;else delete r.p[t.dataset.k];t.className='pg '+t.value}dirty=true;msg('#svMsg','Có thay đổi chưa lưu')});
+$('#tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const i=+tr.dataset.i,r=R[i];
+ if(e.target.dataset.q){for(const [k] of PG)r.p[k]=e.target.dataset.q;dirty=true;draw();msg('#svMsg','Có thay đổi chưa lưu')}
+ if(e.target.hasAttribute('data-del')){if(appAuth.me&&r.e===appAuth.me.email&&r.a){msg('#svMsg','Không thể tự xoá chính mình khỏi Admin','bad');return}R.splice(i,1);dirty=true;draw();msg('#svMsg','Có thay đổi chưa lưu')}});
+$('#nAdd').onclick=()=>{const e=$('#nEm').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){msg('#svMsg','Email không hợp lệ','bad');return}
+ if(R.some(r=>r.e===e)){msg('#svMsg','Email đã có trong danh sách','bad');return}R.push({e,n:$('#nNm').value.trim(),a:false,p:{}});$('#nEm').value=$('#nNm').value='';dirty=true;draw();msg('#svMsg','Đã thêm – chọn quyền rồi bấm Lưu')};
+$('#save').onclick=async()=>{const b=$('#save');b.disabled=true;try{await api('POST',{action:'save',perm:toP()});dirty=false;msg('#svMsg','Đã lưu phân quyền cho '+R.length+' người','ok');await load()}catch(e){msg('#svMsg','Không lưu được: '+e.message,'bad')}b.disabled=false};
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+// Excel
+let xl=null;const X=()=>xl||(xl=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{xl=null;no(new Error('Không tải được thư viện Excel'))};document.head.appendChild(s)}));
+const LV={'':'','v':'Xem','e':'Sửa'};
+$('#xOut').onclick=async()=>{try{const x=await X(),aoa=[['Email','Họ tên','Admin',...PG.map(p=>p[1])]];for(const r of R)aoa.push([r.e,r.n||'',r.a?'x':'',...PG.map(([k])=>r.a?'Sửa':LV[r.p[k]||''])]);
+ const ws=x.utils.aoa_to_sheet(aoa);ws['!cols']=[30,24,7,...PG.map(()=>({wch:13}))].map(w=>typeof w==='number'?{wch:w}:w);const wb=x.utils.book_new();x.utils.book_append_sheet(wb,ws,'Phan quyen');x.writeFile(wb,'PHAN QUYEN APP DV02.3.xlsx')}catch(e){msg('#svMsg',e.message,'bad')}};
+$('#xIn').onclick=()=>$('#xInF').click();
+$('#xInF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const x=await X(),wb=x.read(await f.arrayBuffer(),{type:'array'}),a=x.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+ const h=(a[0]||[]).map(v=>String(v).trim().toLowerCase()),ci=l=>h.indexOf(l.toLowerCase());let n=0;
+ for(const row of a.slice(1)){const em=String(row[ci('Email')]||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))continue;let r=R.find(z=>z.e===em);if(!r){r={e:em,n:'',a:false,p:{}};R.push(r)}
+  const nm=String(row[ci('Họ tên')]||'').trim();if(nm)r.n=nm;r.a=/^(x|có|co|1|yes|✓)$/i.test(String(row[ci('Admin')]||'').trim())||(r.a&&appAuth.me&&r.e===appAuth.me.email);
+  for(const [k,l] of PG){const v=String(row[ci(l)]||'').trim().toLowerCase();r.p[k]=/^(sửa|sua|e|edit)$/.test(v)?'e':/^(xem|v|view)$/.test(v)?'v':'';if(!r.p[k])delete r.p[k]}n++}
+ dirty=true;draw();msg('#svMsg','Đã đọc '+n+' người từ file – kiểm tra rồi bấm Lưu phân quyền')}catch(err){msg('#svMsg','Không đọc được file: '+err.message,'bad')}};
+
+// ---- Lịch sử chỉnh sửa ----
+const PN={reg:'Register',nt:'Kế hoạch nghiệm thu',hs:'Hồ sơ chất lượng',vl:'Hồ sơ vật liệu',kh:'Kế hoạch thí nghiệm',td:'Tiến độ thi công',sl:'Sản lượng theo mặt bằng',hh:'Hao hụt bê tông',ipc:'Theo dõi IPC',perm:'Phân quyền',cfg:'Cài đặt'};
+const FN={name:'Hạng mục',w:'Công việc',date:'Ngày',d:'Ngày',vol:'KL thực tế',vlt:'KL lý thuyết',vncc:'KL chốt NCC',mac:'Mác',ncc:'NCC',zone:'Khu',n7:'Đã nén R7',n28:'Đã nén R28',kq7:'Xuất KQ R7',kq28:'Xuất KQ R28',sb7:'Số BB KQTN R7',sb28:'Số BB KQTN R28',kd7:'Lịch nén R7',kd28:'Lịch nén R28',kx7:'Xoá lịch R7',kx28:'Xoá lịch R28',kq:'Có KQTN',note:'Ghi chú',gc:'Ghi chú',st:'Tình trạng',loc:'Vị trí',bm:'Bộ môn',nt:'Người NT',tv:'TVGS',pmu:'PMU',ipc:'IPC',toa:'Tòa',bbD:'Ngày BBNT',bbM:'Mã BBNT',ycD:'Ngày phiếu YC',ycM:'Mã phiếu YC',items:'Khối lượng',steps:'Trạng thái cấu kiện',slabs:'Trạng thái sàn',imageId:'Ảnh báo cáo',rows:'Bảng IPC',inv:'Hóa đơn',params:'Thông số',pours:'Các đợt đổ'};
+let H=[];
+async function loadH(){const box=$('#lich-su');try{const t=await appAuth.token().catch(()=>null),h={};if(t)h.Authorization='Bearer '+t;const p=pin();if(p)h['X-App-Pin']=String(p);
+  const r=await fetch('/api/audit?n=20000',{headers:h,cache:'no-store'});if(!r.ok){box.hidden=true;return}const j=await r.json();H=j.rows||[];box.hidden=false;
+  const us=[...new Set(H.map(x=>x.u||x.n))].sort(),ps=[...new Set(H.map(x=>x.p))];
+  $('#hU').innerHTML='<option value="">Mọi người</option>'+us.map(u=>`<option>${esc(u)}</option>`).join('');$('#hP').innerHTML='<option value="">Mọi trang</option>'+ps.map(p=>`<option value="${esc(p)}">${esc(PN[p]||p)}</option>`).join('');drawH()}catch(e){box.hidden=true}}
+const vnT=t=>{const d=new Date(t);return d.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})};
+const vnD=t=>new Date(new Date(t).getTime()+7*3600e3).toISOString().slice(0,10);
+function selH(){const u=$('#hU').value,p=$('#hP').value,d1=$('#hD1').value,d2=$('#hD2').value,q=$('#hQ').value.trim().toLowerCase();
+ return H.filter(x=>(!u||(x.u||x.n)===u)&&(!p||x.p===p)&&(!d1||vnD(x.t)>=d1)&&(!d2||vnD(x.t)<=d2)&&(!q||JSON.stringify([x.l,x.id,x.ch]).toLowerCase().includes(q)))}
+const bv=v=>v==='true'?'có':v==='false'?'không':v;
+function drawH(){const L=selH();$('#hN').textContent=L.length+' / '+H.length+' lần sửa';const A={add:'Thêm',edit:'Sửa',del:'Xoá'};
+ $('#hB').innerHTML=L.slice(0,1000).map(x=>`<tr><td>${vnT(x.t)}</td><td>${esc(x.n||'')}${x.u&&x.u!==x.n?`<small>${esc(x.u)}</small>`:''}</td><td>${esc(PN[x.p]||x.p)}</td><td>${esc(x.l||x.id)}<small>${esc(x.c)} · ${esc(x.id)}</small></td><td class="c"><span class="ha ${x.a}">${A[x.a]||x.a}</span></td><td class="hc">${(x.ch||[]).map(c=>`<div><b>${esc(FN[c.f]||c.f)}:</b> ${c.a?`<s>${esc(bv(c.a))}</s> → `:''}<u>${esc(bv(c.b)||'(trống)')}</u></div>`).join('')||(x.a==='del'?'Đã xoá mục này':'')}</td></tr>`).join('')||'<tr><td colspan="6" class="note">Chưa có lần sửa nào khớp bộ lọc.</td></tr>'}
+['hU','hP','hD1','hD2'].forEach(id=>$('#'+id).addEventListener('change',drawH));$('#hQ').addEventListener('input',drawH);$('#hRe').onclick=loadH;
+$('#hXl').onclick=async()=>{try{const x=await X(),aoa=[['Thời gian','Người sửa','Email','Trang','Mục','Mã','Thao tác','Trường','Trước','Sau']];
+ for(const r of selH()){const base=[vnT(r.t),r.n||'',r.u||'',PN[r.p]||r.p,r.l||'',r.c+'/'+r.id,{add:'Thêm',edit:'Sửa',del:'Xoá'}[r.a]||r.a];if(!(r.ch||[]).length)aoa.push(base);for(const c of r.ch||[])aoa.push([...base,FN[c.f]||c.f,c.a,c.b])}
+ const ws=x.utils.aoa_to_sheet(aoa);ws['!cols']=[18,22,26,20,34,24,9,18,30,30].map(w=>({wch:w}));const wb=x.utils.book_new();x.utils.book_append_sheet(wb,ws,'Lich su chinh sua');x.writeFile(wb,'LICH SU CHINH SUA APP DV02.3.xlsx')}catch(e){$('#hN').textContent=e.message}};
+
+// ---- Bản lưu theo ngày ----
+const KN={'qc:pours':'Đợt đổ / KH thí nghiệm','qc:hscl':'Hồ sơ chất lượng','qc:vl':'Hồ sơ vật liệu','qc:ipc':'Theo dõi IPC','qc:haohut':'Hao hụt bê tông','qc:slreports':'Sản lượng theo mặt bằng','qc:slplans':'Kế hoạch tuần sản lượng','qc:cfg':'Cài đặt','qc:log':'Nhật ký','qc:users':'Người dùng','qc:plans':'Mặt bằng (cũ)','qc:mbrep':'Mặt bằng (cũ)','qc:sanluong':'Sản lượng (cũ)','c:regedits':'Register','c:regsets':'Register (file)','c:ncredits':'NCR','c:ncrset':'NCR (file)','c:tiendo':'Tiến độ thi công','sol-nt:items':'Kế hoạch nghiệm thu'};
+async function hdr(){const t=await appAuth.token().catch(()=>null),h={};if(t)h.Authorization='Bearer '+t;const p=pin();if(p)h['X-App-Pin']=String(p);return h}
+async function loadB(){const box=$('#ban-luu');try{const r=await fetch('/api/snap',{headers:await hdr(),cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j.detail)return;box.hidden=false;
+  const ds=Object.keys(j.detail).sort().reverse(),cnt={};for(const x of H)cnt[vnD(x.t)]=(cnt[vnD(x.t)]||0)+1;
+  $('#bB').innerHTML=ds.length?ds.map((d,i)=>{const ks=[...new Set(j.detail[d].map(k=>KN[k]||k))];const first=i===ds.length-1;return `<tr><td><b>${d.split('-').reverse().join('/')}</b>${d===j.today?'<small>hôm nay – còn cập nhật đến hết ngày</small>':''}${first?'<small>bản gốc khi bắt đầu lưu</small>':''}</td><td>${esc(ks.join(' · '))}</td><td class="c">${cnt[d]||'—'}</td><td class="c" style="white-space:nowrap">${d<j.today?`<button class="btn" type="button" data-view="${d}">Xem</button> `:''}<button class="btn" type="button" data-dl="${d}">Tải về</button></td></tr>`}).join(''):'<tr><td colspan="4" class="note">Chưa có bản lưu nào – bản đầu tiên được tạo khi có người mở hoặc sửa dữ liệu.</td></tr>'}catch(e){}}
+$('#bB').addEventListener('click',async e=>{const v=e.target.closest('[data-view]');if(v){try{sessionStorage.setItem('dv02r.asof',v.dataset.view)}catch(x){}location.href='./#tong-quan';return}
+ const b=e.target.closest('[data-dl]');if(!b)return;b.disabled=true;const t0=b.textContent;b.textContent='Đang tải…';
+ try{const r=await fetch('/api/snap?dl='+b.dataset.dl,{headers:await hdr(),cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Ban luu du lieu DV02.3 '+b.dataset.dl.split('-').reverse().join('.')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+ catch(err){b.disabled=false;b.textContent='Lỗi – thử lại';b.title=err.message;return}b.disabled=false;b.textContent=t0});
+load().then(loadH).then(loadB);
+}
+</script>
+</body>
+</html>

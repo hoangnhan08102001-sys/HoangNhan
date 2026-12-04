@@ -56,7 +56,7 @@
       for (let i = 0; i < items.length; i += 200) {
         const r = await fetch('/api/qc-sync', { method: 'POST', headers: H(), body: JSON.stringify({ items: items.slice(i, i + 200) }) });
         if (r.status === 401) { writable = false; throw { code: 'unavailable', message: 'Sai mã PIN – tải lại trang để nhập lại' }; }
-        if (!r.ok) { let m = 'HTTP ' + r.status; try { m = (await r.json()).error || m; } catch (e) {} throw { code: 'unavailable', message: 'Lưu lên máy chủ lỗi: ' + m }; }
+        if (!r.ok) { let m = 'HTTP ' + r.status; try { const j = await r.json(); m = j.message || j.error || m; } catch (e) {} throw { code: r.status === 403 ? 'permission_denied' : 'unavailable', message: r.status === 403 ? m + ' – thay đổi chưa được lưu' : 'Lưu lên máy chủ lỗi: ' + m }; }
       }
     } finally { inflight--; }
     setTimeout(() => pull().catch(() => {}), 200);
@@ -76,7 +76,13 @@
         async set(data) { const o = JSON.parse(JSON.stringify(data)); (cache[c] = cache[c] || {})[id] = o; emit(c); await post([{ path, data: o }]); },
         async update(patch) { const p = JSON.parse(JSON.stringify(patch)); (cache[c] = cache[c] || {})[id] = Object.assign({}, cache[c][id] || {}, p); emit(c); await post([{ path, patch: p }]); },
         async delete() { if (cache[c]) delete cache[c][id]; emit(c); await post([{ path, del: true }]); },
-        async get() { const d = (cache[c] || {})[id]; return { id, exists: !!d, data: () => d }; }
+        async get() { const d = (cache[c] || {})[id]; return { id, exists: !!d, data: () => d }; },
+        onSnapshot(next, err) {
+          const wrap = () => { const d = (cache[c] || {})[id]; next({ id, exists: !!d, data: () => d, metadata: { fromCache: false, hasPendingWrites: inflight > 0 } }); };
+          (subs[c] = subs[c] || []).push(wrap); if (err) (errs[c] = errs[c] || []).push(err);
+          if (loaded) setTimeout(wrap, 0);
+          return () => { subs[c] = (subs[c] || []).filter((f) => f !== wrap); };
+        }
       };
     },
     batchSet: (items) => post(items)       // dùng khi nhập bản sao lưu
@@ -86,7 +92,7 @@
   let uid = LS.get('qcuid'); if (!uid) { uid = 'u_' + Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(16).padStart(2, '0')).join(''); LS.set('qcuid', uid); }
   const user = {
     id: async () => uid,
-    can: async () => writable,
+    can: async () => writable && !(window.appAuth && !window.appAuth.canEdit()),
     profiles: async (ids) => { const o = {}; for (const i of ids) { const u = (cache.users || {})[i]; o[i] = { name: (u && u.name) || '' }; } return o; }
   };
 
@@ -141,7 +147,7 @@
     }
     if (!loaded) return false;
     if (!(cache.users || {})[uid] || !(cache.users[uid] || {}).name) {
-      let nm = LS.get('qcname');
+      let nm = LS.get('qcname') || (window.appAuth && window.appAuth.me && window.appAuth.me.name) || null;
       if (!nm) { nm = await ask('Tên của bạn', 'Tên hiện ở mục “Cập nhật gần đây” và nhật ký thay đổi.', 'VD: Nguyễn Văn A'); if (nm) LS.set('qcname', nm); }
       if (nm) post([{ path: 'users/' + uid, data: { name: nm.slice(0, 60), at: new Date().toISOString() } }]).catch(() => {});
     }
