@@ -6,7 +6,7 @@
    Khi chưa bật: app chạy như cũ (mã PIN chung). */
 (function () {
   if (window.appAuth) return;
-  const SC = ['openid', 'profile', 'User.Read', 'Files.Read.All', 'Sites.Read.All'];
+  const SC = ['openid', 'profile', 'User.Read']; // chỉ xin quyền đăng nhập cơ bản – quyền đọc SharePoint xin riêng ở mục Register
   const NAMES = { reg: 'Register', nt: 'Kế hoạch nghiệm thu', hs: 'Hồ sơ chất lượng', vl: 'Hồ sơ vật liệu đầu vào', kh: 'Kế hoạch thí nghiệm', td: 'Tiến độ thi công', sl: 'Sản lượng theo mặt bằng', hh: 'Báo cáo hao hụt bê tông', ipc: 'Theo dõi IPC' };
   const ofHref = (h) => {
     const u = new URL(h, location.href), f = (u.pathname.split('/').pop() || 'index.html').toLowerCase(), hs = (u.hash || '').slice(1);
