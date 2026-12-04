@@ -2,7 +2,14 @@
 // Mỗi bộ sưu tập là một hash "qc:<tên>"; "qc:ver" tăng sau mỗi lần ghi, "qc:cv" ghi phiên bản của từng bộ.
 // GET  /api/qc-sync?v=<phiên bản máy đang có>  → chỉ trả các bộ đã thay đổi
 // POST /api/qc-sync  {items:[{path:"pours/abc", data:{…}} | {path:"pours/abc", del:true} | {path:"pours/abc", patch:{…}}]}
+const A = require('./_auth');
+const SN = require('./_snap');
+const AU = require('./_audit');
 const COLS = ['pours', 'plans', 'log', 'hscl', 'vl', 'mbrep', 'cfg', 'users', 'sanluong', 'ipc', 'haohut', 'slreports', 'slplans'];
+// quyền xem (danh sách trang được đọc) và quyền sửa (trang) của từng bộ dữ liệu
+const RD = { pours: ['kh', 'hs', 'vl', 'sl'], plans: ['kh'], log: ['kh', 'hs', 'vl'], mbrep: ['kh'], hscl: ['hs'], vl: ['vl'], cfg: ['*'], users: ['*'], sanluong: ['sl'], ipc: ['ipc'], haohut: ['hh', 'sl'], slreports: ['sl'], slplans: ['sl'] };
+const WR = { pours: 'kh', plans: 'kh', mbrep: 'kh', hscl: 'hs', vl: 'vl', sanluong: 'sl', ipc: 'ipc', haohut: 'hh', slreports: 'sl', slplans: 'sl' };
+const CFG = { mb: 'kh', slpours: 'sl', slitems: 'sl' };
 const ID = /^[A-Za-z0-9._~:@+-]{1,200}$/;
 function env() {
   const e = process.env, k = Object.keys(e);
@@ -14,20 +21,30 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const { url, tok } = env();
   if (!url || !tok) return res.status(503).json({ configured: false });
-  const PIN = process.env.APP_PIN;
-  if (PIN && String(req.headers['x-app-pin'] || '') !== String(PIN)) return res.status(401).json({ error: 'pin' });
   const redis = async cmds => {
     const r = await fetch(url.replace(/\/$/, '') + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) });
     if (!r.ok) throw new Error('Redis HTTP ' + r.status);
     return (await r.json()).map(x => { if (x.error) throw new Error(x.error); return x.result; });
   };
   try {
+    const ctx = await A.context(req, redis);
+    if (!ctx.ok) return A.deny(res, ctx);
+    const asof = req.query && req.query.asof;
+    if (req.method !== 'GET' && asof) return res.status(409).json({ error: 'asof', message: 'Đang xem dữ liệu ngày cũ – không sửa được' });
+    if (req.method === 'GET' && SN.okDate(asof) && asof < SN.vnDate()) {
+      const cols = COLS.filter(c => ctx.can(RD[c], 'v')), v = +asof.replace(/-/g, '');
+      if (req.query.v !== undefined && +req.query.v === v) return res.status(200).json({ ver: v, same: true });
+      const r = await SN.readAt(redis, cols.map(c => 'qc:' + c), asof), data = {}, from = {};
+      cols.forEach(c => { const o = {}, s = r.data['qc:' + c]; for (const id in s) { try { o[id] = JSON.parse(s[id]); } catch (e) {} } data[c] = o; from[c] = r.from['qc:' + c]; });
+      return res.status(200).json({ ver: v, data, full: true, asof, from });
+    }
     if (req.method === 'GET') {
       const [ver, cvRaw] = await redis([['GET', 'qc:ver'], ['HGETALL', 'qc:cv']]);
       const v = +ver || 0, have = req.query && req.query.v !== undefined ? +req.query.v : -1;
       if (have === v) return res.status(200).json({ ver: v, same: true });
       const cv = {}; for (let j = 0; j < (cvRaw || []).length; j += 2) cv[cvRaw[j]] = +cvRaw[j + 1] || 0;
-      const want = COLS.filter(c => have < 0 || (cv[c] || 0) > have);
+      if (have < 0) await SN.ensureBase(redis, COLS.map(c => 'qc:' + c)).catch(() => {});
+      const want = COLS.filter(c => ctx.can(RD[c], 'v') && (have < 0 || (cv[c] || 0) > have));
       const out = want.length ? await redis(want.map(c => ['HGETALL', 'qc:' + c])) : [];
       const data = {};
       want.forEach((c, i) => { const a = out[i] || [], o = {}; for (let j = 0; j < a.length; j += 2) { try { o[a[j]] = JSON.parse(a[j + 1]); } catch (e) {} } data[c] = o; });
@@ -42,21 +59,29 @@ module.exports = async (req, res) => {
         const [c, id, extra] = String(it.path || '').split('/');
         if (!COLS.includes(c) || !ID.test(id || '') || extra !== undefined) return res.status(400).json({ error: 'path' });
         if (!it.del && !(it.data && typeof it.data === 'object') && !(it.patch && typeof it.patch === 'object')) return res.status(400).json({ error: 'data' });
+        // log và users: ai được sửa ít nhất một trang là ghi được; cfg theo từng mục
+        const need = c === 'cfg' ? (CFG[id] || '*') : (c === 'log' || c === 'users') ? '*' : WR[c];
+        if (!ctx.can(need, 'e')) return A.deny(res, { status: 403, error: 'forbidden' });
         parsed.push({ c, id, it });
       }
       // patch: đọc bản hiện có rồi gộp trường
-      const pt = parsed.filter(p => p.it.patch);
-      const cur = pt.length ? await redis(pt.map(p => ['HGET', 'qc:' + p.c, p.id])) : [];
+      const cur = await redis(parsed.map(p => ['HGET', 'qc:' + p.c, p.id]));
+      const PGC = c => WR[c] || (c === 'log' ? 'kh' : c), aud = [];
       const cmds = [], touched = new Set();
       parsed.forEach(p => {
         touched.add(p.c);
+        const old = AU.parse(cur[parsed.indexOf(p)]);
+        let now = null;
         if (p.it.del) cmds.push(['HDEL', 'qc:' + p.c, p.id]);
-        else if (p.it.patch) { let o = {}; try { o = JSON.parse(cur[pt.indexOf(p)] || '{}') || {}; } catch (e) {} cmds.push(['HSET', 'qc:' + p.c, p.id, JSON.stringify(Object.assign(o, p.it.patch))]); }
-        else cmds.push(['HSET', 'qc:' + p.c, p.id, JSON.stringify(p.it.data)]);
+        else if (p.it.patch) { now = Object.assign({}, old || {}, p.it.patch); cmds.push(['HSET', 'qc:' + p.c, p.id, JSON.stringify(now)]); }
+        else { now = p.it.data; cmds.push(['HSET', 'qc:' + p.c, p.id, JSON.stringify(now)]); }
+        if (p.c !== 'log' && p.c !== 'users' && !(p.it.del && !old)) aud.push({ p: p.c === 'cfg' ? (CFG[p.id] || 'cfg') : PGC(p.c), c: p.c, id: p.id, act: p.it.del ? 'del' : old ? 'edit' : 'add', old, now });
       });
       const [nv] = await redis([['INCR', 'qc:seq']]);
       cmds.push(['HSET', 'qc:cv', ...[...touched].flatMap(c => [c, String(nv)])]);
       cmds.push(['EVAL', "local c=tonumber(redis.call('GET',KEYS[1]) or '0') if tonumber(ARGV[1])>c then redis.call('SET',KEYS[1],ARGV[1]) end return 1", '1', 'qc:ver', String(nv)]);
+      cmds.push(...SN.snapCmds([...touched].map(c => 'qc:' + c)));
+      cmds.push(...AU.cmds(req, ctx, aud));
       await redis(cmds);
       return res.status(200).json({ ver: nv });
     }

@@ -10,6 +10,9 @@ const PIN = process.env.NT_PIN || process.env.APP_PIN || '';
 const P = process.env.NT_PREFIX || 'sol-nt';
 const FIELDS = ['d', 'rq', 't', 'w', 'loc', 'bm', 's', 'nt', 'tv', 'pmu', 'gc', 'st'];
 const ID_RE = /^[A-Za-z0-9._~:@+-]{1,200}$/;
+const A = require('./_auth');
+const SN = require('./_snap');
+const AU = require('./_audit');
 
 async function redis(cmds) {
   const r = await fetch(URL_.replace(/\/$/, '') + '/pipeline', {
@@ -31,9 +34,22 @@ function clean(d) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!URL_ || !TOK) return res.status(503).json({ error: 'Chưa gắn kho dữ liệu Upstash Redis' });
-  if (PIN && String(req.headers['x-app-pin'] || '') !== PIN) return res.status(401).json({ error: 'Sai mã PIN' });
   try {
+    const ctx = await A.context(req, redis);
+    if (ctx.mode === 'pin') { if (PIN && String(req.headers['x-app-pin'] || '') !== PIN) return res.status(401).json({ error: 'Sai mã PIN' }); }
+    else if (!ctx.ok || !ctx.can('nt', 'v')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx);
+    if (req.method === 'POST' && ctx.mode === 'ms' && !ctx.can('nt', 'e')) return A.deny(res, { status: 403, error: 'forbidden' });
+    const asof = req.query && req.query.asof;
+    if (req.method !== 'GET' && asof) return res.status(409).json({ error: 'Đang xem dữ liệu ngày cũ – không sửa được' });
+    if (req.method === 'GET' && SN.okDate(asof) && asof < SN.vnDate()) {
+      const vv = +asof.replace(/-/g, '');
+      if (req.query.v !== undefined && Number(req.query.v) === vv) return res.status(200).json({ same: true, ver: vv });
+      const r = await SN.readAt(redis, [P + ':items'], asof), s = r.data[P + ':items'], items = {};
+      for (const id in s) { try { items[id] = JSON.parse(s[id]); } catch (e) {} }
+      return res.status(200).json({ ver: vv, items, asof, from: r.from[P + ':items'] });
+    }
     if (req.method === 'GET') {
+      await SN.ensureBase(redis, [P + ':items']).catch(() => {});
       const v = Number(req.query && req.query.v != null ? req.query.v : -1);
       const [ver] = await redis([['GET', P + ':ver']]);
       const cur = Number(ver || 0);
@@ -51,15 +67,20 @@ module.exports = async (req, res) => {
       const set = Array.isArray(b && b.set) ? b.set : [];
       const del = Array.isArray(b && b.del) ? b.del : [];
       if (set.length + del.length > 1000) return res.status(400).json({ error: 'Quá nhiều dòng trong một lần gửi' });
-      const cmds = [];
+      const cmds = [], aud = [];
+      const ids = [...set.map(s => String((s && s.id) || '')), ...del.map(String)].filter(x => ID_RE.test(x));
+      const curA = ids.length ? await redis(ids.map(x => ['HGET', P + ':items', x])) : [], CUR = {}; ids.forEach((x, i) => { CUR[x] = AU.parse(curA[i]); });
       for (const s of set) {
         if (!s || !ID_RE.test(String(s.id || '')) || !s.data || typeof s.data !== 'object') continue;
-        cmds.push(['HSET', P + ':items', String(s.id), JSON.stringify(clean(s.data))]);
+        const nw = clean(s.data); cmds.push(['HSET', P + ':items', String(s.id), JSON.stringify(nw)]); aud.push({ p: 'nt', c: 'nghiemthu', id: String(s.id), act: CUR[String(s.id)] ? 'edit' : 'add', old: CUR[String(s.id)], now: nw });
       }
-      for (const id of del) if (ID_RE.test(String(id || ''))) cmds.push(['HDEL', P + ':items', String(id)]);
+      for (const id of del) if (ID_RE.test(String(id || ''))) { cmds.push(['HDEL', P + ':items', String(id)]); if (CUR[String(id)]) aud.push({ p: 'nt', c: 'nghiemthu', id: String(id), act: 'del', old: CUR[String(id)] }); }
       cmds.push(['INCR', P + ':ver']);
+      const vi = cmds.length - 1;
+      cmds.push(...SN.snapCmds([P + ':items']));
+      cmds.push(...AU.cmds(req, ctx, aud));
       const r = await redis(cmds);
-      return res.status(200).json({ ok: true, ver: r[r.length - 1], changed: cmds.length - 1 });
+      return res.status(200).json({ ok: true, ver: r[vi], changed: vi });
     }
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Method not allowed' });

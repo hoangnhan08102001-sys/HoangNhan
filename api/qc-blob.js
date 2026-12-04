@@ -3,6 +3,7 @@
 // GET    /api/qc-blob?id=<id>   (cũng phục vụ qua /_blob/<id>) – trả nguyên tệp
 // DELETE /api/qc-blob?id=<id>   (cần PIN)
 const ID = /^[a-f0-9]{16,64}$/;
+const A = require('./_auth');
 function env() {
   const e = process.env, k = Object.keys(e);
   const url = e.KV_REST_API_URL || e.UPSTASH_REDIS_REST_URL || e[k.find(x => /REST_API_URL$|REDIS_REST_URL$/.test(x))];
@@ -36,7 +37,7 @@ module.exports = async (req, res) => {
       return res.status(200).send(buf);
     }
     res.setHeader('Cache-Control', 'no-store');
-    if (!pinOk()) return res.status(401).json({ error: 'pin' });
+    { const ctx = await A.context(req, redis); if (!ctx.ok || !ctx.can('*', 'e')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx); }
     if (req.method === 'POST') {
       const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
       const bid = String(b.id || '').toLowerCase(), i = +b.i, n = +b.n;

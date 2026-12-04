@@ -1,6 +1,7 @@
 // Tải file Excel từ link chia sẻ SharePoint (loại "Anyone with the link") để app tự cập nhật.
 // Giữ cookie khách qua các bước chuyển hướng của SharePoint; thử thêm đường download.aspx?share=.
 const crypto = require('crypto');
+const A = require('./_auth');
 const MAX = 4 * 1024 * 1024;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 
@@ -62,8 +63,9 @@ async function getWithCookies(start) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const PIN = process.env.APP_PIN;
-  if (PIN && String(req.headers['x-app-pin'] || '') !== String(PIN)) return res.status(401).json({ error: 'pin' });
+  const redis = A.makeRedis();
+  if (redis) { const ctx = await A.context(req, redis); if (!ctx.ok || !ctx.can('*', 'e')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx); }
+  else { const PIN = process.env.APP_PIN; if (PIN && String(req.headers['x-app-pin'] || '') !== String(PIN)) return res.status(401).json({ error: 'pin' }); }
   let u;
   try { u = new URL(String((req.query && req.query.u) || '').trim()); } catch (e) { return res.status(400).json({ error: 'Link không hợp lệ' }); }
   if (!allowed(u)) return res.status(400).json({ error: 'Chỉ nhận link SharePoint (…sharepoint.com)' });
