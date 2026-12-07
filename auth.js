@@ -6,8 +6,10 @@
    Khi chưa bật: app chạy như cũ (mã PIN chung). */
 (function () {
   if (window.appAuth) return;
+  // định dạng ngày/tháng/năm cho mọi ô ngày ở mọi trang
+  if (!window.__dmyDate && !document.querySelector('script[src*="dmy-date.js"]')) { const s = document.createElement('script'); s.src = 'dmy-date.js'; (document.head || document.documentElement).appendChild(s); }
   const SC = ['openid', 'profile', 'User.Read']; // chỉ xin quyền đăng nhập cơ bản – quyền đọc SharePoint xin riêng ở mục Register
-  const NAMES = { reg: 'Register', nt: 'Kế hoạch nghiệm thu', hs: 'Hồ sơ chất lượng', vl: 'Hồ sơ vật liệu đầu vào', kh: 'Kế hoạch thí nghiệm', td: 'Tiến độ thi công', sl: 'Sản lượng theo mặt bằng', hh: 'Báo cáo hao hụt bê tông', ipc: 'Theo dõi IPC' };
+  const NAMES = { reg: 'Register', nt: 'Kế hoạch nghiệm thu', hs: 'Hồ sơ chất lượng', vl: 'Hồ sơ vật liệu đầu vào', kh: 'Kế hoạch thí nghiệm', td: 'Tiến độ thi công', sl: 'Sản lượng theo mặt bằng', hh: 'Báo cáo hao hụt bê tông', ipc: 'Theo dõi IPC & Phát sinh' };
   const ofHref = (h) => {
     const u = new URL(h, location.href), f = (u.pathname.split('/').pop() || 'index.html').toLowerCase(), hs = (u.hash || '').slice(1);
     if (f === 'index.html' || f === '') return hs.startsWith('danh-sach') ? 'reg' : hs.startsWith('tien-do') ? 'td' : 'admin';
@@ -15,7 +17,7 @@
     if (f === 'be-tong.html') return /^vl/.test(hs) ? 'vl' : /^(kh|log)/.test(hs) ? 'kh' : 'hs';
     if (f === 'sl-mat-bang.html' || f === 'san-luong.html') return 'sl';
     if (f === 'hao-hut.html') return 'hh';
-    if (f === 'ipc.html') return 'ipc';
+    if (f === 'ipc.html' || f === 'phat-sinh.html') return 'ipc';
     if (f === 'phan-quyen.html') return 'perm';
     return 'admin';
   };
