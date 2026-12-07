@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script>window.EMB=/[?&]embed=1/.test(location.search);window.EMB_D=(location.search.match(/[?&]d=(\d{4}-\d{2}-\d{2})/)||[])[1]||null;window.EMB_PL=window.EMB&&/[?&]plan=(\d+)/.test(location.search)?+location.search.match(/[?&]plan=(\d+)/)[1]:null;if(window.EMB)document.documentElement.classList.add("emb")</script><script src="auth.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theo dõi cấu kiện 3D – DV02.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: công trường, rõ ràng, làm việc — như bảng tiến độ treo ở ban chỉ huy
+   IDEA: mô hình kết cấu là bảng tiến độ; mỗi cấu kiện là một ô được tô màu
+   PICTURE: khung 3D chiếm toàn bộ giữa trang
+   COLOUR/TYPE: nền xám bê tông, vàng an toàn làm điểm nhấn; Be Vietnam Pro
+   LAYOUT: thanh trên, cột tầng bên trái, 3D giữa, chi tiết cấu kiện bên phải */
+:root{color-scheme:light dark;--bg:light-dark(#eceae4,#17181a);--panel:light-dark(#fbfaf7,#212327);--ink:light-dark(#1c1d1f,#ecebe6);--mute:light-dark(#6b6a66,#9a9993);--line:light-dark(#d9d6ce,#33363b);--acc:#f2b705;--done:#2c9a5f;--doing:#e8890c;--rebar:#c4472b;--form:#e9a80f;--todo:light-dark(#b9b7b0,#5d5f63);--sel:#2f6fde}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Be Vietnam Pro",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 11px;min-height:36px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="theme.css"><style>html.emb body>*:not(.app):not(script):not(style){display:none!important}html.emb,html.emb body{padding:0!important;margin:0!important;background:#dcd9d1!important;overflow:hidden!important}html.emb .app{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr)!important;height:100vh!important;min-height:0!important;margin:0!important;border-radius:0!important}html.emb .app>header,html.emb .app>aside,html.emb #side,html.emb .tools,html.emb #syncNote{display:none!important}html.emb #planBar{display:none!important}#zP{position:absolute;top:44px;right:10px;z-index:5;background:#fff;color:#222;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:10px 12px;font-size:12.5px;width:290px;line-height:1.45}#zP label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}#zP input,#zP select{font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid #ccc;border-radius:6px;max-width:160px}#zP .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#zP button{font:inherit;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid #ccc;background:#f6f5f1;cursor:pointer}#zP button.pri{background:#1f6f5c;color:#fff;border-color:#1f6f5c}#zP button.dang{background:#b42318;color:#fff;border-color:#b42318}#zP button:disabled{opacity:.5}#zP .warn{color:#b42318;margin-top:4px}#zP #zCf{margin-top:6px}#embZ{position:absolute;top:8px;right:10px;z-index:4;font:600 12.5px 'Be Vietnam Pro',sans-serif;padding:5px 11px;border-radius:6px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;cursor:pointer}#embZ[aria-pressed=true]{background:#d81b60;border-color:#d81b60;color:#fff}html.emb #zP,html.emb #embP{top:44px}#embP{position:absolute;top:44px;right:10px;z-index:4;background:#fff;color:#222;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);padding:10px 12px;font-size:12.5px;max-width:300px;line-height:1.45}#embP .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#embP button{font:inherit;font-size:12px;padding:4px 9px;border-radius:6px;border:1px solid #ccc;background:#f6f5f1;cursor:pointer}#embP button.dang{background:#b42318;color:#fff;border-color:#b42318}#embP #eCf{margin-top:6px}#embP #eCf div{margin-bottom:6px;color:#7a2a1d}#embP .ro2{margin-top:6px;color:#888}.hidb{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.hidb button{font-size:12.5px}#bHide{color:#b42318}html.emb .embl{position:absolute;bottom:8px;left:10px;z-index:3;background:rgba(255,255,255,.92);color:#222;padding:4px 8px;border-radius:6px;font-size:11.5px;display:flex;flex-wrap:wrap;gap:4px 10px}html.emb .embl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}html.emb .embd{position:absolute;top:8px;left:10px;z-index:3;background:rgba(28,29,31,.85);color:#fff;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:600}</style><style>html body{overflow:auto}.app header{background:#1c1d1f!important;color:#f4f2ec}</style></head><body>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all" data-alt="be-tong.html#vl-all" data-alt2="ho-so-ipc.html">QAQC › Danh mục hồ sơ chất lượng</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel on" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>Planning</option><option value="tien-do.html">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html" selected>Planning › Sản lượng thi công 3D</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="hao-hut-thep.html">QS › Báo cáo hao hụt thép</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
+<div class="qtabs" role="tablist"><a href="sl-mat-bang.html" role="tab">Sản lượng theo mặt bằng</a><a href="sl-3d.html" class="sel" role="tab" aria-selected="true">Theo dõi cấu kiện 3D</a></div>
+<style>
+.app{display:grid;grid-template-columns:290px minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 150px);min-height:560px;margin:0 16px 16px;border-radius:12px;overflow:hidden;position:relative}
+.qtabs{display:flex;gap:4px;margin:14px 16px 0;background:#2d6ad8;border-radius:10px 10px 0 0;padding:6px 10px 0;overflow-x:auto}.qtabs a{padding:9px 20px;color:#fff;font-weight:700;font-size:14px;text-decoration:none;border-radius:12px 12px 0 0;white-space:nowrap}.qtabs a:hover{background:rgba(255,255,255,.12)}.qtabs a.sel{background:#1c1d1f;color:#fff}
+@media(max-width:900px){.app{height:auto}}
+header{grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:10px 16px;background:#1c1d1f;color:#f4f2ec;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+header h1 b{color:var(--acc)}
+.kpi{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.kpi div{display:flex;flex-direction:column;line-height:1.15}
+.kpi span{font-size:12px;color:#b4b2ab}.kpi strong{font-size:20px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--todo);display:flex;overflow:hidden}
+.bar i{display:block;height:100%}.bar .d{background:var(--done)}.bar .g{background:var(--doing)}.bar .r{background:var(--rebar)}.bar .f{background:var(--form)}
+#hbar{width:180px;align-self:center}
+</style>
+<div class="app">
+<header>
+ <h1>DV02.3 · <b>Theo dõi cấu kiện 3D</b></h1>
+ <div class="kpi">
+  <div><span>Hoàn thành (theo m³)</span><strong id="kDone">–</strong></div>
+  <div><span>Đang cốt thép</span><strong id="kRebar">–</strong></div>
+  <div><span>Đang ván khuôn</span><strong id="kForm">–</strong></div>
+  <div><span>Cấu kiện xong</span><strong id="kCnt">–</strong></div>
+  <div class="bar" id="hbar"></div>
+ </div>
+</header>
+<style>
+aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:12px}
+aside h2,#side h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 0 8px;text-transform:none}
+aside h2:first-child{margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:99px;min-height:32px;font-size:13px}
+.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.chip em{font-style:normal;color:var(--mute);font-size:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.lvh{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,1fr);gap:6px;padding:0 6px 4px;font-size:12px;color:var(--mute);font-weight:600}.lvh span{text-align:center}.lvh.sep{grid-template-columns:1fr;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.lvh.sep span{text-align:left}
+.lv.two{grid-template-columns:62px minmax(0,1fr) 30px minmax(0,1fr) 30px;gap:5px}.bar.none{opacity:.3}
+.lv{display:grid;grid-template-columns:72px minmax(0,1fr) 42px;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-radius:6px;padding:5px 6px;min-height:30px;background:transparent}
+.lv:hover{background:var(--bg)}
+.lv.on{background:var(--acc);color:#1c1d1f}.lv.on small{color:#1c1d1f}
+.lv small{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;font-size:12px}
+.lv.empty{opacity:.35}
+#search{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+</style>
+<aside>
+ <h2>Tìm theo Revit ID</h2>
+ <input id="search" inputmode="numeric" placeholder="vd. 1335786">
+ <h2>Khu vực</h2>
+ <div class="chips" id="zones"></div>
+ <h2>Loại cấu kiện</h2>
+ <div class="chips" id="cats"></div>
+ <h2>Tô màu theo</h2>
+ <div class="seg" id="colorMode"><button data-m="st" aria-pressed="true">Trạng thái</button><button data-m="cat" aria-pressed="false">Loại</button><button data-m="date" aria-pressed="false">Ngày đổ BT</button></div>
+ <h2>Khi chọn tầng</h2>
+ <div class="seg" id="lvMode"><button data-m="only" aria-pressed="true">Chỉ tầng đó</button><button data-m="upto" aria-pressed="false">Đến tầng đó</button></div>
+ <h2>Tầng <span id="lvHint" style="font-weight:400">— bấm để lọc</span></h2>
+ <div id="levels"></div>
+</aside>
+<style>
+main{position:relative;background:light-dark(#dcd9d1,#101113)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tools{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.tools button{background:color-mix(in srgb,var(--panel) 92%,transparent);font-size:13px}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:12px;flex-wrap:wrap;background:color-mix(in srgb,var(--panel) 90%,transparent);padding:7px 11px;border-radius:8px;font-size:12px}
+.legend span{display:flex;align-items:center;gap:5px}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+#load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute)}
+#load b{display:block;font-size:22px;color:var(--ink);margin-bottom:4px}
+#c2{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:light-dark(#f6f5f1,#15161a)}
+#c2.box{cursor:crosshair}
+#planBar{position:absolute;top:58px;left:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:color-mix(in srgb,var(--panel) 94%,transparent);padding:6px 8px;border-radius:8px;max-width:calc(100% - 20px)}
+#planBar strong{font-size:16px;min-width:84px;text-align:center}
+#planBar button{min-height:34px;padding:4px 10px}
+#bBox[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.tools .seg{background:var(--panel)}
+[hidden]{display:none!important}
+#syncNote{position:absolute;right:10px;bottom:52px;font-size:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);padding:6px 10px;border-radius:8px;max-width:60%}
+</style>
+<main>
+ <canvas id="cv"></canvas>
+ <canvas id="c2" hidden></canvas>
+ <div id="planBar" hidden><button id="lvDown" aria-label="Tầng dưới">▼</button><strong id="planT"></strong><button id="lvUp" aria-label="Tầng trên">▲</button><button id="bBox" aria-pressed="false">Chọn vùng</button><button id="bZone" aria-pressed="false" title="Vẽ đa giác theo mạch ngừng để khai báo phần sàn đã thi công">✂ Chia mạch ngừng sàn</button><span class="hint" id="planHint">Kéo: di chuyển · Cuộn: phóng to · Shift+kéo: chọn vùng (Ctrl để cộng thêm)</span></div>
+ <div id="load"><div><b id="loadT">Đang tải mô hình…</b><span id="loadP">0 MB</span></div></div>
+ <div class="tools">
+  <div class="seg" id="viewMode"><button data-m="3d" aria-pressed="true">3D</button><button data-m="2d" aria-pressed="false">2D mặt bằng</button></div>
+  <button id="bReset">Toàn cảnh</button><button id="bFocus">Nhìn vào chọn</button><button id="bGhost" aria-pressed="true">Hiện mờ phần còn lại</button><button id="bClear">Bỏ chọn</button>
+ </div>
+ <div class="legend" id="legend"></div>
+ <div id="syncNote">Đang kết nối dữ liệu chung…</div>
+</main>
+<style>
+#side{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:12px}
+#side h3{margin:0 0 2px;font-size:18px;line-height:1.2}
+.sub{color:var(--mute);font-size:13px;margin-bottom:10px}
+dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 10px;margin:0 0 12px;font-size:13px}
+dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.st{display:grid;grid-template-columns:1fr;gap:6px}
+.st button{display:flex;align-items:center;gap:8px;justify-content:flex-start;min-height:40px}
+.st button i{width:12px;height:12px;border-radius:3px}
+.st button[aria-pressed=true]{border:2px solid var(--ink);font-weight:600}
+label.dt{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px}
+label.dt input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.hint{color:var(--mute);font-size:13px}
+.ro{background:light-dark(#fff4d6,#3a3012);padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:10px}
+#confirm{display:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px;font-size:13px}
+#confirm div{display:flex;gap:6px;margin-top:8px}
+@media(max-width:900px){
+ body{overflow:auto}
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto auto;height:auto}
+ main{grid-row:2}aside{grid-row:3;border:0}#side{grid-row:4;border:0}
+ #hbar{display:none}.kpi{margin-left:0;gap:14px}.kpi strong{font-size:17px}
+}
+</style>
+<section id="side">
+ <h2 style="margin-top:2px">Cấu kiện đang chọn</h2>
+ <div id="selBox"><p class="hint">Bấm vào một cấu kiện trên mô hình để xem và cập nhật trạng thái. Giữ Shift (hoặc Ctrl) khi bấm để chọn nhiều cấu kiện.<br><br>Hoặc chọn một tầng bên trái, rồi dùng nút “Chọn tất cả đang hiển thị”.</p></div>
+ <button id="bSelVis" style="width:100%;margin-top:6px">Chọn tất cả đang hiển thị</button>
+ <h2>Xuất dữ liệu</h2>
+ <button id="bCopy" style="width:100%">Sao chép bảng trạng thái (CSV)</button>
+ <p class="hint" id="copyMsg"></p>
+ <p class="hint" style="margin-top:18px">Cao độ tính theo ±0.000 tại sàn Tầng 1. Nguồn: DV2.3-HAM.ifc và DV2.3-than.ifc (07/12/2026). Tháp 2 sao chép từ tháp 1, dời 83,40 m theo trục Đông — cùng vị trí tháp 2 trong mô hình rev01. Phần ngầm và đế bổ sung 462 cấu kiện chỉ có trong DV2_3-rev01.ifc. Thể tích tính từ hình học mô hình. Trạng thái lưu chung cho mọi người được chia sẻ trang này.</p>
+</section>
+</div>
+
+<script src="3d/three.min.js"></script>
+<script src="3d/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={COC:['Cọc khoan nhồi','#7b5ea7'],DAI:['Đài / móng','#a0522d'],COT:['Cột','#2f6fde'],VACH:['Vách','#1d9aa8'],DAM:['Dầm','#d9822b'],SAN:['Sàn','#8c8f94'],RAM:['Ram dốc','#b5651d']};
+const ST=[['Chưa thi công','--todo'],['Đang thi công','--doing'],['Hoàn thành (đã đổ bê tông)','--done'],['Đang làm cốt thép','--rebar'],['Đang làm ván khuôn','--form']];
+const ORDER=[0,3,4,2];
+const MODEL={HAM:'Phần ngầm + đế (DV2.3-HAM.ifc)',T1:'Tháp 1 (DV2.3-than.ifc)',T2:'Tháp 2 (sao chép tháp 1, dời 83,40 m)',R01:'Phần ngầm + đế, bổ sung từ DV2_3-rev01.ifc'};
+const ZONES={HAM:'Phần ngầm + đế',T1:'Tháp 1',T2:'Tháp 2'};let zoneOn={HAM:true,T1:true,T2:true};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>s?s.split('-').reverse().join('/'):'';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const nf=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1});
+
+let M,E=[],LV=[],byKey=new Map(),status={}; // status[key]={st,d,by}
+let catOn=Object.fromEntries(Object.keys(CATS).map(k=>[k,true]));
+let lvSel=null,lvMode='only',colorMode='st',ghostOn=true,sel=new Set();
+let db=null,user=null,canWrite=true,docs={},HID={},showHid=false,ZON={},zMode=false,zPts=[],zHover=null,zSnap=[],zSel=null;
+
+/* ---------- load ---------- */
+async function fetchProg(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const rd=r.body.getReader();const parts=[];let n=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('loadP').textContent=(n/1048576).toFixed(1)+' MB'}
+ const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out.buffer}
+
+let scene,camera,renderer,controls,geo,mesh,ghost,pos,col,fullIdx,visList=[],visStart=[];
+async function init(){
+ const [mj,gb]=await Promise.all([fetch('3d/model.json').then(r=>r.json()),fetchProg('3d/geo.txt').then(b=>{const t=new TextDecoder().decode(b),bin=atob(t),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return u.buffer})]);
+ M=mj;LV=M.levels;
+ E=M.els.map(a=>({key:a[0],cat:a[1],type:a[2],lv:a[3],rid:a[4],model:a[5],vol:a[6],vo:a[7],vc:a[8],io:a[9],ic:a[10]}));
+ E.forEach((e,i)=>{e.i=i;e.zone=e.model==='R01'?'HAM':e.model;byKey.set(e.key,e)});
+ const h=new Uint32Array(gb,0,2),nv=h[0],ni=h[1];
+ const v16=new Int16Array(gb,8,nv*3),i16=new Uint16Array(gb,8+nv*6,ni);
+ pos=new Float32Array(nv*3);for(let k=0;k<pos.length;k++)pos[k]=v16[k]/100;
+ fullIdx=new Uint32Array(ni);
+ for(const e of E)for(let k=0;k<e.ic;k++)fullIdx[e.io+k]=i16[e.io+k]+e.vo;
+ col=new Float32Array(nv*3);
+ const sx=typeof M.splitX==='number'?M.splitX:0;for(const e of E){let a=1e9,b=-1e9;for(let k=e.vo;k<e.vo+e.vc;k++){const x=pos[k*3];if(x<a)a=x;if(x>b)b=x}e.side=(a+b)/2<sx?0:1}
+ setup3d();buildUI();recolor();applyFilter();fitAll();
+ $('load').remove();
+ connect();
+ if(window.EMB){const t=document.createElement('div');t.className='embd';t.textContent=window.EMB_D?'Trạng thái đến hết ngày '+window.EMB_D.split('-').reverse().join('/'):'Trạng thái hiện tại';document.querySelector('main').appendChild(t)}
+ if(window.EMB_PL!=null&&LV[window.EMB_PL]){lvSel=window.EMB_PL;setView('2d');const dd=(window.EMB_D||'').split('-').reverse().join('/');document.querySelector('.embd').textContent=LV[lvSel]+' – phạm vi đổ bê tông ngày '+dd;const lg=document.createElement('div');lg.className='embl';lg.innerHTML='<span style="opacity:.7">Bấm cấu kiện để sửa/xóa ·</span><span><i style="background:#1e5fd6"></i>Đổ BT ngày '+dd+'</span><span><i style="background:'+css2.st[2]+'"></i>Đã đổ trước đó</span><span><i style="background:'+css2.st[4]+'"></i>Ván khuôn</span><span><i style="background:'+css2.st[3]+'"></i>Cốt thép</span><span><i style="background:'+css2.st[1]+'"></i>Đang thi công</span><span><i style="background:'+css2.st[0]+'"></i>Chưa thi công</span><span><i style="border:2px dashed #1e5fd6;background:transparent"></i>Vùng theo mạch ngừng</span>';document.querySelector('main').appendChild(lg);const zb=document.createElement('button');zb.id='embZ';zb.textContent='✂ Chia mạch ngừng sàn';zb.setAttribute('aria-pressed','false');zb.onclick=()=>setZMode(!zMode);document.querySelector('main').appendChild(zb)}
+}
+
+function setup3d(){
+ const cv=$('cv');
+ renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ scene=new THREE.Scene();
+ camera=new THREE.PerspectiveCamera(40,1,0.5,4000);
+ controls=new THREE.OrbitControls(camera,cv);controls.enableDamping=true;controls.screenSpacePanning=true;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x6b6660,0.75));
+ const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(120,220,90);scene.add(dl);
+ const dl2=new THREE.DirectionalLight(0xffffff,0.3);dl2.position.set(-150,80,-120);scene.add(dl2);
+ geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+ geo.setIndex(new THREE.BufferAttribute(fullIdx,1));
+ geo.computeBoundingBox();geo.computeBoundingSphere();
+ mesh=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:6,specular:0x111111,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
+ scene.add(mesh);
+ const g2=new THREE.BufferGeometry();g2.setAttribute('position',geo.getAttribute('position'));g2.setIndex(new THREE.BufferAttribute(fullIdx,1));
+ ghost=new THREE.Mesh(g2,new THREE.MeshBasicMaterial({color:0x888888,transparent:true,opacity:0.07,depthWrite:false}));
+ scene.add(ghost);
+ const grid=new THREE.GridHelper(400,40,0x999999,0xbbbbbb);grid.position.y=-0.01;grid.material.transparent=true;grid.material.opacity=.25;scene.add(grid);
+ const ro=new ResizeObserver(resize);ro.observe(cv.parentElement);resize();
+ bindPick(cv);
+ (function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)})();
+}
+function resize(){size2d();const p=$('cv').parentElement;const w=p.clientWidth,h=p.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix()}
+const probe=document.createElement('span');document.body.appendChild(probe);
+function rgb(v){probe.style.color='var('+v+')';return getComputedStyle(probe).color}
+
+/* ---------- colour & filter ---------- */
+function stOf(e){const v=status[e.key];if(!v)return 0;if(window.EMB_D){const h=histAt(e.key,window.EMB_D);if(h!=null)return h;if(v.d&&v.d>window.EMB_D)return 0}return v.st||0}
+/* lịch sử theo ngày: LOGS[date]={key:{st}} (doc sl3d/log-YYYY-MM-DD) */
+let LOGS={};
+/* ngày đổ BT của cấu kiện tính đến hết ngày EMB_D (lần chuyển sang Hoàn thành gần nhất) */
+function pourD(e){const v=status[e.key];const D=window.EMB_D;if(!D)return v&&v.st===2?v.d:null;if(stOf(e)!==2)return null;
+ const ds=Object.keys(LOGS).filter(d=>d<=D&&LOGS[d][e.key]).sort();let last=null,prev=null;for(const d of ds){const st=LOGS[d][e.key].st;if(st===2&&prev!==2)last=d;prev=st}
+ return last||(v&&v.d&&v.d<=D?v.d:null)}
+function pourCol(e){const st=stOf(e);if(st!==2)return css2.st[st];return pourD(e)===window.EMB_D?'#1e5fd6':css2.st[2]}
+function histAt(k,D){let best=null,bd="";for(const d in LOGS){if(d<=D&&d>=bd&&LOGS[d][k]){best=LOGS[d][k].st;bd=d}}return best}
+window.snap3d=()=>{try{if(view==='2d'){draw2d();return $("c2").toDataURL("image/png")}renderer.render(scene,camera);return $("cv").toDataURL("image/png")}catch(e){return null}};
+let palette={};
+function readPalette(){palette={st:ST.map(s=>new THREE.Color(rgb(s[1]))),cat:Object.fromEntries(Object.entries(CATS).map(([k,v])=>[k,new THREE.Color(v[1])])),sel:new THREE.Color('#2f6fde')}}
+const DPAL=['#1f77b4','#d62728','#2ca02c','#9467bd','#ff7f0e','#17becf','#8c564b','#e377c2','#bcbd22','#3f5f8f','#b8860b','#008b8b'];
+let dCache=null;
+function doneDates(){if(dCache)return dCache;const s=new Set();for(const k in status){const v=status[k];if(v.st===2&&v.d)s.add(v.d)}return dCache=[...s].sort()}
+function dateCss(d){if(!d)return '#7a7a7a';const all=doneDates();const i=all.indexOf(d);return DPAL[(i<0?0:i)%DPAL.length]}
+function paint(e){
+ const c=sel.has(e.i)?palette.sel:colorMode==='st'?palette.st[stOf(e)]:colorMode==='date'?(stOf(e)===2?new THREE.Color(dateCss(status[e.key].d)):palette.st[0]):palette.cat[e.cat];
+ for(let k=e.vo;k<e.vo+e.vc;k++){col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b}
+}
+function recolor(){readPalette();E.forEach(paint);geo.attributes.color.needsUpdate=true;legend();draw2d()}
+function repaint(list){list.forEach(paint);geo.attributes.color.needsUpdate=true;draw2d()}
+
+function visible(e){
+ if(HID[e.key]&&!showHid)return false;
+ if(!catOn[e.cat]||!zoneOn[e.zone])return false;
+ if(lvSel==null)return true;
+ return lvMode==='only'?e.lv===lvSel:e.lv<=lvSel;
+}
+function applyFilter(){
+ visList=E.filter(visible);let n=0;for(const e of visList)n+=e.ic;
+ const idx=new Uint32Array(n);visStart=new Uint32Array(visList.length);let o=0;
+ visList.forEach((e,j)=>{visStart[j]=o;idx.set(fullIdx.subarray(e.io,e.io+e.ic),o);o+=e.ic});
+ geo.setIndex(new THREE.BufferAttribute(idx,1));
+ ghost.visible=ghostOn&&visList.length<E.length;
+ renderLevels();draw2d();
+}
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+function bindPick(cv){
+ cv.addEventListener('pointerdown',ev=>{down=[ev.clientX,ev.clientY]});
+ cv.addEventListener('pointerup',ev=>{
+  if(!down||Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>5)return;
+  const r=cv.getBoundingClientRect();mv.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(mv,camera);const hit=ray.intersectObject(mesh,false)[0];
+  const multi=ev.shiftKey||ev.ctrlKey||ev.metaKey;
+  if(!hit){if(!multi)setSel([]);return}
+  const p=hit.faceIndex*3;let lo=0,hi=visStart.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(visStart[m]<=p)lo=m;else hi=m-1}
+  const e=visList[lo];
+  if(multi){const s=new Set(sel);s.has(e.i)?s.delete(e.i):s.add(e.i);setSel([...s])}else setSel([e.i]);
+ });
+}
+function setSel(arr){const old=[...sel].map(i=>E[i]);sel=new Set(arr);repaint(old.concat(arr.map(i=>E[i])));renderSide();if(window.EMB_PL!=null)embPanel()}
+/* bảng thao tác nhanh trên mặt bằng nhúng trong báo cáo ngày */
+function embPanel(){let p=$('embP');const list=[...sel].map(i=>E[i]);
+ if(!list.length){if(p)p.remove();return}
+ if(!p){p=document.createElement('div');p.id='embP';document.querySelector('main').appendChild(p)}
+ const D=window.EMB_D,dd=(D||'').split('-').reverse().join('/'),pd=list.filter(e=>pourD(e)===D);
+ const e0=list[0];
+ let h=list.length===1?`<b>${esc(CATS[e0.cat][0])} ${esc(e0.type)}</b><div>${esc(LV[e0.lv])} · Revit ID ${esc(e0.rid)} · ${nf.format(e0.vol)} m³</div><div>Trạng thái: ${ST[stOf(e0)][0]}${pd.length?' – đổ BT ngày '+dd:''}</div>`:`<b>${list.length} cấu kiện</b><div>${nf.format(list.reduce((s,e)=>s+e.vol,0))} m³</div>`;
+ if(!canWrite)h+='<div class="ro2">Chỉ xem – không sửa được.</div>';
+ else{h+='<div class="bt">';if(pd.length)h+=`<button id="eUndo">↶ Bỏ khỏi đổ BT ngày ${dd}</button>`;h+=list.some(e=>HID[e.key])?`<button id="eUnh">↺ Khôi phục</button>`:`<button id="eDel" class="dang">🗑 Xóa cấu kiện (mô hình sai)</button>`;h+='<button id="eX">Đóng</button></div><div id="eCf"></div>'}
+ p.innerHTML=h;
+ const cf=(t,fn)=>{$('eCf').innerHTML=`<div>${t}</div><button id="eY" class="dang">Xác nhận</button> <button id="eN">Hủy</button>`;$('eY').onclick=fn;$('eN').onclick=()=>$('eCf').innerHTML=''};
+ if($('eX'))$('eX').onclick=()=>setSel([]);
+ if($('eDel'))$('eDel').onclick=()=>cf(`Xóa ${list.length} cấu kiện khỏi mô hình? Cấu kiện sẽ bị ẩn khỏi mô hình 3D, mặt bằng và mọi báo cáo sản lượng. Khôi phục được ở trang Theo dõi cấu kiện 3D.`,()=>hideEls(list,true));
+ if($('eUnh'))$('eUnh').onclick=()=>hideEls(list,false);
+ if($('eUndo'))$('eUndo').onclick=()=>cf(`Bỏ ${pd.length} cấu kiện khỏi đổ BT ngày ${dd}? Trạng thái trở về như cuối ngày hôm trước.`,()=>undoPour(pd));
+}
+async function undoPour(list){const D=window.EMB_D,prev=new Date(Date.parse(D+'T00:00:00Z')-864e5).toISOString().slice(0,10);
+ const grp={};for(const e of list){const v=status[e.key];let p=histAt(e.key,prev);if(p==null)p=v&&v.d&&v.d<=prev&&v.st!==2?v.st:0;(grp[p]??=[]).push(e)}
+ const pd0=pendingDate;pendingDate=D;for(const p in grp)await setStatus(grp[p],+p);pendingDate=pd0;setSel([])}
+
+/* ---------- camera ---------- */
+function fitBox(b){const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());const r=Math.max(s.x,s.y,s.z)*0.5+2;
+ const d=r/Math.sin(camera.fov*Math.PI/360)*1.1;camera.position.set(c.x+d*0.62,c.y+d*0.42,c.z+d*0.66);controls.target.copy(c);camera.near=Math.max(0.1,d/500);camera.far=d*20;camera.updateProjectionMatrix()}
+function dims(e){let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(let k=e.vo;k<e.vo+e.vc;k++)for(let j=0;j<3;j++){const v=pos[k*3+j];if(v<a[j])a[j]=v;if(v>b[j])b[j]=v}
+ const dx=b[0]-a[0],dz=b[2]-a[2];return{bot:a[1],top:b[1],h:b[1]-a[1],L:Math.max(dx,dz),W:Math.min(dx,dz)}}
+const m2=v=>v.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+' m';
+const el=v=>(v>=0?'+':'−')+Math.abs(v).toLocaleString('vi-VN',{minimumFractionDigits:3,maximumFractionDigits:3});
+function boxOf(list){const b=new THREE.Box3(),v=new THREE.Vector3();for(const e of list)for(let k=e.vo;k<e.vo+e.vc;k++){v.fromArray(pos,k*3);b.expandByPoint(v)}return b}
+function fitAll(){fitBox(visList.length?boxOf(visList):geo.boundingBox)}
+
+/* ---------- mạch ngừng sàn: vùng thi công khoanh trên mặt bằng (doc sl3d/zones = {z:{id:{lv,pts,st,d,name,area,vol,fr:{key:tỷ lệ}}}}) ---------- */
+const ZST=[2,4,3];
+function zonesOn(l){const D=window.EMB_D;return Object.entries(ZON).filter(([,z])=>z&&z.lv===l&&(!D||z.d<=D)).map(([id,z])=>Object.assign({id},z))}
+function zCol(z){if(z.st===2)return window.EMB_PL!=null&&z.d===window.EMB_D?'#1e5fd6':css2.st[2];return css2.st[z.st]||css2.st[1]}
+function zBuildSnap(){const P=[];
+ for(let i=0;i<grid.length;i++)for(let j=i+1;j<grid.length;j++){const a=grid[i][1],b=grid[j][1];if(!Array.isArray(a)||!Array.isArray(b))continue;const p=a[0],q=a[a.length-1],r=b[0],t=b[b.length-1];
+  const d=(q[0]-p[0])*(t[1]-r[1])-(q[1]-p[1])*(t[0]-r[0]);if(Math.abs(d)<1e-9)continue;const u=((r[0]-p[0])*(t[1]-r[1])-(r[1]-p[1])*(t[0]-r[0]))/d,v=((r[0]-p[0])*(q[1]-p[1])-(r[1]-p[1])*(q[0]-p[0]))/d;
+  if(u>-.05&&u<1.05&&v>-.05&&v<1.05)P.push([p[0]+u*(q[0]-p[0]),p[1]+u*(q[1]-p[1])])}
+ const seen=new Set();for(const e of planList()){if(e.cat!=='SAN'&&e.cat!=='RAM'&&e.cat!=='DAM')continue;const sh=shape(e);const pts=sh.tri?sh.tri.flatMap(t=>[[t[0],t[1]],[t[2],t[3]],[t[4],t[5]]]):sh.poly;
+  for(const q of pts){const k=Math.round(q[0]*20)+','+Math.round(q[1]*20);if(seen.has(k))continue;seen.add(k);P.push(q)}}
+ for(const z of zonesOn(lvSel))for(const q of z.pts)P.push(q);zSnap=P}
+function zPoint(px,py,ortho){let x=(px-T.ox)/T.s,y=(py-T.oy)/T.s,best=10/T.s,hit=null;
+ if(zPts.length>=3){const f=zPts[0];if(Math.hypot(f[0]-x,f[1]-y)<best)return {p:f,close:true}}
+ for(const q of zSnap){const d=Math.hypot(q[0]-x,q[1]-y);if(d<best){best=d;hit=q}}
+ if(hit)return {p:[hit[0],hit[1]],snap:true};
+ if(ortho&&zPts.length){const l=zPts[zPts.length-1];if(Math.abs(x-l[0])>Math.abs(y-l[1]))y=l[1];else x=l[0]}
+ return {p:[Math.round(x*100)/100,Math.round(y*100)/100]}}
+function setZMode(on){zMode=on;zPts=[];zHover=null;$('bZone')&&$('bZone').setAttribute('aria-pressed',on);const eb=$('embZ');if(eb)eb.setAttribute('aria-pressed',on);c2&&c2.classList.toggle('box',on);if(on){setSel([]);zSel=null;zBuildSnap();zPanel('draw')}else zPanel(null);draw2d()}
+function polyArea(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]+p[i][0])*(p[j][1]-p[i][1]);return Math.abs(a/2)}
+/* tỷ lệ diện tích của từng sàn nằm trong vùng: lấy mẫu theo lưới điểm trên hình chiếu bằng của sàn */
+function zCompute(pts){const fr={};let area=0,vol=0;const pb=[Math.min(...pts.map(q=>q[0])),Math.min(...pts.map(q=>q[1])),Math.max(...pts.map(q=>q[0])),Math.max(...pts.map(q=>q[1]))];
+ for(const e of planList()){if(e.cat!=='SAN'&&e.cat!=='RAM')continue;const sh=shape(e),b=sh.b;if(b[2]<pb[0]||b[0]>pb[2]||b[3]<pb[1]||b[1]>pb[3]||!sh.tri)continue;
+  const W=b[2]-b[0],H=b[3]-b[1],st=Math.max(0.1,Math.sqrt(W*H/120000)),nx=Math.ceil(W/st)+1,ny=Math.ceil(H/st)+1,m=new Uint8Array(nx*ny);
+  for(const t of sh.tri){const x0=Math.max(0,Math.floor((Math.min(t[0],t[2],t[4])-b[0])/st)),x1=Math.min(nx-1,Math.ceil((Math.max(t[0],t[2],t[4])-b[0])/st)),y0=Math.max(0,Math.floor((Math.min(t[1],t[3],t[5])-b[1])/st)),y1=Math.min(ny-1,Math.ceil((Math.max(t[1],t[3],t[5])-b[1])/st));
+   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){if(m[j*nx+i])continue;if(inTri(b[0]+i*st,b[1]+j*st,t))m[j*nx+i]=1}}
+  let tot=0,inn=0;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(!m[j*nx+i])continue;tot++;const x=b[0]+i*st,y=b[1]+j*st;if(x>=pb[0]&&x<=pb[2]&&y>=pb[1]&&y<=pb[3]&&inPoly(x,y,pts))inn++}
+  if(!tot||!inn)continue;const f=Math.min(1,inn/tot);if(f<0.002)continue;fr[e.key]=Math.round(f*10000)/10000;area+=tot*st*st*f;vol+=e.vol*f}
+ return {fr,area:Math.round(area*10)/10,vol:Math.round(vol*100)/100}}
+function zPanel(mode,data){let p=$('zP');if(!mode){if(p)p.remove();return}
+ if(!p){p=document.createElement('div');p.id='zP';document.querySelector('main').appendChild(p)}
+ const dd=window.EMB_D||pendingDate||today();
+ if(mode==='draw'){p.innerHTML=`<b>Chia mạch ngừng sàn – ${esc(LV[lvSel]||'')}</b><div>Bấm lần lượt các điểm theo mạch ngừng (tự bắt điểm vào giao trục, mép sàn/dầm). Giữ Shift để vẽ thẳng góc. Bấm lại điểm đầu hoặc nhấp đúp để khép vùng. Backspace: xóa điểm cuối · Esc: hủy.</div><div class="bt"><button id="zCancel">Hủy</button></div>`;$('zCancel').onclick=()=>setZMode(false);return}
+ if(mode==='save'){const r=data;p.innerHTML=`<b>Vùng thi công sàn – ${esc(LV[lvSel]||'')}</b><div>Diện tích sàn trong vùng: <b>${nf.format(r.area)} m²</b> · bê tông: <b>${nf.format(r.vol)} m³</b> (${Object.keys(r.fr).length} tấm sàn)</div>${r.vol?'':'<div class="warn">Vùng không cắt qua sàn nào – kiểm tra lại.</div>'}
+  <label>Tên vùng <input id="zName" value="${esc('Vùng '+(Object.values(ZON).filter(z=>z.lv===lvSel).length+1))}"></label><label>Trạng thái <select id="zSt">${ZST.map(k=>`<option value="${k}">${ST[k][0]}</option>`).join('')}</select></label><label>Ngày <input type="date" id="zD" value="${dd}"></label>
+  <div class="bt"><button id="zSave" class="pri" ${r.vol&&canWrite?'':'disabled'}>Lưu vùng</button><button id="zRedo">Vẽ lại</button><button id="zCancel">Hủy</button></div>${canWrite?'':'<div class="warn">Chỉ xem – không lưu được.</div>'}`;
+  $('zCancel').onclick=()=>setZMode(false);$('zRedo').onclick=()=>{zPts=[];zPanel('draw');draw2d()};
+  $('zSave').onclick=async()=>{const id='z'+Date.now().toString(36);const z={lv:lvSel,pts:data.pts,st:+$('zSt').value,d:$('zD').value||dd,name:$('zName').value.trim()||'Vùng',by:myId||'',t:Date.now(),area:r.area,vol:r.vol,fr:r.fr};
+   ZON=Object.assign({},ZON,{[id]:z});setZMode(false);await zSaveAll()};return}
+ if(mode==='info'){const z=data;p.innerHTML=`<b>${esc(z.name||'Vùng')}</b> – ${esc(LV[z.lv]||'')}<div>${ST[z.st][0]} · ngày ${fmtD(z.d)}</div><div>${nf.format(z.area)} m² sàn · ${nf.format(z.vol)} m³ bê tông</div>${canWrite?`<div class="bt"><button id="zDel" class="dang">🗑 Xóa vùng</button><button id="zX">Đóng</button></div><div id="zCf"></div>`:'<div class="bt"><button id="zX">Đóng</button></div>'}`;
+  $('zX').onclick=()=>{zSel=null;zPanel(null);draw2d()};
+  if($('zDel'))$('zDel').onclick=()=>{$('zCf').innerHTML=`<div>Xóa vùng “${esc(z.name)}”? Khối lượng của vùng sẽ bị bỏ khỏi báo cáo.</div><button id="zY" class="dang">Xác nhận</button> <button id="zN">Hủy</button>`;$('zN').onclick=()=>$('zCf').innerHTML='';
+   $('zY').onclick=async()=>{const n=Object.assign({},ZON);delete n[z.id];ZON=n;zSel=null;zPanel(null);draw2d();await zSaveAll()}}}}
+async function zSaveAll(){draw2d();if(!db){try{localStorage.setItem('dv023-zones',JSON.stringify(ZON))}catch(_){}return}try{await db.doc('sl3d/zones').set({z:ZON})}catch(err){note('Không lưu được vùng thi công ('+(err?.code||'?')+').')}}
+function zPick(px,py){const x=(px-T.ox)/T.s,y=(py-T.oy)/T.s;const Z=zonesOn(lvSel);for(let i=Z.length-1;i>=0;i--)if(inPoly(x,y,Z[i].pts))return Z[i];return null}
+function zDraw(X,Y){
+ for(const z of zonesOn(lvSel)){if(z.pts.length<3)continue;const c=zCol(z);g2.beginPath();g2.moveTo(X(z.pts[0][0]),Y(z.pts[0][1]));for(const q of z.pts.slice(1))g2.lineTo(X(q[0]),Y(q[1]));g2.closePath();
+  g2.globalAlpha=zSel===z.id?.6:.42;g2.fillStyle=c;g2.fill();g2.globalAlpha=1;g2.strokeStyle=c;g2.lineWidth=zSel===z.id?3:2;g2.setLineDash([8,4]);g2.stroke();g2.setLineDash([]);
+  let cx=0,cy=0;for(const q of z.pts){cx+=q[0];cy+=q[1]}cx=X(cx/z.pts.length);cy=Y(cy/z.pts.length);
+  const t1=(z.name||'Vùng')+' · '+(z.st===2?'Đổ BT ':ST[z.st][0].replace('Đang làm ','')+' ')+fmtD(z.d),t2=nf.format(z.area)+' m² · '+nf.format(z.vol)+' m³';
+  g2.font='600 12px "Be Vietnam Pro",sans-serif';const w=Math.max(g2.measureText(t1).width,g2.measureText(t2).width)+14;g2.fillStyle='rgba(255,255,255,.93)';g2.strokeStyle=c;g2.lineWidth=1.5;g2.beginPath();g2.roundRect?g2.roundRect(cx-w/2,cy-18,w,36,6):g2.rect(cx-w/2,cy-18,w,36);g2.fill();g2.stroke();
+  g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle=c;g2.fillText(t1,cx,cy-7);g2.fillStyle='#222';g2.font='500 11px "Be Vietnam Pro",sans-serif';g2.fillText(t2,cx,cy+9)}
+ if(zMode&&(zPts.length||zHover)){const P=zPts.concat(zHover?[zHover.p]:[]);g2.strokeStyle='#d81b60';g2.fillStyle='#d81b60';g2.lineWidth=2;g2.beginPath();P.forEach((q,i)=>i?g2.lineTo(X(q[0]),Y(q[1])):g2.moveTo(X(q[0]),Y(q[1])));g2.stroke();
+  if(zPts.length>2){g2.globalAlpha=.12;g2.fill();g2.globalAlpha=1}for(const q of zPts){g2.beginPath();g2.arc(X(q[0]),Y(q[1]),4,0,7);g2.fill()}
+  if(zHover){g2.beginPath();g2.arc(X(zHover.p[0]),Y(zHover.p[1]),zHover.snap||zHover.close?7:4,0,7);g2.lineWidth=1.5;g2.stroke()}
+  if(zPts.length>1){const L2=Math.hypot(...[0,1].map(k=>P[P.length-1][k]-P[P.length-2][k]));g2.font='600 11px sans-serif';g2.fillText(nf.format(Math.round(L2*100)/100)+' m',X(P[P.length-1][0])+12,Y(P[P.length-1][1])-12)}}}
+function zClose(){if(zPts.length<3)return;const pts=zPts.slice();zPts=[];zHover=null;const r=zCompute(pts);r.pts=pts;zPanel('save',r);draw2d()}
+/* ---------- 2D plan ---------- */
+let view='3d',grid=[],T={s:10,ox:0,oy:0},c2,g2,dpr=1,shapes=new Map(),box=null,boxMode=false;
+const ORD2={SAN:0,RAM:1,DAI:2,COC:3,DAM:4,VACH:5,COT:6};
+fetch('3d/grid.json').then(r=>r.json()).then(g=>{if(Array.isArray(g))grid=g;draw2d()}).catch(()=>{});
+function hull(p){p.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+ for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+ for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+ return lo.slice(0,-1).concat(up.slice(0,-1))}
+function shape(e){let s=shapes.get(e.i);if(s)return s;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const pts=[];
+ for(let k=e.vo;k<e.vo+e.vc;k++){const x=pos[k*3],y=pos[k*3+2];pts.push([x,y]);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ s={b:[x0,y0,x1,y1]};
+ if(e.cat==='SAN'||e.cat==='RAM'||e.cat==='DAI'){const tr=[];for(let k=e.io;k<e.io+e.ic;k+=3){const a=fullIdx[k],b=fullIdx[k+1],c=fullIdx[k+2];
+   const t=[pos[a*3],pos[a*3+2],pos[b*3],pos[b*3+2],pos[c*3],pos[c*3+2]];const ar=Math.abs((t[2]-t[0])*(t[5]-t[1])-(t[4]-t[0])*(t[3]-t[1]));if(ar>1e-4)tr.push(t)}s.tri=tr}
+ else s.poly=hull(pts);
+ shapes.set(e.i,s);return s}
+function size2d(){if(!c2)return;const p=c2.parentElement;dpr=Math.min(devicePixelRatio||1,2);c2.width=p.clientWidth*dpr;c2.height=p.clientHeight*dpr;draw2d()}
+function planList(){return lvSel==null?[]:visList.filter(e=>e.lv===lvSel).sort((a,b)=>ORD2[a.cat]-ORD2[b.cat])}
+function fit2d(){const L=planList();if(!L.length||!c2)return;let b=[1e9,1e9,-1e9,-1e9];for(const e of L){const s=shape(e).b;b=[Math.min(b[0],s[0]),Math.min(b[1],s[1]),Math.max(b[2],s[2]),Math.max(b[3],s[3])]}
+ fitRect(b,0.9)}
+function fitRect(b,f){const W=c2.clientWidth,H=c2.clientHeight;T.s=Math.min(W/Math.max(b[2]-b[0],2),(H-70)/Math.max(b[3]-b[1],2))*f;T.ox=W/2-(b[0]+b[2])/2*T.s;T.oy=(H+40)/2-(b[1]+b[3])/2*T.s;draw2d()}
+function focus2d(){const L=[...sel].map(i=>E[i]).filter(e=>e.lv===lvSel);if(!L.length)return;let b=[1e9,1e9,-1e9,-1e9];for(const e of L){const s=shape(e).b;b=[Math.min(b[0],s[0]),Math.min(b[1],s[1]),Math.max(b[2],s[2]),Math.max(b[3],s[3])]}fitRect([b[0]-3,b[1]-3,b[2]+3,b[3]+3],0.9)}
+let css2={};
+function draw2d(){
+ if(view!=='2d'||!g2)return;
+ css2={st:ST.map(s=>rgb(s[1])),sel:rgb('--sel'),ink:rgb('--ink'),mute:rgb('--mute'),line:rgb('--line')};
+ const W=c2.width,H=c2.height;g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,W,H);g2.setTransform(dpr,0,0,dpr,0,0);
+ const X=x=>x*T.s+T.ox,Y=y=>y*T.s+T.oy;
+ // grid
+ g2.save();g2.strokeStyle=css2.mute;g2.globalAlpha=.55;g2.lineWidth=.8;g2.setLineDash([10,4,2,4]);g2.font='600 11px "Be Vietnam Pro",sans-serif';g2.textAlign='center';g2.textBaseline='middle';
+ for(const [tag,p] of grid){if(!Array.isArray(p)||p.length<2)continue;const a=p[0],b=p[p.length-1];g2.beginPath();g2.moveTo(X(a[0]),Y(a[1]));g2.lineTo(X(b[0]),Y(b[1]));g2.stroke();
+  for(const q of [a,b]){g2.save();g2.setLineDash([]);g2.globalAlpha=.9;g2.beginPath();g2.arc(X(q[0]),Y(q[1]),10,0,7);g2.fillStyle=getComputedStyle(c2).backgroundColor;g2.fill();g2.stroke();g2.fillStyle=css2.ink;g2.fillText(String(tag).slice(0,4),X(q[0]),Y(q[1]));g2.restore()}}
+ g2.restore();
+ const L=planList();
+ for(const e of L){const s=shape(e);const isSel=sel.has(e.i);
+  const c=window.EMB_PL!=null?pourCol(e):isSel?css2.sel:colorMode==='st'?css2.st[stOf(e)]:colorMode==='date'?(stOf(e)===2?dateCss(status[e.key].d):css2.st[0]):CATS[e.cat][1];
+  g2.fillStyle=c;g2.strokeStyle=css2.ink;
+  if(s.tri){g2.globalAlpha=isSel?.6:.38;g2.beginPath();for(const t of s.tri){g2.moveTo(X(t[0]),Y(t[1]));g2.lineTo(X(t[2]),Y(t[3]));g2.lineTo(X(t[4]),Y(t[5]));g2.closePath()}g2.fill();g2.globalAlpha=1}
+  else{const p=s.poly;if(p.length<3)continue;g2.beginPath();g2.moveTo(X(p[0][0]),Y(p[0][1]));for(let k=1;k<p.length;k++)g2.lineTo(X(p[k][0]),Y(p[k][1]));g2.closePath();
+   g2.globalAlpha=e.cat==='DAM'?.8:.95;g2.fill();g2.globalAlpha=1;g2.lineWidth=isSel?1.6:.6;g2.stroke()}}
+ if(T.s>22){g2.fillStyle=css2.ink;g2.font='500 10px "Be Vietnam Pro",sans-serif';g2.textAlign='center';g2.textBaseline='middle';
+  for(const e of L){if(e.cat!=='COT'&&e.cat!=='VACH')continue;const b=shape(e).b;const w=(b[2]-b[0])*T.s,h=(b[3]-b[1])*T.s;if(Math.max(w,h)<40)continue;g2.save();g2.translate(X((b[0]+b[2])/2),Y((b[1]+b[3])/2));if(h>w)g2.rotate(-Math.PI/2);g2.fillText(e.type,0,0);g2.restore()}}
+ zDraw(X,Y);
+ // pour-date labels: one per date group on this level
+ {const grp={};const PL=window.EMB_PL!=null;for(const e of L){const pd=pourD(e);if(!pd)continue;if(PL&&pd!==window.EMB_D)continue;const b=shape(e).b;const gk=pd+'|'+(e.side||0);const g=grp[gk]||(grp[gk]={d:pd,b:[1e9,1e9,-1e9,-1e9],n:0,vol:0,ar:0});g.b=[Math.min(g.b[0],b[0]),Math.min(g.b[1],b[1]),Math.max(g.b[2],b[2]),Math.max(g.b[3],b[3])];g.n++;g.vol+=e.vol;const s2=shape(e);if(s2.tri&&e.cat!=='DAI')for(const t of s2.tri)g.ar+=Math.abs((t[2]-t[0])*(t[5]-t[1])-(t[4]-t[0])*(t[3]-t[1]))/4}
+  g2.font='600 12px "Be Vietnam Pro",sans-serif';g2.textAlign='center';g2.textBaseline='middle';
+  for(const gk in grp){const g=grp[gk],d=g.d;const cx=X((g.b[0]+g.b[2])/2),cy=Y((g.b[1]+g.b[3])/2);const t1='Đổ BT '+fmtD(d),t2=g.n+' CK · '+nf.format(g.vol)+' m³'+(g.ar>1?' · ~'+nf.format(Math.round(g.ar))+' m² sàn':'');
+   const w=Math.max(g2.measureText(t1).width,g2.measureText(t2).width)+16;const col=PL?'#1e5fd6':colorMode==='date'?dateCss(d):css2.st[2];
+   g2.fillStyle=getComputedStyle(c2).backgroundColor;g2.strokeStyle=col;g2.lineWidth=2;g2.beginPath();g2.roundRect?g2.roundRect(cx-w/2,cy-19,w,38,6):g2.rect(cx-w/2,cy-19,w,38);g2.fill();g2.stroke();
+   g2.fillStyle=col;g2.fillText(t1,cx,cy-7);g2.fillStyle=css2.ink;g2.font='500 11px "Be Vietnam Pro",sans-serif';g2.fillText(t2,cx,cy+9);g2.font='600 12px "Be Vietnam Pro",sans-serif'}
+  if(T.s>22){g2.font='500 9px "Be Vietnam Pro",sans-serif';g2.fillStyle=css2.ink;for(const e of L){const v=status[e.key];if(PL||!v||v.st!==2||!v.d||e.cat==='SAN'||e.cat==='RAM')continue;const b=shape(e).b;const w=(b[2]-b[0])*T.s,h=(b[3]-b[1])*T.s;if(Math.max(w,h)<46)continue;
+    g2.save();g2.translate(X((b[0]+b[2])/2),Y((b[1]+b[3])/2)+(e.cat==='DAM'?-7:9));if(h>w)g2.rotate(-Math.PI/2);g2.fillText(fmtD(v.d).slice(0,5),0,0);g2.restore()}}}
+ if(box){g2.strokeStyle=css2.sel;g2.setLineDash([5,3]);g2.lineWidth=1.2;g2.fillStyle=css2.sel;g2.globalAlpha=.12;const [a,b,c,d]=box;g2.fillRect(a,b,c-a,d-b);g2.globalAlpha=1;g2.strokeRect(a,b,c-a,d-b);g2.setLineDash([])}
+ $('planT').textContent=lvSel==null?'Chọn tầng':LV[lvSel];
+ if(lvSel!=null&&!L.length){g2.fillStyle=css2.mute;g2.font='15px "Be Vietnam Pro",sans-serif';g2.textAlign='center';g2.fillText('Tầng này không có cấu kiện theo bộ lọc hiện tại',c2.clientWidth/2,c2.clientHeight/2)}
+}
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function inTri(x,y,t){const d=(t[3]-t[5])*(t[0]-t[4])+(t[4]-t[2])*(t[1]-t[5]);const a=((t[3]-t[5])*(x-t[4])+(t[4]-t[2])*(y-t[5]))/d,b=((t[5]-t[1])*(x-t[4])+(t[0]-t[4])*(y-t[5]))/d;return a>=0&&b>=0&&a+b<=1}
+function pick2d(px,py){const x=(px-T.ox)/T.s,y=(py-T.oy)/T.s;const L=planList();
+ for(let i=L.length-1;i>=0;i--){const e=L[i],s=shape(e),b=s.b;const tol=4/T.s;if(x<b[0]-tol||x>b[2]+tol||y<b[1]-tol||y>b[3]+tol)continue;
+  if(s.poly){if(inPoly(x,y,s.poly)||(b[2]-b[0])*T.s<6||(b[3]-b[1])*T.s<6)return e}else if(s.tri.some(t=>inTri(x,y,t)))return e}return null}
+function bind2d(){
+ c2=$('c2');g2=c2.getContext('2d');let drag=null;
+ c2.addEventListener('pointerdown',ev=>{c2.setPointerCapture(ev.pointerId);const r=c2.getBoundingClientRect();const px=ev.clientX-r.left,py=ev.clientY-r.top;
+  drag={px,py,ox:T.ox,oy:T.oy,box:ev.shiftKey||boxMode,moved:false}});
+ c2.addEventListener('pointermove',ev=>{if(zMode&&!drag){const r=c2.getBoundingClientRect();zHover=zPoint(ev.clientX-r.left,ev.clientY-r.top,ev.shiftKey);draw2d();return}if(!drag)return;const r=c2.getBoundingClientRect();const px=ev.clientX-r.left,py=ev.clientY-r.top;
+  if(Math.hypot(px-drag.px,py-drag.py)>4)drag.moved=true;if(!drag.moved)return;
+  if(drag.box){box=[Math.min(px,drag.px),Math.min(py,drag.py),Math.max(px,drag.px),Math.max(py,drag.py)];draw2d()}
+  else{T.ox=drag.ox+px-drag.px;T.oy=drag.oy+py-drag.py;draw2d()}});
+ c2.addEventListener('pointerup',ev=>{if(!drag)return;const d=drag;drag=null;const r=c2.getBoundingClientRect();const px=ev.clientX-r.left,py=ev.clientY-r.top;const multi=ev.shiftKey||ev.ctrlKey||ev.metaKey||boxMode;
+  if(d.box&&box){const [a,b,c,dd]=box;box=null;const x0=(a-T.ox)/T.s,y0=(b-T.oy)/T.s,x1=(c-T.ox)/T.s,y1=(dd-T.oy)/T.s;
+   const hit=planList().filter(e=>{const s=shape(e).b;const cx=(s[0]+s[2])/2,cy=(s[1]+s[3])/2;return cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1}).map(e=>e.i);
+   setSel(ev.ctrlKey||ev.metaKey?[...new Set([...sel,...hit])]:hit);return}
+  if(d.moved)return;
+  if(zMode){if(!canWrite){note('Chỉ xem – không vẽ được vùng.');return}const q=zPoint(px,py,ev.shiftKey);if(q.close){zClose();return}const l=zPts[zPts.length-1];if(!l||Math.hypot(l[0]-q.p[0],l[1]-q.p[1])>1e-3)zPts.push(q.p);draw2d();return}
+  {const z=zPick(px,py),e0=pick2d(px,py);if(z&&(!e0||e0.cat==='SAN'||e0.cat==='RAM')){zSel=z.id;setSel([]);zPanel('info',z);draw2d();return}if(zSel){zSel=null;zPanel(null)}}
+  const e=pick2d(px,py);
+  if(!e){if(!multi)setSel([]);return}
+  if(ev.shiftKey||ev.ctrlKey||ev.metaKey){const s=new Set(sel);s.has(e.i)?s.delete(e.i):s.add(e.i);setSel([...s])}else setSel([e.i])});
+ c2.addEventListener('wheel',ev=>{ev.preventDefault();const r=c2.getBoundingClientRect();const px=ev.clientX-r.left,py=ev.clientY-r.top;const k=Math.exp(-ev.deltaY*0.0015);
+  const ns=Math.min(400,Math.max(0.5,T.s*k));const f=ns/T.s;T.ox=px-(px-T.ox)*f;T.oy=py-(py-T.oy)*f;T.s=ns;draw2d()},{passive:false});
+ c2.addEventListener('dblclick',ev=>{if(!zMode)return;ev.preventDefault();zClose()});
+ addEventListener('keydown',ev=>{if(!zMode||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(ev.key==='Escape')setZMode(false);else if(ev.key==='Backspace'){ev.preventDefault();zPts.pop();draw2d()}else if(ev.key==='Enter')zClose()});
+ $('bZone').onclick=()=>{if(view!=='2d')return;setZMode(!zMode)};
+ $('bBox').onclick=ev=>{boxMode=!boxMode;ev.currentTarget.setAttribute('aria-pressed',boxMode);c2.classList.toggle('box',boxMode)};
+ $('lvUp').onclick=()=>{const l0=lvSel;stepLv(1);if(lvSel!==l0)draw2d()};$('lvDown').onclick=()=>{const l0=lvSel;stepLv(-1);if(lvSel!==l0)draw2d()};
+}
+function stepLv(d){if(zMode)setZMode(false);if(lvSel==null)return;const has=l=>E.some(e=>e.lv===l&&catOn[e.cat]&&zoneOn[e.zone]);let l=lvSel+d;while(l>=0&&l<LV.length&&!has(l))l+=d;if(l<0||l>=LV.length)return;lvSel=l;applyFilter()}
+function setView(v){view=v;const is2=v==='2d';$('cv').hidden=is2;c2.hidden=!is2;$('planBar').hidden=!is2;$('bGhost').hidden=is2;
+ if(is2){if(lvSel==null){const t1=LV.indexOf('TẦNG 1');lvSel=t1>=0?t1:0}applyFilter();size2d();fit2d()}else{applyFilter();fitAll()}
+ $('lvHint').textContent=is2?'— bấm để xem mặt bằng':'— bấm để lọc'}
+
+/* ---------- UI ---------- */
+function buildUI(){
+ const cnt={};E.forEach(e=>cnt[e.cat]=(cnt[e.cat]||0)+1);
+ $('cats').innerHTML=Object.entries(CATS).filter(([k])=>cnt[k]).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="true"><i style="width:10px;height:10px;border-radius:2px;background:${v[1]}"></i>${v[0]}<em>${cnt[k]}</em></button>`).join('');
+ $('cats').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;const k=b.dataset.c;catOn[k]=!catOn[k];b.setAttribute('aria-pressed',catOn[k]);applyFilter()};
+ const zc={};E.forEach(e=>zc[e.zone]=(zc[e.zone]||0)+1);
+ $('zones').innerHTML=Object.entries(ZONES).filter(([k])=>zc[k]).map(([k,v])=>`<button class="chip" data-z="${k}" aria-pressed="true">${v}<em>${zc[k]}</em></button>`).join('');
+ $('zones').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;const k=b.dataset.z;zoneOn[k]=!zoneOn[k];b.setAttribute('aria-pressed',zoneOn[k]);applyFilter()};
+ bind2d();seg('viewMode',setView);
+ seg('colorMode',m=>{colorMode=m;recolor()});
+ seg('lvMode',m=>{lvMode=m;applyFilter();if(lvSel!=null)fitAll()});
+ $('levels').onclick=ev=>{const b=ev.target.closest('.lv');if(!b)return;const l=+b.dataset.l;if(view==='2d'){lvSel=l;applyFilter();fit2d();return}lvSel=lvSel===l?null:l;applyFilter();fitAll()};
+ $('bReset').onclick=()=>{if(view==='2d'){fit2d();return}lvSel=null;applyFilter();fitAll()};
+ $('bFocus').onclick=()=>{if(view==='2d'){focus2d();return}if(sel.size)fitBox(boxOf([...sel].map(i=>E[i])))};
+ $('bClear').onclick=()=>setSel([]);
+ $('bGhost').onclick=ev=>{ghostOn=!ghostOn;ev.currentTarget.setAttribute('aria-pressed',ghostOn);ev.currentTarget.textContent=ghostOn?'Hiện mờ phần còn lại':'Ẩn phần còn lại';applyFilter()};
+ $('bSelVis').onclick=()=>setSel(visList.map(e=>e.i));
+ $('search').addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;const q=ev.target.value.trim();if(!q)return;
+  const hits=E.filter(e=>e.rid===q||e.key===q);if(!hits.length){$('search').setCustomValidity('Không tìm thấy');$('search').reportValidity();return}
+  $('search').setCustomValidity('');lvSel=null;applyFilter();setSel(hits.map(e=>e.i));fitBox(boxOf(hits))});
+ $('search').oninput=()=>$('search').setCustomValidity('');
+ $('bCopy').onclick=copyCsv;
+ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',recolor);
+ new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+function seg(id,fn){$(id).onclick=ev=>{const b=ev.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.m)}}
+function legend(){
+ $('legend').innerHTML=colorMode==='st'?ORDER.map(k=>ST[k]).map(s=>`<span><i style="background:var(${s[1]})"></i>${s[0].replace(' (đã đổ bê tông)','').replace('Đang làm c','C').replace('Đang làm v','V')}</span>`).join('')+'<span><i style="background:var(--sel)"></i>Đang chọn</span>'
+  :colorMode==='date'?(()=>{const ds=doneDates();if(!ds.length)return '<span>Chưa có cấu kiện nào hoàn thành</span>';const sh=ds.slice(-10);return (ds.length>10?`<span>…${ds.length-10} ngày cũ hơn</span>`:'')+sh.map(d=>`<span><i style="background:${dateCss(d)}"></i>Đổ BT ${fmtD(d)}</span>`).join('')+'<span><i style="background:var(--todo)"></i>Chưa đổ</span>'})()
+  :Object.values(CATS).map(v=>`<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join('');
+}
+function agg(list){let t=0,d=0,g=0,r=0,f=0,nd=0;for(const e of list){t+=e.vol;const s=stOf(e);if(s===2){d+=e.vol;nd++}else if(s===1)g+=e.vol;else if(s===3)r+=e.vol;else if(s===4)f+=e.vol}return{t,d,g,r,f,nd,n:list.length}}
+const pct=(a,b)=>b?a/b*100:0;
+function barHtml(a){return `<i class="d" style="width:${pct(a.d,a.t)}%"></i><i class="f" style="width:${pct(a.f,a.t)}%"></i><i class="r" style="width:${pct(a.r,a.t)}%"></i><i class="g" style="width:${pct(a.g,a.t)}%"></i>`}
+function renderLevels(){
+ const flt=E.filter(e=>catOn[e.cat]&&zoneOn[e.zone]);
+ const by=LV.map(()=>[[],[],[]]);flt.forEach(e=>{if(e.lv>=0){by[e.lv][0].push(e);by[e.lv][1+(e.side||0)].push(e)}});
+ const t1=Math.max(0,LV.indexOf('TẦNG 1'));const pc=a=>a.n?Math.round(pct(a.d,a.t))+'%':'–';
+ const tip=(nm,a)=>`${nm}: ${a.n} cấu kiện · ${nf.format(a.t)} m³ · xong ${Math.round(pct(a.d,a.t))}% · cốt thép ${Math.round(pct(a.r,a.t))}% · ván khuôn ${Math.round(pct(a.f,a.t))}%`;
+ let h='<div class="lvh"><span></span><span>Tháp 1</span><span>Tháp 2</span></div>';
+ for(let l=LV.length-1;l>=0;l--){const on=lvSel!=null&&(lvMode==='only'||view==='2d'?l===lvSel:l<=lvSel);
+  if(l===t1-1)h+='<div class="lvh sep"><span>Phần ngầm</span></div>';
+  if(l>=t1){const a1=agg(by[l][1]),a2=agg(by[l][2]),n=a1.n+a2.n;
+   h+=`<button class="lv two${on?' on':''}${n?'':' empty'}" data-l="${l}" title="${esc(LV[l])}
+${tip('Tháp 1',a1)}
+${tip('Tháp 2',a2)}"><span>${esc(LV[l])}</span><span class="bar${a1.n?'':' none'}">${barHtml(a1)}</span><small>${pc(a1)}</small><span class="bar${a2.n?'':' none'}">${barHtml(a2)}</span><small>${pc(a2)}</small></button>`}
+  else{const a=agg(by[l][0]);
+   h+=`<button class="lv${on?' on':''}${a.n?'':' empty'}" data-l="${l}" title="${tip(esc(LV[l]),a)}"><span>${esc(LV[l])}</span><span class="bar">${barHtml(a)}</span><small>${pc(a)}</small></button>`}}
+ $('levels').innerHTML=h;
+ const A=agg(flt);
+ $('kDone').textContent=nf.format(pct(A.d,A.t))+'%';$('kRebar').textContent=nf.format(pct(A.r,A.t))+'%';$('kForm').textContent=nf.format(pct(A.f,A.t))+'%';
+ $('kCnt').textContent=A.nd.toLocaleString('vi-VN')+' / '+A.n.toLocaleString('vi-VN');$('hbar').innerHTML=barHtml(A);
+}
+
+/* ---------- side panel ---------- */
+let pendingDate=today(),names={};
+function renderSide(){
+ const list=[...sel].map(i=>E[i]);const box=$('selBox');
+ if(!list.length){box.innerHTML='<p class="hint">Bấm vào một cấu kiện trên mô hình để xem và cập nhật trạng thái. Giữ Shift (hoặc Ctrl) khi bấm để chọn nhiều cấu kiện.<br><br>Hoặc chọn một tầng bên trái, rồi dùng nút “Chọn tất cả đang hiển thị”.</p>';return}
+ const sts=new Set(list.map(stOf));const cur=sts.size===1?[...sts][0]:-1;
+ let h='';
+ if(list.length===1){const e=list[0],s=status[e.key];
+  h+=`<h3>${esc(CATS[e.cat][0])} ${esc(e.type)}</h3><div class="sub">${esc(LV[e.lv]||'?')} · ${esc(MODEL[e.model]||e.model)}</div>
+  <dl><dt>Nguồn file</dt><dd>${esc(MODEL[e.model]||e.model)}</dd><dt>Revit ID</dt><dd>${esc(e.rid)}</dd><dt>Loại / tiết diện</dt><dd>${esc(e.type)}</dd>${dimRows(e)}<dt>Thể tích</dt><dd>${nf.format(e.vol)} m³</dd>
+  <dt>Trạng thái</dt><dd>${ST[stOf(e)][0]}${s?.d?' · '+fmtD(s.d):''}</dd>${s?.by?`<dt>Cập nhật bởi</dt><dd id="byName">${esc(names[s.by]||'…')}</dd>`:''}<dt>GUID</dt><dd style="font-size:12px">${esc(e.key)}</dd></dl>`;
+ }else{const a=agg(list);const cats={};list.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+1);
+  h+=`<h3>${list.length.toLocaleString('vi-VN')} cấu kiện</h3><div class="sub">${Object.entries(cats).map(([k,n])=>esc(CATS[k][0])+' '+n).join(' · ')}</div>
+  <dl><dt>Tổng thể tích</dt><dd>${nf.format(a.t)} m³</dd><dt>Đã hoàn thành</dt><dd>${a.nd} cấu kiện · ${nf.format(a.d)} m³</dd></dl>`}
+ if(!canWrite)h+='<div class="ro">Bạn đang xem ở chế độ chỉ đọc — không lưu được trạng thái.</div>';
+ h+=`<div class="st" id="stBtns">${(cur===1?[0,1,3,4,2]:ORDER).map(k=>`<button data-s="${k}" aria-pressed="${k===cur}" ${canWrite?'':'disabled'}><i style="background:var(${ST[k][1]})"></i>${ST[k][0]}</button>`).join('')}</div>
+ <label class="dt">Ngày <input type="date" id="dIn" value="${pendingDate}"></label>
+ ${canWrite?`<div class="hidb">${list.some(e=>HID[e.key])?`<button id="bUnhide">↺ Khôi phục cấu kiện đã xóa</button>`:''}${list.some(e=>!HID[e.key])?`<button id="bHide">🗑 Xóa cấu kiện (mô hình sai)</button>`:''}</div>`:''}
+ <div id="confirm"><span id="cTxt"></span><div><button id="cYes">Xác nhận</button><button id="cNo">Hủy</button></div></div>`;
+ box.innerHTML=h;
+ $('dIn').onchange=ev=>pendingDate=ev.target.value||today();
+ $('stBtns').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const s=+b.dataset.s;
+  if(list.length>20){$('confirm').style.display='block';$('cTxt').textContent=`Đặt ${list.length} cấu kiện thành “${ST[s][0]}”?`;$('cYes').onclick=()=>setStatus(list,s);$('cNo').onclick=()=>$('confirm').style.display='none'}
+  else setStatus(list,s)};
+ if(list.length===1&&status[list[0].key]?.by)resolveName(status[list[0].key].by);
+ if($('bHide'))$('bHide').onclick=()=>{$('confirm').style.display='block';$('cTxt').textContent=`Xóa ${list.length} cấu kiện khỏi mô hình? Cấu kiện bị ẩn khỏi mô hình 3D, mặt bằng và mọi báo cáo sản lượng (khôi phục được).`;$('cYes').onclick=()=>hideEls(list,true);$('cNo').onclick=()=>$('confirm').style.display='none'};
+ if($('bUnhide'))$('bUnhide').onclick=()=>hideEls(list,false);
+}
+/* xóa (ẩn) cấu kiện do mô hình sai: doc sl3d/hidden = {h:{key:{by,t}}} */
+async function hideEls(list,on){
+ const h=Object.assign({},HID);for(const e of list){if(on)h[e.key]={by:myId||'',t:Date.now()};else delete h[e.key]}
+ HID=h;setSel([]);applyFilter();hidUI();if(window.EMB_PL!=null)embPanel();
+ if(db)try{await db.doc('sl3d/hidden').set({h})}catch(err){note('Không lưu được việc xóa cấu kiện ('+(err?.code||'?')+').')}
+}
+function hidUI(){const n=Object.keys(HID).length;let w=$('hidW');if(!w){w=document.createElement('div');w.id='hidW';w.className='hint';w.style.marginTop='8px';const c=$('copyMsg');c&&c.after(w)}
+ w.innerHTML=n?`Đã xóa ${n} cấu kiện (mô hình sai). <label style="cursor:pointer"><input type="checkbox" id="hidShow" ${showHid?'checked':''}> Hiện để khôi phục</label>`:'';
+ const cb=$('hidShow');if(cb)cb.onchange=()=>{showHid=cb.checked;applyFilter()}}
+async function resolveName(id){if(!user||names[id])return;try{const ps=await user.profiles([id]);names[id]=ps[id]?.name||'Một người dùng';const el=$('byName');if(el)el.textContent=names[id]}catch(_){}}
+
+function dimRows(e){const d=dims(e);let r='';
+ if(e.cat==='DAM')r+=`<dt>Chiều dài</dt><dd>${m2(d.L)}</dd><dt>Chiều cao dầm</dt><dd>${m2(d.h)}</dd>`;
+ else if(e.cat==='SAN'||e.cat==='DAI')r+=`<dt>Chiều dày</dt><dd>${m2(d.h)}</dd><dt>Kích thước bao</dt><dd>${m2(d.L).replace(' m','')} × ${m2(d.W)}</dd>`;
+ else if(e.cat==='VACH')r+=`<dt>Chiều cao</dt><dd>${m2(d.h)}</dd><dt>Chiều dài</dt><dd>${m2(d.L)}</dd>`;
+ else r+=`<dt>${e.cat==='COC'?'Chiều dài cọc':'Chiều cao'}</dt><dd>${m2(d.h)}</dd>`;
+ r+=`<dt>Cao độ đáy</dt><dd>${el(d.bot)} m</dd><dt>Cao độ đỉnh</dt><dd>${el(d.top)} m</dd>`;return r}
+/* ---------- persistence ---------- */
+let myId=null;const writing={},queued={};
+async function setStatus(list,s){
+ const d=pendingDate||today();const byLv={};
+ for(const e of list){const v={st:s,d:s?d:'',by:myId||''};status[e.key]=v;(byLv[e.lv]??={})[e.key]=v}
+ dCache=null;if(colorMode==='date')recolor();else repaint(list);renderLevels();renderSide();
+ if(!db){saveLocal();return}
+ for(const l in byLv)queueWrite(l,byLv[l]);
+ {const lp={};for(const e of list)lp[e.key]={st:s,by:myId||'',t:Date.now()};logWrite(d,lp)}
+}
+let logBusy=Promise.resolve();function logWrite(d,patch){LOGS[d]=Object.assign({},LOGS[d]||{},patch);const body={e:LOGS[d]};logBusy=logBusy.then(()=>db.doc('sl3d/log-'+d).set(body)).catch(()=>{})}
+function queueWrite(l,patch){queued[l]=Object.assign(queued[l]||{},patch);if(!writing[l])flush(l)}
+async function flush(l){
+ writing[l]=true;
+ while(queued[l]){const patch=queued[l];delete queued[l];const ref=db.doc('sl3d/L'+l);
+  try{const full=Object.assign({},docs[l]?.s||{},patch);await ref.set({s:full});docs[l]={s:full}}
+  catch(err){if(err?.code==='invalid_argument'){try{await ref.set({s:Object.assign({},docs[l]?.s||{},patch)});docs[l]={s:patch};continue}catch(e2){err=e2}}
+   note(err?.code==='invalid_argument'?'Không lưu được: tài khoản chỉ có quyền xem.':'Lỗi lưu dữ liệu ('+(err?.code||'?')+'). Thử lại sau.');if(err?.code==='invalid_argument'){canWrite=false;renderSide()}break}}
+ writing[l]=false;
+}
+function note(t){const n=$('syncNote');n.textContent=t;n.style.display=t?'block':'none'}
+function saveLocal(){try{localStorage.setItem('dv023-status',JSON.stringify(status))}catch(_){}}
+function loadLocal(){try{ZON=JSON.parse(localStorage.getItem('dv023-zones')||'{}')||{}}catch(_){}try{const s=JSON.parse(localStorage.getItem('dv023-status')||'{}');if(s&&typeof s==='object')status=s;dCache=null}catch(_){}}
+
+async function connect(){
+ if(!window.claude?.use){loadLocal();recolor();renderLevels();note('Chế độ ngoại tuyến: trạng thái chỉ lưu trên trình duyệt này.');return}
+ const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;user=u;
+ if(user){try{myId=await user.id()}catch(_){}try{const c=await user.can('data.write');if(c===false)canWrite=false}catch(_){}}
+ if(!db){loadLocal();recolor();renderLevels();note('Không kết nối được dữ liệu chung — trạng thái chỉ lưu trên trình duyệt này.');return}
+ const t=setTimeout(()=>note('Chưa tải được dữ liệu chung, có thể đang hiển thị dữ liệu cũ.'),10000);
+ db.collection('sl3d').onSnapshot(snap=>{
+  if(!(snap.metadata||{}).fromCache){clearTimeout(t);note('')}
+  const ns={};docs={};
+  LOGS={};let nh={};for(const doc of snap.docs){if(doc.id==='hidden'){nh=(doc.data()||{}).h||{};continue}if(doc.id==='zones'){ZON=(doc.data()||{}).z||{};continue}if(doc.id.startsWith('log-')){const b=doc.data()||{};LOGS[doc.id.slice(4)]=b.e||{};continue}const l=doc.id.slice(1);const body=doc.data()||{};docs[l]=body;const s=body.s||{};
+   for(const k in s){const v=s[k];if(v&&typeof v==='object'&&byKey.has(k))ns[k]={st:[0,1,2,3,4].includes(v.st)?v.st:0,d:typeof v.d==='string'?v.d:'',by:typeof v.by==='string'?v.by:''}}}
+  for(const l in queued)Object.assign(ns,queued[l]);
+  {const ch=JSON.stringify(Object.keys(nh).sort())!==JSON.stringify(Object.keys(HID).sort());HID=nh;if(ch){applyFilter();hidUI()}}
+  status=ns;dCache=null;E.forEach(paint);geo.attributes.color.needsUpdate=true;legend();draw2d();renderLevels();renderSide();
+ },err=>{clearTimeout(t);note('Mất kết nối dữ liệu chung ('+(err?.code||'?')+').')});
+}
+
+function copyCsv(){
+ const rows=[['Revit ID','GUID','Mô hình','Tầng','Loại','Tiết diện','Cao độ đáy m','Cao độ đỉnh m','Chiều cao m','Thể tích m3','Trạng thái','Ngày']];
+ for(const e of E){const s=status[e.key];const d=dims(e);rows.push([e.rid,e.key,e.model,LV[e.lv]||'',CATS[e.cat][0],e.type,d.bot.toFixed(3),d.top.toFixed(3),d.h.toFixed(2),e.vol,ST[s?.st||0][0],fmtD(s?.d)])}
+ const csv=rows.map(r=>r.map(x=>/[",\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(',')).join('\n');
+ navigator.clipboard.writeText(csv).then(()=>$('copyMsg').textContent='Đã sao chép '+E.length+' dòng — dán vào Excel.',()=>$('copyMsg').textContent='Trình duyệt chặn sao chép.');
+}
+
+init().catch(err=>{$('loadT').textContent='Không tải được mô hình';const m=String(err.message||err);$('loadP').textContent=/geo\.txt 404/.test(m)?'Thiếu file hình học 3d/geo.txt trên máy chủ. Hãy upload file geo.txt vào thư mục 3d/ của repo.':m});
+/* nút tải file hình học (để đưa lên repo) */
+{const b=document.createElement('button');b.type='button';b.textContent='⬇ Tải file geo.txt';b.title='Tải file hình học 3D (7 MB) để upload vào thư mục 3d/ của repo';b.style.cssText='margin-top:8px';b.onclick=async()=>{try{b.disabled=true;b.textContent='Đang tải…';const r=await fetch('3d/geo.txt');if(!r.ok)throw new Error('HTTP '+r.status);const bl=await r.blob();const u=URL.createObjectURL(bl);const a=document.createElement('a');a.href=u;a.download='geo.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);b.textContent='⬇ Tải file geo.txt'}catch(e){b.textContent='Không tải được: '+(e.message||e)}finally{b.disabled=false}};const c=$('copyMsg');if(c&&c.parentNode)c.parentNode.insertBefore(b,c)}
+}
+</script>
+<script src="qc-runtime.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
