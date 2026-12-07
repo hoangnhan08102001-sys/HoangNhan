@@ -281,6 +281,7 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
 .dhn{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px;margin-bottom:10px}.dhn .dt2{margin:0}.dhn span{font-size:13px;color:#5b6b7f}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .spq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;padding:8px 12px;border:1px solid #c9def9;border-radius:8px;background:#e8f1fd}.spq .spt{font-weight:700;color:#1673d2;white-space:nowrap}.spq input{flex:1 1 340px;min-width:220px}.spq.off input,.spq.off button{opacity:.55;pointer-events:none}.spq .hint{margin:0;flex-basis:100%}.spq.ok{background:#e6f4ea;border-color:#bfe3c9}.spq.err{background:#fdecea;border-color:#f5c2bd}
+.khTn{background:#e8f1fd;border:1px solid #c9def9;border-radius:8px;padding:8px 12px;align-items:center}.khTn b{color:#1673d2;white-space:nowrap}.khTn .hint{flex:1 1 300px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme.css">
@@ -324,6 +325,7 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
 </div></section>
 <section class="band" id="khView" hidden><div class="wrap">
  <div class="dk khNo" id="khK"></div>
+ <div class="bar khNo khTn"><b>📅 Ngày thí nghiệm</b><input type="date" id="khTN" aria-label="Chọn ngày thí nghiệm"><span class="hint" id="khTNi">Chọn ngày nén mẫu – app tự xếp vào ngày đó mọi đợt đổ đã đủ tuổi (≥ 7 ngày với R7, ≥ 28 ngày với R28) mà chưa nén.</span></div>
  <div class="bar khNo"><span class="khPr" role="group" aria-label="Chọn nhanh kỳ"><button class="tl" type="button" data-kp="d">Hôm nay</button><button class="tl" type="button" data-kp="n7">7 ngày tới</button><button class="tl" type="button" data-kp="w">Tuần này</button><button class="tl" type="button" data-kp="nw">Tuần sau</button><button class="tl" type="button" data-kp="m">Tháng này</button><button class="tl" type="button" data-kp="od">Đang trễ hạn</button><button class="tl" type="button" data-kp="all">Tất cả chưa nén</button></span></div>
  <div class="bar khNo"><select id="khT" aria-label="Loại nén"><option value="">Nén R7 + R28</option><option value="R7">Chỉ nén R7</option><option value="R28">Chỉ nén R28</option></select>
   <label class="hsDl">từ<span class="dp"><input type="text" id="khD1" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Từ ngày"><input type="date" id="khD1p" tabindex="-1" aria-hidden="true"><button type="button" class="dpb" data-dp="khD1p" aria-label="Chọn ngày trên lịch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.5"/></svg></button></span></label>
@@ -1973,6 +1975,40 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-sp]'
  const u=$('#spL-'+k).value.trim();if(u&&!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(u))return alertMsg('Link phải là link SharePoint dạng https://….sharepoint.com/…');
  SPC[k]={...SPC[k],sp:u,hash:''};try{await db.doc('cfg/'+SPK[k].doc).set(SPC[k]);spShow(k);if(u)spRun(k,true)}catch(er){alertMsg('Không lưu được link: '+(er&&er.message||er))}});
 setInterval(()=>{if(db)spAuto()},4000);
+
+// ===== Đồng bộ đợt đổ từ “Báo cáo hao hụt bê tông” sang danh sách đợt đổ → Kế hoạch thí nghiệm tự lên lịch nén R7 / R28 =====
+let hhBusy=false,hhDone=0;
+async function hhSource(){let d=null;try{const sn=await db.doc('haohut/main').get();if(sn&&sn.exists){const x=sn.data();if(x&&x.v===2&&Array.isArray(x.pours)&&x.pours.length)d={pours:x.pours,file:x.file}}}catch(e){}
+ if(!d){try{const r=await fetch('hao-hut-data.json',{cache:'no-cache'});const j=await r.json();d={pours:j.pours||[],file:(j.meta&&j.meta.file)||'hao-hut-data.json'}}catch(e){}}
+ return d}
+async function hhSync(force){if(hhBusy||!db||!canWrite)return;if(!force&&Date.now()-hhDone<10*60*1000)return;hhBusy=true;
+ try{const d=await hhSource();if(!d){hhBusy=false;return}
+  const byId={};for(const r of rows)byId[r.id]=r;
+  const key=r=>[r.zone,xNorm(r.name||''),r.date].join('|'),byK={};for(const r of rows)if(r.date&&!/^hh-/.test(r.id))byK[key(r)]=r;
+  let ord=Math.max(0,...rows.map(r=>r.order||0)),add=0,upd=0;const at=new Date().toISOString(),jobs=[];
+  for(const p of d.pours){if(!p||!p.date||!p.zone)continue;const id=('hh-'+String(p.id||'')).replace(/[^A-Za-z0-9._~:@+-]/g,'-').slice(0,180);
+   const o={name:String(p.item||p.h1||'').trim(),grp:String(p.h1||p.group||'').trim(),zone:p.zone,date:String(p.date).slice(0,10),vlt:p.theory??null,vol:p.actual??null,mac:p.grade||'',ncc:p.supplier||'',cbkt:p.supervisor||''};
+   if(byK[key(o)])continue;                       // đã có đợt đổ nhập tay / từ file QA/QC trùng tên + ngày
+   const ex=byId[id];
+   if(!ex){jobs.push(()=>db.doc('pours/'+id).set({...o,slump:'',pg:'',mahs:'',link:'',mblink:'',note:'',samples:null,r7:null,r28:null,n7:false,kq7:false,n28:false,kq28:false,order:++ord,src:'Báo cáo hao hụt bê tông: '+(d.file||'')+(p.stt?' · STT '+p.stt:''),at,by:me||null}));add++}
+   else{const ch={};for(const k in o)if(String(ex[k]??'')!==String(o[k]??''))ch[k]=o[k];if(Object.keys(ch).length){jobs.push(()=>db.doc('pours/'+id).update({...ch,at,by:me||null}));upd++}}}
+  for(let i=0;i<jobs.length;i+=15)await Promise.all(jobs.slice(i,i+15).map(f=>f().catch(()=>{})));
+  hhDone=Date.now();if(add||upd){const m=`Đã lấy ${add} đợt đổ mới${upd?` và cập nhật ${upd} đợt`:''} từ Báo cáo hao hụt bê tông – kế hoạch nén R7 / R28 được lên lịch tự động.`;if(force||view==='kh')alertMsg(m)}
+  else if(force)alertMsg('Danh sách đợt đổ đã khớp với Báo cáo hao hụt bê tông.')}
+ finally{hhBusy=false}}
+
+// ===== Chọn ngày thí nghiệm → tự lên lịch các mẫu đã đủ ngày nén =====
+async function khSchedule(D){if(!D)return;const zc=zcode(),at=new Date().toISOString(),jobs=[];let n7=0,n28=0,young=0;
+ for(const r of rows){if(!r.date||(zc&&r.zone!==zc)||!passF(r))continue;const age=days(r.date,D),p={},ch=[];
+  if(!r.n7&&!r.n28&&khT!=='R28'&&!r.kx7){if(age>=7){if(r.kd7!==D){p.kd7=D;ch.push({f:'Lịch nén R7',a:fd(r.kd7||addD(r.date,7)),b:fd(D)})}n7++}else young++}
+  if(!r.n28&&khT!=='R7'&&!r.kx28){if(age>=28){if(r.kd28!==D){p.kd28=D;ch.push({f:'Lịch nén R28',a:fd(r.kd28||addD(r.date,28)),b:fd(D)})}n28++}}
+  if(ch.length)jobs.push({r,p,ch})}
+ khD1=khD2=D;khOd=false;khPre='';
+ if(!db||!canWrite){render();$('#khTNi').textContent=`Ngày ${fd(D)}: ${n7} mẫu R7 và ${n28} mẫu R28 đủ ngày nén (chưa lưu – cần quyền sửa Kế hoạch thí nghiệm).`;return}
+ $('#khTNi').textContent='Đang lên lịch…';let ok=0,fail=0;
+ for(let i=0;i<jobs.length;i+=15)await Promise.all(jobs.slice(i,i+15).map(async j=>{try{await db.doc('pours/'+j.r.id).update({...j.p,at,by:me||null});logIt({pid:j.r.id,name:j.r.name,zone:j.r.zone,act:'edit',ch:[...j.ch,{f:'Nguồn',a:'—',b:'Kế hoạch thí nghiệm – chọn ngày thí nghiệm'}],at});ok++}catch(_){fail++}}));
+ render();$('#khTNi').textContent=`Ngày ${fd(D)}: đã xếp ${n7} mẫu R7 và ${n28} mẫu R28 đủ ngày nén vào lịch${fail?` · ${fail} đợt lỗi không lưu được`:''}.`+(young?` ${young} đợt chưa đủ 7 ngày nên giữ lịch cũ.`:'')}
+$('#khTN').addEventListener('change',e=>{const D=e.target.value;if(/^\d{4}-\d{2}-\d{2}$/.test(D))khSchedule(D)});
 (async()=>{
  try{db=await window.claude?.use('db')}catch(e){db=null}
  try{user=await window.claude?.use('user')}catch(e){user=null}
@@ -1984,7 +2020,7 @@ setInterval(()=>{if(db)spAuto()},4000);
  const tm=setTimeout(()=>{$('#syncTxt').textContent='Chưa tải được dữ liệu — có thể đang mất mạng, dữ liệu hiển thị có thể chưa mới nhất.'},10000);
  db.collection('pours').onSnapshot(snap=>{
   rows=snap.docs.map(d=>({id:d.id,...d.data()}));
-  if(!snap.metadata.fromCache){clearTimeout(tm);$('#dot').classList.add('on');$('#syncTxt').textContent='Đồng bộ trực tiếp · mọi người thấy cùng một dữ liệu'+(canWrite?'':' · bạn đang ở chế độ chỉ xem')}
+  if(!snap.metadata.fromCache){if(!hhDone)setTimeout(()=>hhSync(false),800);clearTimeout(tm);$('#dot').classList.add('on');$('#syncTxt').textContent='Đồng bộ trực tiếp · mọi người thấy cùng một dữ liệu'+(canWrite?'':' · bạn đang ở chế độ chỉ xem')}
   if(!dr)render();loadNames();
  },err=>{clearTimeout(tm);$('#dot').classList.remove('on');$('#syncTxt').textContent='Mất kết nối dữ liệu. Tải lại trang để thử lại.'});
  db.collection('log').onSnapshot(snap=>{logs=snap.docs.map(d=>({id:d.id,...d.data()}));if(view==='log'&&!dr)render();loadNames()},()=>{});
