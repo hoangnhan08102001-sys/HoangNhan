@@ -77,6 +77,7 @@ td.nenc button.pill{display:block;margin:1px 0}.p-kq{background:#E3ECF7;color:#1
 @media(max-width:600px){.hb{grid-template-columns:minmax(0,1fr) auto}.hb .t{grid-column:1/-1;grid-row:2}.big{font-size:22px}.scroll{max-height:none}
  .stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line2)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 8px;text-align:right}.stack td::before{content:attr(data-l);color:var(--ink3);font-size:12px;text-align:left}.stack td.it{min-width:0}tfoot td{display:none}}
 @media print{.appnav,.flt,.io{display:none!important}.card{break-inside:avoid}.scroll{max-height:none}}
+.spq{display:grid;gap:8px;margin:6px 0 12px;padding:12px 14px;border:1px dashed var(--line);border-radius:8px}.spq label{display:grid;gap:4px;font-size:13px;color:var(--ink2)}.spq input{width:100%}.spq .spa{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spq.off input,.spq.off button{opacity:.55;pointer-events:none}.spq p{margin:0}
 </style>
 <link rel="stylesheet" href="theme.css">
 <script src="dmy-date.js"></script>
@@ -108,6 +109,7 @@ td.nenc button.pill{display:block;margin:1px 0}.p-kq{background:#E3ECF7;color:#1
   <div class="dh"><h2>Chi tiết từng đợt đổ</h2><span class="io"><button class="btn" type="button" id="ioX">Xuất Excel</button><button class="btn pri" type="button" id="ioI">Nhập Excel</button><button class="btn" type="button" id="ioReset" hidden>Về số liệu gốc</button><input type="file" id="ioF" accept=".xlsx,.xls,.xlsm" hidden></span></div>
   <p class="note" id="srcTxt"></p>
   <div class="iomsg" id="ioMsg" hidden></div>
+  <div class="spq" id="spq"><b>Tự động cập nhật từ SharePoint</b><label>Link file theo dõi hao hụt bê tông (chi tiết từng đợt đổ)<input id="spL" placeholder="https://….sharepoint.com/:x:/…"></label><div class="spa"><button class="btn" type="button" id="spSave">Lưu link</button><button class="btn" type="button" id="spRun">Cập nhật ngay</button><span class="sm" id="spSt"></span></div><p class="sm" id="spHint">Dán link chia sẻ loại <b>“Anyone with the link”</b> (chỉ xem, tắt “Block download”). App kiểm tra file mỗi khi mở trang (tối đa 15 phút một lần); file đã thay đổi thì tự đọc lại và <b>thay toàn bộ</b> bảng chi tiết bằng số liệu trong file.</p></div>
   <div class="flt" role="search" aria-label="Bộ lọc đợt đổ"><b>Lọc</b>
    <select id="fZn" aria-label="Khu vực" class="zsel"><option value="">Tất cả khu</option><option>OCC1</option><option>DV02.1</option><option>DV02.3</option></select>
    <select id="fH1" aria-label="Hạng mục"></select>
@@ -282,12 +284,36 @@ document.addEventListener('click',async e=>{
 $('#ioX').addEventListener('click',exportX);$('#ioI').addEventListener('click',()=>$('#ioF').click());
 $('#ioF').addEventListener('change',e=>{const f=e.target.files[0];if(f)importX(f);e.target.value=''});
 
+
+// ===== Tự cập nhật chi tiết từng đợt đổ từ link SharePoint =====
+let SPC={},spBusy=false,spDone=false,CANW=false;
+function spShow(){const el=$('#spL');if(document.activeElement!==el)el.value=SPC.sp||'';$('#spSt').textContent=SPC.at?`Kiểm tra lần cuối ${new Date(SPC.at).toLocaleString('vi-VN')}${SPC.msg?' – '+SPC.msg:''}`:(SPC.sp?'Chưa kiểm tra lần nào.':'Chưa có link.')}
+async function spRun(force){if(spBusy||!DB)return;if(!SPC.sp){if(force)msg('Chưa có link SharePoint – dán link rồi bấm Lưu link.',true);return}
+ spBusy=true;$('#spSt').textContent='Đang tải file từ SharePoint…';const st={...SPC,at:Date.now()};
+ try{const r=await fetch('/api/sp-fetch?u='+encodeURIComponent(SPC.sp),{cache:'no-store'});if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
+  const hash=r.headers.get('X-File-Hash')||'';
+  if(!force&&hash&&hash===SPC.hash)st.msg='file không đổi';
+  else{await importX(new File([await r.blob()],'Hao hụt bê tông (SharePoint).xlsx'));
+   if(!PENDING)st.msg='không đọc được bảng đợt đổ trong file';
+   else if(force)st.msg=`đọc được ${PENDING.pours.length} đợt – bấm “Lưu và cập nhật” để lưu`;
+   else{const n=PENDING.pours.length;const b=$('#ioOk');if(b)b.click();st.msg=`đã tự cập nhật ${n} đợt đổ`}
+   st.hash=hash}}
+ catch(e){st.msg='lỗi: '+(e&&e.message||e);if(force)msg('Không cập nhật được từ SharePoint: '+esc(e&&e.message||e),true)}
+ SPC=st;try{await DB.doc('haohut/sp').set(SPC)}catch(e){}spShow();spBusy=false}
+$('#spRun').addEventListener('click',()=>{if(!DB||!CANW)return msg('Cần kết nối máy chủ và quyền sửa mục Hao hụt bê tông.',true);spRun(true)});
+$('#spSave').addEventListener('click',async()=>{if(!DB||!CANW)return msg('Cần kết nối máy chủ và quyền sửa mục Hao hụt bê tông.',true);const u=$('#spL').value.trim();
+ if(u&&!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(u))return msg('Link phải là link SharePoint dạng https://….sharepoint.com/…',true);
+ SPC={...SPC,sp:u,hash:''};try{await DB.doc('haohut/sp').set(SPC);spShow();if(u)spRun(true)}catch(e){msg('Không lưu được link: '+esc(e&&e.message||e),true)}});
+function spSnap(s){const d=s.docs.find(x=>x.id==='sp');SPC=d?(d.data()||{}):{};spShow();
+ if(!spDone&&CANW&&SPC.sp){spDone=true;if(!SPC.at||Date.now()-SPC.at>15*60*1000)setTimeout(()=>spRun(false),1500)}}
 (async()=>{const h=location.hash.slice(1);ZONE=ZONES.find(z=>z.toLowerCase()===h.toLowerCase())||'';
  try{const r=await fetch('hao-hut-data.json',{cache:'no-cache'});ORIG=await r.json()}catch(e){ORIG={meta:{file:'(không tải được)',date:''},pours:[]};$('#take').textContent='Không tải được số liệu gốc (hao-hut-data.json).'}
  applySrc(null);
  try{DB=window.claude&&await window.claude.use('db')}catch(e){DB=null}
  $('#sync').textContent=DB?'Đồng bộ trực tuyến':'Chưa kết nối máy chủ – nhập Excel chỉ áp dụng trên máy này';$('#sync').className='sync'+(DB?' on':'');
- if(DB)DB.collection('haohut').onSnapshot(s=>{const n=s.docs.find(x=>x.id==='nen');const o={};if(n){const d=n.data();for(const k in d)if(d[k]&&typeof d[k]==='object'&&'v' in d[k])o[k]=d[k]}NEN=o;const d=s.docs.find(x=>x.id==='main');applySrc(d?d.data():null)})})();
+ if(!DB){$('#spq').classList.add('off');$('#spHint').textContent='Chỉ dùng được trên app thật (sunblanca-rgdv023.vercel.app).'}
+ if(DB){try{const u=await window.claude.use('user');CANW=!!(u&&await u.can('data.write'))}catch(e){CANW=false}if(!CANW)$('#spq').classList.add('off')}
+ if(DB)DB.collection('haohut').onSnapshot(s=>{spSnap(s);const n=s.docs.find(x=>x.id==='nen');const o={};if(n){const d=n.data();for(const k in d)if(d[k]&&typeof d[k]==='object'&&'v' in d[k])o[k]=d[k]}NEN=o;const d=s.docs.find(x=>x.id==='main');applySrc(d?d.data():null)})})();
 }
 </script>
 </body>
