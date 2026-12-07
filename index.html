@@ -625,16 +625,17 @@ main.td-mode>:not(#v-tien-do){display:none!important}
   const txt = v => v == null ? '' : String(v).replace(/\s+/g, ' ').trim();
   const dtxt = v => { if (typeof v === 'number' && v > 40000 && v < 60000) { const [y, m, d] = iso(pd(v)).split('-'); return `${d}/${m}/${y}`; } if (v instanceof Date) { const [y, m, d] = iso(pd(v)).split('-'); return `${d}/${m}/${y}`; } return txt(v); };
   const norm = s => txt(s).toLowerCase().normalize('NFC');
-  const SHEETS = [['SD', /^\s*SD\s*$/i], ['MAT', /^\s*MAT\s*$/i], ['MOS', /^\s*MOS\s*$/i], ['SUD', /^\s*SUD\s*$/i], ['RFA', /^\s*RFA\s*$/i], ['OTS', /^\s*OTS\s*$/i], ['RFI', /^\s*RFI\s*$/i]];
+  const SHEETS = ['SD', 'MAT', 'MOS', 'SUD', 'RFA', 'OTS', 'RFI'].map(c => [c, new RegExp('^\\s*' + c + '(?![A-Za-z])', 'i')]);
   const COLS = { code: 'mã số trình duyệt', rev: 'phiên bản', name: 'mô tả', person: 'người phụ trách', sub: 'ngày nộp', req: 'ngày duyệt yêu cầu', app: 'ngày duyệt thực tế', tvgs: 'phê duyệt - tvgs', cdt: 'phê duyệt - cđt', cmt: 'bình luận', st: 'tình trạng', hard: 'ngày nhận bản cứng', note: 'ghi chú', kind: 'phân loại' };
   const blockOf = s => { const t = String(s || ''); const m = t.match(/DV\s*-?0?2[.,]?\s*([13])/i) || t.match(/(?:SD|MS|MA|RFI|RFA|HS|DV)\s*-?0?2[.,]([13])(?![0-9])/i); return m ? 'DV02.' + m[1] : null; };
   function parse(sheets) {
     const names = Object.keys(sheets), out = [], found = [];
     for (const [cat, re] of SHEETS) {
       const name = names.find(n => re.test(n)); if (!name) continue;
-      const rows = sheets[name] || [];
-      const hi = rows.findIndex(r => r && norm(r[0]) === 'stt' && r.some(v => norm(v).startsWith('mã số')));
+      let rows = sheets[name] || [];
+      const hi = rows.findIndex(r => r && r.some(v => norm(v) === 'stt') && r.some(v => norm(v).startsWith('mã số')));
       if (hi < 0) continue;
+      const off = rows[hi].findIndex(v => norm(v) === 'stt'); if (off > 0) rows = rows.map(r => (r || []).slice(off));
       found.push(cat);
       const H = rows[hi].map(norm), C = {};
       for (const k in COLS) { const i = H.findIndex(h => h.startsWith(COLS[k])); if (i >= 0) C[k] = i; }
@@ -1570,7 +1571,7 @@ async function importFile(file){
   {toast('Đang đọc '+file.name+'…',true);const X=await loadXLSX();const wb=X.read(await file.arrayBuffer(),{type:'array'});
     const sheets={};for(const n of wb.SheetNames){const ws=wb.Sheets[n];if(!ws['!ref'])continue;const rg=X.utils.decode_range(ws['!ref']);rg.s.r=0;rg.s.c=0;if(rg.e.r>3000)rg.e.r=3000;sheets[n]=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:true,range:rg})}
     const{rows,found}=RegisterParser.parse(sheets);const nrows=RegisterParser.parseNCR(sheets);
-    if(!found.length&&!nrows.length)throw new Error('Không thấy sheet Register (SD/MAT/MOS/SUD/RFA/OTS/RFI) hoặc sheet theo dõi NCR đúng mẫu');
+    if(!found.length&&!nrows.length)throw new Error('File “'+file.name+'” không có sheet Register (SD/MAT/MOS/SUD/RFA/OTS/RFI) hoặc sheet theo dõi NCR đúng mẫu. Các sheet trong file: '+(wb.SheetNames.filter(n=>!(wb.Workbook&&wb.Workbook.Sheets&&(wb.Workbook.Sheets.find(x=>x.name===n)||{}).Hidden)).join(', ')||'(không có)')+' – kiểm tra lại link có đúng file Register DV02.1-DV02.3 không');
     if(nrows.length){const x={rows:nrows,ts:Date.now(),file:file.name.slice(0,120),by:myId||null};if(db)await db.doc('ncrset/all').set(x);NSET=x}
     const ts=Date.now();for(const c of found){const rs=rows.filter(r=>r.cat===c);if(db)await db.doc('regsets/'+c).set({rows:rs,ts,file:file.name.slice(0,120),by:myId||null});DATASETS[c]={rows:rs,ts,file:file.name}}
     saveLocal();build();nbuild();srcInfo();toast([found.length?`${rows.length} hồ sơ (${found.join(', ')})`:'',nrows.length?`${nrows.length} NCR`:''].filter(Boolean).join(' và ')+` đã cập nhật từ ${file.name}`+(db?' cho cả nhóm':''));
