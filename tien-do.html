@@ -36,7 +36,7 @@ main{max-width:1320px;margin:0 auto;padding:18px max(3vw,14px) 40px}
 .td-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--cds-text-secondary)}.td-legend span{display:inline-flex;align-items:center;gap:6px}.td-legend i{display:inline-block;width:16px;height:8px;border-radius:3px}.td-legend i.dash{height:0;border-top:2px dashed;border-radius:0}
 .td-chart,.td-gantt,.vt-chart,.kt-chart,.td-tk-chart{position:relative;width:100%}
 .td-chart{min-height:320px}.kt-chart{min-height:200px}.td-tk-chart{min-height:180px}
-svg{display:block;width:100%}
+.td svg{display:block;width:100%}
 .td svg text{font-size:11px;fill:var(--cds-text-secondary)}.td svg text.lab{fill:var(--color-fg);font-size:12px}
 .td-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.5;max-width:300px;z-index:5}.td-tip .m{color:var(--cds-text-secondary)}
 .td-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--cds-gap-sm)}
@@ -81,10 +81,10 @@ svg{display:block;width:100%}
 <div class="td-card" data-nhom="Phần thân"><h3>Phần thân</h3><div class="td-big"><span data-draw="pct-tt">—</span><small>thực tế</small></div><div class="td-meta">Kế hoạch <b data-draw="pct-kh">—</b> · chênh <b data-draw="chenh">—</b></div><div class="td-bar" data-draw="bar"></div><div class="td-meta">Khởi công baseline <b data-draw="bl-bd">—</b> → dự báo <b data-draw="tt-bd">—</b></div><div class="td-meta">Kết thúc baseline <b data-draw="bl-kt">—</b> → dự báo <b data-draw="tt-kt">—</b></div><span class="td-chip" data-draw="chip">—</span><div class="td-meta"><b data-draw="so-xong">—</b>/<b data-draw="so-hm">—</b> hạng mục đã xong · <b data-draw="so-cham">—</b> đang chậm</div></div>
 </div>
 <section class="td-sec" id="co-cau-trang-thai"><h2>Cơ cấu trạng thái hạng mục</h2>
- <p class="td-note">Bị trễ = đang thi công chậm, chậm khởi công, hoặc chưa bắt đầu nhưng dự báo kết thúc sau baseline. Đang thi công = đang làm và đúng tiến độ.</p>
+ <p class="td-note">Bị trễ = đang thi công chậm hoặc đã đến ngày khởi công baseline mà chưa khởi công. Chưa thi công – dự báo trễ = chưa đến ngày khởi công baseline, nhưng theo ngày dự báo trong file sẽ kết thúc sau baseline (do hạng mục trước bị trễ dồn sang). Đang thi công = đang làm và đúng tiến độ. Chưa bắt đầu = chưa đến hạn, dự báo đúng baseline.</p>
  <div class="td-two"><div class="vt-blk"><div class="vt-seg"><button type="button" data-cc="Toàn bộ kết cấu" aria-pressed="true">Toàn bộ kết cấu</button><button type="button" data-cc="Phần hầm" aria-pressed="false">Phần hầm</button><button type="button" data-cc="Phần thân" aria-pressed="false">Phần thân</button></div>
   <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center"><div class="vt-chart" style="flex:0 1 220px;min-height:220px" data-draw="cc-donut"></div><div class="td-kpis" style="flex:1 1 220px" data-draw="cc-list"></div></div></div>
-  <div class="vt-blk"><h3 class="td-h3">Trạng thái theo phần</h3><div class="td-legend"><span><i data-ccl="Hoàn thành"></i>Hoàn thành</span><span><i data-ccl="Đang thi công"></i>Đang thi công</span><span><i data-ccl="Bị trễ"></i>Bị trễ</span><span><i data-ccl="Chưa bắt đầu"></i>Chưa bắt đầu</span></div><div class="vt-chart" style="min-height:170px" data-draw="cc-stack"></div></div></div>
+  <div class="vt-blk"><h3 class="td-h3">Trạng thái theo phần</h3><div class="td-legend"><span><i data-ccl="Hoàn thành"></i>Hoàn thành</span><span><i data-ccl="Đang thi công"></i>Đang thi công</span><span><i data-ccl="Bị trễ"></i>Bị trễ</span><span><i data-ccl="Chưa thi công – dự báo trễ"></i>Chưa thi công – dự báo trễ</span><span><i data-ccl="Chưa bắt đầu"></i>Chưa bắt đầu</span></div><div class="vt-chart" style="min-height:170px" data-draw="cc-stack"></div></div></div>
 </section>
 <section class="td-sec" id="s-curve"><h2>Đường cong S – % lũy kế kế hoạch so với thực tế</h2>
  <p class="td-note">Mỗi hạng mục có baseline được tính tỷ trọng theo số ngày thi công baseline, khối lượng trong hạng mục coi như làm đều theo ngày. Đường liền = thực tế đến hôm nay, nét đứt = dự báo. Rê chuột lên biểu đồ để xem số liệu từng tuần.</p>

@@ -141,9 +141,9 @@ dash.calc('moc_chinh', { inputs: ['nhom', 'hang_muc_tinh'], fn: (nhom, hangMuc) 
 } });
 
 dash.calc('co_cau', { inputs: ['hang_muc_tinh'], fn: (hangMuc) => {
-  const loai = (s) => s.startsWith('Hoàn thành') ? 'Hoàn thành' : s === 'Đúng tiến độ' ? 'Đang thi công' : (s === 'Đang thi công – chậm' || s === 'Chậm khởi công' || s === 'Chưa bắt đầu – dự báo trễ') ? 'Bị trễ' : 'Chưa bắt đầu';
+  const loai = (s) => s.startsWith('Hoàn thành') ? 'Hoàn thành' : s === 'Đúng tiến độ' ? 'Đang thi công' : (s === 'Đang thi công – chậm' || s === 'Chậm khởi công') ? 'Bị trễ' : s === 'Chưa bắt đầu – dự báo trễ' ? 'Chưa thi công – dự báo trễ' : 'Chưa bắt đầu';
   const out = [];
-  PHANS(hangMuc).forEach(([ten, rows]) => ['Hoàn thành', 'Đang thi công', 'Bị trễ', 'Chưa bắt đầu'].forEach((l) => {
+  PHANS(hangMuc).forEach(([ten, rows]) => ['Hoàn thành', 'Đang thi công', 'Bị trễ', 'Chưa thi công – dự báo trễ', 'Chưa bắt đầu'].forEach((l) => {
     const n = rows.filter((r) => loai(r.tinh_trang) === l).length;
     out.push({ nhom: ten, trang_thai: l, so_luong: n, ty_le: rows.length ? Math.round(n / rows.length * 1000) / 10 : 0 });
   }));
@@ -216,7 +216,7 @@ dash.draw('bar', (el) => {
 });
 
 /* ================= cơ cấu trạng thái ================= */
-const CC_COLOR = { 'Hoàn thành': 'var(--color-ok)', 'Đang thi công': dash.colors[0], 'Bị trễ': 'var(--color-bad)', 'Chưa bắt đầu': 'var(--cds-chart-muted)' };
+const CC_COLOR = { 'Hoàn thành': 'var(--color-ok)', 'Đang thi công': dash.colors[0], 'Bị trễ': 'var(--color-bad)', 'Chưa thi công – dự báo trễ': 'var(--color-warn)', 'Chưa bắt đầu': 'var(--cds-chart-muted)' };
 let ccScope = 'Toàn bộ kết cấu';
 document.querySelectorAll('[data-cc]').forEach((b) => b.addEventListener('click', () => { ccScope = b.dataset.cc; document.querySelectorAll('[data-cc]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); dash.draw('cc-donut'); dash.draw('cc-list'); }));
 document.querySelectorAll('[data-ccl]').forEach((i) => { i.style.background = CC_COLOR[i.dataset.ccl]; });
