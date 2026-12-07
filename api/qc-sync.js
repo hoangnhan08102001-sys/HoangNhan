@@ -5,11 +5,11 @@
 const A = require('./_auth');
 const SN = require('./_snap');
 const AU = require('./_audit');
-const COLS = ['pours', 'plans', 'log', 'hscl', 'vl', 'mbrep', 'cfg', 'users', 'sanluong', 'ipc', 'haohut', 'slreports', 'slplans', 'quanso'];
+const COLS = ['pours', 'plans', 'log', 'hscl', 'vl', 'mbrep', 'cfg', 'users', 'sanluong', 'ipc', 'haohut', 'slreports', 'slplans', 'quanso', 'hsipc', 'billgs'];
 // quyền xem (danh sách trang được đọc) và quyền sửa (trang) của từng bộ dữ liệu
-const RD = { pours: ['kh', 'hs', 'vl', 'sl'], plans: ['kh'], log: ['kh', 'hs', 'vl'], mbrep: ['kh'], hscl: ['hs'], vl: ['vl'], cfg: ['*'], users: ['*'], sanluong: ['sl'], ipc: ['ipc'], haohut: ['hh', 'sl'], slreports: ['sl'], slplans: ['sl'], quanso: ['sl'] };
-const WR = { pours: 'kh', plans: 'kh', mbrep: 'kh', hscl: 'hs', vl: 'vl', sanluong: 'sl', ipc: 'ipc', haohut: 'hh', slreports: 'sl', slplans: 'sl', quanso: 'sl' };
-const CFG = { mb: 'kh', slpours: 'sl', slitems: 'sl', sphs: 'hs', spvl: 'vl' };
+const RD = { pours: ['kh', 'hs', 'vl', 'sl'], plans: ['kh'], log: ['kh', 'hs', 'vl'], mbrep: ['kh'], hscl: ['hs'], vl: ['vl'], cfg: ['*'], users: ['*'], sanluong: ['sl'], ipc: ['ipc'], haohut: ['hh', 'sl'], slreports: ['sl'], slplans: ['sl'], quanso: ['sl'], hsipc: ['ipc'], billgs: ['ipc'] };
+const WR = { pours: 'kh', plans: 'kh', mbrep: 'kh', hscl: 'hs', vl: 'vl', sanluong: 'sl', ipc: 'ipc', haohut: 'hh', slreports: 'sl', slplans: 'sl', quanso: 'sl', hsipc: 'ipc', billgs: 'ipc' };
+const CFG = { mb: 'kh', slpours: 'sl', slitems: 'sl', slcomps: 'sl', sphs: 'hs', spvl: 'vl' };
 const ID = /^[A-Za-z0-9._~:@+-]{1,200}$/;
 function env() {
   const e = process.env, k = Object.keys(e);
