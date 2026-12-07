@@ -2,9 +2,9 @@
 const A = require('./_auth');
 const SN = require('./_snap');
 const AU = require('./_audit');
-const COLS = ['regedits', 'ncredits', 'regsets', 'ncrset', 'tiendo', 'settings'];
+const COLS = ['regedits', 'ncredits', 'regsets', 'ncrset', 'bvset', 'tiendo', 'settings'];
 // trang (quyền) ứng với từng bộ dữ liệu
-const PG = { regedits: 'reg', ncredits: 'reg', regsets: 'reg', ncrset: 'reg', tiendo: 'td', settings: '*' };
+const PG = { regedits: 'reg', ncredits: 'reg', regsets: 'reg', ncrset: 'reg', bvset: 'reg', tiendo: 'td', settings: '*' };
 const ID = /^[A-Za-z0-9._~:@+-]{1,200}$/;
 function env() {
   const e = process.env, k = Object.keys(e);
