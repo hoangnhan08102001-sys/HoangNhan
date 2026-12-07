@@ -9,13 +9,13 @@
   // định dạng ngày/tháng/năm cho mọi ô ngày ở mọi trang
   if (!window.__dmyDate && !document.querySelector('script[src*="dmy-date.js"]')) { const s = document.createElement('script'); s.src = 'dmy-date.js'; (document.head || document.documentElement).appendChild(s); }
   const SC = ['openid', 'profile', 'User.Read']; // chỉ xin quyền đăng nhập cơ bản – quyền đọc SharePoint xin riêng ở mục Register
-  const NAMES = { reg: 'Register', nt: 'Kế hoạch nghiệm thu', hs: 'Hồ sơ chất lượng', vl: 'Hồ sơ vật liệu đầu vào', kh: 'Kế hoạch thí nghiệm', td: 'Tiến độ thi công', sl: 'Sản lượng theo mặt bằng', hh: 'Báo cáo hao hụt bê tông', ipc: 'Theo dõi IPC & Phát sinh' };
+  const NAMES = { reg: 'Register', nt: 'Kế hoạch nghiệm thu', hs: 'Hồ sơ chất lượng', vl: 'Hồ sơ vật liệu đầu vào', kh: 'Kế hoạch thí nghiệm', td: 'Tiến độ thi công', sl: 'Sản lượng & Quân số NTP', hh: 'Báo cáo hao hụt bê tông', ipc: 'Theo dõi IPC & Phát sinh' };
   const ofHref = (h) => {
     const u = new URL(h, location.href), f = (u.pathname.split('/').pop() || 'index.html').toLowerCase(), hs = (u.hash || '').slice(1);
     if (f === 'index.html' || f === '') return hs.startsWith('danh-sach') ? 'reg' : hs.startsWith('tien-do') ? 'td' : 'admin';
     if (f === 'nghiem-thu.html') return 'nt';
     if (f === 'be-tong.html') return /^vl/.test(hs) ? 'vl' : /^(kh|log)/.test(hs) ? 'kh' : 'hs';
-    if (f === 'sl-mat-bang.html' || f === 'san-luong.html') return 'sl';
+    if (f === 'sl-mat-bang.html' || f === 'san-luong.html' || f === 'quan-so.html') return 'sl';
     if (f === 'hao-hut.html') return 'hh';
     if (f === 'ipc.html' || f === 'phat-sinh.html') return 'ipc';
     if (f === 'phan-quyen.html') return 'perm';
@@ -107,7 +107,7 @@
   function decorate() {
     if (!document.body) return document.addEventListener('DOMContentLoaded', decorate);
     // thẻ trên trang Admin: ẩn thẻ của trang không được xem
-    if (S.enabled) { const hide = ['#danh-sach', '#tien-do', 'nghiem-thu.html', 'be-tong.html#hs-all', 'be-tong.html#vl-all', 'be-tong.html#kh-all', 'sl-mat-bang.html', 'hao-hut.html', 'ipc.html'].filter((h) => !canView(ofHref(h)));
+    if (S.enabled) { const hide = ['#danh-sach', '#tien-do', 'nghiem-thu.html', 'be-tong.html#hs-all', 'be-tong.html#vl-all', 'be-tong.html#kh-all', 'sl-mat-bang.html', 'quan-so.html', 'hao-hut.html', 'ipc.html'].filter((h) => !canView(ofHref(h)));
       if (hide.length) { const st = document.createElement('style'); st.textContent = hide.map((h) => 'a.adm-card[href^="' + h + '"]').join(',') + '{display:none!important}'; document.head.appendChild(st); } }
     // menu: ẩn trang không được xem
     document.querySelectorAll('.appnav select.navsel').forEach((sel) => {
@@ -182,4 +182,41 @@
   })();
 
   window.appAuth = { asOf, setAsOf, ready, page, canView, canEdit, login, logout, token, get enabled() { return S.enabled; }, get me() { return S.me; }, get cfg() { return S.cfg; }, get state() { return S.state; }, NAMES, ofHref };
+})();
+
+/* ===== Khung trang theo Format chuẩn SOL HRM: logo trên thanh menu + thanh breadcrumb xanh ===== */
+(function () {
+  const LOGO_RGB = 'img/SOL%20EnC%20-%20Logo%20ngang%20(RGB).png';      // nền sáng (file gốc, tải lên repo)
+  const LOGO_DARK = 'img/logo-sol.png';                                  // nền tối (âm bản) – dùng khi chưa có file RGB
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function crumbParts() {
+    const f = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (f === 'phan-quyen.html') return ['Phân quyền & lịch sử'];
+    const sel = document.querySelector('.appnav .navsel.on');
+    if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) return t.split('›').map((x) => x.trim()); }
+    const h = (location.hash || '#tong-quan').slice(1);
+    if ((f === 'index.html' || f === '') && h === 'danh-sach') return ['QAQC', 'Register'];
+    if ((f === 'index.html' || f === '') && h === 'tien-do') return ['Planning', 'Tiến độ thi công'];
+    return ['General'];
+  }
+  function paint() {
+    const c = document.getElementById('solCrumb'); if (!c) return;
+    c.innerHTML = '<span>⌂ Trang chủ</span>' + crumbParts().map((p, i, a) => '<span>' + (i === a.length - 1 ? '<b>' + esc(p) + '</b>' : esc(p)) + '</span>').join('');
+  }
+  function init() {
+    const nav = document.querySelector('nav.appnav');
+    if (!nav || nav.dataset.sol) return; nav.dataset.sol = '1';
+    document.documentElement.classList.add('sol-kit');
+    const w = nav.querySelector('.w, .wrap') || nav;
+    const a = document.createElement('a'); a.href = './#tong-quan'; a.className = 'sol-logo'; a.setAttribute('aria-label', 'SOL E&C – về trang General');
+    const img = document.createElement('img'); img.alt = 'SOL E&C'; img.src = LOGO_RGB;
+    img.onerror = () => { img.onerror = null; img.src = LOGO_DARK; nav.classList.add('sol-dark'); };
+    a.appendChild(img); w.insertBefore(a, w.firstChild);
+    const c = document.createElement('div'); c.id = 'solCrumb'; c.className = 'sol-crumb'; nav.insertAdjacentElement('afterend', c);
+    paint();
+    addEventListener('hashchange', () => setTimeout(paint, 0));
+    document.addEventListener('change', (e) => { if (e.target.classList && e.target.classList.contains('navsel')) setTimeout(paint, 0); });
+    setTimeout(paint, 600);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

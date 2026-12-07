@@ -25,7 +25,7 @@
   document.head.appendChild(css);
   const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   function enhance(inp) {
-    if (inp.dataset.dmy || inp.type !== 'date') return; inp.dataset.dmy = '1';
+    if (inp.dataset.dmy || inp.type !== 'date' || inp.getAttribute('aria-hidden') === 'true') return; inp.dataset.dmy = '1';
     const w = document.createElement('span'); w.className = 'dmyw';
     const t = document.createElement('input'); t.type = 'text'; t.className = 'dmyt'; t.inputMode = 'numeric'; t.autocomplete = 'off';
     t.placeholder = inp.getAttribute('placeholder') && /\d/.test(inp.getAttribute('placeholder')) ? inp.getAttribute('placeholder') : 'dd/mm/yyyy';

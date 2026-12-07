@@ -89,6 +89,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
 #tabPS .scroll.big{max-height:none;overflow:visible}
 #tabPS .big th,#tabPS .big td{padding:9px 7px}
 #tabPS .big thead th{top:0}
+#tabPS #ps2 th,#tabPS #ps2 td{padding:9px 5px}#ps2 td.n{font-size:13px}#ps2 td.wr2{min-width:180px}#ps2 td.wr3{min-width:100px}
 #maintabs button{font-weight:700}
 header.card>div:first-child{flex:1 1 400px}
 header.card>.side{flex:0 1 auto}
@@ -174,7 +175,10 @@ table.ed .eact button{min-height:30px;padding:2px 8px;font-size:13px;margin:2px}
 .lg{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13.5px;color:var(--mut);margin:0 0 14px}.lg span{display:inline-flex;align-items:center;gap:7px}
 .lg i{display:inline-block;width:22px;height:10px;border-radius:3px}
 .lg i.v{width:3px;height:16px;border-radius:2px}
+#pskpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){#pskpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#pskpis{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){header.card{padding:18px}.side{align-items:flex-start}.logo img{height:52px}.kpis{grid-template-columns:minmax(0,1fr)}.kv{font-size:28px}dl{font-size:14.5px;gap:4px 12px}section.card{padding:16px 12px}nav.tabs button{font-size:15px;padding:10px 12px}}
 @media print{nav.tabs,.btns{display:none}.hide{display:block}section.card{break-inside:avoid}}
 </style>
@@ -196,7 +200,7 @@ table.ed .eact button{min-height:30px;padding:2px 8px;font-size:13px;margin:2px}
 </style>
 </head>
 <body class="th-ipc" data-page="ipc"><script>if(location.hash==='#ps')location.replace('phat-sinh.html')</script>
-<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="./#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng theo mặt bằng</option></select><select class="navsel on" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html" selected>QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="./#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng theo mặt bằng</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select><select class="navsel on" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html" selected>QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
 <div class="wrap">
 <nav class="tabs" id="maintabs" hidden style="display:none;margin-top:0;margin-bottom:14px"><button type="button" data-tab="ipc" aria-selected="true">Thanh toán IPC</button><button type="button" data-tab="ps" aria-selected="false">Phát sinh &amp; Phụ lục hợp đồng</button></nav>
 <header class="card">
@@ -221,8 +225,7 @@ table.ed .eact button{min-height:30px;padding:2px 8px;font-size:13px;margin:2px}
   </div>
 </header>
 
-<p id="dbst"></p>
-
+<p id="dbst"></p><p id="spbar" hidden style="margin:2px 0 0;font-size:13px;color:var(--mut)">File SharePoint: <span id="spst">tự cập nhật mỗi khi bấm Lưu.</span> <button type="button" id="spnow" style="font-size:12.5px;padding:2px 10px;margin-left:6px">Cập nhật SharePoint ngay</button></p>
 <section class="card edsec" id="edsec" hidden style="padding:20px 22px;margin-top:16px;border-top:4px solid var(--org)">
   <h2>Chỉnh sửa dữ liệu</h2>
   <p class="sub" style="margin:0">Gõ trực tiếp vào ô như Excel. Có thể copy một vùng ô trong Excel rồi dán (Ctrl+V) vào ô bắt đầu: hàng thiếu sẽ tự thêm. Ô để trống = chưa có. Bấm <b>Lưu thay đổi</b> để cập nhật cho mọi người; các bảng, thẻ và sơ đồ sẽ tự tính lại, giờ cập nhật tự đổi.</p>
@@ -302,12 +305,15 @@ table.ed .eact button{min-height:30px;padding:2px 8px;font-size:13px;margin:2px}
 </div>
 </div>
 
+<script id="ipcseed" type="application/json">{"info":{"ipc":{"over":"Báo cáo theo dõi thanh toán - IPC","rows":[{"lb":"Dự án","val":"Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca)"},{"lb":"Địa điểm","val":"Phường Rạch Dừa, Phường Phước Thắng, TP Hồ Chí Minh"},{"lb":"Chủ đầu tư","val":"Sun Group"},{"lb":"Tổng thầu","val":"Công ty TNHH Xây dựng Dân dụng Olympia (OCC)"},{"lb":"Nhà thầu","val":"Công ty Cổ phần Đầu tư Xây dựng SOL E&C"},{"lb":"Hợp đồng số","val":"411/2025/HĐ/OCC-SOL"},{"lb":"Hạng mục","val":"Hồ sơ thanh toán hằng kỳ (IPC)"}],"title":"Khu cao tầng DV-02.1 & DV-02.3"},"ps":{"hd0":700619138897,"over":"Báo cáo theo dõi phát sinh, phụ lục hợp đồng","rows":[{"lb":"Dự án","val":"Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca)"},{"lb":"Địa điểm","val":"Phường Rạch Dừa, Phường Phước Thắng, TP Hồ Chí Minh"},{"lb":"Chủ đầu tư","val":"Sun Group"},{"lb":"Tổng thầu","val":"Công ty TNHH Xây dựng Dân dụng Olympia (OCC)"},{"lb":"Nhà thầu","val":"Công ty Cổ phần Đầu tư Xây dựng SOL E&C"},{"lb":"Hợp đồng số","val":"411/2025/HĐ/OCC-SOL"},{"lb":"Hạng mục","val":"Phát sinh & phụ lục hợp đồng"}],"title":"Khu cao tầng DV-02.1 & DV-02.3"}},"inv":[{"c0":"1.1","c1":"672","c2":"1C26TSL","c3":"Giá trị khối lượng hoàn thành đợt 1 theo hợp đồng 411/2025/HĐ/OCC-SOL ký ngày 04/12/2025.","c4":"2026-06-22","c5":2682826952,"c6":214626156,"c7":2897453108,"c8":"Đợt 1","c9":"IPC01"},{"c0":"1.2","c1":"795","c2":"1C26TSL","c3":"Giá trị khối lượng hoàn thành đợt 2 theo hợp đồng 411/2025/HĐ/OCC-SOL ký ngày 04/12/2025.","c4":"2026-07-23","c5":5771068263,"c6":461685461,"c7":6232753724,"c8":"Đợt 2","c9":"IPC02"},{"c0":"1.3","c1":"851","c2":"1C26TSL","c3":"Giá trị khối lượng hoàn thành đợt 3 theo hợp đồng 411/2025/HĐ/OCC-SOL ký ngày 04/12/2025.","c4":"2026-08-10","c5":4189341788,"c6":335147343,"c7":4524489131,"c8":"Đợt 3","c9":"IPC03"},{"c0":"1.4","c1":"878","c2":"1C26TSL","c3":"Giá trị khối lượng hoàn thành đợt 4 theo hợp đồng 411/2025/HĐ/OCC-SOL ký ngày 04/12/2025.","c4":"2026-08-24","c5":7611338689,"c6":608907095,"c7":8220245784,"c8":"Đợt 4","c9":"IPC04"},{"c0":"1.5","c1":"959","c2":"1C26TSL","c3":"Giá trị khối lượng hoàn thành đợt 5 theo hợp đồng 411/2025/HĐ/OCC-SOL ký ngày 04/12/2025.","c4":"2026-10-02","c5":35032876443,"c6":2802630115,"c7":37835506558,"c8":"Đợt 5","c9":"IPC05"},{"c0":"1.6","c1":"993","c2":"1C26TSL","c3":"Giá trị khối lượng hoàn thành đợt 6 theo hợp đồng 411/2025/HĐ/OCC-SOL ký ngày 04/12/2025.","c4":"2026-10-26","c5":24653163185,"c6":1972253055,"c7":26625416240,"c8":"Đợt 6","c9":"IPC06"},{"c0":"1.7","c1":"1040","c2":"1C26TSL","c3":"Giá trị khối lượng hoàn thành đợt 7 theo hợp đồng 411/2025/HĐ/OCC-SOL ký ngày 04/12/2025.","c4":"2026-11-25","c5":24991345693,"c6":1999307656,"c7":26990653348,"c8":"Đợt 7","c9":"IPC07"}],"params":{"chi":117580114739,"chiD":"2026-12-06","chiT":"15:33","hol":["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-04-26","2026-04-30","2026-05-01","2026-09-01","2026-09-02","2026-11-24"],"upd":"2026-12-07","updT":"14:10"},"ps":[{"boq":"Thanh toán theo % khối lượng thi công chính","bql":null,"ct":"Trao đổi thống nhất giữa HST và BQL","gc":"","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":0,"gtdt":null,"gttr":null,"hs":"Có","ngky":"2026-01-19","ngtr":null,"pgia":null,"pl":"PLHĐ 04","qlcp":null,"stt":"1.1","tc":"Thanh toán khối lượng thi công thực tế","ten":"Điều chỉnh điều khoản thanh toán phần Biện pháp thi công - Tòa DV02.1 và DV02.3","tvgs":null},{"boq":"Chuyển khoản","bql":null,"ct":"Yêu cầu từ BQL","gc":"","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":0,"gtdt":null,"gttr":null,"hs":"Có","ngky":"2026-08-25","ngtr":null,"pgia":null,"pl":"PLHĐ 05","qlcp":null,"stt":"1.2","tc":"Chuyển khoản hoặc LC","ten":"Điều chỉnh điều khoản thanh toán - Tòa DV02.1 và DV02.3","tvgs":null},{"boq":"Khối lượng tạm tính","bql":null,"ct":"Trao đổi thống nhất giữa HST và BQL","gc":"","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":72338818755,"gtdt":null,"gttr":72338818755,"hs":"Có","ngky":"2026-10-07","ngtr":null,"pgia":"2026-10-07","pl":"PLHĐ 06","qlcp":null,"stt":"1.3","tc":"Khối lượng tính lại","ten":"Cập nhật khối lượng phần ngầm - Tòa DV02.1 và DV02.3","tvgs":null},{"boq":"Không có","bql":null,"ct":"PMI-362: phát hành ngày 04/05/2026\nHọp thống nhất với PMU: đục phần cao (Negen chịu), đục phần 20cm (BQL chịu)","gc":"","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":null,"gtdt":50000000,"gttr":null,"hs":"","ngky":null,"ngtr":"2026-12-12","pgia":null,"pl":"","qlcp":null,"stt":"1.4","tc":"Đã thi công","ten":"Đục bê tông đỉnh tường vây phần cao 20cm - Tòa DV02.3","tvgs":null},{"boq":"Không có","bql":null,"ct":"PMI-326: phát hành ngày 22/05/2026","gc":"","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":null,"gtdt":170000000,"gttr":null,"hs":"","ngky":null,"ngtr":"2026-12-12","pgia":null,"pl":"","qlcp":null,"stt":"1.5","tc":"Đã thi công: Cắt thép bằng máy cắt sắt, không dùng hàn gió đá","ten":"Thi công cắt thép đỉnh tường vây thừa tòa DV02.3 – đoạn thay đổi thiết kế hạ cao độ 300mm so với ban đầu.","tvgs":null},{"boq":"Không có","bql":"2026-07-24","ct":"PMI-357: phát hành ngày 07/07/2026","gc":"Phòng QLCP đang duyệt","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":null,"gtdt":null,"gttr":897325351,"hs":"","ngky":null,"ngtr":"2026-07-20","pgia":null,"pl":"","qlcp":null,"stt":"1.6","tc":"Đã thi công","ten":"Cung cấp và thi công lắp đặt thép V50x50x5mm mạ kẽm nhúng nóng cho rãnh thu nước sàn hầm, rãnh chân ram dốc và phòng rác tòa DV02.1 và DV02.3.","tvgs":"2026-07-23"},{"boq":"Không có","bql":null,"ct":"PMI-455: phát hành ngày 21/11/2026","gc":"","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":null,"gtdt":240000000,"gttr":null,"hs":"","ngky":null,"ngtr":"2026-12-25","pgia":null,"pl":"","qlcp":null,"stt":"1.7","tc":"Chưa thi công: Đang lấy báo giá NTP","ten":"Cung cấp và thi công lắp đặt bulong neo mạ kẽm nhúng nóng mái canopy - Tòa DV02.3","tvgs":null},{"boq":"Không có","bql":null,"ct":"PMI-456: phát hành ngày 20/11/2026","gc":"","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":null,"gtdt":70000000,"gttr":null,"hs":"","ngky":null,"ngtr":"2026-12-22","pgia":null,"pl":"","qlcp":null,"stt":"1.8","tc":"Chưa thi công: Bắt buộc làm","ten":"Khoan cấy thép chờ neo dầm bo tầng B1 vào tường vây - Tòa DV02.3","tvgs":null},{"boq":"Dưới 1km","bql":null,"ct":"Thiếu PMI, dí PMU phát hành","gc":"","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":null,"gtdt":1100000000,"gttr":null,"hs":"","ngky":null,"ngtr":"2026-12-18","pgia":null,"pl":"","qlcp":null,"stt":"1.9","tc":"Đã thi công: Có khoảng cách ký tá","ten":"Phát sinh vận chuyển đất lớn hơn 1km","tvgs":null},{"boq":"Biên độ trượt giá +-5%","bql":null,"ct":"Điều 4.2 Hình thức giá hợp đồng","gc":"","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":null,"gtdt":1200000000,"gttr":null,"hs":"","ngky":null,"ngtr":"2026-12-28","pgia":null,"pl":"","qlcp":null,"stt":"1.10","tc":"Đã thi công: Đang tổng hợp khối lượng và đơn giá","ten":"Trượt giá bê tông, thép","tvgs":null},{"boq":"Không có","bql":null,"ct":"Thép chờ không đúng cao độ theo BVTK phát hành ngày 19/03/2026","gc":"","grp":"Sungroup - Hợp đồng số 411/2025/HĐ/OCC-SOL","gtd":null,"gtdt":80000000,"gttr":null,"hs":"","ngky":null,"ngtr":"2026-12-28","pgia":null,"pl":"","qlcp":null,"stt":"1.11","tc":"Chưa thi công: Bắt buộc làm","ten":"Khoan cấy thép và xử lý thép chờ không đúng cao độ sàn B1 khu hạ cote 800mm","tvgs":null},{"boq":"Không có","bql":null,"ct":"Nhà thầu của CĐT thi công tường vây","gc":"Chưa ký Hợp đồng nên chưa có số HĐ","grp":"Negen - Hợp đồng số ….......","gtd":493691829,"gtdt":null,"gttr":493691829,"hs":"","ngky":null,"ngtr":"2026-09-29","pgia":null,"pl":"","qlcp":null,"stt":"2.1","tc":"Đã thi công","ten":"Đục bê tông đỉnh tường vây và khấu trừ cắt đục bê tông tường vây tòa DV02.3","tvgs":null}],"rows":[{"da_tt":41243602085,"du_hs":null,"han_tt":null,"nd":"Tạm ứng phần hầm","ngay_tt":null,"pl":"TU01 (Phần Hầm)","pm_d":null,"pm_gd":null,"pm_gt":null,"pm_tn":41243602085,"pm_tr":null,"pm_vat":null,"tt":"Đã duyệt","tv_d":null,"tv_gd":null,"tv_gt":null,"tv_tn":null,"tv_tr":null,"tv_vat":null},{"da_tt":1889464313,"du_hs":"2026-06-22","han_tt":null,"nd":"Hồ sơ thanh toán đợt 1 ","ngay_tt":"2026-07-21","pl":"IPC01","pm_d":"2026-06-16","pm_gd":2682826952,"pm_gt":5711323418,"pm_tn":1889464313,"pm_tr":"2026-05-31","pm_vat":2897453108,"tt":"Đã duyệt","tv_d":"2026-05-31","tv_gd":5711323418,"tv_gt":5711323418,"tv_tn":3818125471,"tv_tr":"2026-05-25","tv_vat":6168229291},{"da_tt":4136711285,"du_hs":"2026-07-23","han_tt":null,"nd":"Hồ sơ thanh toán đợt 2 ","ngay_tt":"2026-08-14","pl":"IPC02","pm_d":"2026-07-16","pm_gd":5771068263,"pm_gt":10146412016,"pm_tn":4136711285,"pm_tr":"2026-06-25","pm_vat":6232753724,"tt":"Đã duyệt","tv_d":"2026-06-25","tv_gd":10146412016,"tv_gt":10146412016,"tv_tn":6783064329,"tv_tr":"2026-06-17","tv_vat":10958124977},{"da_tt":2966019274,"du_hs":"2026-08-10","han_tt":null,"nd":"Hồ sơ thanh toán đợt 3","ngay_tt":"2026-08-26","pl":"IPC03","pm_d":"2026-08-04","pm_gd":4189341788,"pm_gt":4213006259,"pm_tn":2966019274,"pm_tr":"2026-07-17","pm_vat":4524489131,"tt":"Đã duyệt","tv_d":"2026-07-16","tv_gd":4213006259,"tv_gt":4213006259,"tv_tn":3041790518,"tv_tr":"2026-07-10","tv_vat":4550046760},{"da_tt":5397015369,"du_hs":"2026-08-24","han_tt":null,"nd":"Hồ sơ thanh toán đợt 4","ngay_tt":"2026-09-17","pl":"IPC04","pm_d":"2026-08-14","pm_gd":7611338689,"pm_gt":7471354959,"pm_tn":5397015369,"pm_tr":"2026-07-29","pm_vat":8220245784,"tt":"Đã duyệt","tv_d":"2026-07-29","tv_gd":7471354959,"tv_gt":7471354959,"tv_tn":5394318281,"tv_tr":"2026-07-25","tv_vat":8069063356},{"da_tt":25083348216,"du_hs":"2026-10-02","han_tt":null,"nd":"Hồ sơ thanh toán đợt 5","ngay_tt":"2026-10-16","pl":"IPC05","pm_d":"2026-09-25","pm_gd":35032876443,"pm_gt":36582659947,"pm_tn":25083348216,"pm_tr":"2026-09-09","pm_vat":37835506558,"tt":"Đã duyệt","tv_d":"2026-09-09","tv_gd":36582659947,"tv_gt":36582659947,"tv_tn":26234971020,"tv_tr":"2026-09-07","tv_vat":39509272743},{"da_tt":0,"du_hs":"2026-10-26","han_tt":null,"nd":"Hồ sơ thanh toán đợt 6","ngay_tt":null,"pl":"IPC06","pm_d":"2026-10-22","pm_gd":24653163185,"pm_gt":24066187703,"pm_tn":17579413505,"pm_tr":"2026-10-06","pm_vat":26625416240,"tt":"Đã duyệt","tv_d":"2026-10-06","tv_gd":24066187703,"tv_gt":24066187703,"tv_tn":17299685203,"tv_tr":"2026-09-25","tv_vat":25991482719},{"da_tt":15000000000,"du_hs":"2026-11-02","han_tt":"2026-11-10","nd":"Tạm ứng PL 06","ngay_tt":null,"pl":"TU02 (PL06)","pm_d":"2026-11-03","pm_gd":null,"pm_gt":null,"pm_tn":18084704689,"pm_tr":"2026-11-03","pm_vat":null,"tt":"Đã duyệt","tv_d":null,"tv_gd":null,"tv_gt":null,"tv_tn":null,"tv_tr":null,"tv_vat":null},{"da_tt":null,"du_hs":"2026-11-25","han_tt":null,"nd":"Hồ sơ thanh toán đợt 7","ngay_tt":null,"pl":"IPC07","pm_d":"2026-11-18","pm_gd":24991345693,"pm_gt":25455780173,"pm_tn":17917675324,"pm_tr":"2026-10-30","pm_vat":26990653348,"tt":"Đã duyệt","tv_d":"2026-10-30","tv_gd":25455780173,"tv_gt":25455780173,"tv_tn":18339073285,"tv_tr":"2026-10-16","tv_vat":27492242586},{"da_tt":null,"du_hs":null,"han_tt":null,"nd":"Hồ sơ thanh toán đợt 8","ngay_tt":null,"pl":"IPC08","pm_d":"2026-12-07","pm_gd":27217258162,"pm_gt":29376441474,"pm_tn":19650860392,"pm_tr":"2026-11-25","pm_vat":29394638815,"tt":"Đã duyệt","tv_d":"2026-11-25","tv_gd":29376441474,"tv_gt":29376441474,"tv_tn":21209790743,"tv_tr":"2026-11-17","tv_vat":31726556792},{"da_tt":null,"du_hs":null,"han_tt":null,"nd":"Hồ sơ thanh toán đợt 9","ngay_tt":null,"pl":"IPC09","pm_d":null,"pm_gd":null,"pm_gt":null,"pm_tn":null,"pm_tr":null,"pm_vat":null,"tt":"Chờ duyệt","tv_d":null,"tv_gd":null,"tv_gt":25166567813,"tv_tn":null,"tv_tr":"2026-12-01","tv_vat":null}],"staff":[{"b":1,"cd":"QS TVGS","dv":"TVGS Texo","mail":"texosunvungtau@texo.com.vn","pv":"","sdt":"036.881.4103","ten":"Lê Bá Thành Nhân","vt":"Kiểm tra hồ sơ"},{"b":2,"cd":"Trưởng TVGS","dv":"TVGS Texo","mail":"texosunvungtau@texo.com.vn","pv":"","sdt":"0966.565.545","ten":"Nguyễn Đức Dũng","vt":"Chỉ ký"},{"b":3,"cd":"Giám sát BQL","dv":"BQL dự án Sun Group","mail":"tunt@sungroup.com.vn","pv":"DV-02.3","sdt":"0937.029.296","ten":"Nguyễn Thanh Tú","vt":"Kiểm tra hồ sơ"},{"b":3,"cd":"Giám sát BQL","dv":"BQL dự án Sun Group","mail":"thinhnvq@sungroup.com.vn","pv":"DV-02.1","sdt":"0937.561.889","ten":"Nguyễn Vương Quang Thịnh","vt":"Kiểm tra hồ sơ"},{"b":4,"cd":"QS BQL","dv":"BQL dự án Sun Group","mail":"cuonghv06@sungroup.com.vn","pv":"","sdt":"077.248.5446","ten":"Hoàng Văn Cường","vt":"Kiểm tra hồ sơ"},{"b":5,"cd":"Trưởng BP TQT","dv":"BQL dự án Sun Group","mail":"camvh@sungroup.com.vn","pv":"","sdt":"0973.034.916","ten":"Vũ Hoàng Cầm","vt":"Kiểm tra hồ sơ"},{"b":6,"cd":"Trưởng Ban QLDA","dv":"BQL dự án Sun Group","mail":"thanhtt07@sungroup.com.vn","pv":"","sdt":"","ten":"Trần Trung Thành","vt":"Chỉ ký"},{"b":7,"cd":"Phòng QLXD Tổng thầu","dv":"Tổng thầu","mail":"tamdt@sungroup.com.vn","pv":"","sdt":"0989.296.993","ten":"Đinh Thanh Tâm","vt":"Nhận hồ sơ bản cứng & xác nhận xuất hóa đơn"}],"v":1}</script>
 <script src="qc-runtime.js"></script>
 <script>
 {
 const D={"rows": [{"stt": "0", "pl": "TU01 (Phần Hầm)", "nd": "Tạm ứng phần hầm", "tt": "Đã duyệt", "tv_tr": null, "tv_gt": null, "tv_d": null, "tv_gd": null, "tv_vat": null, "tv_tn": null, "pm_tr": null, "pm_gt": null, "pm_d": null, "pm_gd": null, "pm_vat": null, "pm_tn": 41243602085, "ql_tr": null, "ql_gt": null, "ql_d": null, "ql_gd": null, "ql_vat": null, "ql_tn": null, "ng_tt": null, "ng_hd": null, "ng_tre": null, "du_hs": null, "han_tt": null, "ngay_tt": null, "tre_tt": null, "da_tt": 41243602085, "cong_no": 0, "gc": null}, {"stt": 1, "pl": "IPC01", "nd": "Hồ sơ thanh toán đợt 1 ", "tt": "Đã duyệt", "tv_tr": "2026-05-25", "tv_gt": 5711323418, "tv_d": "2026-05-31", "tv_gd": 5711323418, "tv_vat": 6168229291, "tv_tn": 3818125471, "pm_tr": "2026-05-31", "pm_gt": 5711323418, "pm_d": "2026-06-16", "pm_gd": 2682826952, "pm_vat": 2897453108, "pm_tn": 1889464313, "ql_tr": "2026-12-06", "ql_gt": 2897453108, "ql_d": "2026-06-16", "ql_gd": 2897453108, "ql_vat": 3129249357, "ql_tn": 1889464313, "ng_tt": 19, "ng_hd": 15, "ng_tre": 4, "du_hs": "2026-06-22", "han_tt": null, "ngay_tt": "2026-07-21", "tre_tt": 18, "da_tt": 1889464313, "cong_no": 0, "gc": null}, {"stt": "2", "pl": "IPC02", "nd": "Hồ sơ thanh toán đợt 2 ", "tt": "Đã duyệt", "tv_tr": "2026-06-17", "tv_gt": 10146412016, "tv_d": "2026-06-25", "tv_gd": 10146412016, "tv_vat": 10958124977, "tv_tn": 6783064329, "pm_tr": "2026-06-25", "pm_gt": 10146412016, "pm_d": "2026-07-16", "pm_gd": 5771068263, "pm_vat": 6232753724, "pm_tn": 4136711285, "ql_tr": "2026-07-02", "ql_gt": 9150845540, "ql_d": "2026-07-16", "ql_gd": 5771068263, "ql_vat": 6232753724, "ql_tn": 4136711286, "ng_tt": 26, "ng_hd": 15, "ng_tre": 11, "du_hs": "2026-07-23", "han_tt": null, "ngay_tt": "2026-08-14", "tre_tt": 10, "da_tt": 4136711285, "cong_no": 0, "gc": null}, {"stt": "3", "pl": "IPC03", "nd": "Hồ sơ thanh toán đợt 3", "tt": "Đã duyệt", "tv_tr": "2026-07-10", "tv_gt": 4213006259, "tv_d": "2026-07-16", "tv_gd": 4213006259, "tv_vat": 4550046760, "tv_tn": 3041790518, "pm_tr": "2026-07-17", "pm_gt": 4213006259, "pm_d": "2026-08-04", "pm_gd": 4189341788, "pm_vat": 4524489131, "pm_tn": 2966019274, "ql_tr": "2026-07-25", "ql_gt": 4213006259, "ql_d": "2026-08-04", "ql_gd": 4189341788, "ql_vat": 4524489131, "ql_tn": 2966019274, "ng_tt": 22, "ng_hd": 15, "ng_tre": 7, "du_hs": "2026-08-10", "han_tt": null, "ngay_tt": "2026-08-26", "tre_tt": 5, "da_tt": 2966019274, "cong_no": 0, "gc": null}, {"stt": "4", "pl": "IPC04", "nd": "Hồ sơ thanh toán đợt 4", "tt": "Đã duyệt", "tv_tr": "2026-07-25", "tv_gt": 7471354959, "tv_d": "2026-07-29", "tv_gd": 7471354959, "tv_vat": 8069063356, "tv_tn": 5394318281, "pm_tr": "2026-07-29", "pm_gt": 7471354959, "pm_d": "2026-08-14", "pm_gd": 7611338689, "pm_vat": 8220245784, "pm_tn": 5397015369, "ql_tr": "2026-08-07", "ql_gt": 7611338689, "ql_d": "2026-08-14", "ql_gd": 7611338690, "ql_vat": 8220245785, "ql_tn": 5397015369, "ng_tt": 17, "ng_hd": 15, "ng_tre": 2, "du_hs": "2026-08-24", "han_tt": null, "ngay_tt": "2026-09-17", "tre_tt": 10, "da_tt": 5397015369, "cong_no": 0, "gc": null}, {"stt": "5", "pl": "IPC05", "nd": "Hồ sơ thanh toán đợt 5", "tt": "Đã duyệt", "tv_tr": "2026-09-07", "tv_gt": 36582659947, "tv_d": "2026-09-09", "tv_gd": 36582659947, "tv_vat": 39509272743, "tv_tn": 26234971020, "pm_tr": "2026-09-09", "pm_gt": 36582659947, "pm_d": "2026-09-25", "pm_gd": 35032876443, "pm_vat": 37835506558, "pm_tn": 25083348216, "ql_tr": "2026-09-22", "ql_gt": 35055298500, "ql_d": "2026-09-25", "ql_gd": 35032876442, "ql_vat": 37835506557, "ql_tn": 25083348216, "ng_tt": 15, "ng_hd": 15, "ng_tre": 0, "du_hs": "2026-10-02", "han_tt": null, "ngay_tt": "2026-10-16", "tre_tt": 2, "da_tt": 25083348216, "cong_no": 0, "gc": null}, {"stt": "6", "pl": "IPC06", "nd": "Hồ sơ thanh toán đợt 6", "tt": "Đã duyệt", "tv_tr": "2026-09-25", "tv_gt": 24066187703, "tv_d": "2026-10-06", "tv_gd": 24066187703, "tv_vat": 25991482719, "tv_tn": 17299685203, "pm_tr": "2026-10-06", "pm_gt": 24066187703, "pm_d": "2026-10-22", "pm_gd": 24653163185, "pm_vat": 26625416240, "pm_tn": 17579413505, "ql_tr": null, "ql_gt": null, "ql_d": null, "ql_gd": null, "ql_vat": null, "ql_tn": null, "ng_tt": 24, "ng_hd": 15, "ng_tre": 9, "du_hs": "2026-10-26", "han_tt": null, "ngay_tt": null, "tre_tt": 27, "da_tt": 0, "cong_no": 17579413505, "gc": null}, {"stt": "7", "pl": "TU02 (PL06)", "nd": "Tạm ứng PL 06", "tt": "Đã duyệt", "tv_tr": null, "tv_gt": null, "tv_d": null, "tv_gd": null, "tv_vat": null, "tv_tn": null, "pm_tr": "2026-11-03", "pm_gt": null, "pm_d": "2026-11-03", "pm_gd": null, "pm_vat": null, "pm_tn": 18084704689, "ql_tr": null, "ql_gt": null, "ql_d": null, "ql_gd": null, "ql_vat": null, "ql_tn": null, "ng_tt": null, "ng_hd": null, "ng_tre": null, "du_hs": "2026-11-03", "han_tt": "2026-11-03", "ngay_tt": null, "tre_tt": 30, "da_tt": 15000000000, "cong_no": 3084704689, "gc": null}, {"stt": "8", "pl": "IPC07", "nd": "Hồ sơ thanh toán đợt 7", "tt": "Đã duyệt", "tv_tr": "2026-10-16", "tv_gt": 25455780173, "tv_d": "2026-10-30", "tv_gd": 25455780173, "tv_vat": 27492242586, "tv_tn": 18339073285, "pm_tr": "2026-10-30", "pm_gt": 25455780173, "pm_d": "2026-11-18", "pm_gd": 24991345693, "pm_vat": 26990653348, "pm_tn": 17917675324, "ql_tr": null, "ql_gt": null, "ql_d": null, "ql_gd": null, "ql_vat": null, "ql_tn": null, "ng_tt": 30, "ng_hd": 15, "ng_tre": 15, "du_hs": "2026-11-25", "han_tt": null, "ngay_tt": null, "tre_tt": -4, "da_tt": null, "cong_no": 17917675324, "gc": null}, {"stt": "9", "pl": "IPC08", "nd": "Hồ sơ thanh toán đợt 8", "tt": "Chờ duyệt", "tv_tr": "2026-11-17", "tv_gt": 29376441474, "tv_d": "2026-11-25", "tv_gd": 29376441474, "tv_vat": 31726556792, "tv_tn": 21209790743, "pm_tr": "2026-11-25", "pm_gt": 29376441474, "pm_d": null, "pm_gd": null, "pm_vat": null, "pm_tn": null, "ql_tr": null, "ql_gt": null, "ql_d": null, "ql_gd": null, "ql_vat": null, "ql_tn": null, "ng_tt": null, "ng_hd": null, "ng_tre": null, "du_hs": null, "han_tt": null, "ngay_tt": null, "tre_tt": null, "da_tt": null, "cong_no": null, "gc": null}, {"stt": "10", "pl": "IPC09", "nd": "Hồ sơ thanh toán đợt 9", "tt": "Chờ duyệt", "tv_tr": "2026-12-01", "tv_gt": 25166567813, "tv_d": null, "tv_gd": null, "tv_vat": null, "tv_tn": null, "pm_tr": null, "pm_gt": null, "pm_d": null, "pm_gd": null, "pm_vat": null, "pm_tn": null, "ql_tr": null, "ql_gt": null, "ql_d": null, "ql_gd": null, "ql_vat": null, "ql_tn": null, "ng_tt": null, "ng_hd": null, "ng_tre": null, "du_hs": null, "han_tt": null, "ngay_tt": null, "tre_tt": null, "da_tt": null, "cong_no": null, "gc": null}], "tot": {"stt": "IPC", "pl": null, "nd": null, "tt": null, "tv_tr": null, "tv_gt": 88190944302, "tv_d": null, "tv_gd": 88190944302, "tv_vat": 95246219847, "tv_tn": 62571954822, "pm_tr": null, "pm_gt": 88190944302, "pm_d": null, "pm_gd": 104931961012, "pm_vat": 113326517893, "pm_tn": 93054351975, "ql_tr": null, "ql_gt": null, "ql_d": null, "ql_gd": 55502078291, "ql_vat": 59942244554, "ql_tn": 39472558458, "ng_tt": null, "ng_hd": null, "ng_tre": null, "du_hs": null, "han_tt": null, "ngay_tt": null, "tre_tt": null, "da_tt": 54472558458, "cong_no": 38581793518, "gc": null}};
 const R=D.rows;
-let UPD='2026-12-06';
+let UPD='2026-12-07';
+// Ngày hôm nay (giờ Việt Nam): dùng cho số ngày trễ, mốc hôm nay trên sơ đồ, kế hoạch trình; ngày cập nhật đầu trang không liên quan
+const TD=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
 // TỔNG CHI (đồng) — nhập tay; null = chưa nhập
 let TONG_CHI=117580114739;
 // Thời điểm cập nhật số tổng chi (giờ, ngày YYYY-MM-DD) — đổi mỗi lần nhập số chi mới
@@ -322,7 +328,8 @@ const iso=d=>d.toISOString().slice(0,10);
 // Ngày duyệt theo HĐ = ngày trình (TVGS) + 15 ngày làm việc (T2–T7, trừ CN và ngày lễ)
 const addWD=(s,n)=>{if(!s)return null;const d=new Date(s+'T00:00:00Z');let k=0;while(k<n){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w!==0&&!HOL.has(iso(d)))k++}return iso(d)};
 // Số ngày trễ duyệt = ngày PMU duyệt − ngày duyệt theo HĐ (ngày lịch; âm = sớm hơn hạn)
-function derive(){R.forEach(r=>{if(r.han_tt&&(r.ngay_tt||r.cong_no>0))r.tre_tt=Math.round((Date.parse(r.ngay_tt||UPD)-Date.parse(r.han_tt))/864e5);r.hd_d=addWD(r.tv_tr,15);r.tre_d=(r.hd_d&&r.pm_d)?Math.round((Date.parse(r.pm_d)-Date.parse(r.hd_d))/864e5):null})}
+// Công nợ chỉ ghi nhận khi đã có ngày đủ hồ sơ (ngày xuất hóa đơn)
+function derive(){R.forEach(r=>{r.cong_no=(r.pm_tn!=null&&r.du_hs)?r.pm_tn-(r.da_tt||0):null;if(r.han_tt&&(r.ngay_tt||r.cong_no>0))r.tre_tt=Math.round((Date.parse(r.ngay_tt||TD())-Date.parse(r.han_tt))/864e5);r.hd_d=addWD(r.tv_tr,15);r.tre_d=(r.hd_d&&r.pm_d)?Math.round((Date.parse(r.pm_d)-Date.parse(r.hd_d))/864e5):null})}
 R.forEach(r=>{if(!r.han_tt&&r.du_hs){r.han_tt=addWD(r.du_hs,10);r._auto=1}});
 derive();
 const nf=(v,dg)=>v.toLocaleString('vi-VN',{minimumFractionDigits:dg,maximumFractionDigits:dg});
@@ -360,7 +367,7 @@ const sum=k=>R.reduce((a,r)=>a+(+r[k]||0),0);
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const bar=(p,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%;background:var(--${c})"></i></div>`;
 
-let UPD_T='15:33';
+let UPD_T='14:46';
 function showUpd(){document.getElementById('upd').textContent=UPD_T+' ngày '+dt(UPD);document.querySelectorAll('.upd').forEach(e=>e.textContent=dt(UPD))}
 
 let tn,paid,debt,overdue,odSum,appr,pend,dd,onT,avg;
@@ -402,7 +409,7 @@ function big(){
     let ev2;
     if(!r.han_tt)ev2=(r.da_tt&&!r.cong_no)?'<span class="b g">Đã TT đủ</span>':'<span class="b gr">Chưa đến bước TT</span>';
     else if(!r.cong_no)ev2=r.tre_tt>0?`<span class="b o">Đã TT · trễ ${r.tre_tt} ngày</span>`:'<span class="b g">Đã TT đúng hạn</span>';
-    else ev2=r.tre_tt>0?`<span class="b r">Quá hạn ${r.tre_tt} ngày</span>`:`<span class="b bl">Còn ${-r.tre_tt} ngày đến hạn</span>`;
+    else ev2=r.tre_tt>0?`<span class="b r">Quá hạn ${r.tre_tt} ngày</span>`:`<span class="b bl">${r.tre_tt===0?'Đến hạn hôm nay':'Còn '+(-r.tre_tt)+' ngày đến hạn'}</span>`;
     const p=r.pm_tn?pct(r.da_tt||0,r.pm_tn):null;
     const late=r.tre_tt==null?'':`<b style="color:var(--${r.tre_tt>0?(r.cong_no?'red':'org'):'mut'})">${r.tre_tt}</b>`;
     const lateA=r.tre_d==null?'':`<b style="color:var(--${r.tre_d>7?'red':r.tre_d>0?'org':'grn'})">${r.tre_d}</b>`;
@@ -427,7 +434,7 @@ function chart(){
   const T0=Date.parse('2026-05-18'),T1=Date.parse('2026-12-28');
   const x=s=>Math.max(0,Math.min(100,(Date.parse(s)-T0)/(T1-T0)*100));
   const months=['2026-06-01','2026-07-01','2026-08-01','2026-09-01','2026-10-01','2026-11-01','2026-12-01'];
-  const grid=months.map(m=>`<i class="gl" style="left:${x(m)}%"></i>`).join('')+`<i class="td" style="left:${x(UPD)}%"></i>`;
+  const grid=months.map(m=>`<i class="gl" style="left:${x(m)}%"></i>`).join('')+`<i class="td" style="left:${x(TD())}%"></i>`;
   const seg=(a,b,c,pend,t)=>{if(!a||!b)return'';const l=x(a),w=Math.max(x(b)-l,0);const bg=pend?`repeating-linear-gradient(135deg,var(--${c}) 0 4px,transparent 4px 7px)`:`var(--${c})`;return `<i class="seg" title="${t}" style="left:${l}%;width:${w}%;background:${bg};${c==='mut'?'opacity:.6;':''}${pend?'box-shadow:inset 0 0 0 1px var(--'+c+');':''}"></i>`};
   const od=(a,b,t)=>a&&b&&b>a?`<i class="od" title="${t}" style="left:${x(a)}%;width:${x(b)-x(a)}%"></i>`:'';
   const mk=(d,c,t)=>d?`<i class="mk" title="${t}" style="left:${x(d)}%;background:var(--${c})"></i>`:'';
@@ -436,12 +443,12 @@ function chart(){
   const rows=R.map(r=>{
     if(!r.tv_tr&&!r.pm_tr&&!r.du_hs){skip.push(r);return''}
     let s='';
-    if(r.tv_tr)s+=seg(r.tv_tr,r.tv_d||UPD,'lblue',!r.tv_d,`TVGS: ${dt(r.tv_tr)} → ${r.tv_d?dt(r.tv_d):'đang chờ'}`);
-    if(r.pm_tr)s+=seg(r.pm_tr,r.pm_d||UPD,'blue',!r.pm_d,`PMU: ${dt(r.pm_tr)} → ${r.pm_d?dt(r.pm_d):'đang chờ'}`);
+    if(r.tv_tr)s+=seg(r.tv_tr,r.tv_d||TD(),'lblue',!r.tv_d,`TVGS: ${dt(r.tv_tr)} → ${r.tv_d?dt(r.tv_d):'đang chờ'}`);
+    if(r.pm_tr)s+=seg(r.pm_tr,r.pm_d||TD(),'blue',!r.pm_d,`PMU: ${dt(r.pm_tr)} → ${r.pm_d?dt(r.pm_d):'đang chờ'}`);
     if(r.pm_d&&r.du_hs&&r.du_hs>r.pm_d)s+=seg(r.pm_d,r.du_hs,'mut',0,`Chờ đủ hồ sơ: ${dt(r.pm_d)} → ${dt(r.du_hs)}`);
-    const pe=r.ngay_tt||(r.cong_no?UPD:null);
+    const pe=r.ngay_tt||(r.cong_no?TD():null);
     if(r.du_hs&&pe)s+=seg(r.du_hs,pe,'grn',!r.ngay_tt,`Chờ TT: ${dt(r.du_hs)} → ${r.ngay_tt?dt(r.ngay_tt):'chưa TT'}`);
-    const ae=r.pm_d||(r.tv_tr?UPD:null);
+    const ae=r.pm_d||(r.tv_tr?TD():null);
     if(r.hd_d)s+=od(r.hd_d,ae,`Duyệt vượt hạn HĐ (${dt(r.hd_d)})`);
     if(r.han_tt)s+=od(r.han_tt,pe,`TT vượt hạn HĐ (${dt(r.han_tt)})`);
     s+=mk(r.hd_d,'org','Hạn duyệt theo HĐ: '+dt(r.hd_d))+mk(r.han_tt,'grn','Hạn TT theo HĐ: '+dt(r.han_tt));
@@ -455,7 +462,7 @@ function chart(){
     else a='<span class="b gr">Tạm ứng</span>';
     let b='';
     if(r.han_tt){if(!r.cong_no)b=r.tre_tt>0?`<span class="b o">TT trễ ${r.tre_tt} ngày</span>`:'<span class="b g">TT đúng hạn</span>';
-      else b=r.tre_tt>0?`<span class="b r">Quá hạn TT ${r.tre_tt} ngày</span>`:`<span class="b bl">Còn ${-r.tre_tt} ngày đến hạn TT</span>`}
+      else b=r.tre_tt>0?`<span class="b r">Quá hạn TT ${r.tre_tt} ngày</span>`:`<span class="b bl">${r.tre_tt===0?'Đến hạn TT hôm nay':'Còn '+(-r.tre_tt)+' ngày đến hạn TT'}</span>`}
     return `<div class="gr3 gt-r"><div class="pl">${esc(r.pl)}</div><div class="trk">${grid}${s}</div><div class="chips">${a}${b}<div class="amt">${amt}</div></div></div>`}).join('');
   document.getElementById('gt').innerHTML=ax+rows;
   document.getElementById('gtn').textContent=skip.length?skip.map(r=>r.pl).join(', ')+' không có ngày nên không vẽ'+(skip.every(r=>r.da_tt&&!r.cong_no)?' (đã thanh toán đủ).':'.'):'';
@@ -514,19 +521,24 @@ function psStatus(r){
   if(r.pl&&r.ngky)return['Đã ký '+r.pl,'g'];
   if(r.ngd||(r.gtd!=null&&r.gtd>0))return[/negen/i.test(r.grp||'')?'Đã duyệt, chờ ký HĐ':'Đã duyệt, chờ ký PLHĐ','bl'];
   if(r.gttr!=null||PSTEPS.some(([k])=>r[k])){const nx=PSTEPS.find(([k])=>!r[k]);return[nx?nx[1]+' đang duyệt':'Chờ phê duyệt giá trị','o']}
-  if(r.ngtr)return r.ngtr>=UPD?['Dự kiến trình '+dts(r.ngtr),'gr']:['Quá kế hoạch trình '+dts(r.ngtr),'r'];
+  if(r.ngtr)return r.ngtr>=TD()?['Dự kiến trình '+dts(r.ngtr),'gr']:['Quá kế hoạch trình '+dts(r.ngtr),'r'];
   return['Chưa có kế hoạch','gr']}
 const psState=r=>{const t=psStatus(r)[1];return t==='g'?'signed':t==='bl'?'approved':t==='o'?'review':'todo'};
 function psStats(){const L=PS.filter(r=>r&&(r.ten||r.stt));const by=k=>L.filter(r=>psState(r)===k);const sum=(a,k)=>a.reduce((s,r)=>s+(+r[k]||0),0);
-  const todo=by('todo'),nxt=todo.filter(r=>r.ngtr&&r.ngtr>=UPD).sort((a,b)=>a.ngtr<b.ngtr?-1:1)[0];
+  const todo=by('todo'),nxt=todo.filter(r=>r.ngtr&&r.ngtr>=TD()).sort((a,b)=>a.ngtr<b.ngtr?-1:1)[0];
   return{L,signed:by('signed'),approved:by('approved'),review:by('review'),todo,nxt,sum,grps:[...new Set(L.map(r=>r.grp||''))]}}
+// Tổng giá trị dự kiến = đã duyệt (đã ký + chờ ký) + đang trình (giá trị trình) + chưa trình (giá trị dự trù)
+function psForecast(S){const a=S.sum(S.signed,'gtd')+S.sum(S.approved,'gtd'),b=S.sum(S.review,'gttr'),c=S.sum(S.todo,'gtdt');
+  return{tot:a+b+c,txt:'Đã duyệt: '+full(a)+' đ\nĐang trình: '+full(b)+' đ\nChưa trình (dự trù): '+full(c)+' đ'}}
 function renderPS(){const box=document.getElementById('tabPS');if(!box)return;const S=psStats(),L=S.L,n=L.length||1;
   const hd0=INFO.ps.hd0||0,sunSigned=S.signed.filter(r=>/sungroup|411/i.test(r.grp||'')),plSum=S.sum(sunSigned,'gtd');
   const K=[['ink','Giá trị HĐ + PLHĐ đã ký (Sungroup, trước VAT)',full(hd0+plSum),'HĐ ban đầu '+full(hd0)+' đ + PLHĐ đã ký '+full(plSum)+' đ',0],
     ['grn','Đã ký HĐ/PLHĐ',S.signed.length+'/'+L.length,S.signed.length?S.signed.slice().sort((a,b)=>(a.ngky||'')<(b.ngky||'')?-1:1).map(r=>r.pl).join(', '):'Chưa có',S.signed.length/n*100],
     ['org','Đang trình duyệt, chờ ký',(S.approved.length+S.review.length)+'/'+L.length,(S.approved.length+S.review.length)?'Chờ ký '+S.approved.length+': '+full(S.sum(S.approved,'gtd'))+' đ\nĐang trình '+S.review.length+': '+full(S.sum(S.review,'gttr'))+' đ':'Không có',(S.approved.length+S.review.length)/n*100],
-    ['lblue','Chưa trình',S.todo.length+'/'+L.length,S.nxt?'Gần nhất: '+S.nxt.stt+' dự kiến '+dt(S.nxt.ngtr):'—',S.todo.length/n*100],
-    ['red','Tổng giá trị đã duyệt (trước VAT)',full(S.sum(L,'gtd')),'Tổng giá trị đã trình: '+full(S.sum(L,'gttr'))+' đ',0]];
+    ['lblue','Chưa trình',S.todo.length+'/'+L.length,(S.nxt?'Gần nhất: '+S.nxt.stt+' dự kiến '+dt(S.nxt.ngtr):'—')+(S.sum(S.todo,'gtdt')?'\nDự trù: '+full(S.sum(S.todo,'gtdt'))+' đ':''),S.todo.length/n*100],
+    ['red','Tổng giá trị đã duyệt (trước VAT)',full(S.sum(L,'gtd')),'Tổng giá trị đã trình: '+full(S.sum(L,'gttr'))+' đ',0],
+    ['blue','Tổng giá trị dự kiến (trước VAT)',full(psForecast(S).tot),psForecast(S).txt,0]];
+  K.splice(1,0,...K.splice(4,2)); // hàng trên: 3 ô tiền, hàng dưới: 3 ô số lượng
   document.getElementById('pskpis').innerHTML=K.map(([c,l,v,s,p,x])=>`<div class="card kpi"><div class="kl"><span class="sw" style="background:var(--${c})"></span>${l}</div><div class="kv">${esc(v)}</div><div class="ks">${esc(s)}</div>${bar(p,c)}${x||''}</div>`).join('');
   const D=v=>v?dt(v):'',chip=([t,k])=>`<span class="b ${k}">${esc(t)}</span>`;
   const grpRow=(g,nc)=>`<tr class="grp"><td class="sk">${esc(String(S.grps.indexOf(g)+1))}</td><td colspan="${nc-1}" style="text-align:left!important">${esc(g)}</td></tr>`;
@@ -539,10 +551,10 @@ function renderPS(){const box=document.getElementById('tabPS');if(!box)return;co
   document.getElementById('ps1').innerHTML=h;
   // bảng 2: trình, duyệt, PLHĐ
   const st=(r,k)=>r[k]?`<span class="pok">✓<br>${dt(r[k])}</span>`:'';
-  h='<thead><tr><th class="sk">STT</th><th>Danh mục phát sinh</th><th>Ngày trình<br><span class="m">(KH =<br>kế hoạch)</span></th><th>Giá trị trình<br>(trước VAT)</th><th>TVGS<br>duyệt</th><th>BQL<br>duyệt</th><th>Phòng<br>QLCP</th><th>Phòng<br>giá</th><th>Giá trị duyệt<br>(trước VAT)</th><th>Số HĐ/<br>PLHĐ</th><th>Ngày ký</th><th>Bản cứng/<br>scan</th><th>Ghi chú</th></tr></thead><tbody>';
-  S.grps.forEach(g=>{h+=grpRow(g,13);byG(g).forEach(r=>{const sub=r.gttr==null&&!PSTEPS.some(([k])=>r[k])&&!r.pl&&!(r.gtd>0);
-    h+=`<tr><td class="sk pl">${esc(r.stt)}</td><td class="wr2">${esc(r.ten)}</td><td class="nw">${r.ngtr?dt(r.ngtr):''}${r.ngtr&&sub?'<br><span class="m">(KH)</span>':''}</td><td class="n">${r.gttr!=null?full(r.gttr):''}</td>${PSTEPS.map(([k])=>`<td class="c">${st(r,k)}</td>`).join('')}<td class="n">${r.gtd!=null?full(r.gtd):''}</td><td class="nw"><b>${esc(r.pl)}</b></td><td class="nw">${D(r.ngky)}</td><td class="c">${esc(r.hs||[r.scan,r.cung].filter(Boolean).join(' / '))}</td><td class="wr3">${esc(r.gc)}</td></tr>`})});
-  h+=`</tbody><tfoot><tr><td class="sk">Tổng</td><td></td><td></td><td class="n">${full(S.sum(L,'gttr'))}</td><td></td><td></td><td></td><td></td><td class="n">${full(S.sum(L,'gtd'))}</td><td></td><td></td><td></td><td></td></tr></tfoot>`;
+  h='<thead><tr><th class="sk">STT</th><th>Danh mục phát sinh</th><th>Ngày trình<br><span class="m">(KH =<br>kế hoạch)</span></th><th>Giá trị dự trù<br><span class="m">(chưa trình)</span></th><th>Giá trị trình<br>(trước VAT)</th><th>TVGS<br>duyệt</th><th>BQL<br>duyệt</th><th>Phòng<br>QLCP</th><th>Phòng<br>giá</th><th>Giá trị duyệt<br>(trước VAT)</th><th>Số HĐ/<br>PLHĐ</th><th>Ngày ký</th><th>Bản cứng/<br>scan</th><th>Ghi chú</th></tr></thead><tbody>';
+  S.grps.forEach(g=>{h+=grpRow(g,14);byG(g).forEach(r=>{const sub=r.gttr==null&&!PSTEPS.some(([k])=>r[k])&&!r.pl&&!(r.gtd>0);
+    h+=`<tr><td class="sk pl">${esc(r.stt)}</td><td class="wr2">${esc(r.ten)}</td><td class="nw">${r.ngtr?dt(r.ngtr):''}${r.ngtr&&sub?'<br><span class="m">(KH)</span>':''}</td><td class="n m">${psState(r)==='todo'&&r.gtdt!=null?full(r.gtdt):''}</td><td class="n">${r.gttr!=null?full(r.gttr):''}</td>${PSTEPS.map(([k])=>`<td class="c">${st(r,k)}</td>`).join('')}<td class="n">${r.gtd!=null?full(r.gtd):''}</td><td class="nw"><b>${esc(r.pl)}</b></td><td class="nw">${D(r.ngky)}</td><td class="c">${esc(r.hs||[r.scan,r.cung].filter(Boolean).join(' / '))}</td><td class="wr3">${esc(r.gc)}</td></tr>`})});
+  h+=`</tbody><tfoot><tr><td class="sk">Tổng</td><td></td><td></td><td class="n">${full(S.sum(S.todo,'gtdt'))}</td><td class="n">${full(S.sum(L,'gttr'))}</td><td></td><td></td><td></td><td></td><td class="n">${full(S.sum(L,'gtd'))}</td><td></td><td></td><td></td><td></td></tr></tfoot>`;
   document.getElementById('ps2').innerHTML=h;
 }
 function setTab(t){if(EDITING&&t!==TAB){if(!confirm('Bạn đang chỉnh sửa dữ liệu. Chuyển trang sẽ bỏ các thay đổi chưa lưu. Tiếp tục?')){document.querySelectorAll('#maintabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===TAB));return}closeEditor()}applyTab(t)}
@@ -556,7 +568,7 @@ function buildPS(mini){
   const rows=[],merges=[],heights={};const C=(v,s)=>({v,s});const push=(r,h)=>{rows.push(r);if(h)heights[rows.length-1]=h;return rows.length-1};
   const S=psStats(),L=S.L;
   const cols=mini?[['STT',6],['Danh mục phát sinh',46],['Ngày trình',12],['Giá trị trình (trước VAT)',17],['Phòng giá duyệt',12],['Giá trị duyệt (trước VAT)',17],['Số HĐ/PLHĐ · ngày ký',18],['Tình trạng',24],['Ghi chú',30]]
-    :[['STT',6],['Danh mục phát sinh',44],['Chủ trương phát sinh',30],['BOQ hợp đồng',24],['Thực tế thi công',24],['Ngày trình',12],['Giá trị trình (trước VAT)',17],['TVGS duyệt',11],['BQL duyệt',11],['Phòng QLCP duyệt',11],['Phòng giá duyệt',11],['Giá trị duyệt (trước VAT)',17],['Số HĐ/PLHĐ · ngày ký',18],['Tình trạng',24],['Ghi chú',30]];
+    :[['STT',6],['Danh mục phát sinh',44],['Chủ trương phát sinh',30],['BOQ hợp đồng',24],['Thực tế thi công',24],['Ngày trình',12],['Giá trị dự trù (chưa trình, trước VAT)',17],['Giá trị trình (trước VAT)',17],['TVGS duyệt',11],['BQL duyệt',11],['Phòng QLCP duyệt',11],['Phòng giá duyệt',11],['Giá trị duyệt (trước VAT)',17],['Số HĐ/PLHĐ · ngày ký',18],['Tình trạng',24],['Ghi chú',30]];
   const NC=cols.length,mg=(r,c1,c2)=>merges.push(`${XS.col(c1)}${r+1}:${XS.col(c2)}${r+1}`);
   let r=push([C(mini?'BÁO CÁO TÓM TẮT PHÁT SINH, PHỤ LỤC HỢP ĐỒNG':(INFO.ps.over||'').toUpperCase(),{b:1,sz:16})],26);mg(r,0,NC-1);
   r=push([C((INFO.ps.title||'')+' · Cập nhật '+UPD_T+' ngày '+dt(UPD),{b:1,sz:12,c:'2F5FBF'})],20);mg(r,0,NC-1);
@@ -568,8 +580,10 @@ function buildPS(mini){
     ['Đã ký HĐ/PLHĐ',S.signed.length+'/'+L.length,sg||'Chưa có',CLR.grn],
     ['Đang trình duyệt, chờ ký',(S.approved.length+S.review.length)+'/'+L.length,'Chờ ký '+S.approved.length+': '+full(S.sum(S.approved,'gtd'))+' đ\nĐang trình '+S.review.length+': '+full(S.sum(S.review,'gttr'))+' đ',CLR.org],
     ['Chưa trình',S.todo.length+'/'+L.length,S.nxt?'Gần nhất: '+S.nxt.stt+' dự kiến '+dt(S.nxt.ngtr):'—',CLR.lblue],
-    ['Tổng giá trị đã duyệt (trước VAT)',S.sum(L,'gtd'),'Tổng giá trị đã trình: '+full(S.sum(L,'gttr'))+' đ',CLR.red]];
-  const bnd=i=>mini?[0,2,4,6,8,9][i]:Math.round(i*NC/K.length);const k1=push([],32),k2=push([],26),k3=push([],34);
+    ['Tổng giá trị đã duyệt (trước VAT)',S.sum(L,'gtd'),'Tổng giá trị đã trình: '+full(S.sum(L,'gttr'))+' đ',CLR.red],
+    ['Tổng giá trị dự kiến (trước VAT)',psForecast(S).tot,psForecast(S).txt,CLR.blue]];
+  K.splice(1,0,...K.splice(4,2));
+  const bnd=i=>mini?[0,2,3,5,6,8,9][i]:Math.round(i*NC/K.length);const k1=push([],32),k2=push([],26),k3=push([],34);
   K.forEach(([l,v,sb,c],i)=>{const c0=bnd(i),c1=bnd(i+1)-1;rows[k1][c0]=C(l,{b:1,c:'FFFFFF',f:c,h:'center',w:1});rows[k2][c0]=C(v,{b:1,sz:15,h:'center',bd:1,nf:typeof v==='number'?'num':'int'});rows[k3][c0]=C(sb,{sz:10,c:CLR.mut,h:'center',bd:1,w:1});
     for(let j=c0+1;j<=c1;j++){rows[k1][j]=C(null,{f:c});rows[k2][j]=C(null,{bd:1});rows[k3][j]=C(null,{bd:1})}if(c1>c0)[k1,k2,k3].forEach(rr=>mg(rr,c0,c1))});
   push([]);
@@ -578,10 +592,10 @@ function buildPS(mini){
     L.filter(x=>(x.grp||'')===g).forEach((x,k)=>{const z=k%2?{f:CLR.zeb}:{};const s=o=>Object.assign({bd:1,h:'center',w:1},z,o||{});const stt=psStatus(x),tg=TONE[stt[1]];
       const pl=[x.pl,x.ngky?dt(x.ngky):''].filter(Boolean).join(' · ');const D=v=>v?{d:v,s:s()}:C(null,s());
       const cells=mini?[C(x.stt,s({b:1})),C(x.ten,s({h:'left'})),D(x.ngtr),C(x.gttr??null,s()),D(x.pgia),C(x.gtd??null,s()),C(pl,s({b:1})),C(stt[0],s({b:1,c:tg.c,f:tg.f})),C(x.gc,s({h:'left',sz:10}))]
-        :[C(x.stt,s({b:1})),C(x.ten,s({h:'left'})),C(x.ct,s({h:'left',sz:10})),C(x.boq,s({h:'left',sz:10})),C(x.tc,s({h:'left',sz:10})),D(x.ngtr),C(x.gttr??null,s()),D(x.tvgs),D(x.bql),D(x.qlcp),D(x.pgia),C(x.gtd??null,s()),C(pl,s({b:1})),C(stt[0],s({b:1,c:tg.c,f:tg.f})),C(x.gc,s({h:'left',sz:10}))];
+        :[C(x.stt,s({b:1})),C(x.ten,s({h:'left'})),C(x.ct,s({h:'left',sz:10})),C(x.boq,s({h:'left',sz:10})),C(x.tc,s({h:'left',sz:10})),D(x.ngtr),C(psState(x)==='todo'?(x.gtdt??null):null,s()),C(x.gttr??null,s()),D(x.tvgs),D(x.bql),D(x.qlcp),D(x.pgia),C(x.gtd??null,s()),C(pl,s({b:1})),C(stt[0],s({b:1,c:tg.c,f:tg.f})),C(x.gc,s({h:'left',sz:10}))];
       push(cells,20)})});
   const tot=cols.map(()=>C(null,{b:1,bd:1,f:CLR.head,h:'center'}));tot[0]=C('Tổng',{b:1,bd:1,f:CLR.head,h:'center'});
-  const iTr=cols.findIndex(c=>c[0].startsWith('Giá trị trình')),iD=cols.findIndex(c=>c[0].startsWith('Giá trị duyệt'));tot[iTr]=C(S.sum(L,'gttr'),{b:1,bd:1,f:CLR.head,h:'center'});tot[iD]=C(S.sum(L,'gtd'),{b:1,bd:1,f:CLR.head,h:'center'});push(tot,20);
+  const iTr=cols.findIndex(c=>c[0].startsWith('Giá trị trình')),iD=cols.findIndex(c=>c[0].startsWith('Giá trị duyệt'));tot[iTr]=C(S.sum(L,'gttr'),{b:1,bd:1,f:CLR.head,h:'center'});tot[iD]=C(S.sum(L,'gtd'),{b:1,bd:1,f:CLR.head,h:'center'});const iDt=cols.findIndex(c=>c[0].startsWith('Giá trị dự trù'));if(iDt>=0)tot[iDt]=C(S.sum(S.todo,'gtdt'),{b:1,bd:1,f:CLR.head,h:'center'});push(tot,20);
   push([]);const i=push([C('Ngày trình có ghi (KH) là ngày dự kiến trình theo kế hoạch. Nguồn: file "Theo dõi phát sinh PLHĐ - DV02.1 DV02.3", sheet THEO DOI, và các cập nhật trên trang.',{i:1,sz:10,c:CLR.mut})]);mg(i,0,NC-1);
   return{name:mini?'PS tóm tắt':'Phát sinh & PLHĐ',cols:cols.map(c=>c[1]),rows,merges,heights,land:true,grid:false}}
 const fitPS=mini=>autoFit(buildPS(mini),{maxW:50});
@@ -709,13 +723,116 @@ const XW={
     files.push(['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${W}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]);
     return XS.zip(files)}
 };
+// ===== Đồng bộ ngay sang file Excel trên OneDrive/SharePoint (qua kết nối Microsoft 365 của người bấm Lưu) =====
+const SP={server:'Microsoft 365',tool:'sharepoint_update_file',driveId:'b!nOSRSerOaE24Jp6DWSewEeVnJNRWqH9BquKeKiK_nAXkzLLz8DIrT7d6SQSBtsyv',itemId:'014XWSR56PBKGPNGLW7FA2HTALQYKOQEE2'};
+function buildSyncXlsx(st,syncLabel){
+  const W='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',E=XS.esc;
+  // kiểu ô: 0 mặc định,1 tiêu đề,2 chữ,3 ngày,4 số,5 ngày-CT,6 số-CT,7 chữ-CT,8 đậm,9 số đậm,10 % đậm,11 nhóm
+  const P=st.params||{},D=s=>s?{d:String(s).slice(0,10)}:null,N=v=>typeof v==='number'?v:null;
+  const cellXml=(r,v,s)=>{if(v==null||v==='')return s?`<c r="${r}" s="${s}"/>`:'';
+    if(typeof v==='object'&&v.f!=null)return`<c r="${r}" s="${s}"${v.t?' t="str"':''}><f>${E(v.f)}</f></c>`;
+    if(typeof v==='object'&&v.d)return`<c r="${r}" s="${s}"><v>${XS.serial(v.d)}</v></c>`;
+    if(typeof v==='number')return`<c r="${r}" s="${s}"><v>${v}</v></c>`;
+    return`<c r="${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${E(String(v))}</t></is></c>`};
+  const sheets=[],tables=[];
+  function dataSheet(name,cols,rows,fx,tname,widths,freeze){
+    const kSt={t:2,d:3,n:4,fd:5,fn:6,ft:7};let x='<row r="1" ht="42" customHeight="1">'+cols.map((c,j)=>cellXml(XS.col(j)+1,c[0],1)).join('')+'</row>';
+    rows.forEach((row,i)=>{const rn=i+2;x+=`<row r="${rn}">`+cols.map((c,j)=>{const k=c[1],ref=XS.col(j)+rn;
+      const v=k[0]==='f'?{f:fx[c[0]].replace(/\{r\}/g,rn)}:row[j];return cellXml(ref,v,kSt[k])}).join('')+'</row>'});
+    const last=Math.max(2,rows.length+1),ref='A1:'+XS.col(cols.length-1)+last;tables.push({sheet:sheets.length,name:tname,ref,cols:cols.map(c=>c[0])});
+    sheets.push({name,xml:x,cols:widths,freeze,table:tables.length});return last}
+  // --- IPC
+  const cI=[['PLHĐ','t'],['Nội dung','t'],['Tình trạng duyệt','t'],['Ngày trình TVGS','d'],['Giá trị trình TVGS (trước VAT)','n'],['Ngày TVGS duyệt','d'],['Giá trị TVGS duyệt (trước VAT)','n'],
+    ['Ngày trình PMU','d'],['Giá trị trình PMU (trước VAT)','n'],['Ngày PMU duyệt','d'],['Giá trị PMU duyệt (trước VAT)','n'],['Giá trị PMU duyệt (gồm VAT)','n'],['Thực nhận (gồm VAT)','n'],
+    ['Hạn duyệt theo HĐ (trình TVGS + 15 ngày LV)','fd'],['Số ngày trễ duyệt (PMU duyệt − hạn HĐ)','fn'],['Ngày đủ hồ sơ (ngày xuất HĐ)','d'],['Hạn TT nhập tay','d'],['Hạn TT theo HĐ (đủ hồ sơ + 10 ngày LV)','fd'],
+    ['Ngày TT thực tế','d'],['Đã thanh toán','n'],['Công nợ','fn'],['Số ngày trễ TT (tính tới hôm nay)','fn'],['Tình trạng TT','ft']];
+  const fI={'Hạn duyệt theo HĐ (trình TVGS + 15 ngày LV)':'IF(D{r}="","",WORKDAY.INTL(D{r},15,"0000001",NgayLe))',
+    'Số ngày trễ duyệt (PMU duyệt − hạn HĐ)':'IF(OR(J{r}="",N{r}=""),"",J{r}-N{r})',
+    'Hạn TT theo HĐ (đủ hồ sơ + 10 ngày LV)':'IF(Q{r}<>"",Q{r},IF(P{r}="","",WORKDAY.INTL(P{r},10,"0000001",NgayLe)))',
+    'Công nợ':'IF(OR(M{r}="",P{r}=""),"",M{r}-N(T{r}))',
+    'Số ngày trễ TT (tính tới hôm nay)':'IF(R{r}="","",IF(S{r}<>"",S{r}-R{r},IF(N(U{r})>0,TODAY()-R{r},"")))',
+    'Tình trạng TT':'IF(R{r}="",IF(AND(N(T{r})>0,N(U{r})<=0),"Đã TT đủ","Chưa đến bước TT"),IF(S{r}<>"",IF(N(V{r})>0,"TT trễ "&V{r}&" ngày","TT đúng hạn"),IF(N(U{r})<=0,"Đã TT đủ",IF(V{r}>0,"Quá hạn "&V{r}&" ngày",IF(V{r}=0,"Đến hạn hôm nay","Còn "&-V{r}&" ngày đến hạn")))))'};
+  const rI=(st.rows||[]).map(r=>[r.pl,String(r.nd||'').trim(),r.tt,D(r.tv_tr),N(r.tv_gt),D(r.tv_d),N(r.tv_gd),D(r.pm_tr),N(r.pm_gt),D(r.pm_d),N(r.pm_gd),N(r.pm_vat),N(r.pm_tn),null,null,D(r.du_hs),D(r.han_tt),null,D(r.ngay_tt),N(r.da_tt),null,null,null]);
+  const NI=dataSheet('IPC',cI,rI,fI,'tblIPC',[16,24,12,13,17,13,17,13,17,13,17,17,17,15,13,14,13,15,13,17,17,13,22],'C2');
+  // --- PLHĐ
+  const cP=[['Hợp đồng','t'],['STT','t'],['Danh mục phát sinh','t'],['Chủ trương phát sinh','t'],['BOQ hợp đồng','t'],['Thực tế thi công','t'],['Ngày trình (KH nếu chưa trình)','d'],
+    ['Giá trị trình (trước VAT)','n'],['TVGS duyệt','d'],['BQL duyệt','d'],['Phòng QLCP duyệt','d'],['Phòng giá duyệt','d'],['Giá trị duyệt (trước VAT)','n'],['Số HĐ/PLHĐ','t'],['Ngày ký','d'],
+    ['Bản cứng/scan','t'],['Ghi chú','t'],['Tình trạng','ft'],['Nhóm trạng thái','ft'],['Giá trị dự trù (chưa trình, trước VAT)','n']];
+  const fP={'Tình trạng':'IF(AND(N{r}<>"",O{r}<>""),"Đã ký "&N{r},IF(N(M{r})>0,IF(ISNUMBER(SEARCH("negen",A{r})),"Đã duyệt, chờ ký HĐ","Đã duyệt, chờ ký PLHĐ"),IF(OR(H{r}<>"",I{r}<>"",J{r}<>"",K{r}<>"",L{r}<>""),IF(I{r}="","TVGS đang duyệt",IF(J{r}="","BQL đang duyệt",IF(K{r}="","Phòng QLCP đang duyệt",IF(L{r}="","Phòng giá đang duyệt","Chờ phê duyệt giá trị")))),IF(G{r}="","Chưa có kế hoạch",IF(G{r}>=TODAY(),"Dự kiến trình "&TEXT(G{r},"dd/mm/yyyy"),"Quá kế hoạch trình "&TEXT(G{r},"dd/mm/yyyy"))))))',
+    'Nhóm trạng thái':'IF(LEFT(R{r},5)="Đã ký","Đã ký",IF(LEFT(R{r},8)="Đã duyệt","Chờ ký",IF(OR(RIGHT(R{r},10)="đang duyệt",R{r}="Chờ phê duyệt giá trị"),"Đang trình","Chưa trình")))'};
+  const rP=(st.ps||[]).filter(r=>r&&(r.ten||r.stt)).map(r=>[r.grp,r.stt,r.ten,r.ct,r.boq,r.tc,D(r.ngtr),N(r.gttr),D(r.tvgs),D(r.bql),D(r.qlcp),D(r.pgia),N(r.gtd),r.pl||null,D(r.ngky),r.hs||null,r.gc||null,null,null,N(r.gtdt)]);
+  const NP=dataSheet('PLHĐ',cP,rP,fP,'tblPLHD',[24,6,40,32,24,24,13,17,12,12,12,12,17,12,12,10,26,24,13,17],'D2');
+  // --- Hóa đơn
+  const cH=[['STT','t'],['Số hóa đơn','t'],['Ký hiệu','t'],['Nội dung','t'],['Ngày hóa đơn','d'],['Tiền trước VAT','n'],['Tiền VAT','n'],['Tổng cộng','n'],['Đợt','t'],['IPC','t']];
+  const rH=(st.inv||[]).map(x=>[x.c0,x.c1,x.c2,x.c3,D(x.c4),N(x.c5),N(x.c6),N(x.c7),x.c8,x.c9]);
+  const NH=dataSheet('Hóa đơn',cH,rH,{},'tblHoaDon',[6,10,10,60,13,17,15,17,9,10],'C2');
+  // --- Ngày lễ
+  let xl='<row r="1">'+cellXml('A1','Ngày nghỉ lễ (không tính ngày làm việc; tuần làm việc Thứ 2 – Thứ 7)',8)+'</row>';
+  [...(P.hol||[])].sort().forEach((h,i)=>{xl+=`<row r="${i+2}">`+cellXml('A'+(i+2),D(h),3)+'</row>'});
+  sheets.push({name:'Ngày lễ',xml:xl,cols:[22]});
+  // --- Tổng hợp (sheet đầu)
+  const R_=c=>`IPC!$${c}$2:$${c}$${NI}`,Q_=c=>`'PLHĐ'!$${c}$2:$${c}$${NP}`,dd=s=>s?dt(s):'';
+  const K=[['THANH TOÁN IPC'],['Đã thanh toán (đồng)',{f:`SUM(${R_('T')})`},9],['Thực nhận (gồm VAT, đồng)',{f:`SUM(${R_('M')})`},9],['Tỷ lệ đã thanh toán',{f:'IFERROR(B2/B3,0)'},10],
+    ['Công nợ (đồng)',{f:`SUMIF(${R_('U')},">0")`},9],['Công nợ quá hạn (đồng)',{f:`SUMIFS(${R_('U')},${R_('U')},">0",${R_('V')},">0")`},9],['Số khoản quá hạn',{f:`COUNTIFS(${R_('U')},">0",${R_('V')},">0")`},9],
+    ['Doanh thu xuất hóa đơn (trước VAT, đồng)',{f:`SUM('Hóa đơn'!$F$2:$F$${NH})`},9],['Số hóa đơn',{f:`COUNTA('Hóa đơn'!$B$2:$B$${NH})`},9],
+    ['Hồ sơ đã duyệt',{f:`COUNTIF(${R_('C')},"Đã duyệt")&"/"&COUNTA(${R_('A')})`,t:1},8],['Tổng chi (đồng)',N(P.chi),9],['Thu − chi (đồng)',{f:'IF(B11="","",B2-B11)'},9],
+    ['Cập nhật tổng chi',(P.chiT||'')+' ngày '+dd(P.chiD),8],[''],['PHÁT SINH & PHỤ LỤC HỢP ĐỒNG'],
+    ['Giá trị HĐ ban đầu - Sungroup (trước VAT, đồng)',N(st.hd0),9],['PLHĐ đã ký - Sungroup (trước VAT, đồng)',{f:`SUMIFS(${Q_('M')},${Q_('S')},"Đã ký",${Q_('A')},"*Sungroup*")`},9],
+    ['Giá trị HĐ + PLHĐ đã ký (Sungroup, trước VAT, đồng)',{f:'B16+B17'},9],['Đã ký HĐ/PLHĐ',{f:`COUNTIF(${Q_('S')},"Đã ký")&"/"&COUNTA(${Q_('C')})`,t:1},8],
+    ['Đang trình duyệt, chờ ký',{f:`(COUNTIF(${Q_('S')},"Chờ ký")+COUNTIF(${Q_('S')},"Đang trình"))&"/"&COUNTA(${Q_('C')})`,t:1},8],
+    ['Chưa trình',{f:`COUNTIF(${Q_('S')},"Chưa trình")&"/"&COUNTA(${Q_('C')})`,t:1},8],['Tổng giá trị đã duyệt (trước VAT, đồng)',{f:`SUM(${Q_('M')})`},9],['Tổng giá trị đã trình (trước VAT, đồng)',{f:`SUM(${Q_('H')})`},9],['Tổng giá trị dự trù các mục chưa trình (đồng)',{f:`SUMIFS(${Q_('T')},${Q_('S')},"Chưa trình")`},9],['Tổng giá trị dự kiến: đã duyệt + đang trình + chưa trình (dự trù), đồng',{f:`SUMIFS(${Q_('M')},${Q_('S')},"Đã ký")+SUMIFS(${Q_('M')},${Q_('S')},"Chờ ký")+SUMIFS(${Q_('H')},${Q_('S')},"Đang trình")+B24`},9]];
+  const meta=[['THÔNG TIN'],['Dự án','Khu cao tầng DV-02.1 & DV-02.3 - Sun Blanca'],['Hợp đồng số','411/2025/HĐ/OCC-SOL'],['Số liệu cập nhật trên link Claude',(P.updT||'')+' ngày '+dd(P.upd)],
+    ['Đồng bộ sang file này lúc',syncLabel],['Nguồn','https://claude.ai/artifact/5nCeNHKcqzMMPJXBCuHSVE'],
+    ['Ghi chú','File tự ghi đè mỗi lần đồng bộ. Sửa số liệu trên link Claude, không sửa trong file này. Ô nền xanh nhạt là công thức; số ngày trễ tính tới ngày hiện tại (TODAY).']];
+  let xs='';for(let i=0;i<K.length;i++){const rn=i+1,[l,v,s]=K[i],m=meta[i];
+    xs+=`<row r="${rn}">`+cellXml('A'+rn,l,v===undefined&&l?11:2)+cellXml('B'+rn,v,s||0)+(m?cellXml('D'+rn,m[0],m.length===1?11:2)+cellXml('E'+rn,m[1],m.length===1?0:8):'')+'</row>'}
+  sheets.unshift({name:'Tổng hợp',xml:xs,cols:[48,22,3,30,60]});tables.forEach(t=>t.sheet++);
+  // --- ghép file
+  const files=[],ct=[],sheetRels=[];
+  sheets.forEach((sh,i)=>{const cols='<cols>'+sh.cols.map((w,j)=>`<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>';
+    let pane='';if(sh.freeze){const m=sh.freeze.match(/^([A-Z]+)(\d+)$/),xc=m[1].charCodeAt(0)-65,yr=+m[2]-1;pane=`<pane xSplit="${xc}" ySplit="${yr}" topLeftCell="${sh.freeze}" activePane="bottomRight" state="frozen"/>`}
+    const tp=sh.table?`<tableParts count="1"><tablePart r:id="rId1"/></tableParts>`:'';
+    files.push([`xl/worksheets/sheet${i+1}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${W}" xmlns:r="${RN}"><sheetViews><sheetView workbookViewId="0"${i===0?' tabSelected="1"':''}>${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${sh.xml}</sheetData>${tp}</worksheet>`]);
+    ct.push(`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+    if(sh.table){files.push([`xl/worksheets/_rels/sheet${i+1}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table${sh.table}.xml"/></Relationships>`])}});
+  tables.forEach((t,k)=>{const id=k+1;files.push([`xl/tables/table${id}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><table xmlns="${W}" id="${id}" name="${t.name}" displayName="${t.name}" ref="${t.ref}"><autoFilter ref="${t.ref}"/><tableColumns count="${t.cols.length}">`+t.cols.map((c,j)=>`<tableColumn id="${j+1}" name="${E(c)}"/>`).join('')+`</tableColumns><tableStyleInfo name="TableStyleLight1" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>`]);
+    ct.push(`<Override PartName="/xl/tables/table${id}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>`)});
+  const ar='<alignment vertical="top"/>',aw='<alignment vertical="top" wrapText="1"/>';
+  const xf=(nf,font,fill,b,al)=>`<xf numFmtId="${nf}" fontId="${font}" fillId="${fill}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf>`;
+  const xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>',xf(0,1,2,1,'<alignment horizontal="center" vertical="center" wrapText="1"/>'),xf(0,0,0,1,aw),xf(164,0,0,1,ar),xf(3,0,0,1,ar),
+    xf(164,0,3,1,ar),xf(3,0,3,1,ar),xf(0,0,3,1,ar),xf(0,2,0,0,'<alignment horizontal="right" wrapText="1" vertical="top"/>'),xf(3,2,0,0,'<alignment horizontal="right"/>'),xf(165,2,0,0,'<alignment horizontal="right"/>'),xf(0,2,4,0,ar)];
+  files.unshift(['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${ct.join('')}</Types>`],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${W}" xmlns:r="${RN}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>`+sheets.map((s,i)=>`<sheet name="${E(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+`</sheets><definedNames><definedName name="NgayLe">'Ngày lễ'!$A$2:$A$100</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+    ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${W}"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3864"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF8"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDE7F7"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC9CED6"/></left><right style="thin"><color rgb="FFC9CED6"/></right><top style="thin"><color rgb="FFC9CED6"/></top><bottom style="thin"><color rgb="FFC9CED6"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]);
+  return XS.zip(files)}
+function spStatus(msg,c){const e=document.getElementById('spst');if(!e)return;e.textContent=msg;e.style.color=c?`var(--${c})`:'var(--mut)'}
+async function pushSharePoint(st){
+  let mcp=null;try{mcp=window.claude&&claude.use?await claude.use('mcp'):null}catch(e){}
+  if(!mcp){spStatus('Trang này chưa dùng được kết nối Microsoft 365 nên chưa ghi được file SharePoint. Hãy mở link khi đã đăng nhập claude.ai.','org');return}
+  const n=nowVN();spStatus('Đang cập nhật file SharePoint…');
+  try{const u8=buildSyncXlsx(JSON.parse(JSON.stringify(Object.assign({},st,{hd0:(st.info&&st.info.ps&&st.info.ps.hd0)||INFO.ps.hd0}))),n.t+' ngày '+dt(n.d));
+    let bin='';for(let i=0;i<u8.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));
+    await mcp.callTool(SP.server,SP.tool,{driveId:SP.driveId,itemId:SP.itemId,contentBase64:btoa(bin)});
+    spStatus('Đã cập nhật file SharePoint lúc '+n.t+'.','grn')}
+  catch(e){const c=e&&e.code;
+    const m=c==='needs_reauth'?'Kết nối Microsoft 365 đã hết hạn: vào claude.ai → Cài đặt → Kết nối để kết nối lại.'
+      :c==='server_not_connected'||c==='selection_required'?'Bạn chưa có kết nối Microsoft 365 trên claude.ai.'
+      :c==='approval_required'||c==='not_in_manifest'||c==='consent_required'?'Chưa cho phép trang dùng Microsoft 365.'
+      :c==='tool_error'&&/423|lock/i.test(String((e&&e.message)||'')+JSON.stringify((e&&e.result)||''))?'File đang bị khóa vì có người (hoặc app) đang mở file trên SharePoint/Excel. Đóng hết các tab, cửa sổ đang mở file, chờ vài phút rồi thử lại.'
+      :c==='tool_error'?'Microsoft 365 từ chối ghi file (có thể bạn không có quyền sửa file này).'
+      :'Không cập nhật được file SharePoint lúc này.';
+    spStatus(m+(c==='tool_error'&&/khóa/.test(m)?'':' File SharePoint chưa đổi, xử lý xong bấm "Cập nhật SharePoint ngay".'),'org')}}
+document.getElementById('spnow').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await freshen();await pushSharePoint(getState())}finally{b.disabled=false}});
+
 const CLR={lblue:'8FB4F5',blue:'4A8CFF',org:'E8A93A',grn:'2FBF71',red:'EF5A5F',gray:'9AA0A6',head:'E7ECF5',zeb:'F5F7FA',ink:'1B1D21',mut:'626873'};
 const TONE={g:{f:'E3F5EA',c:'1F7A47'},o:{f:'FFF1DB',c:'9A6510'},r:{f:'FDE4E4',c:'C0272D'},bl:{f:'E5EEFF',c:'2F5FBF'},gr:{f:'EEF0F3',c:'626873'}};
 function evApprove(r){if(r.tre_d!=null)return r.tre_d>0?[`Trễ ${r.tre_d} ngày`,r.tre_d>7?'r':'o']:['Đúng hạn','g'];
   if(r.tt!=='Đã duyệt')return[`Chờ ${r.tv_d?'PMU':'TVGS'} duyệt`,'bl'];return['Tạm ứng','gr']}
 function evPay(r){if(!r.han_tt)return(r.da_tt&&!r.cong_no)?['Đã TT đủ','g']:['Chưa đến bước TT','gr'];
   if(!r.cong_no)return r.tre_tt>0?[`Đã TT · trễ ${r.tre_tt} ngày`,'o']:['Đã TT đúng hạn','g'];
-  return r.tre_tt>0?[`Quá hạn ${r.tre_tt} ngày`,'r']:[`Còn ${-r.tre_tt} ngày đến hạn`,'bl']}
+  return r.tre_tt>0?[`Quá hạn ${r.tre_tt} ngày`,'r']:[r.tre_tt===0?'Đến hạn hôm nay':`Còn ${-r.tre_tt} ngày đến hạn`,'bl']}
 function buildReport(){
   const NC=10,rows=[],merges=[],heights={};const C=(v,s)=>({v,s});const D=(d,s)=>d?{d,s:Object.assign({bd:1,h:'center'},s||{})}:C(null,Object.assign({bd:1},s||{}));
   const push=(r,h)=>{rows.push(r);if(h)heights[rows.length-1]=h;return rows.length-1};
@@ -784,9 +901,9 @@ function buildGantt(){
   const mon=s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)};
   const addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
   const tyS=v=>nf(v/1e9,2)+' tỷ';
-  const L=R.filter(r=>r.tv_tr||r.pm_tr||r.du_hs);const ds=[];L.forEach(r=>['tv_tr','pm_tr','du_hs','hd_d','han_tt','ngay_tt'].forEach(k=>r[k]&&ds.push(r[k])));ds.push(UPD);
+  const L=R.filter(r=>r.tv_tr||r.pm_tr||r.du_hs);const ds=[];L.forEach(r=>['tv_tr','pm_tr','du_hs','hd_d','han_tt','ngay_tt'].forEach(k=>r[k]&&ds.push(r[k])));ds.push(TD());
   const start=mon(ds.reduce((a,b)=>a<b?a:b)),end=ds.reduce((a,b)=>a>b?a:b);const weeks=[];for(let w=start;w<=end;w=addD(w,7))weeks.push(w);
-  const W0=1,NW=weeks.length,NOW=mon(UPD),rows=[],merges=[],heights={};const C=(v,s)=>({v,s});
+  const W0=1,NW=weeks.length,NOW=mon(TD()),rows=[],merges=[],heights={};const C=(v,s)=>({v,s});
   const push=(r,h)=>{rows.push(r);if(h)heights[rows.length-1]=h;return rows.length-1};
   const last=XS.col(W0+NW+2);
   let r=push([C('SƠ ĐỒ HOÀN THÀNH TỪNG KỲ IPC',{b:1,sz:14})],24);merges.push(`A1:${last}1`);
@@ -799,10 +916,10 @@ function buildGantt(){
   ['Duyệt','Thanh toán','Giá trị'].forEach((t,j)=>{mrow[W0+NW+j]=C(t,{b:1,f:CLR.head,bd:1,h:'center'});wrow[W0+NW+j]=C('',{f:CLR.head,bd:1});merges.push(`${XS.col(W0+NW+j)}${hr+1}:${XS.col(W0+NW+j)}${hr+2}`)});
   merges.push(`A${hr+1}:A${hr+2}`);push(mrow,18);push(wrow,13);
   const wk=d=>d?weeks.indexOf(mon(d)):-1;
-  L.forEach((x,k)=>{const pe=x.ngay_tt||(x.cong_no?UPD:null);const iv=[];
-    if(x.tv_tr)iv.push([x.tv_tr,x.tv_d||UPD,CLR.lblue]);if(x.pm_tr)iv.push([x.pm_tr,x.pm_d||UPD,CLR.blue]);
+  L.forEach((x,k)=>{const pe=x.ngay_tt||(x.cong_no?TD():null);const iv=[];
+    if(x.tv_tr)iv.push([x.tv_tr,x.tv_d||TD(),CLR.lblue]);if(x.pm_tr)iv.push([x.pm_tr,x.pm_d||TD(),CLR.blue]);
     if(x.pm_d&&x.du_hs&&x.du_hs>x.pm_d)iv.push([x.pm_d,x.du_hs,'C9CED6']);if(x.du_hs&&pe)iv.push([x.du_hs,pe,CLR.grn]);
-    const ae=x.pm_d||(x.tv_tr?UPD:null);if(x.hd_d&&ae&&ae>x.hd_d)iv.push([addD(x.hd_d,1),ae,CLR.red]);if(x.han_tt&&pe&&pe>x.han_tt)iv.push([addD(x.han_tt,1),pe,CLR.red]);
+    const ae=x.pm_d||(x.tv_tr?TD():null);if(x.hd_d&&ae&&ae>x.hd_d)iv.push([addD(x.hd_d,1),ae,CLR.red]);if(x.han_tt&&pe&&pe>x.han_tt)iv.push([addD(x.han_tt,1),pe,CLR.red]);
     const zb=k%2?'F7F8FA':null;const base=(o)=>Object.assign({},zb?{f:zb}:{},o||{});
     const top=[C(x.pl,{b:1,bd:1,h:'center',sz:11})],bar=[C(null,{bd:1})],bot=[C(null,{bd:1})];
     weeks.forEach((w,i)=>{const now=w===NOW;const lf=now?{f:'FFF3D6'}:{};top[W0+i]=C(null,base(lf));bot[W0+i]=C(null,base(Object.assign({bd:'b'},lf)))});
@@ -824,7 +941,7 @@ function buildGantt(){
   return{name:'Sơ đồ',cols:[15].concat(weeks.map(()=>5.4),[18,20,22]),rows,merges,heights,land:true,grid:false,freeze:[1,5]}}
 
 function exportXlsx(){
-  const s1={name:'IPC',cols:COLS.map(c=>c[0]==='nd'?26:c[0]==='pl'?16:18),rows:[COLS.map(c=>c[1])].concat(R.map(r=>COLS.map(([k,,t])=>t==='d'?DV(r[k]):(r[k]??null))))};
+  const s1={name:'IPC',cols:COLS.map(c=>c[0]==='nd'?26:c[0]==='pl'?16:18),rows:[COLS.map(c=>c[1])].concat(R.map(r=>COLS.map(([k,,t])=>k==='han_tt'&&r._auto?null:t==='d'?DV(r[k]):(r[k]??null))))};
   const s2={name:'Hóa đơn',cols:[6,12,10,60,14,18,16,18,10,10],rows:[ICOLS].concat(HD.rows.map(x=>[x[0],x[1],x[2],x[3],DV(x[4]),x[5],x[6],x[7],x[8],x[9]]))};
   const s3={name:'Thông số',cols:[38,18],rows:[['Thông số','Giá trị'],['Ngày cập nhật',DV(UPD)],['Giờ cập nhật',String(UPD_T)],['Tổng chi (đồng)',TONG_CHI],['Ngày cập nhật tổng chi',DV(CHI_D)],['Giờ cập nhật tổng chi',String(CHI_T)],[],['Ngày nghỉ lễ (không tính ngày làm việc)']].concat([...HOL].map(h=>[null,DV(h)]))};
   s1.simple=s2.simple=s3.simple=true;s1.freeze=[1,1];
@@ -849,8 +966,8 @@ async function importXlsx(buf,name){
     const u=fromD(g('Ngày cập nhật'));if(u)UPD=u;const ut=g('Giờ cập nhật');if(ut!=null)UPD_T=typeof ut==='number'?String(Math.floor(ut*24)).padStart(2,'0')+':'+String(Math.round(ut*1440)%60).padStart(2,'0'):String(ut);
     const tc=g('Tổng chi (đồng)');if(tc!==undefined)TONG_CHI=fromN(tc);const cd=fromD(g('Ngày cập nhật tổng chi'));if(cd)CHI_D=cd;const ct=g('Giờ cập nhật tổng chi');if(ct!=null)CHI_T=typeof ct==='number'?String(Math.floor(ct*24)).padStart(2,'0')+':'+String(Math.round(ct*1440)%60).padStart(2,'0'):String(ct);
     const hi=p.findIndex(q=>q&&nk(q[0]).startsWith('ngày nghỉ lễ'));if(hi>=0){const hs=p.slice(hi+1).map(q=>fromD(q&&q[1])).filter(Boolean);if(hs.length){HOL.clear();hs.forEach(h=>HOL.add(h))}}}
-  rows.forEach(r=>{if(!r.han_tt&&r.du_hs)r.han_tt=addWD(r.du_hs,10);r.cong_no=r.pm_tn!=null?r.pm_tn-(r.da_tt||0):null;
-    r.tre_tt=r.han_tt&&(r.ngay_tt||r.cong_no>0)?Math.round((Date.parse(r.ngay_tt||UPD)-Date.parse(r.han_tt))/864e5):null});
+  rows.forEach(r=>{if(!r.han_tt&&r.du_hs){r.han_tt=addWD(r.du_hs,10);r._auto=1}r.cong_no=(r.pm_tn!=null&&r.du_hs)?r.pm_tn-(r.da_tt||0):null;
+    r.tre_tt=r.han_tt&&(r.ngay_tt||r.cong_no>0)?Math.round((Date.parse(r.ngay_tt||TD())-Date.parse(r.han_tt))/864e5):null});
   R.length=0;rows.forEach(r=>R.push(r));derive();
   const b=sh('Hóa đơn');
   if(b){const h=(b[0]||[]).map(nk);const ix=ICOLS.map(c=>h.indexOf(nk(c)));const out=[];
@@ -874,7 +991,7 @@ const RKEYS=['pl','nd','tt'].concat(COLS.slice(3).map(c=>c[0]));
 const nowVN=()=>{const d=new Date(Date.now()+7*3600e3);return{d:d.toISOString().slice(0,10),t:d.toISOString().slice(11,16)}};
 function normRow(r){const o={};RKEYS.forEach(k=>o[k]=r[k]??null);
   if(!o.han_tt&&o.du_hs){o.han_tt=addWD(o.du_hs,10);o._auto=1}
-  o.cong_no=o.pm_tn!=null?o.pm_tn-(o.da_tt||0):null;
+  o.cong_no=(o.pm_tn!=null&&o.du_hs)?o.pm_tn-(o.da_tt||0):null;
   if(!o.tt)o.tt=(o.pm_d||(!o.pm_tr&&o.pm_tn!=null))?'Đã duyệt':'Chờ duyệt';
   return o}
 function getState(){return{v:1,rows:R.map(r=>{const o={};RKEYS.forEach(k=>o[k]=r[k]??null);if(r._auto)o.han_tt=null;return o}),inv:HD.rows.map(x=>Object.fromEntries(x.map((v,i)=>['c'+i,v??null]))),
@@ -904,10 +1021,12 @@ async function freshen(){
   return true}
 const stEl=()=>document.getElementById('dbst');
 function status(msg,c){const e=stEl();e.textContent=msg;e.style.color=c?`var(--${c})`:'var(--mut)'}
+/* Số liệu lưu sẵn = bản chung mới nhất của link gốc (07/12/2026) – dùng khi dữ liệu chung của app chưa có */
+try{applyState(JSON.parse(document.getElementById('ipcseed').textContent))}catch(e){}
 if(window.claude&&claude.use){(async()=>{
   const u=await claude.use('user');const cw=u?await u.can('data.write'):false;CANEDIT=cw===true||(cw===null&&!!u);
   const db=await claude.use('db');if(!db){status('Đang xem bản lưu sẵn (đăng nhập Claude để luôn thấy số liệu mới nhất).');return}
-  DBREF=db.doc('ipc/state');if(CANEDIT)document.getElementById('edb').hidden=false;
+  DBREF=db.doc('ipc/state');if(CANEDIT){document.getElementById('edb').hidden=false}
   const tm=setTimeout(()=>status('Chưa kết nối được dữ liệu chung, đang hiện bản lưu sẵn.','org'),10000);
   DBREF.onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);
     if(s.exists){const d=s.data();if(EDITING){PENDING=d;status('Có người vừa lưu bản mới. Bản đó sẽ hiện sau khi bạn lưu hoặc hủy.','org')}else{applyState(d);status('Số liệu chung, tự cập nhật khi có người lưu.')}}
@@ -919,10 +1038,10 @@ async function saveShared(st,msg){if(!DBREF)throw new Error('Chưa kết nối d
   try{await DBREF.set(JSON.parse(JSON.stringify(st)))}catch(e){
     if(e&&e.code==='invalid_argument'){document.getElementById('edb').hidden=true;throw new Error('Tài khoản của bạn chưa được phép lưu. Hãy đăng nhập bằng tài khoản Claude của công ty SOL EC rồi thử lại.')}
     if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*800));await DBREF.set(JSON.parse(JSON.stringify(st)));}else throw new Error(e&&e.message||'Lưu không thành công')}
-  applyState(st);status(msg||('Đã lưu lúc '+n.t+' ngày '+dt(n.d)+'.'),'grn')}
+  applyState(st);status(msg||('Đã lưu lúc '+n.t+' ngày '+dt(n.d)+'.'),'grn');pushSharePoint(st)}
 // ---- trình sửa dạng bảng ----
 let EM=null,ETAB='ipc';
-const PSCOLS=[['grp','Hợp đồng (nhóm)','t',230],['stt','STT','t',60],['ten','Danh mục phát sinh','t',330],['ct','Chủ trương phát sinh','t',260],['boq','BOQ hợp đồng','t',150],['tc','Thực tế thi công','t',200],['ngtr','Ngày trình (KH/TT)','d',130],['gttr','Giá trị trình (trước VAT)','n',160],['tvgs','TVGS duyệt','d',120],['bql','BQL duyệt','d',120],['qlcp','Phòng QLCP duyệt','d',130],['pgia','Phòng giá duyệt','d',130],['gtd','Giá trị duyệt (trước VAT)','n',160],['pl','Số HĐ/PLHĐ','t',110],['ngky','Ngày ký HĐ/PLHĐ','d',130],['hs','Bản cứng/ scan','t',110],['gc','Ghi chú','t',260]];
+const PSCOLS=[['grp','Hợp đồng (nhóm)','t',230],['stt','STT','t',60],['ten','Danh mục phát sinh','t',330],['ct','Chủ trương phát sinh','t',260],['boq','BOQ hợp đồng','t',150],['tc','Thực tế thi công','t',200],['ngtr','Ngày trình (KH/TT)','d',130],['gtdt','Giá trị dự trù (chưa trình, trước VAT)','n',190],['gttr','Giá trị trình (trước VAT)','n',160],['tvgs','TVGS duyệt','d',120],['bql','BQL duyệt','d',120],['qlcp','Phòng QLCP duyệt','d',130],['pgia','Phòng giá duyệt','d',130],['gtd','Giá trị duyệt (trước VAT)','n',160],['pl','Số HĐ/PLHĐ','t',110],['ngky','Ngày ký HĐ/PLHĐ','d',130],['hs','Bản cứng/ scan','t',110],['gc','Ghi chú','t',260]];
 const curCols=()=>ETAB==='ipc'?ECOLS:ETAB==='staff'?SCOLS:ETAB==='ps'?PSCOLS:ETAB==='info'?ICOLS2:EICOLS;
 const curData=()=>ETAB==='ipc'?EM.rows:ETAB==='staff'?EM.staff:ETAB==='ps'?EM.ps:ETAB==='info'?EM.info:EM.inv;
 const newRow=()=>ETAB==='inv'?['','','','',null,0,0,0,'','']:ETAB==='ps'?{grp:(EM.ps.length?EM.ps[EM.ps.length-1].grp:'')}:ETAB==='info'?{}:{};
@@ -974,7 +1093,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else if(b.id==='edsave'){if(document.querySelector('#edgrid input.bad')){alert('Còn ô nhập sai (viền đỏ). Sửa lại rồi lưu.');return}const bad=EM.rows.findIndex(r=>!r.pl||!String(r.pl).trim());if(bad>=0&&Object.values(EM.rows[bad]).some(v=>v!=null&&v!=='')){alert('Hàng '+(bad+1)+' chưa có PLHĐ.');return}
     const rows=EM.rows.filter(r=>r.pl&&String(r.pl).trim());const pl=rows.map(r=>String(r.pl).trim());const dup=pl.find((p,i)=>pl.indexOf(p)!==i);if(dup){alert('PLHĐ "'+dup+'" bị trùng.');return}
     const hol=EM.hol.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);const hb=hol.find(h=>!fromD(h));if(hb){alert('Ngày lễ "'+hb+'" không đúng dạng dd/mm/yyyy.');return}
-    const st=getState();st.rows=rows;st.inv=EM.inv.filter(x=>x[1]||x[3]).map(x=>Object.fromEntries(x.map((v,i)=>['c'+i,v??null])));st.params.hol=hol.map(fromD);{const pg=TAB==='ps'?'ps':'ipc',o=rowsToInfo(EM.info,pg);st.info=JSON.parse(JSON.stringify(INFO));st.info[pg]=o[pg]}st.ps=EM.ps.filter(p=>p&&(p.ten||p.stt)).map(p=>{const o={};PSCOLS.forEach(([k])=>o[k]=p[k]??null);return o});st.staff=EM.staff.filter(p=>p&&(p.ten||p.cd)).map(p=>({b:p.b??null,cd:p.cd||'',dv:p.dv||'',ten:p.ten||'',pv:p.pv||'',sdt:p.sdt||'',mail:p.mail||'',vt:p.vt||''}));
+    const st=getState();st.rows=rows;st.inv=EM.inv.filter(x=>x[1]||x[3]).map(x=>Object.fromEntries(x.map((v,i)=>['c'+i,v??null])));st.params.hol=hol.map(fromD);{const pg=TAB==='ps'?'ps':'ipc',o=rowsToInfo(EM.info,pg);st.info=JSON.parse(JSON.stringify(INFO));st.info[pg]=o[pg]}st.ps=EM.ps.filter(p=>p&&(p.ten||p.stt)).map(p=>{const o={};PSCOLS.forEach(([k])=>o[k]=p[k]??null);if(psState(o)!=='todo')o.gtdt=null;return o});st.staff=EM.staff.filter(p=>p&&(p.ten||p.cd)).map(p=>({b:p.b??null,cd:p.cd||'',dv:p.dv||'',ten:p.ten||'',pv:p.pv||'',sdt:p.sdt||'',mail:p.mail||'',vt:p.vt||''}));
     if(EM.chi!==EM.chi0){const n=nowVN();st.params.chi=EM.chi;st.params.chiT=n.t;st.params.chiD=n.d}
     b.disabled=true;b.textContent='Đang lưu…';
     saveShared(st).then(()=>{EDITING=false;EM=null;PENDING=null;document.getElementById('edsec').hidden=true}).catch(err=>alert(err.message)).finally(()=>{b.disabled=false;b.textContent='Lưu thay đổi'})}});
@@ -1095,7 +1214,7 @@ function drawSummary(k){
   R_(M,ty0,W-2*M,hh,'#E7ECF5');
   cols.forEach(([t,w])=>{const ls=t.split('\n');ls.forEach((l,i)=>T(x+w/2,ty0+hh/2+(i-(ls.length-1)/2)*13,l,{sz:10.5,b:1,a:'center'}));x+=w});
   // bar scale
-  const ds=[];R.forEach(r=>['tv_tr','pm_tr','du_hs','hd_d','han_tt','ngay_tt'].forEach(kk=>r[kk]&&ds.push(r[kk])));ds.push(UPD);
+  const ds=[];R.forEach(r=>['tv_tr','pm_tr','du_hs','hd_d','han_tt','ngay_tt'].forEach(kk=>r[kk]&&ds.push(r[kk])));ds.push(TD());
   const d0=ds.reduce((a,b)=>a<b?a:b),d1=ds.reduce((a,b)=>a>b?a:b);const t0=Date.parse(d0.slice(0,8)+'01'),t1=Date.parse(d1)+15*864e5;
   const bx=W-M-barW+6,bw=barW-12,X_=s=>bx+Math.max(0,Math.min(1,(Date.parse(s)-t0)/(t1-t0)))*bw;
   const rows=R;const tb=ty0+hh;const rev=pl=>{const m=HD.rows.filter(x=>String(x[9]).trim()===String(pl).trim());return m.length?m.reduce((a,x)=>a+(+x[5]||0),0):null};const fN=v=>v==null?'':full(v);
@@ -1107,10 +1226,10 @@ function drawSummary(k){
     cell(r.cong_no?full(r.cong_no):(r.cong_no===0?'0':''),r.cong_no?{b:1,c:'#C0272D',sz:11}:{sz:11},8);
     {const[,w]=cols[9];const t=p[0],o={sz:10.5,b:1};const pw=Math.min(w-8,tw(t,o)+16);rr(cx+(w-pw)/2,y+5,pw,rh-10,8,'#'+tone[p[1]].f);T(cx+w/2,y+rh/2,fit(t,w-14,o),Object.assign({a:'center',c:'#'+tone[p[1]].c},o));cx+=w}
     // mini bar
-    const pe=r.ngay_tt||(r.cong_no?UPD:null),iv=[];
-    if(r.pm_tr)iv.push([r.tv_tr||r.pm_tr,r.pm_d||UPD,'#4A8CFF']);else if(r.tv_tr)iv.push([r.tv_tr,r.tv_d||UPD,'#8FB4F5']);
+    const pe=r.ngay_tt||(r.cong_no?TD():null),iv=[];
+    if(r.pm_tr)iv.push([r.tv_tr||r.pm_tr,r.pm_d||TD(),'#4A8CFF']);else if(r.tv_tr)iv.push([r.tv_tr,r.tv_d||TD(),'#8FB4F5']);
     if(r.pm_d&&r.du_hs&&r.du_hs>r.pm_d)iv.push([r.pm_d,r.du_hs,'#C9CED6']);if(r.du_hs&&pe)iv.push([r.du_hs,pe,'#2FBF71']);
-    const ae=r.pm_d||(r.tv_tr?UPD:null);if(r.hd_d&&ae&&ae>r.hd_d)iv.push([r.hd_d,ae,'#EF5A5F']);if(r.han_tt&&pe&&pe>r.han_tt)iv.push([r.han_tt,pe,'#EF5A5F']);
+    const ae=r.pm_d||(r.tv_tr?TD():null);if(r.hd_d&&ae&&ae>r.hd_d)iv.push([r.hd_d,ae,'#EF5A5F']);if(r.han_tt&&pe&&pe>r.han_tt)iv.push([r.han_tt,pe,'#EF5A5F']);
   });
   {const y=tb+rows.length*rh;R_(M,y,W-2*M,rh,'#E7ECF5');let cx=M;const tc=(t,o,ci)=>{const[,w,al]=cols[ci];const xx=al==='l'?cx+8:al==='r'?cx+w-8:cx+w/2;if(t!=='')T(xx,y+rh/2,fit(t,w-12,Object.assign({sz:11,b:1},o||{})),Object.assign({a:al==='l'?'left':al==='r'?'right':'center',sz:11,b:1},o||{}));cx+=w};
     const revT=HD.rows.reduce((a,x)=>a+(+x[5]||0),0);tc('Tổng cộng',{sz:11.5},0);tc(full(revT),{},1);tc(full(tn),{},2);tc('',{},3);tc('',{},4);tc('',{},5);tc('',{},6);tc(full(paid),{},7);tc(full(debt),{c:'#C0272D'},8);tc(`Đã TT ${pct(paid,tn)}%`,{c:'#1F7A47'},9);
@@ -1124,8 +1243,8 @@ function drawSummary(k){
   // cần chú ý
   const notes=[];
   R.filter(r=>r.cong_no>0&&r.tre_tt>0).sort((a,b)=>b.tre_tt-a.tre_tt).forEach(r=>notes.push(['r',`${r.pl}: quá hạn thanh toán ${r.tre_tt} ngày, còn nợ ${full(r.cong_no)} đ (hạn ${dt(r.han_tt)})`]));
-  R.filter(r=>r.cong_no>0&&r.tre_tt!=null&&r.tre_tt<=0).forEach(r=>notes.push(['bl',`${r.pl}: còn ${-r.tre_tt} ngày đến hạn thanh toán ${dt(r.han_tt)}, ${full(r.cong_no)} đ`]));
-  R.filter(r=>r.tt!=='Đã duyệt').forEach(r=>{const late=r.hd_d&&UPD>r.hd_d;notes.push([late?'r':'o',`${r.pl}: chờ ${r.tv_d?'PMU':'TVGS'} duyệt, hạn duyệt theo HĐ ${dt(r.hd_d)}${late?' (đã quá hạn)':''}`])});
+  R.filter(r=>r.cong_no>0&&r.tre_tt!=null&&r.tre_tt<=0).forEach(r=>notes.push(['bl',`${r.pl}: ${r.tre_tt===0?'đến hạn thanh toán hôm nay':'còn '+(-r.tre_tt)+' ngày đến hạn thanh toán'} ${dt(r.han_tt)}, ${full(r.cong_no)} đ`]));
+  R.filter(r=>r.tt!=='Đã duyệt').forEach(r=>{const late=r.hd_d&&TD()>r.hd_d;notes.push([late?'r':'o',`${r.pl}: chờ ${r.tv_d?'PMU':'TVGS'} duyệt, hạn duyệt theo HĐ ${dt(r.hd_d)}${late?' (đã quá hạn)':''}`])});
   if(TONG_CHI!=null&&paid<TONG_CHI)notes.push(['r',`Dòng tiền: tổng chi vượt số đã thu ${full(TONG_CHI-paid)} đ`]);
   const ny=tb+tbH+rh+34;T(M,ny,'Cần chú ý',{sz:13,b:1});
   const colW=(W-2*M)/2;notes.slice(0,8).forEach(([t,s],i)=>{const cx=M+(i%2)*colW,cy=ny+20+Math.floor(i/2)*19;g.fillStyle='#'+TONE[t].c;g.beginPath();g.arc(cx+5,cy,4,0,7);g.fill();T(cx+14,cy,fit(s,colW-24,{sz:11.5}),{sz:11.5})});
