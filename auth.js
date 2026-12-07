@@ -173,7 +173,7 @@
       }
       if (S.enabled && S.me && !S.me.admin && !Object.values(S.me.pages || {}).some(Boolean)) {
         S.state = 'noaccess'; readyRes();
-        gate('Chưa được cấp quyền', 'Tài khoản ' + S.me.email + ' chưa có quyền xem trang nào. Liên hệ Admin để được cấp quyền.', [['Đăng xuất / đổi tài khoản', logout, true]]);
+        gate('Chưa được cấp quyền', 'Tài khoản ' + S.me.email + ' chưa có quyền xem trang nào. Liên hệ Admin để được cấp quyền. Nếu vừa được cấp, bấm “Thử lại”.', [['Thử lại', () => location.reload()], ['Đăng xuất / đổi tài khoản', logout, true]]);
         return;
       }
       S.state = 'ok';
