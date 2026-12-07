@@ -280,6 +280,7 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
 .dtb tfoot td{font-weight:700;background:#eef3f9;border-top:2px solid #d5e1ee;border-bottom:0;position:sticky;bottom:0}
 .dhn{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px;margin-bottom:10px}.dhn .dt2{margin:0}.dhn span{font-size:13px;color:#5b6b7f}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.spq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;padding:8px 12px;border:1px solid #c9def9;border-radius:8px;background:#e8f1fd}.spq .spt{font-weight:700;color:#1673d2;white-space:nowrap}.spq input{flex:1 1 340px;min-width:220px}.spq.off input,.spq.off button{opacity:.55;pointer-events:none}.spq .hint{margin:0;flex-basis:100%}.spq.ok{background:#e6f4ea;border-color:#bfe3c9}.spq.err{background:#fdecea;border-color:#f5c2bd}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme.css">
@@ -318,6 +319,7 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
  <div class="dk" id="vlK"></div>
  <div class="bar"><input id="vlQ" type="search" placeholder="Tìm số NT, vật liệu, nhãn hiệu, mã lô, số KQTN…" aria-label="Tìm hồ sơ vật liệu" style="flex:1 1 240px"><select id="vlDot" aria-label="Lọc theo đợt"></select><select id="vlCat" aria-label="Lọc theo nhóm vật liệu"></select><select id="vlBr" aria-label="Lọc theo nhãn hiệu"></select><select id="vlSt" aria-label="Lọc theo tình trạng"></select></div>
  <div class="bar"><label class="hsDl">Ngày NT từ<span class="dp"><input type="text" id="vlD1" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Ngày NT từ"><input type="date" id="vlD1p" tabindex="-1" aria-hidden="true"><button type="button" class="dpb" data-dp="vlD1p" aria-label="Chọn ngày trên lịch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.5"/></svg></button></span></label><label class="hsDl">đến<span class="dp"><input type="text" id="vlD2" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="đến"><input type="date" id="vlD2p" tabindex="-1" aria-hidden="true"><button type="button" class="dpb" data-dp="vlD2p" aria-label="Chọn ngày trên lịch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.5"/></svg></button></span></label><button class="btn pri" type="button" id="vlClr" hidden>Bỏ lọc</button><span style="flex:1"></span><button class="btn" type="button" id="vlIn">Nhập Excel</button><input type="file" id="vlInF" accept=".xlsx,.xls,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden><button class="btn" type="button" id="vlXl">Xuất Excel</button><button class="btn pri" type="button" id="vlAdd">+ Thêm biên bản</button></div>
+ <div class="spq" id="spq-vl"><span class="spt">🔗 Link SharePoint</span><input id="spL-vl" placeholder="Dán link file hồ sơ vật liệu NTVL (loại “Anyone with the link”)" title="Dán link chia sẻ loại “Anyone with the link” (chỉ xem, tắt “Block download”). App kiểm tra file mỗi khi mở mục này (tối đa 15 phút một lần) và tự nhập khi file thay đổi – chỉ thêm / cập nhật, không xoá hồ sơ đang có."><button class="btn" type="button" data-sp="save" data-k="vl">Lưu link</button><button class="btn" type="button" data-sp="run" data-k="vl">Cập nhật ngay</button><span class="hint" id="spSt-vl"></span></div>
  <p class="note" id="vlInfo"></p><div id="vlWn"></div><div id="vlL"></div>
 </div></section>
 <section class="band" id="khView" hidden><div class="wrap">
@@ -341,6 +343,7 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
   <span class="hsGom" role="group" aria-label="Gom mục qua các IPC"><label class="chk"><input type="checkbox" id="hsGcv"> Gom nghiệm thu công việc</label><label class="chk"><input type="checkbox" id="hsGvl"> Gom nghiệm thu vật liệu</label><button class="btn" type="button" id="hsFall">▸ Gom hết đầu mục</button><button class="btn" type="button" id="hsUall">▾ Mở hết đầu mục</button></span>
   <button class="btn pri" id="hsClr" type="button" hidden>Bỏ lọc</button>
   <button class="btn" id="hsIn" type="button" title="Nhập file danh mục hồ sơ (mẫu 06.HSCL) đã cập nhật">Nhập Excel</button><input type="file" id="hsInF" accept=".xlsx,.xls,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden><button class="btn" id="hsXl" type="button">Xuất Excel</button><button class="btn pri" id="hsAdd" type="button">+ Thêm hồ sơ</button></div>
+ <div class="spq" id="spq-hs"><span class="spt">🔗 Link SharePoint</span><input id="spL-hs" placeholder="Dán link file danh mục hồ sơ chất lượng 06.HSCL (loại “Anyone with the link”)" title="Dán link chia sẻ loại “Anyone with the link” (chỉ xem, tắt “Block download”). App kiểm tra file mỗi khi mở mục này (tối đa 15 phút một lần) và tự nhập khi file thay đổi – chỉ thêm / cập nhật, không xoá hồ sơ đang có."><button class="btn" type="button" data-sp="save" data-k="hs">Lưu link</button><button class="btn" type="button" data-sp="run" data-k="hs">Cập nhật ngay</button><span class="hint" id="spSt-hs"></span></div>
  <div class="hsTop"><p class="note" id="hsInfo"></p><span class="zm" role="group" aria-label="Thu phóng bảng"><button class="tl" type="button" id="hsZo" aria-label="Thu nhỏ">−</button><output id="hsZv">100%</output><button class="tl" type="button" id="hsZi" aria-label="Phóng to">+</button><button class="tl" type="button" id="hsZf">Vừa khung</button><button class="tl" type="button" id="hsZr">100%</button></span></div><div id="hsWn"></div><div id="hsL"></div>
 </div></section>
 <section class="band" id="dashView" hidden><div class="wrap" id="dash"></div></section>
@@ -1942,11 +1945,40 @@ $('#csv').onclick=async()=>{const zc=zcode(),H=['Khu','Nhóm','Hạng mục','Ng
  setTimeout(()=>$('#csv').textContent='Sao chép CSV',2000)};
 
 route();
+
+// ===== Tự cập nhật Hồ sơ chất lượng / Hồ sơ vật liệu từ link SharePoint =====
+const SPK={hs:{doc:'sphs',name:'Hồ sơ chất lượng',imp:()=>hsImport,plan:()=>hsImpP,go:'#hsImpGo',dlg:'#hsImp',view:'hs',ready:()=>typeof hsLoaded==='undefined'||hsLoaded},
+           vl:{doc:'spvl',name:'Hồ sơ vật liệu đầu vào',imp:()=>vlImport,plan:()=>vlImpP,go:'#vlImpGo',dlg:'#vlImp',view:'vl',ready:()=>vlLoaded}};
+const SPC={hs:{},vl:{}},spBusy={},spFirst={};
+function spShow(k){const c=SPC[k],el=$('#spL-'+k);if(!el)return;const bx=$('#spq-'+k);bx.classList.toggle('ok',!!c.sp&&!/^lỗi/.test(c.msg||''));bx.classList.toggle('err',/^lỗi|không đọc/.test(c.msg||''));if(document.activeElement!==el)el.value=c.sp||'';$('#spSt-'+k).textContent=c.at?`Kiểm tra lần cuối ${new Date(c.at).toLocaleString('vi-VN')}${c.msg?' – '+c.msg:''}`:(c.sp?'Chưa kiểm tra lần nào.':'Chưa có link.')}
+function spCfg(snap){for(const k in SPK){const d=snap.docs.find(x=>x.id===SPK[k].doc);SPC[k]=d?(d.data()||{}):{};spShow(k)}spAuto()}
+function spAuto(){if(!db||!canWrite)return;for(const k in SPK){const c=SPC[k];if(spFirst[k]||!c.sp||view!==SPK[k].view)continue;if(c.at&&Date.now()-c.at<15*60*1000){spFirst[k]=1;continue}if(!SPK[k].ready())continue;spFirst[k]=1;setTimeout(()=>spRun(k,false),1500)}}
+async function spRun(k,force){const K=SPK[k],c=SPC[k];if(spBusy[k]||!db)return;if(!c.sp){if(force)alertMsg('Chưa có link SharePoint – dán link rồi bấm Lưu link.');return}
+ spBusy[k]=1;$('#spSt-'+k).textContent='Đang tải file từ SharePoint…';const st={...c,at:Date.now()};
+ try{const r=await fetch('/api/sp-fetch?u='+encodeURIComponent(c.sp),{cache:'no-store'});if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
+  const hash=r.headers.get('X-File-Hash')||'';
+  if(!force&&hash&&hash===c.hash){st.msg='file không đổi'}
+  else{const file=new File([await r.blob()],K.name+' (SharePoint).xlsx');await K.imp()(file);const P=K.plan();
+   if(!P){st.msg='không đọc được file – kiểm tra link có đúng file mẫu';if(!force)$(K.dlg).close()}
+   else{const n=P.filter(x=>x.act!=='same').length;
+    if(force){st.msg=n?`có ${n} dòng thay đổi – bấm nút Nhập trong hộp thoại để lưu`:'dữ liệu giống trên trang'}
+    else if(n&&canWrite){await $(K.go).onclick();st.msg=`đã tự nhập ${n} dòng thay đổi`}
+    else{$(K.dlg).close();st.msg=n?`có ${n} dòng thay đổi`:'không có thay đổi'}}
+   st.hash=hash}}
+ catch(e){st.msg='lỗi: '+(e&&e.message||e);if(force)alertMsg('Không cập nhật được từ SharePoint: '+(e&&e.message||e))}
+ SPC[k]=st;try{await db.doc('cfg/'+K.doc).set(st)}catch(e){}spShow(k);spBusy[k]=0}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-sp]');if(!b)return;const k=b.dataset.k;
+ if(!db||!canWrite)return alertMsg('Cần kết nối máy chủ và quyền sửa mục này.');
+ if(b.dataset.sp==='run')return spRun(k,true);
+ const u=$('#spL-'+k).value.trim();if(u&&!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(u))return alertMsg('Link phải là link SharePoint dạng https://….sharepoint.com/…');
+ SPC[k]={...SPC[k],sp:u,hash:''};try{await db.doc('cfg/'+SPK[k].doc).set(SPC[k]);spShow(k);if(u)spRun(k,true)}catch(er){alertMsg('Không lưu được link: '+(er&&er.message||er))}});
+setInterval(()=>{if(db)spAuto()},4000);
 (async()=>{
  try{db=await window.claude?.use('db')}catch(e){db=null}
  try{user=await window.claude?.use('user')}catch(e){user=null}
  try{assets=await window.claude?.use('assets')}catch(e){assets=null}
  if(user){try{me=await user.id()}catch(e){}try{const c=await user.can('data.write');if(c===false)canWrite=false}catch(e){}}
+ if(!db){document.querySelectorAll('.spq').forEach(x=>{x.classList.add('off');x.querySelector('.hint').textContent='Ô link chỉ dùng được trên app thật (sunblanca-rgdv023.vercel.app).'})}
  if(!db){$('#syncTxt').textContent='Chưa kết nối máy chủ — kiểm tra mạng / mã PIN rồi tải lại trang (Ctrl+Shift+R).';render();return}
  $('#bkIn').hidden=!(db.batchSet&&canWrite);
  const tm=setTimeout(()=>{$('#syncTxt').textContent='Chưa tải được dữ liệu — có thể đang mất mạng, dữ liệu hiển thị có thể chưa mới nhất.'},10000);
@@ -1957,7 +1989,7 @@ route();
  },err=>{clearTimeout(tm);$('#dot').classList.remove('on');$('#syncTxt').textContent='Mất kết nối dữ liệu. Tải lại trang để thử lại.'});
  db.collection('log').onSnapshot(snap=>{logs=snap.docs.map(d=>({id:d.id,...d.data()}));if(view==='log'&&!dr)render();loadNames()},()=>{});
  db.collection('plans').onSnapshot(snap=>{plans=snap.docs.map(d=>({id:d.id,...d.data()}));if(view==='mb'&&!dr&&!pb&&!$('#lk').open&&!$('#tx').open&&!$('#ai').open&&!$('#zn').open&&!$('#pg').open&&!$('#up').open)render()},()=>{});
- db.collection('cfg').onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==='mb');mbCfg=d?(d.data()||{}):{};applyLbl();if(view==='mb'&&!dr&&!pb&&!$('#lb').open&&!$('#lk').open&&!$('#ai').open&&!$('#up').open&&!$('#pg').open&&!$('#zn').open)render()},()=>{});
+ db.collection('cfg').onSnapshot(snap=>{spCfg(snap);const d=snap.docs.find(x=>x.id==='mb');mbCfg=d?(d.data()||{}):{};applyLbl();if(view==='mb'&&!dr&&!pb&&!$('#lb').open&&!$('#lk').open&&!$('#ai').open&&!$('#up').open&&!$('#pg').open&&!$('#zn').open)render()},()=>{});
  db.collection('mbrep').onSnapshot(snap=>{mbReps=snap.docs.map(d=>({id:d.id,...d.data()}));if(view==='mb'&&!dr&&!$('#lk').open&&!$('#tx').open&&!$('#ai').open&&!$('#zn').open&&!$('#pg').open&&!$('#up').open)render()},()=>{});
  db.collection('hscl').onSnapshot(snap=>{hsRows=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache||hsRows.length)hsLoaded=true;if(view==='hs'&&!$('#hsDlg').open)render()},()=>{hsLoaded=true;if(view==='hs')render()});
  db.collection('vl').onSnapshot(snap=>{vlRows=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache||vlRows.length)vlLoaded=true;if(view==='vl'&&!$('#vlDlg').open)render()},()=>{vlLoaded=true;if(view==='vl')render()});
