@@ -220,3 +220,72 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* ===== Menu dọc bên trái (thu gọn được) – thay cho các ô chọn General / QAQC / Planning / QS trên thanh trên ===== */
+(function () {
+  const IC = {
+    gen: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14 2.5V10h7.5A8 8 0 0 0 14 2.5z"/>',
+    reg: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 11h7M9 15h7" stroke="currentColor" stroke-width="2"/>',
+    hs: '<path d="M4 5h6l2 2h8v12H4z" fill="none" stroke="currentColor" stroke-width="2"/>',
+    vl: '<path d="M4 8l8-4 8 4-8 4z M4 12l8 4 8-4M4 16l8 4 8-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    kh: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="2"/>',
+    nt: '<rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3v4M16 3v4M8 13l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2"/>',
+    td: '<path d="M4 6h10M4 12h14M4 18h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+    sl: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    qs: '<circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 5a3 3 0 0 1 0 6M18 14c2 .8 3 2.8 3 6" fill="none" stroke="currentColor" stroke-width="2"/>',
+    hh: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="2"/>',
+    ipc: '<rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/>',
+    ps: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6" stroke="currentColor" stroke-width="2"/>',
+    perm: '<rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>',
+    col: '<path d="M14 6l-6 6 6 6M20 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  const icOf = (href) => { const h = href.toLowerCase();
+    if (h.includes('danh-sach')) return 'reg'; if (h.includes('tien-do')) return 'td'; if (h.includes('tong-quan')) return 'gen';
+    if (h.includes('#hs')) return 'hs'; if (h.includes('#vl')) return 'vl'; if (h.includes('#kh')) return 'kh'; if (h.includes('nghiem-thu')) return 'nt';
+    if (h.includes('sl-mat-bang')) return 'sl'; if (h.includes('quan-so')) return 'qs'; if (h.includes('hao-hut')) return 'hh';
+    if (h.includes('phat-sinh')) return 'ps'; if (h.includes('ipc')) return 'ipc'; if (h.includes('phan-quyen')) return 'perm'; return 'gen'; };
+  const svg = (k) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">' + (IC[k] || IC.gen) + '</svg>';
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'dv02r.side';
+  function isCur(href) {
+    const u = new URL(href, location.href), f = (p) => (p.split('/').pop() || 'index.html').toLowerCase() || 'index.html';
+    const fa = f(u.pathname), fb = f(location.pathname); if (fa !== fb) return false;
+    const ha = u.hash.slice(1), hb = location.hash.slice(1);
+    if (fa === 'index.html') return (ha || 'tong-quan') === (hb || 'tong-quan');
+    if (fa === 'be-tong.html') return (ha.slice(0, 2) || 'hs') === (hb.slice(0, 2) || 'hs');
+    return true;
+  }
+  function build() {
+    const nav = document.querySelector('nav.appnav'); if (!nav) return;
+    let side = document.getElementById('solSide');
+    if (!side) {
+      side = document.createElement('aside'); side.id = 'solSide'; side.setAttribute('aria-label', 'Menu');
+      document.body.insertBefore(side, document.body.firstChild);
+      document.documentElement.classList.add('sol-side');
+      try { if (localStorage.getItem(KEY) === 'mini' || (localStorage.getItem(KEY) == null && innerWidth < 900)) document.documentElement.classList.add('sol-mini'); } catch (e) {}
+      side.addEventListener('click', (e) => { const g = e.target.closest('.sd-g'); if (g) { const k = g.dataset.g, c = JSON.parse(localStorage.getItem(KEY + '.g') || '{}'); c[k] = !g.parentElement.classList.contains('shut'); try { localStorage.setItem(KEY + '.g', JSON.stringify(c)); } catch (e3) {} g.parentElement.classList.toggle('shut', c[k]); g.setAttribute('aria-expanded', String(!c[k])); return; }
+        if (e.target.closest('.sd-tg')) { const m = document.documentElement.classList.toggle('sol-mini'); try { localStorage.setItem(KEY, m ? 'mini' : 'open'); } catch (e2) {} } });
+      addEventListener('hashchange', () => setTimeout(build, 0));
+    }
+    const groups = [];
+    const gen = [...nav.querySelectorAll('a')].find((a) => /tong-quan/.test(a.getAttribute('href') || '') && !a.classList.contains('sol-logo'));
+    if (gen) groups.push({ t: '', items: [{ href: gen.getAttribute('href'), txt: 'Tổng quan (General)' }] });
+    nav.querySelectorAll('select.navsel').forEach((s) => {
+      const items = [...s.options].filter((o) => o.value && !o.hidden && !o.disabled).map((o) => ({ href: o.value, txt: o.text.split('›').pop().trim() }));
+      const t = (s.options[0] && s.options[0].text) || ''; if (items.length) groups.push({ t, items });
+    });
+    const pq = nav.querySelector('a[href*="phan-quyen"]'); if (pq) groups.push({ t: '', items: [{ href: pq.getAttribute('href'), txt: 'Phân quyền & lịch sử' }] });
+    side.innerHTML = '<button type="button" class="sd-tg" title="Thu gọn / mở rộng menu">' + svg('col') + '<span>Thu gọn</span></button><nav>' +
+      groups.map((g) => { let shut = false; try { shut = !!JSON.parse(localStorage.getItem(KEY + '.g') || '{}')[g.t]; } catch (e) {}
+        const cur = g.items.some((i) => isCur(i.href)); if (cur) shut = false;
+        const links = g.items.map((i) => '<a href="' + esc(i.href) + '" class="' + (isCur(i.href) ? 'on' : '') + '" title="' + esc(i.txt) + '">' + svg(icOf(i.href)) + '<span>' + esc(i.txt) + '</span></a>').join('');
+        return g.t ? '<div class="sd-grp' + (shut ? ' shut' : '') + '"><button type="button" class="sd-g" data-g="' + esc(g.t) + '" aria-expanded="' + !shut + '"><span>' + esc(g.t) + '</span><i></i></button><div class="sd-items">' + links + '</div></div>' : links; }).join('') + '</nav>';
+  }
+  function init() {
+    if (!document.querySelector('nav.appnav')) return;
+    build();
+    // dựng lại khi phân quyền ẩn/hiện mục trên menu
+    let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(build, 50); }).observe(document.querySelector('nav.appnav'), { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'style', 'href'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

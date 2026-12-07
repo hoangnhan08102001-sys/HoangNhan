@@ -297,6 +297,11 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
 #regSide .jump{display:flex;gap:6px;border-top:1px solid var(--line);padding-top:10px}#regSide .jump button{flex:1;min-height:34px;padding:4px 8px;font-size:13px}
 .regmain>#regDash>.kpis{margin-top:0}
 #v-danh-sach.bv-mode .reg-only{display:none}
+#regSide .fold{min-height:0;width:28px;height:28px;padding:0;border-radius:6px;font-size:16px;line-height:1;flex:none;margin-right:6px}
+#regSide .sideh{gap:4px}#regSide .sideh h3{flex:1}
+.regwrap.fmini{grid-template-columns:44px minmax(0,1fr)}
+.regwrap.fmini #regSide{padding:8px}.regwrap.fmini #regSide>*:not(.sideh),.regwrap.fmini #regSide .sideh>:not(.fold){display:none!important}
+.regwrap.fmini #regSide .fold{transform:rotate(180deg)}
 #regSide label,#regSide .sg>span{font-size:14px!important;font-weight:600;color:var(--ink)}#regSide .ms summary{overflow:hidden;text-overflow:ellipsis;font-size:15px}#count,#bvSec,#regDash{scroll-margin-top:12px}
 @media(max-width:900px){.regwrap{grid-template-columns:1fr}#regSide{position:static;max-height:none}}
 #v-danh-sach:not(.bv-mode) #bvSec{display:none}
@@ -361,7 +366,7 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
 
   <section id="v-danh-sach" class="hidden">
     <div class="regwrap"><aside id="regSide" aria-label="Bộ lọc">
-      <div class="sideh"><h3>Bộ lọc</h3><button type="button" id="fClear" class="lnk">Xoá lọc</button></div>
+      <div class="sideh"><button type="button" id="fFold" class="fold" title="Thu gọn / mở bộ lọc" aria-expanded="true">«</button><h3>Bộ lọc</h3><button type="button" id="fClear" class="lnk">Xoá lọc</button></div>
       <label>Khối nhà<select id="fBlock" aria-label="Khối nhà"><option value="">Tất cả khối nhà</option><option>DV02.3</option><option>Chung</option></select></label>
       <label>Loại hồ sơ<select id="fCat" aria-label="Loại hồ sơ"></select></label>
       <label>Người phụ trách<select id="fPerson" aria-label="Người phụ trách"></select></label>
@@ -1731,7 +1736,8 @@ document.addEventListener('click',e=>{
   const sp=e.target.closest('.stackbar span,.tbar span');if(sp){$('#fCat').value=sp.dataset.c;setSel([sp.dataset.s]);location.hash='danh-sach';render();goList()}
 });
 function goList(){setTimeout(()=>{const el=$('#v-danh-sach').classList.contains('bv-mode')?$('#bvSec'):$('#count');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}
-$('#regSide').addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j){if(j.dataset.jump==='list')goList();else $('#regDash').scrollIntoView({behavior:'smooth',block:'start'});return}
+try{if(localStorage.getItem('dv02r.fmini')==='1')$('.regwrap').classList.add('fmini')}catch(e){}
+$('#regSide').addEventListener('click',e=>{if(e.target.id==='fFold'){const m=$('.regwrap').classList.toggle('fmini');e.target.setAttribute('aria-expanded',String(!m));try{localStorage.setItem('dv02r.fmini',m?'1':'0')}catch(x){}return}const j=e.target.closest('[data-jump]');if(j){if(j.dataset.jump==='list')goList();else $('#regDash').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(e.target.id==='fClear'){$('#fBlock').value='';$('#fCat').value='';$('#fPerson').value='';$('#q').value='';setSel(ACTIVE);render()}});
 let tt;function toast(m,stay){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);if(!stay)tt=setTimeout(()=>t.classList.remove('on'),3500)}
 function setSync(cls,txt){const c=$('#sync');c.querySelector('.dot').className='dot '+cls;c.querySelector('span:last-child').textContent=txt}

@@ -69,12 +69,12 @@ html body .top .eyebrow,html body .top .meta,html body .top .meta span{color:var
 html body .top .meta b{color:var(--k-ink)!important}
 html body .top h1 .hl{color:var(--k-primary-dark)!important}
 html body .th-bt header button,html body header.hero button{color:#33405a!important;border-color:var(--k-line)!important;background:#fff!important;opacity:1!important}
-html body .th-index .kpis{border:0!important;gap:12px;background:none}
-html body .th-index .kpi{border:0!important;border-radius:10px!important;background:linear-gradient(180deg,#eef3fb,#fff)!important;box-shadow:inset 0 0 0 1px #dbe6f5;position:relative;padding:8px 14px 16px!important}
-html body .th-index .kpi::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:3px;background:var(--k-num-hi);opacity:.85}
-html body .th-index .kpi.alert::after{background:var(--k-red)}
-html body .th-index .kpi span{color:#1f2933!important;font-weight:700;font-size:var(--k-fs-sm)!important}
-html body .th-index .kpi b{font-size:var(--k-fs-kpi)!important;font-weight:800}
+html body.th-index .kpis{border:0!important;gap:12px;background:none}
+html body.th-index .kpi{border:0!important;border-radius:10px!important;background:linear-gradient(180deg,#eef3fb,#fff)!important;box-shadow:inset 0 0 0 1px #dbe6f5;position:relative;padding:8px 14px 16px!important}
+html body.th-index .kpi::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:3px;background:var(--k-num-hi);opacity:.85}
+html body.th-index .kpi.alert::after{background:var(--k-red)}
+html body.th-index .kpi span{color:#1f2933!important;font-weight:700;font-size:var(--k-fs-sm)!important}
+html body.th-index .kpi b{font-size:var(--k-fs-kpi)!important;font-weight:800}
 /* ---------- Tiêu đề khối, thẻ ---------- */
 body h2,body h3{color:var(--k-ink);font-weight:700!important}
 body h2{font-size:var(--k-fs-title)!important}
@@ -113,3 +113,39 @@ body .note,body .hint,body small,body .sm,body .foot,body .cnt,body th small,bod
 body .pill,body .badge,body .tg{font-size:var(--k-fs-xs)!important}
 @media(max-width:700px){.appnav,nav.appnav{padding:0 12px!important}.appnav .sol-logo{margin-right:12px}.appnav .sol-logo img{height:32px}.sol-crumb{padding:0 12px}.top,.th-index header.band,.th-nt>header,body>header.band,.th-ipc header.card{margin:10px 10px 0!important}}
 @media print{.appnav{position:static}}
+
+/* ---------- Menu dọc bên trái (thu gọn được) ---------- */
+html.sol-side{--sw:264px}
+html.sol-side.sol-mini{--sw:64px}
+html.sol-side body{padding-left:var(--sw)!important;transition:padding-left .18s}
+#solSide{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:#2c3e55;color:#cfd8e6;z-index:60;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;transition:width .18s;box-shadow:1px 0 0 rgba(0,0,0,.08)}
+#solSide .sd-tg{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:0 22px;border:0;border-radius:0!important;background:#24364c!important;color:#dbe3ee!important;font-size:15px!important;font-weight:500;cursor:pointer;text-align:left}
+#solSide .sd-tg:hover{background:#1f2f43!important}
+#solSide nav{display:flex;flex-direction:column;padding:6px 0 20px}
+#solSide .sd-g{padding:14px 22px 4px;font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#8ea0b8;white-space:nowrap}
+#solSide a{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 22px;color:#d5deea!important;text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap;border-left:3px solid transparent}
+#solSide a svg{flex:none;opacity:.9}
+#solSide a:hover{background:rgba(255,255,255,.06)}
+#solSide a.on{background:#3d5068;color:#fff!important;font-weight:700;border-left-color:var(--k-primary)}
+#solSide a.on svg{opacity:1}
+html.sol-mini #solSide span{display:none}
+html.sol-mini #solSide .sd-tg svg{transform:rotate(180deg)}
+html.sol-mini #solSide .sd-g{padding:8px 0 0;height:10px;border-top:1px solid rgba(255,255,255,.08);margin:6px 12px 0}
+html.sol-mini #solSide a,html.sol-mini #solSide .sd-tg{padding:0;justify-content:center}
+/* thanh trên: ẩn các ô chọn trang (đã có ở menu trái), giữ logo, Xem ngày, tài khoản */
+html.sol-side nav.appnav .navsel,html.sol-side nav.appnav a[href*="tong-quan"]:not(.sol-logo),html.sol-side nav.appnav a[href*="phan-quyen"]{display:none!important}
+@media(max-width:700px){html.sol-side{--sw:56px}html.sol-side #solSide span{display:none}html.sol-side #solSide a,html.sol-side #solSide .sd-tg{padding:0;justify-content:center}html.sol-side #solSide .sd-g{padding:8px 0 0;height:10px;margin:6px 10px 0;border-top:1px solid rgba(255,255,255,.08)}}
+@media print{#solSide{display:none}html.sol-side body{padding-left:0!important}}
+#solSide a{border-top:0!important;border-bottom:0!important;border-right:0!important;margin:0!important;border-radius:0!important;flex:none!important}
+#solSide span{overflow:hidden;text-overflow:ellipsis}
+#solSide nav{margin:0!important;overflow:visible!important;gap:0!important}
+/* nhóm menu thu gọn / mở rộng */
+#solSide .sd-g{display:flex;align-items:center;justify-content:space-between;width:100%;border:0!important;border-radius:0!important;background:none!important;min-height:0!important;padding:14px 22px 6px!important;cursor:pointer;color:#8ea0b8!important;font-size:11.5px!important}
+#solSide .sd-g:hover{color:#fff!important}
+#solSide .sd-g i{width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);transition:transform .15s;margin-right:4px}
+#solSide .sd-grp.shut .sd-g i{transform:rotate(-45deg)}
+#solSide .sd-grp.shut .sd-items{display:none}
+html.sol-mini #solSide .sd-g{padding:0!important;height:12px;margin:6px 12px 0;border-top:1px solid rgba(255,255,255,.1)!important;pointer-events:none}
+html.sol-mini #solSide .sd-g i{display:none}
+html.sol-mini #solSide .sd-grp.shut .sd-items{display:block}
+@media(max-width:700px){#solSide .sd-g{padding:0!important;height:12px;margin:6px 10px 0;border-top:1px solid rgba(255,255,255,.1)!important;pointer-events:none}#solSide .sd-g i{display:none}#solSide .sd-grp.shut .sd-items{display:block}}
