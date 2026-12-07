@@ -306,6 +306,7 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
 @media(max-width:900px){.regwrap{grid-template-columns:1fr}#regSide{position:static;max-height:none}}
 #v-danh-sach:not(.bv-mode) #bvSec{display:none}
 #bvTbl td.bvn{min-width:340px}#bvTbl td:nth-child(7){min-width:130px}#bvTbl .rv{display:inline-block;padding:1px 7px;border-radius:9px;background:#E8F0FA;color:#1F4E79;font-weight:700;font-size:12px}#bvTbl .rv.up{background:#FFF1DB;color:#8A4B00}
+.tdsp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;padding:10px 12px;border:1px dashed #9db7dc;border-radius:8px;background:#f4f8fd;font-size:13px}.tdsp input{flex:1 1 320px;min-width:0;font:inherit;min-height:34px;padding:4px 10px;border:1px solid #d8dee5;border-radius:7px}.tdsp-st{flex-basis:100%;color:#5b6b7c;font-size:12.5px}.tdsp-st.bad{color:#B42318}.tdsp.off input,.tdsp.off button{opacity:.5;pointer-events:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme.css">
@@ -321,11 +322,13 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
 <header class="band">
   <div class="top">
     <div class="th-brand"><img class="th-logo" src="img/logo-sol.png" alt="SOL E&amp;C"><div>
-      <h1>Báo cáo tình trạng hồ sơ</h1>
+      <h1 id="hdTitle">Báo cáo tình trạng hồ sơ</h1>
       <div class="sub">Dự án: Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca) · Khu cao tầng DV02.3 · Hôm nay <span id="today"></span></div></div>
     </div>
     <div class="acts">
       <span class="chip" id="sync"><span class="dot"></span><span>Đang kết nối…</span></span>
+      <button id="hdTdX" class="pri hidden" type="button">Nhập file Excel tiến độ</button>
+      <button id="hdTdP" class="hidden" type="button" title="File XML lưu từ MS Project (File › Save As › XML)">Nhập file MS Project</button>
       <button id="btnImport">Nhập file Excel</button>
       <button id="btnAdd">Thêm hồ sơ</button>
       <button class="pri" id="btnXlsx">Tải Register Excel</button>
@@ -429,12 +432,18 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
     <p class="lead">Phần hầm đạt <b id="td-v-ham-tt">—</b> so với kế hoạch <b id="td-v-ham-kh">—</b>, dự báo hoàn thành <b><span id="td-v-ham-tre">—</span></b> so với baseline. Có <b id="td-v-cham">—</b> hạng mục đang chậm; cần tăng khoảng <b class="c-warn" id="td-v-gang">—</b> nhân lực trên chuỗi găng để sàn tầng 1 khu tháp về đúng ngày baseline.</p>
     <div class="tools">
       <button class="btn pri" id="td-b-xlsx">Nhập file Excel tiến độ</button>
-      <input type="file" id="td-f-xlsx" accept=".xlsx,.xlsm,.xls" hidden>
+      <button class="btn pri" id="td-b-mpp" title="File MS Project dạng XML (File › Save As › XML) hoặc .mpp">Nhập file MS Project</button>
+      <input type="file" id="td-f-xlsx" accept=".xlsx,.xlsm,.xls,.xml,.mpp" hidden>
+      <input type="file" id="td-f-mpp" accept=".xml,.mpp" hidden>
       <button class="btn" id="td-b-csv">Xuất bảng ra CSV (Excel)</button>
       <button class="btn" id="td-b-goc">Về dữ liệu gốc</button>
       <span class="chip" id="td-sync"><span class="dot"></span><span>Lưu trên máy này</span></span>
       <button class="btn danger" id="td-b-reset">Xóa mọi chỉnh sửa</button>
     </div>
+    <div class="tdsp" id="tdSp"><b>🔗 Tự cập nhật từ SharePoint</b>
+      <input id="tdSpL" placeholder="Dán link file tiến độ trên SharePoint (Excel hoặc MS Project .xml) – loại “Anyone with the link”">
+      <button class="btn" id="tdSpSave" type="button">Lưu link</button><button class="btn" id="tdSpRun" type="button">Cập nhật ngay</button>
+      <span class="tdsp-st" id="tdSpSt">Chưa có link.</span></div>
     <p class="imp" id="td-imp" hidden></p>
     <p class="src" id="td-src"></p>
   </header>
@@ -561,7 +570,7 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
     <div class="spgrid">
       <label>File Register (SD, MAT, MOS, SUD, RFA, OTS, RFI, BV THIẾT KẾ)<input id="spReg" placeholder="https://….sharepoint.com/:x:/…"></label>
       <label>File theo dõi NCR<input id="spNcr" placeholder="https://….sharepoint.com/:x:/…"></label>
-      <label>File tiến độ thi công<input id="spTd" placeholder="https://….sharepoint.com/:x:/…"></label>
+      <label>File tiến độ thi công (Excel hoặc MS Project .xml)<input id="spTd" placeholder="https://….sharepoint.com/:x:/…"></label>
     </div>
     <div class="msbox"><b>Tài khoản Microsoft:</b> <span id="msWho">Chưa đăng nhập</span>
       <button id="msIn" type="button">Đăng nhập Microsoft</button><button id="msOut" type="button" class="hidden">Đăng xuất</button>
@@ -1321,15 +1330,47 @@ function info() {
   const f = state.goc.file, e = $('src');
   if (e) e.textContent = f ? `Dữ liệu gốc: “${f.ten_file}” (${f.tasks.length} dòng), nhập lúc ${new Date(f.luc).toLocaleString('vi-VN')}.` : 'Dữ liệu gốc: file DV02.3 tiến độ cập nhật ngày 30/11/2026.';
 }
+/* Đọc file MS Project XML (File › Save As › XML): Name, OutlineLevel, Start, Finish, Baseline 0 */
+function parseMSP(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('File XML bị lỗi, không đọc được.');
+  const root = doc.documentElement; if (!root || root.localName !== 'Project') throw new Error('Đây không phải file XML xuất từ MS Project (thiếu thẻ <Project>).');
+  const kids = (el, n) => [...el.children].filter((c) => c.localName === n);
+  const one = (el, n) => { const c = kids(el, n)[0]; return c ? c.textContent.trim() : ''; };
+  const d10 = (v) => (v && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
+  const tasksEl = kids(root, 'Tasks')[0]; if (!tasksEl) throw new Error('File MS Project không có công việc nào.');
+  const out = [];
+  for (const t of kids(tasksEl, 'Task')) {
+    const name = one(t, 'Name'), lvl = +one(t, 'OutlineLevel') || 0;
+    if (!name || lvl < 1 || one(t, 'IsNull') === '1') continue;
+    const ts = d10(one(t, 'Start')), tf = d10(one(t, 'Finish')); if (!ts || !tf) continue;
+    let bs = null, bf = null;
+    for (const b of kids(t, 'Baseline')) if ((one(b, 'Number') || '0') === '0') { bs = d10(one(b, 'Start')); bf = d10(one(b, 'Finish')); }
+    if (!bs || !bf) { bs = null; bf = null; }
+    out.push({ten: name, lvl, bl_bat_dau: bs, bl_ket_thuc: bf, tt_bat_dau: ts, tt_ket_thuc: tf});
+  }
+  if (!out.length) throw new Error('Không thấy công việc có ngày Start / Finish trong file MS Project.');
+  const lv = [...new Set(out.map((o) => o.lvl))].sort((a, b) => a - b);
+  return {sheet: 'MS Project' + (one(root, 'Title') ? ' – ' + one(root, 'Title') : ''), tasks: out.map((o, i) => ({stt: i + 1, cap: Math.min(2, lv.indexOf(o.lvl)), cong_viec: o.ten, bl_bat_dau: o.bl_bat_dau, bl_ket_thuc: o.bl_ket_thuc, tt_bat_dau: o.tt_bat_dau, tt_ket_thuc: o.tt_ket_thuc}))};
+}
+const MPP_MSG = 'File .mpp là định dạng riêng của MS Project, trình duyệt không đọc trực tiếp được. Mở file trong MS Project → File › Save As (Lưu thành) → chọn kiểu “XML Format (*.xml)”, rồi bấm “Nhập file MS Project” chọn file .xml đó. (Hoặc File › Export › Excel và nhập bằng nút “Nhập file Excel tiến độ”.)';
 $('b-xlsx').onclick = () => $('f-xlsx').click();
+$('b-mpp').onclick = () => $('f-mpp').click();
+$('f-mpp').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const inp = $('f-xlsx'), dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; inp.dispatchEvent(new Event('change')); };
 $('f-xlsx').onchange = async (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   const msg = $('imp'); msg.hidden = false; msg.className = 'imp'; msg.textContent = 'Đang đọc ' + file.name + '…';
   try {
-    const X = await loadXLSX();
-    const wb = X.read(await file.arrayBuffer(), {type: 'array', cellDates: true});
-    const p = parseTienDo(wb, X);
-    if (!p) throw new Error('Không tìm thấy bảng có các cột Task Name, Start, Finish, Baseline Start, Baseline Finish.');
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (ext === 'mpp') throw new Error(MPP_MSG);
+    let p;
+    if (ext === 'xml') p = parseMSP(await file.text());
+    else {
+      const X = await loadXLSX();
+      const wb = X.read(await file.arrayBuffer(), {type: 'array', cellDates: true});
+      p = parseTienDo(wb, X);
+      if (!p) throw new Error('Không tìm thấy bảng có các cột Task Name, Start, Finish, Baseline Start, Baseline Finish.');
+    }
     // Ghép dữ liệu đã nhập trên trang theo tên hạng mục
     const old = BASE(), byName = new Map();
     p.tasks.forEach((t) => { if (!byName.has(nrm(t.cong_viec))) byName.set(nrm(t.cong_viec), t.stt); });
@@ -1361,6 +1402,13 @@ render();
 window.tdRender = render;
 if (window.__regDb !== undefined) attach(window.__regDb);
 window.addEventListener('regdb', () => attach(window.__regDb));
+/* đầu trang: ở mục Tiến độ thì hiện nút nhập Excel / MS Project thay cho nút của Register */
+{const hd=()=>{const td=location.hash==='#tien-do',g=(i)=>document.getElementById(i);
+  g('hdTitle').textContent=td?'Báo cáo tiến độ thi công':'Báo cáo tình trạng hồ sơ';
+  ['hdTdX','hdTdP'].forEach((i)=>g(i).classList.toggle('hidden',!td));['btnImport','btnAdd','btnXlsx'].forEach((i)=>g(i).classList.toggle('hidden',td));
+  const sp=g('tdSp'),hb=document.querySelector('header.band');if(sp&&hb&&sp.parentNode!==hb)hb.appendChild(sp);if(sp)sp.classList.toggle('hidden',!td)};
+ document.getElementById('hdTdX').onclick=()=>$('f-xlsx').click();document.getElementById('hdTdP').onclick=()=>$('f-mpp').click();
+ addEventListener('hashchange',hd);hd();}
 
 })();
 </script>
@@ -1400,7 +1448,11 @@ function build(){
   const ts=c=>DATASETS[c]?DATASETS[c].ts:0,out=[],hid=[],seen=new Set();
   for(const c in by)for(const r of by[c]){const e=EDITS[r.id];const x={...r};seen.add(r.id);
     if(e&&e.ts>ts(r.cat)){Object.assign(x,e.f||{});x._edited=e;if(e.hidden){hid.push(x);continue}}out.push(x)}
-  for(const id in EDITS){const e=EDITS[id];if(e.isNew&&!seen.has(id))(e.hidden?hid:out).push({...e.f,id,_edited:e,_new:true})}
+  /* hồ sơ thêm tay trên app: nếu file SharePoint/Excel nhập sau đó đã có cùng mã thì lấy theo file, bỏ dòng thêm tay */
+  const fk=new Set();for(const c in DATASETS)for(const r of DATASETS[c].rows)if(r.code)fk.add(keyOf(r));
+  for(const id in EDITS){const e=EDITS[id];if(!e.isNew||seen.has(id))continue;const f={...e.f,id,_edited:e,_new:true};
+    if(f.code&&fk.has(keyOf(f))&&ts(f.cat)>e.ts)continue;
+    if(ts(f.cat)>e.ts)f._orphan=true;(e.hidden?hid:out).push(f)}
   const mx={};for(const r of out)if(r.code){const k=keyOf(r);mx[k]=Math.max(mx[k]??-1,+r.rev||0)}
   for(const r of out){r._sup=!!(r.code&&(+r.rev||0)<mx[keyOf(r)]);apply(r)}
   for(const r of hid){r._s='cancel';r._l='Đã ẩn'}
@@ -1465,7 +1517,7 @@ function renderList(rows){
     if(rs.length>400)$('#count').textContent+=' – bảng sửa hiện 400 dòng đầu, hãy lọc thêm';
     return;
   }
-  $('#tbl tbody').innerHTML=rs.length?rs.map(r=>`<tr data-id="${esc(r.id)}"><td><div class="code">${esc(r.code)}${r.rev?' · Rev '+esc(r.rev):''} · ${esc(r.block)}</div>${esc(r.name)}${r._edited?' <span class="note">· đã cập nhật</span>':''}</td><td>${esc(r.cat)}</td><td>${esc(r.person)}</td><td>${badge(r)}</td><td class="dt">${fmt(r.sub)}</td><td class="dt">${fmt(reqOf(r))}${!r.req&&r.sub?' <span class="note">(tự tính)</span>':''}</td><td class="dt">${fmt(r.app)}</td><td class="num ${r._o?'over':''}">${lateTxt(r)}</td><td class="dt">${fmt(r.hard)}</td><td class="note">${r._ncr?`<div class="steps">${STEPS.map(([k,l])=>{const on=NROWS.find(o=>o.id===r.id)?.[k];return`<button type="button" class="step ${on?'on':''}" data-step="${k}" aria-pressed="${!!on}">${on?'☑':'☐'} ${l}</button>`}).join('')}</div>${r.note?`<div style="margin-top:4px">${esc(r.note.length>160?r.note.slice(0,160)+'…':r.note)}</div>`:''}`:esc([r.cmt,r.note].filter(Boolean).join(' · '))}</td></tr>`).join(''):`<tr><td colspan="10"><div class="empty">Không có hồ sơ phù hợp bộ lọc</div></td></tr>`;
+  $('#tbl tbody').innerHTML=rs.length?rs.map(r=>`<tr data-id="${esc(r.id)}"><td><div class="code">${esc(r.code)}${r.rev?' · Rev '+esc(r.rev):''} · ${esc(r.block)}</div>${esc(r.name)}${r._orphan?' <span class="note" style="color:#B25E00" title="Hồ sơ này được thêm trực tiếp trên app và không có trong file Register (SharePoint) nhập gần nhất. Nếu đã đổi mã hoặc bỏ, mở ra bấm “Ẩn hồ sơ”.">· thêm trên app – không có trong file SharePoint</span>':r._edited?' <span class="note">· đã cập nhật</span>':''}</td><td>${esc(r.cat)}</td><td>${esc(r.person)}</td><td>${badge(r)}</td><td class="dt">${fmt(r.sub)}</td><td class="dt">${fmt(reqOf(r))}${!r.req&&r.sub?' <span class="note">(tự tính)</span>':''}</td><td class="dt">${fmt(r.app)}</td><td class="num ${r._o?'over':''}">${lateTxt(r)}</td><td class="dt">${fmt(r.hard)}</td><td class="note">${r._ncr?`<div class="steps">${STEPS.map(([k,l])=>{const on=NROWS.find(o=>o.id===r.id)?.[k];return`<button type="button" class="step ${on?'on':''}" data-step="${k}" aria-pressed="${!!on}">${on?'☑':'☐'} ${l}</button>`}).join('')}</div>${r.note?`<div style="margin-top:4px">${esc(r.note.length>160?r.note.slice(0,160)+'…':r.note)}</div>`:''}`:esc([r.cmt,r.note].filter(Boolean).join(' · '))}</td></tr>`).join(''):`<tr><td colspan="10"><div class="empty">Không có hồ sơ phù hợp bộ lọc</div></td></tr>`;
 }
 $('#btnGrid').onclick=()=>{if(!canWrite)return toast('Bạn chỉ có quyền xem');GRID=!GRID;$('#btnGrid').setAttribute('aria-pressed',GRID);$('#btnGrid').textContent=GRID?'Xong – về chế độ xem':'Sửa trực tiếp trên bảng';if(GRID&&SEL.has('hidden')){SEL.delete('hidden');syncSel()}render()};
 $('#grid').addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!$('#grid').contains(document.activeElement)){pendingRender=false;build()}},0));
@@ -1619,7 +1671,7 @@ function openEdit(id){
   if(!id)frm.code.value=nextCode(r.cat,r.block);
   $('#dHide').textContent=isHid?'Hiện lại hồ sơ':'Ẩn hồ sơ';$('#dHide').dataset.h=isHid?'1':'';
   $('#dHide').classList.toggle('hidden',!id);$('#dRev').classList.toggle('hidden',!id||isHid);
-  $('#dMeta').textContent=r._edited?`Cập nhật gần nhất ${new Date(r._edited.ts).toLocaleString('vi-VN')}.`:'';
+  $('#dMeta').textContent=(r._edited?`Cập nhật gần nhất ${new Date(r._edited.ts).toLocaleString('vi-VN')}.`:'')+(r._orphan?' Hồ sơ này được thêm trực tiếp trên app, không có trong file Register SharePoint nên không được file cập nhật. Nếu hồ sơ đã đổi mã (trình lại với mã khác) hoặc không còn, bấm “Ẩn hồ sơ”.':r._edited&&!r._new?' Lần cập nhật từ file SharePoint sau thời điểm này sẽ thay số liệu đã sửa tay.':'');
   if(!canWrite)$('#dMeta').textContent+=' Bạn chỉ có quyền xem.';else if(!db)$('#dMeta').textContent+=' Thay đổi được lưu trên máy này.';
   frm.querySelectorAll('input,select,textarea,#dAuto').forEach(e=>e.disabled=!canWrite);['#dSave','#dHide','#dRev'].forEach(s=>$(s).disabled=!canWrite);
   $('#dlg').showModal();
@@ -1791,7 +1843,15 @@ async function tryApi(){
 let SP={},SPST={},spBusy=false;
 const SPK=[['reg','#spReg','Register'],['ncr','#spNcr','NCR'],['td','#spTd','Tiến độ']];
 function spShow(){for(const[k,sel]of SPK)if(document.activeElement!==$(sel))$(sel).value=SP[k]||'';
-  const t=SPST.at?`Lần kiểm tra gần nhất ${new Date(SPST.at).toLocaleString('vi-VN')}${SPST.msg?' – '+SPST.msg:''}${SPST.okAt&&!/^Đã cập nhật/.test(SPST.msg||'')?` · lần lấy số liệu mới gần nhất ${new Date(SPST.okAt).toLocaleString('vi-VN')}`:''} · tự kiểm tra lại mỗi 15 phút khi trang đang mở`:'Chưa cập nhật lần nào.';$('#spStat').textContent=t;$('#spStat').style.color=SPST.err?'#B42318':''}
+  const t=SPST.at?`Lần kiểm tra gần nhất ${new Date(SPST.at).toLocaleString('vi-VN')}${SPST.msg?' – '+SPST.msg:''}${SPST.okAt&&!/^Đã cập nhật/.test(SPST.msg||'')?` · lần lấy số liệu mới gần nhất ${new Date(SPST.okAt).toLocaleString('vi-VN')}`:''} · tự kiểm tra lại mỗi 15 phút khi trang đang mở`:'Chưa cập nhật lần nào.';$('#spStat').textContent=t;$('#spStat').style.color=SPST.err?'#B42318':'';tdSpShow()}
+function tdSpShow(){const i=document.getElementById('tdSpL'),e=document.getElementById('tdSpSt');if(!i)return;if(document.activeElement!==i)i.value=SP.td||'';
+  if(!SP.td){e.textContent='Chưa có link. Dán link file tiến độ rồi bấm “Lưu link” – app tự lấy file mới mỗi 15 phút khi trang đang mở.';e.className='tdsp-st';return}
+  const m=SPST.tdMsg||'',at=SPST.tdAt||SPST.at;e.className='tdsp-st'+(/^Lỗi/.test(m)?' bad':'');
+  e.textContent=(at?'Kiểm tra lần cuối '+new Date(at).toLocaleString('vi-VN')+(m?' – '+m:''):'Chưa kiểm tra lần nào')+(SPST.tdOk?' · lấy số liệu mới gần nhất '+new Date(SPST.tdOk).toLocaleString('vi-VN'):'')+' · tự kiểm tra lại mỗi 15 phút khi trang đang mở.'}
+{const g=i=>document.getElementById(i);
+ g('tdSpSave').onclick=async()=>{if(!db||!db.api)return toast('Ô link chỉ dùng được trên app thật');if(!canWrite)return toast('Bạn chỉ có quyền xem');const u=g('tdSpL').value.trim();if(u&&!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(u))return toast('Link phải là link SharePoint dạng https://….sharepoint.com/…');
+  const v={...SP,td:u};delete v.ts;try{await db.doc('settings/sp').set({...v,ts:Date.now()});SP=v;SPST={...SPST,tdHash:''};tdSpShow();if(u){toast('Đã lưu link – đang lấy file tiến độ…');spRun(true)}else toast('Đã xoá link')}catch(e){failWrite(e)}};
+ g('tdSpRun').onclick=()=>{if(!db||!db.api)return toast('Ô link chỉ dùng được trên app thật');spRun(true)}}
 /* Đăng nhập Microsoft (MSAL) – đọc file SharePoint bằng quyền của người dùng qua Microsoft Graph */
 let MS={},msApp=null,msAcc=null,msLib=null;const MS_SC=['User.Read','Files.Read.All','Sites.Read.All'];
 const msRedir=()=>location.origin+'/auth.html';
@@ -1833,14 +1893,17 @@ async function spRun(force){
   if(!force&&MS.client){try{await msInit()}catch(e){}}
   spBusy=true;$('#spRun').disabled=true;const st={...SPST,at:Date.now(),by:myId||null},done=[],errs=[];
   try{await db.doc('settings/spstate').set(st)}catch(e){}
-  for(const[k,,name]of ks){
+  for(const[k,,name]of ks){st[k+'Msg']='';
     try{const{blob,hash}=await spFetch(SP[k],force);
-      if(!force&&hash&&st[k+'Hash']===hash)continue;
-      const file=new File([blob],name+' (SharePoint).xlsx',{type:blob.type});
-      if(k==='td'){const inp=document.getElementById('td-f-xlsx');const dt=new DataTransfer();dt.items.add(file);inp.files=dt.files;inp.dispatchEvent(new Event('change'));}
+      if(!force&&hash&&st[k+'Hash']===hash){st[k+'Msg']='File không đổi';st[k+'At']=Date.now();continue}
+      const head=await blob.slice(0,200).text().catch(()=>''),isXml=/^\s*(\ufeff)?\s*<(\?xml|Project)/i.test(head);
+      const file=new File([blob],name+' (SharePoint).'+(isXml?'xml':'xlsx'),{type:blob.type});
+      if(k==='td'){const inp=document.getElementById('td-f-xlsx');const dt=new DataTransfer();dt.items.add(file);inp.files=dt.files;inp.dispatchEvent(new Event('change'));
+        const im=document.getElementById('td-imp');for(let w=0;w<40&&/^Đang đọc/.test(im.textContent);w++)await new Promise(r=>setTimeout(r,250));if(im.classList.contains('bad'))throw new Error(im.textContent.replace(/^Không nhập được:\s*/,''))}
       else await importFile(file);
-      st[k+'Hash']=hash;done.push(name)}
-    catch(e){errs.push(name+': '+(e&&e.message||e))}}
+      st[k+'Hash']=hash;st[k+'Msg']='Đã lấy số liệu mới';st[k+'Ok']=Date.now();done.push(name)}
+    catch(e){errs.push(name+': '+(e&&e.message||e));st[k+'Msg']='Lỗi – '+(e&&e.message||e)}
+    if(!st[k+'Msg']||!done.includes(name)&&!/^Lỗi/.test(st[k+'Msg']||''))st[k+'Msg']='File không đổi';st[k+'At']=Date.now()}
   st.msg=errs.length?'Lỗi – '+errs.join('; '):done.length?'Đã cập nhật '+done.join(', '):'File không đổi';st.err=errs.length>0;if(done.length)st.okAt=Date.now();SPST=st;
   try{await db.doc('settings/spstate').set(st)}catch(e){}
   spShow();spBusy=false;$('#spRun').disabled=false;if(force||done.length||errs.length)toast(st.msg)}
@@ -1867,7 +1930,7 @@ BASE=JSON.parse(document.getElementById('seed').textContent);build();srcInfo();
   db.collection('bvset').onSnapshot(s=>{BVSET=null;s.docs.forEach(d=>{const x=d.data();if(x&&Array.isArray(x.rows))BVSET=x});bvRender();if($('#v-danh-sach').classList.contains('bv-mode')||!$('#v-tong-quan').classList.contains('hidden'))render()},()=>{});
   db.collection('ncrset').onSnapshot(s=>{NSET=null;s.docs.forEach(d=>{const x=d.data();if(x&&Array.isArray(x.rows))NSET=x});nbuild();if(!s.metadata.fromCache)ok(3)},err);
   db.collection('ncredits').onSnapshot(s=>{NEDITS={};s.docs.forEach(d=>{NEDITS[d.id]=d.data()});nbuild();if(!s.metadata.fromCache)ok(4)},err);
-  if(!db.api){const bx=$('#spBox');bx.classList.remove('hidden');bx.classList.add('sp-off');const n=document.createElement('p');n.className='note';n.style.cssText='background:#FFF4E5;border:1px solid #F2C98A;padding:8px 12px;border-radius:8px';n.innerHTML='Đây là bản xem trước trên Claude – ô link SharePoint chỉ dùng được trên app thật <a href="https://sunblanca-rgdv023.vercel.app/#danh-sach" target="_blank" rel="noopener">sunblanca-rgdv023.vercel.app</a> (cần máy chủ để tải file từ SharePoint).';bx.insertBefore(n,bx.children[1])}
+  if(!db.api){const tq=document.getElementById('tdSp');if(tq){tq.classList.add('off');document.getElementById('tdSpSt').textContent='Bản xem trước trên Claude – ô link SharePoint chỉ dùng được trên app thật (sunblanca-rgdv023.vercel.app).'}const bx=$('#spBox');bx.classList.remove('hidden');bx.classList.add('sp-off');const n=document.createElement('p');n.className='note';n.style.cssText='background:#FFF4E5;border:1px solid #F2C98A;padding:8px 12px;border-radius:8px';n.innerHTML='Đây là bản xem trước trên Claude – ô link SharePoint chỉ dùng được trên app thật <a href="https://sunblanca-rgdv023.vercel.app/#danh-sach" target="_blank" rel="noopener">sunblanca-rgdv023.vercel.app</a> (cần máy chủ để tải file từ SharePoint).';bx.insertBefore(n,bx.children[1])}
   if(db.api){$('#spBox').classList.remove('hidden');let spFirst=true;
     db.collection('settings').onSnapshot(async s=>{s.docs.forEach(d=>{if(d.id==='sp')SP=d.data()||{};if(d.id==='spstate')SPST=d.data()||{};if(d.id==='ms'){const m=d.data()||{};if(m.client!==MS.client||m.tenant!==MS.tenant){MS=m;msApp=null;msAcc=null}}});spShow();msShow();if(MS.client){try{await msInit()}catch(e){}}
       if(spFirst){spFirst=false;setTimeout(spDue,1500);setInterval(spDue,60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)spDue()})}});}
