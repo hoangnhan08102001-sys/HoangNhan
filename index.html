@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script>if(location.hash==="#tien-do")location.replace("tien-do.html")</script><script src="auth.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Register hồ sơ &amp; Tiến độ DV02.3</title>
 <meta name="theme-color" content="#1f4e8c">
@@ -316,8 +316,8 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
 <nav class="appnav flat" aria-label="App">
     <a href="#tong-quan" data-v="tong-quan">General</a>
     <select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all" data-alt="be-tong.html#vl-all" data-alt2="ho-so-ipc.html">QAQC › Danh mục hồ sơ chất lượng</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select>
-    <select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng theo mặt bằng</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select>
-    <select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select>
+    <select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="tien-do.html">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng theo mặt bằng</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select>
+    <select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="hao-hut-thep.html">QS › Báo cáo hao hụt thép</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select>
   <script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
 <header class="band">
   <div class="top">
@@ -345,7 +345,7 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
       <div class="adm-h"><h2>Tổng hợp dự án DV02.3</h2><span class="adm-st" id="admSt">Đang tải số liệu…</span></div>
       <section class="adm-band"><h3><span>1</span>Planning</h3>
         <div class="adm-grid">
-          <a class="adm-card" href="#tien-do"><div class="adm-t">Tiến độ thi công<i>Mở →</i></div><div class="adm-f" id="admTd"></div><p class="adm-n" id="admTdN"></p></a>
+          <a class="adm-card" href="tien-do.html"><div class="adm-t">Tiến độ thi công<i>Mở →</i></div><div class="adm-f" id="admTd"></div><p class="adm-n" id="admTdN"></p></a>
           <a class="adm-card" href="sl-mat-bang.html"><div class="adm-t">Sản lượng theo mặt bằng<i>Mở →</i></div><div class="adm-f" id="admSm"></div><p class="adm-n" id="admSmN"></p></a>
         </div>
       </section>
@@ -418,11 +418,11 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
       <div class="tdov-head"><h2>Tiến độ thi công kết cấu</h2><a class="tdov-link" href="#td-thongke">Xem thống kê chi tiết ↓</a></div>
       <div class="sub" id="tdov-ngay"></div>
       <div class="kpis tdov-kpis">
-        <a class="kpi" href="#tien-do"><span>Phần hầm – % hoàn thành</span><b id="tdov-ham">—</b><i id="tdov-ham-kh">—</i></a>
-        <a class="kpi" href="#tien-do"><span>Phần hầm – so với kế hoạch</span><b id="tdov-ham-tre">—</b><i id="tdov-ham-dt">—</i></a>
-        <a class="kpi" href="#tien-do"><span>Kết cấu – so với kế hoạch</span><b id="tdov-kc-tre">—</b><i id="tdov-kc-dt">—</i></a>
-        <a class="kpi" href="#tien-do"><span>Hạng mục đang chậm</span><b id="tdov-cham">—</b><i id="tdov-ht">—</i></a>
-        <a class="kpi" href="#tien-do"><span>Tăng nhân lực chuỗi găng</span><b id="tdov-gang">—</b><i>để sàn T1 khu tháp về đúng kế hoạch</i></a>
+        <a class="kpi" href="tien-do.html"><span>Phần hầm – % hoàn thành</span><b id="tdov-ham">—</b><i id="tdov-ham-kh">—</i></a>
+        <a class="kpi" href="tien-do.html"><span>Phần hầm – so với kế hoạch</span><b id="tdov-ham-tre">—</b><i id="tdov-ham-dt">—</i></a>
+        <a class="kpi" href="tien-do.html"><span>Kết cấu – so với kế hoạch</span><b id="tdov-kc-tre">—</b><i id="tdov-kc-dt">—</i></a>
+        <a class="kpi" href="tien-do.html"><span>Hạng mục đang chậm</span><b id="tdov-cham">—</b><i id="tdov-ht">—</i></a>
+        <a class="kpi" href="tien-do.html"><span>Tăng nhân lực chuỗi găng</span><b id="tdov-gang">—</b><i>để sàn T1 khu tháp về đúng kế hoạch</i></a>
       </div>
       <div class="tdov-list"><h3>Hạng mục trễ tiến độ</h3><div class="scroll"><table class="stack"><thead><tr><th>Hạng mục</th><th>Tình trạng</th><th class="num">% KH</th><th class="num">% TT</th><th class="num">So với kế hoạch</th><th>Kết thúc dự báo</th></tr></thead><tbody id="tdov-tb"></tbody></table></div></div>
     </div>
@@ -1779,7 +1779,7 @@ $('#nDays').innerHTML='<span>Số ngày duyệt thỏa thuận với TVGS:</span
 $('#nDays').addEventListener('change',e=>{const c=e.target.dataset.nd;if(!c)return;N[c]=Math.max(1,+e.target.value||NDEF[c]);LS.set('ndays',N);build()});
 ['#fBlock','#fCat','#fPerson'].forEach(s=>$(s).addEventListener('change',render));
 let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,150)});
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',()=>{if(location.hash==='#tien-do')return location.replace('tien-do.html');render()});
 document.addEventListener('click',e=>{
   const stp=e.target.closest('#tbl [data-step]');if(stp)return toggleStep(stp.closest('tr').dataset.id,stp.dataset.step);
   const tr=e.target.closest('tr[data-id]');if(tr&&!e.target.closest('#grid'))return NROWS.some(o=>o.id===tr.dataset.id)?openNCR(tr.dataset.id):openEdit(tr.dataset.id);

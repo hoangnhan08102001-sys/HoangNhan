@@ -16,7 +16,8 @@
     if (f === 'nghiem-thu.html') return 'nt';
     if (f === 'be-tong.html') return /^vl/.test(hs) ? 'vl' : /^(kh|log)/.test(hs) ? 'kh' : 'hs';
     if (f === 'sl-mat-bang.html' || f === 'san-luong.html' || f === 'quan-so.html') return 'sl';
-    if (f === 'hao-hut.html') return 'hh';
+    if (f === 'hao-hut.html' || f === 'hao-hut-thep.html') return 'hh';
+    if (f === 'tien-do.html') return 'td';
     if (f === 'ipc.html' || f === 'phat-sinh.html' || f === 'ho-so-ipc.html' || f === 'bill-gs.html') return 'ipc';
     if (f === 'phan-quyen.html') return 'perm';
     return 'admin';
@@ -107,7 +108,7 @@
   function decorate() {
     if (!document.body) return document.addEventListener('DOMContentLoaded', decorate);
     // thẻ trên trang Admin: ẩn thẻ của trang không được xem
-    if (S.enabled) { const hide = ['#danh-sach', '#tien-do', 'nghiem-thu.html', 'be-tong.html#hs-all', 'be-tong.html#vl-all', 'be-tong.html#kh-all', 'sl-mat-bang.html', 'quan-so.html', 'hao-hut.html', 'ipc.html', 'ho-so-ipc.html', 'bill-gs.html'].filter((h) => !canView(ofHref(h)));
+    if (S.enabled) { const hide = ['#danh-sach', '#tien-do', 'tien-do.html', 'nghiem-thu.html', 'be-tong.html#hs-all', 'be-tong.html#vl-all', 'be-tong.html#kh-all', 'sl-mat-bang.html', 'quan-so.html', 'hao-hut.html', 'hao-hut-thep.html', 'ipc.html', 'ho-so-ipc.html', 'bill-gs.html'].filter((h) => !canView(ofHref(h)));
       if (hide.length) { const st = document.createElement('style'); st.textContent = hide.map((h) => 'a.adm-card[href^="' + h + '"]').join(',') + '{display:none!important}'; document.head.appendChild(st); } }
     // menu: ẩn trang không được xem
     document.querySelectorAll('.appnav select.navsel').forEach((sel) => {
@@ -139,7 +140,7 @@
     if (!canView(p)) {
       const first = Object.keys(NAMES).find((k) => canView(k));
       gate('Không có quyền xem trang này', 'Tài khoản ' + (S.me ? S.me.email : '') + ' chưa được cấp quyền xem “' + (NAMES[p] || 'Phân quyền') + '”. Liên hệ Admin nếu cần.',
-        [['Về trang General', () => { location.href = './#tong-quan'; }], ...(first ? [['Mở ' + NAMES[first], () => { location.href = { reg: './#danh-sach', td: './#tien-do', nt: 'nghiem-thu.html', hs: 'be-tong.html#hs-all', vl: 'be-tong.html#vl-all', kh: 'be-tong.html#kh-all', sl: 'sl-mat-bang.html', hh: 'hao-hut.html', ipc: 'ipc.html' }[first]; if (/^\.\/#/.test(location.href)) location.reload(); }, true]] : [])]);
+        [['Về trang General', () => { location.href = './#tong-quan'; }], ...(first ? [['Mở ' + NAMES[first], () => { location.href = { reg: './#danh-sach', td: 'tien-do.html', nt: 'nghiem-thu.html', hs: 'be-tong.html#hs-all', vl: 'be-tong.html#vl-all', kh: 'be-tong.html#kh-all', sl: 'sl-mat-bang.html', hh: 'hao-hut.html', ipc: 'ipc.html' }[first]; if (/^\.\/#/.test(location.href)) location.reload(); }, true]] : [])]);
       return;
     }
     const g = document.getElementById('auGate'); if (g) g.remove();
