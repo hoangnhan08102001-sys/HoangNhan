@@ -149,3 +149,31 @@ html.sol-mini #solSide .sd-g{padding:0!important;height:12px;margin:6px 12px 0;b
 html.sol-mini #solSide .sd-g i{display:none}
 html.sol-mini #solSide .sd-grp.shut .sd-items{display:block}
 @media(max-width:700px){#solSide .sd-g{padding:0!important;height:12px;margin:6px 10px 0;border-top:1px solid rgba(255,255,255,.1)!important;pointer-events:none}#solSide .sd-g i{display:none}#solSide .sd-grp.shut .sd-items{display:block}}
+
+/* ---------- Nút Xuất PDF & bản in ---------- */
+.appnav .sol-pdf{margin-left:auto;order:99;display:inline-flex;align-items:center;gap:6px;height:34px;min-height:0!important;padding:0 12px!important;border-radius:8px!important;border:1px solid rgba(255,255,255,.35)!important;background:transparent!important;color:inherit!important;font-weight:600!important;font-size:13.5px!important;cursor:pointer;flex:none}
+nav.appnav:not(.sol-dark) .sol-pdf{border-color:var(--k-line)!important;color:var(--k-text)!important}
+nav.appnav.sol-dark .sol-pdf{color:#e4ebf7!important}
+.appnav .sol-pdf:hover{background:rgba(30,136,240,.12)!important}
+.appnav .auMe{order:100}.appnav .sol-pdf~.auMe{margin-left:10px!important}
+@page{size:A4 landscape;margin:9mm 8mm}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  html body{background:#fff!important;padding-left:0!important;font-size:10.5px!important}
+  html body nav.appnav,html body .appnav,#solSide,.sol-crumb,.toast,#toast,dialog:not([open]),.spq,.gcol,.io,.dsel,.jump,#regSide .sbtn,#fFold,.sol-pdf,.zm,.hsTop .zm,.btn:not(.pill),button.btn,#btnGrid,#btnListX,#fClear{display:none!important}
+  button:not(.pill):not(.kpi):not(.zone),.seg,.flt>button,.sync,#sync{display:none!important}
+  .regwrap{grid-template-columns:200px minmax(0,1fr)!important}
+  #regSide{position:static!important;max-height:none!important;box-shadow:none!important}
+  html body .top,html .th-index header.band,html .th-nt>header,html body>header.band,html .th-ipc header.card{margin:0 0 8px!important;box-shadow:none!important;border:1px solid var(--k-line)!important}
+  .card,section,table,.kpi,.tiles>.card{box-shadow:none!important}
+  .scroll,.tw,.tbw,.gfx-wrap,[class*="scroll"],main,.wrap{max-height:none!important;overflow:visible!important}
+  table{font-size:9.5px!important;page-break-inside:auto}
+  tr{break-inside:avoid}
+  thead{display:table-header-group}
+  tfoot{display:table-footer-group}
+  th,td{padding:4px 5px!important}
+  th,tfoot td,tr.dayh td{position:static!important}
+  .card,.kpis,.tiles,.chart,svg{break-inside:avoid}
+  a{text-decoration:none!important;color:inherit!important}
+  input,select{border:0!important;background:none!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;padding:0!important}
+}

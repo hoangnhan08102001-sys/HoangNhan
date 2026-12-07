@@ -314,9 +314,9 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
 <body class="th-index">
 <nav class="appnav flat" aria-label="App">
     <a href="#tong-quan" data-v="tong-quan">General</a>
-    <select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select>
+    <select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all" data-alt="be-tong.html#vl-all" data-alt2="ho-so-ipc.html">QAQC › Danh mục hồ sơ chất lượng</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select>
     <select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng theo mặt bằng</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select>
-    <select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option></select>
+    <select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select>
   <script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
 <header class="band">
   <div class="top">
@@ -350,7 +350,7 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
         <div class="adm-grid">
           <a class="adm-card" href="#danh-sach"><div class="adm-t">Register trình duyệt<i>Mở →</i></div><div class="adm-f" id="admReg"></div></a>
           <a class="adm-card" href="nghiem-thu.html"><div class="adm-t">Kế hoạch nghiệm thu<i>Mở →</i></div><div class="adm-f" id="admNt"></div><p class="adm-n" id="admNtN"></p></a>
-          <a class="adm-card" href="be-tong.html#hs-all"><div class="adm-t">Hồ sơ chất lượng<i>Mở →</i></div><div class="adm-f" id="admHs"></div></a>
+          <a class="adm-card" href="be-tong.html#hs-all"><div class="adm-t">Hồ sơ công việc<i>Mở →</i></div><div class="adm-f" id="admHs"></div></a>
           <a class="adm-card" href="be-tong.html#vl-all"><div class="adm-t">Hồ sơ vật liệu đầu vào<i>Mở →</i></div><div class="adm-f" id="admVl"></div></a>
           <a class="adm-card" href="be-tong.html#kh-all"><div class="adm-t">Kế hoạch thí nghiệm<i>Mở →</i></div><div class="adm-f" id="admKh"></div><p class="adm-n">Lịch nén R7 / R28 theo các đợt đổ đã ghi</p></a>
         </div>
@@ -1270,7 +1270,7 @@ let XLP = null;
 function loadXLSX() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
   if (XLP) return XLP;
-  XLP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = () => res(window.XLSX); sc.onerror = () => { XLP = null; rej(new Error('Không tải được thư viện đọc Excel – kiểm tra kết nối mạng')); }; document.head.appendChild(sc); });
+  XLP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'xlsx-style.js'; sc.onload = () => res(window.XLSX); sc.onerror = () => { XLP = null; rej(new Error('Không tải được thư viện đọc Excel – kiểm tra kết nối mạng')); }; document.head.appendChild(sc); });
   return XLP;
 }
 const nrm = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
@@ -1653,7 +1653,7 @@ $('#dHide').onclick=()=>{if($('#dHide').dataset.h)return saveEdit({hidden:false}
 
 /* ---------- Excel ---------- */
 let XL=null;
-function loadXLSX(){if(XL)return XL;XL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>{XL=null;rej(new Error('Không tải được thư viện Excel – kiểm tra kết nối mạng'))};document.head.appendChild(s)});return XL}
+function loadXLSX(){if(XL)return XL;XL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='xlsx-style.js';s.onload=()=>res(window.XLSX);s.onerror=()=>{XL=null;rej(new Error('Không tải được thư viện Excel – kiểm tra kết nối mạng'))};document.head.appendChild(s)});return XL}
 async function saveFile(filename,blob){const dl=window.claude&&claude.use?await claude.use('downloads'):{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove()}};if(!dl)return toast('Trình xem này không hỗ trợ tải file');await dl.save({filename,data:blob})}
 $('#btnImport').onclick=()=>{if(!canWrite)return toast('Bạn chỉ có quyền xem');$('#file').click()};
 async function importFile(file){
@@ -1791,7 +1791,7 @@ async function tryApi(){
 let SP={},SPST={},spBusy=false;
 const SPK=[['reg','#spReg','Register'],['ncr','#spNcr','NCR'],['td','#spTd','Tiến độ']];
 function spShow(){for(const[k,sel]of SPK)if(document.activeElement!==$(sel))$(sel).value=SP[k]||'';
-  const t=SPST.at?`Lần kiểm tra gần nhất ${new Date(SPST.at).toLocaleString('vi-VN')}${SPST.msg?' – '+SPST.msg:''}`:'Chưa cập nhật lần nào.';$('#spStat').textContent=t}
+  const t=SPST.at?`Lần kiểm tra gần nhất ${new Date(SPST.at).toLocaleString('vi-VN')}${SPST.msg?' – '+SPST.msg:''}${SPST.okAt&&!/^Đã cập nhật/.test(SPST.msg||'')?` · lần lấy số liệu mới gần nhất ${new Date(SPST.okAt).toLocaleString('vi-VN')}`:''} · tự kiểm tra lại mỗi 15 phút khi trang đang mở`:'Chưa cập nhật lần nào.';$('#spStat').textContent=t;$('#spStat').style.color=SPST.err?'#B42318':''}
 /* Đăng nhập Microsoft (MSAL) – đọc file SharePoint bằng quyền của người dùng qua Microsoft Graph */
 let MS={},msApp=null,msAcc=null,msLib=null;const MS_SC=['User.Read','Files.Read.All','Sites.Read.All'];
 const msRedir=()=>location.origin+'/auth.html';
@@ -1829,8 +1829,9 @@ $('#msSave').onclick=async()=>{if(!canWrite)return toast('Bạn chỉ có quyề
   try{await db.doc('settings/ms').set({tenant:t,client:c,ts:Date.now()});MS={tenant:t,client:c};msApp=null;msAcc=null;await msInit().catch(()=>{});msShow();toast('Đã lưu cài đặt đăng nhập Microsoft')}catch(e){failWrite(e)}};
 async function spRun(force){
   if(spBusy||!db||!db.api)return;const ks=SPK.filter(([k])=>SP[k]);if(!ks.length){if(force)toast('Chưa có link SharePoint nào – dán link rồi bấm Lưu link');return}
-  if(!force&&MS.client){try{await msInit()}catch(e){}if(!msAcc)return}
-  spBusy=true;$('#spRun').disabled=true;const st={...SPST,at:Date.now()},done=[],errs=[];
+  if(!force&&!canWrite)return;
+  if(!force&&MS.client){try{await msInit()}catch(e){}}
+  spBusy=true;$('#spRun').disabled=true;const st={...SPST,at:Date.now(),by:myId||null},done=[],errs=[];
   try{await db.doc('settings/spstate').set(st)}catch(e){}
   for(const[k,,name]of ks){
     try{const{blob,hash}=await spFetch(SP[k],force);
@@ -1840,13 +1841,15 @@ async function spRun(force){
       else await importFile(file);
       st[k+'Hash']=hash;done.push(name)}
     catch(e){errs.push(name+': '+(e&&e.message||e))}}
-  st.msg=errs.length?'Lỗi – '+errs.join('; '):done.length?'Đã cập nhật '+done.join(', '):'File không đổi';SPST=st;
+  st.msg=errs.length?'Lỗi – '+errs.join('; '):done.length?'Đã cập nhật '+done.join(', '):'File không đổi';st.err=errs.length>0;if(done.length)st.okAt=Date.now();SPST=st;
   try{await db.doc('settings/spstate').set(st)}catch(e){}
   spShow();spBusy=false;$('#spRun').disabled=false;if(force||done.length||errs.length)toast(st.msg)}
 $('#spSave').onclick=async()=>{if(!canWrite)return toast('Bạn chỉ có quyền xem');const v={};
   for(const[k,sel]of SPK){const u=$(sel).value.trim();if(u&&!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(u))return toast('Link phải là link SharePoint dạng https://….sharepoint.com/…');v[k]=u}
   try{await db.doc('settings/sp').set({...v,ts:Date.now()});SP=v;SPST={...SPST,regHash:'',ncrHash:'',tdHash:''};toast('Đã lưu link – đang cập nhật…');spRun(true)}catch(e){failWrite(e)}};
 $('#spRun').onclick=()=>spRun(true);
+/* tự kiểm tra lại file: 15 phút/lần khi trang đang mở; nếu lần trước lỗi thì thử lại sau 3 phút */
+function spDue(){if(document.hidden||spBusy||!canWrite)return;const gap=SPST.err?3*60*1000:15*60*1000;if(!SPST.at||Date.now()-SPST.at>gap)spRun(false)}
 /* ---------- Khởi động ---------- */
 try{BVBASE=JSON.parse(document.getElementById('bvseed').textContent)}catch(e){}
 NBASE=JSON.parse(document.getElementById('nseed').textContent);nbuild();
@@ -1867,7 +1870,7 @@ BASE=JSON.parse(document.getElementById('seed').textContent);build();srcInfo();
   if(!db.api){const bx=$('#spBox');bx.classList.remove('hidden');bx.classList.add('sp-off');const n=document.createElement('p');n.className='note';n.style.cssText='background:#FFF4E5;border:1px solid #F2C98A;padding:8px 12px;border-radius:8px';n.innerHTML='Đây là bản xem trước trên Claude – ô link SharePoint chỉ dùng được trên app thật <a href="https://sunblanca-rgdv023.vercel.app/#danh-sach" target="_blank" rel="noopener">sunblanca-rgdv023.vercel.app</a> (cần máy chủ để tải file từ SharePoint).';bx.insertBefore(n,bx.children[1])}
   if(db.api){$('#spBox').classList.remove('hidden');let spFirst=true;
     db.collection('settings').onSnapshot(async s=>{s.docs.forEach(d=>{if(d.id==='sp')SP=d.data()||{};if(d.id==='spstate')SPST=d.data()||{};if(d.id==='ms'){const m=d.data()||{};if(m.client!==MS.client||m.tenant!==MS.tenant){MS=m;msApp=null;msAcc=null}}});spShow();msShow();if(MS.client){try{await msInit()}catch(e){}}
-      if(spFirst){spFirst=false;if(!SPST.at||Date.now()-SPST.at>15*60*1000)setTimeout(()=>spRun(false),1500)}});}
+      if(spFirst){spFirst=false;setTimeout(spDue,1500);setInterval(spDue,60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)spDue()})}});}
   db.collection('regedits').onSnapshot(s=>{EDITS={};s.docs.forEach(d=>{EDITS[d.id]=d.data()});build();if(!s.metadata.fromCache)ok(2)},err);
 })();
 render();

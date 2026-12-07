@@ -9,7 +9,7 @@
   // định dạng ngày/tháng/năm cho mọi ô ngày ở mọi trang
   if (!window.__dmyDate && !document.querySelector('script[src*="dmy-date.js"]')) { const s = document.createElement('script'); s.src = 'dmy-date.js'; (document.head || document.documentElement).appendChild(s); }
   const SC = ['openid', 'profile', 'User.Read']; // chỉ xin quyền đăng nhập cơ bản – quyền đọc SharePoint xin riêng ở mục Register
-  const NAMES = { reg: 'Register', nt: 'Kế hoạch nghiệm thu', hs: 'Hồ sơ chất lượng', vl: 'Hồ sơ vật liệu đầu vào', kh: 'Kế hoạch thí nghiệm', td: 'Tiến độ thi công', sl: 'Sản lượng & Quân số NTP', hh: 'Báo cáo hao hụt bê tông', ipc: 'Theo dõi IPC & Phát sinh' };
+  const NAMES = { reg: 'Register', nt: 'Kế hoạch nghiệm thu', hs: 'Hồ sơ công việc', vl: 'Hồ sơ vật liệu đầu vào', kh: 'Kế hoạch thí nghiệm', td: 'Tiến độ thi công', sl: 'Sản lượng & Quân số NTP', hh: 'Báo cáo hao hụt bê tông', ipc: 'Theo dõi IPC & Phát sinh' };
   const ofHref = (h) => {
     const u = new URL(h, location.href), f = (u.pathname.split('/').pop() || 'index.html').toLowerCase(), hs = (u.hash || '').slice(1);
     if (f === 'index.html' || f === '') return hs.startsWith('danh-sach') ? 'reg' : hs.startsWith('tien-do') ? 'td' : 'admin';
@@ -17,7 +17,7 @@
     if (f === 'be-tong.html') return /^vl/.test(hs) ? 'vl' : /^(kh|log)/.test(hs) ? 'kh' : 'hs';
     if (f === 'sl-mat-bang.html' || f === 'san-luong.html' || f === 'quan-so.html') return 'sl';
     if (f === 'hao-hut.html') return 'hh';
-    if (f === 'ipc.html' || f === 'phat-sinh.html') return 'ipc';
+    if (f === 'ipc.html' || f === 'phat-sinh.html' || f === 'ho-so-ipc.html' || f === 'bill-gs.html') return 'ipc';
     if (f === 'phan-quyen.html') return 'perm';
     return 'admin';
   };
@@ -107,11 +107,11 @@
   function decorate() {
     if (!document.body) return document.addEventListener('DOMContentLoaded', decorate);
     // thẻ trên trang Admin: ẩn thẻ của trang không được xem
-    if (S.enabled) { const hide = ['#danh-sach', '#tien-do', 'nghiem-thu.html', 'be-tong.html#hs-all', 'be-tong.html#vl-all', 'be-tong.html#kh-all', 'sl-mat-bang.html', 'quan-so.html', 'hao-hut.html', 'ipc.html'].filter((h) => !canView(ofHref(h)));
+    if (S.enabled) { const hide = ['#danh-sach', '#tien-do', 'nghiem-thu.html', 'be-tong.html#hs-all', 'be-tong.html#vl-all', 'be-tong.html#kh-all', 'sl-mat-bang.html', 'quan-so.html', 'hao-hut.html', 'ipc.html', 'ho-so-ipc.html', 'bill-gs.html'].filter((h) => !canView(ofHref(h)));
       if (hide.length) { const st = document.createElement('style'); st.textContent = hide.map((h) => 'a.adm-card[href^="' + h + '"]').join(',') + '{display:none!important}'; document.head.appendChild(st); } }
     // menu: ẩn trang không được xem
     document.querySelectorAll('.appnav select.navsel').forEach((sel) => {
-      let vis = 0; [...sel.options].forEach((o) => { if (!o.value) return; const ok = canView(ofHref(o.value)); o.hidden = !ok; o.disabled = !ok; if (ok) vis++; });
+      let vis = 0; [...sel.options].forEach((o) => { if (!o.value) return; const ok = canView(ofHref(o.value)) || (!!o.dataset.alt && canView(ofHref(o.dataset.alt))) || (!!o.dataset.alt2 && canView(ofHref(o.dataset.alt2))); if (ok && !canView(ofHref(o.value))) { const alt = [o.dataset.alt, o.dataset.alt2].find((v) => v && canView(ofHref(v))); if (alt) { o.value = alt; o.selected = o.selected; } } o.hidden = !ok; o.disabled = !ok; if (ok) vis++; });
       sel.style.display = vis ? '' : 'none';
     });
     // ô tài khoản + link Phân quyền
@@ -193,7 +193,7 @@
     const f = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (f === 'phan-quyen.html') return ['Phân quyền & lịch sử'];
     const sel = document.querySelector('.appnav .navsel.on');
-    if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) return t.split('›').map((x) => x.trim()); }
+    if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) { const a = t.split('›').map((x) => x.trim()); if (f === 'be-tong.html') { const hh = location.hash.slice(1, 3); if (hh === 'hs') a.push('Hồ sơ công việc'); else if (hh === 'vl') a.push('Hồ sơ vật liệu đầu vào'); } if (f === 'ho-so-ipc.html') a.push('Theo dõi hồ sơ IPC'); return a; } }
     const h = (location.hash || '#tong-quan').slice(1);
     if ((f === 'index.html' || f === '') && h === 'danh-sach') return ['QAQC', 'Register'];
     if ((f === 'index.html' || f === '') && h === 'tien-do') return ['Planning', 'Tiến độ thi công'];
@@ -212,6 +212,18 @@
     const img = document.createElement('img'); img.alt = 'SOL E&C'; img.src = LOGO_RGB;
     img.onerror = () => { img.onerror = null; img.src = LOGO_DARK; nav.classList.add('sol-dark'); };
     a.appendChild(img); w.insertBefore(a, w.firstChild);
+    // nút Xuất PDF (in trang hiện tại ra PDF, khổ A4 ngang)
+    const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'sol-pdf'; pb.title = 'Xuất trang đang xem ra file PDF (chọn “Lưu dưới dạng PDF” trong hộp thoại in)';
+    pb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13h6M9 17h6M12 9v8m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Xuất PDF</span>';
+    pb.addEventListener('click', () => {
+      const parts = crumbParts(), d = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10).split('-').reverse().join('-');
+      const old = document.title; document.title = 'SOL - Sun Blanca DV02.3 - ' + parts[parts.length - 1] + ' - ' + d;
+      document.documentElement.classList.add('sol-printing');
+      document.querySelectorAll('details').forEach((x) => { if (!x.open) { x.dataset.solOpen = '1'; } });
+      const done = () => { document.title = old; document.documentElement.classList.remove('sol-printing'); removeEventListener('afterprint', done); };
+      addEventListener('afterprint', done); setTimeout(() => window.print(), 60);
+    });
+    w.appendChild(pb);
     const c = document.createElement('div'); c.id = 'solCrumb'; c.className = 'sol-crumb'; nav.insertAdjacentElement('afterend', c);
     paint();
     addEventListener('hashchange', () => setTimeout(paint, 0));
@@ -243,16 +255,18 @@
     if (h.includes('danh-sach')) return 'reg'; if (h.includes('tien-do')) return 'td'; if (h.includes('tong-quan')) return 'gen';
     if (h.includes('#hs')) return 'hs'; if (h.includes('#vl')) return 'vl'; if (h.includes('#kh')) return 'kh'; if (h.includes('nghiem-thu')) return 'nt';
     if (h.includes('sl-mat-bang')) return 'sl'; if (h.includes('quan-so')) return 'qs'; if (h.includes('hao-hut')) return 'hh';
-    if (h.includes('phat-sinh')) return 'ps'; if (h.includes('ipc')) return 'ipc'; if (h.includes('phan-quyen')) return 'perm'; return 'gen'; };
+    if (h.includes('phat-sinh')) return 'ps'; if (h.includes('ho-so-ipc')) return 'reg'; if (h.includes('bill-gs')) return 'qs'; if (h.includes('ipc')) return 'ipc'; if (h.includes('phan-quyen')) return 'perm'; return 'gen'; };
   const svg = (k) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">' + (IC[k] || IC.gen) + '</svg>';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KEY = 'dv02r.side';
   function isCur(href) {
     const u = new URL(href, location.href), f = (p) => (p.split('/').pop() || 'index.html').toLowerCase() || 'index.html';
-    const fa = f(u.pathname), fb = f(location.pathname); if (fa !== fb) return false;
+    const fa = f(u.pathname), fb = f(location.pathname);
     const ha = u.hash.slice(1), hb = location.hash.slice(1);
+    if (fa === 'be-tong.html' && fb === 'ho-so-ipc.html' && (ha.slice(0, 2) || 'hs') === 'hs') return true;
+    if (fa !== fb) return false;
     if (fa === 'index.html') return (ha || 'tong-quan') === (hb || 'tong-quan');
-    if (fa === 'be-tong.html') return (ha.slice(0, 2) || 'hs') === (hb.slice(0, 2) || 'hs');
+    if (fa === 'be-tong.html') { const g = (x) => { x = x.slice(0, 2) || 'hs'; return x === 'vl' ? 'hs' : x; }; return g(ha) === g(hb); }
     return true;
   }
   function build() {
@@ -288,4 +302,59 @@
     let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(build, 50); }).observe(document.querySelector('nav.appnav'), { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'style', 'href'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* ===== Xuất Excel theo format web (Format chuẩn SOL HRM) =====
+   Mọi trang nạp thư viện xlsx-style.js (SheetJS + kiểu ô). Trước khi ghi file, tự định dạng từng sheet:
+   dòng tiêu đề trên cùng chữ đậm navy · hàng tiêu đề bảng nền xanh chữ trắng đậm · viền ô · số có dấu phân cách
+   · hàng nhóm nền xanh nhạt · hàng tổng nền xanh lá · độ rộng cột tự tính · bộ lọc ở hàng tiêu đề. */
+(function () {
+  const FONT = 'Arial', NAVY = '1C3467', TH = '3A68AD', LINE = 'D5DDEC', GRP = 'E3EDF9', TOT = 'E4F0DC', NUM = '0F2A6B';
+  const bd = (c) => ({ top: { style: 'thin', color: { rgb: c } }, bottom: { style: 'thin', color: { rgb: c } }, left: { style: 'thin', color: { rgb: c } }, right: { style: 'thin', color: { rgb: c } } });
+  function styleSheet(X, ws) {
+    if (!ws || !ws['!ref']) return;
+    const R = X.utils.decode_range(ws['!ref']), nc = R.e.c - R.s.c + 1;
+    const cell = (r, c) => ws[X.utils.encode_cell({ r, c })];
+    const rowInfo = (r) => { let n = 0, str = 0, first = null, firstC = -1; for (let c = R.s.c; c <= R.e.c; c++) { const x = cell(r, c); if (x && x.v !== null && x.v !== undefined && x.v !== '') { n++; if (x.t === 's') str++; if (first === null) { first = x; firstC = c; } } } return { n, str, first, firstC }; };
+    let maxN = 0; for (let r = R.s.r; r <= Math.min(R.e.r, R.s.r + 40); r++) maxN = Math.max(maxN, rowInfo(r).n);
+    let h = -1;
+    for (let r = R.s.r; r <= Math.min(R.e.r, R.s.r + 12); r++) { const i = rowInfo(r); if (i.n >= Math.max(2, Math.ceil(maxN * 0.55)) && i.str >= i.n * 0.7) { h = r; break; } }
+    if (h < 0) h = R.s.r;
+    // hàng tiêu đề 2 tầng (dòng ngay dưới cũng toàn chữ, phía dưới nữa là số)
+    let h2 = h; { const a = rowInfo(h + 1), b = rowInfo(h + 2); const c0 = cell(h + 1, R.s.c); if ((a.n >= 2 && a.str === a.n && b.n && b.str < b.n) || ((!c0 || c0.v == null || c0.v === '') && a.n >= Math.ceil(maxN * 0.5))) h2 = h + 1; }
+    const widths = new Array(nc).fill(6);
+    for (let r = R.s.r; r <= R.e.r; r++) {
+      const info = rowInfo(r), ftxt = info.first && info.first.t === 's' ? String(info.first.v).trim() : '';
+      const isTitle = r < h, isHead = r >= h && r <= h2;
+      const isTot = !isTitle && !isHead && /^(tổng|tong|total|cộng|cong)/i.test(ftxt);
+      const isGrp = !isTitle && !isHead && !isTot && info.n >= 1 && info.n <= 2 && info.firstC === R.s.c && info.first && info.first.t === 's' && nc > 3;
+      for (let c = R.s.c; c <= R.e.c; c++) {
+        const addr = X.utils.encode_cell({ r, c }); let x = ws[addr];
+        if (!x) { if (isTitle) continue; x = ws[addr] = { t: 'z' }; }
+        const s = { font: { name: FONT, sz: 10, color: { rgb: '233851' } }, alignment: { vertical: 'center', wrapText: true } };
+        if (isTitle) { s.font = { name: FONT, sz: r === R.s.r ? 14 : 11, bold: true, color: { rgb: NAVY } }; s.alignment = { vertical: 'center' }; }
+        else if (isHead) { s.font = { name: FONT, sz: 10, bold: true, color: { rgb: 'FFFFFF' } }; s.fill = { patternType: 'solid', fgColor: { rgb: TH } }; s.alignment = { horizontal: 'center', vertical: 'center', wrapText: true }; s.border = bd('FFFFFF'); }
+        else {
+          s.border = bd(LINE);
+          if (isTot) { s.fill = { patternType: 'solid', fgColor: { rgb: TOT } }; s.font = { name: FONT, sz: 10, bold: true, color: { rgb: NUM } }; }
+          else if (isGrp) { s.fill = { patternType: 'solid', fgColor: { rgb: GRP } }; s.font = { name: FONT, sz: 10, bold: true, color: { rgb: '1A56DB' } }; }
+          if (x.t === 'n') { s.alignment.horizontal = 'right'; if (!x.z || x.z === 'General') x.z = Number.isInteger(x.v) ? '#,##0' : '#,##0.00'; if (!isTot && !isGrp) s.font.color = { rgb: NUM }; }
+          if (x.t === 'd') { s.alignment.horizontal = 'center'; if (!x.z) x.z = 'dd/mm/yyyy'; }
+        }
+        x.s = Object.assign({}, x.s || {}, s);
+        if (!isTitle && x.v != null) { const len = String(x.t === 'n' ? (x.w || x.v.toLocaleString('vi-VN')) : x.t === 'd' ? '00/00/0000' : x.v).split('\n').reduce((m, l) => Math.max(m, l.length), 0); widths[c - R.s.c] = Math.max(widths[c - R.s.c], Math.min(60, len + 2)); }
+      }
+    }
+    if (!ws['!cols']) ws['!cols'] = widths.map((w) => ({ wch: w }));
+    const rows = ws['!rows'] || (ws['!rows'] = []); for (let r = h; r <= h2; r++) rows[r] = Object.assign({ hpt: 30 }, rows[r] || {});
+    if (!ws['!autofilter'] && R.e.r > h2) ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: h2, c: R.s.c }, e: { r: R.e.r, c: R.e.c } }) };
+  }
+  function styleBook(X, wb) { if (!wb || wb.__sol) return; try { (wb.SheetNames || []).forEach((n) => styleSheet(X, wb.Sheets[n])); } catch (e) { console.warn('xlsx style', e); } try { Object.defineProperty(wb, '__sol', { value: true, enumerable: false }); } catch (e) {} }
+  window.solXlsx = function (X) {
+    if (!X || X.__sol) return; X.__sol = true;
+    const w = X.write, wf = X.writeFile;
+    X.write = function (wb, o) { styleBook(X, wb); return w.call(this, wb, Object.assign({ cellStyles: true }, o || {})); };
+    if (wf) X.writeFile = function (wb, f, o) { styleBook(X, wb); return wf.call(this, wb, f, Object.assign({ cellStyles: true }, o || {})); };
+  };
+  if (window.XLSX) window.solXlsx(window.XLSX);
 })();

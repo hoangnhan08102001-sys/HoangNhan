@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theo dõi hồ sơ IPC – DV02.1 &amp; DV02.3</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#17324D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Danh mục theo dõi tình trạng hồ sơ IPC – theo file “Danh mục theo dõi.xlsx”. Dữ liệu chung: /api/qc-sync, bộ "hsipc". */
+:root{--paper:#F4F6F8;--sheet:#fff;--ink:#16263A;--ink2:#4A5A6C;--ink3:#7B8794;--line:#D8DEE5;--line2:#EBEFF3;--navy:#17324D;--ok:#1E7B4F;--bad:#B42318;--okbg:#E7F4EC;--badbg:#FCEDEB}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.top{background:var(--navy);color:#fff;padding:16px max(4vw,16px) 18px}.top-in{max-width:1280px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:14px}.brand img{height:46px}.brand h1{margin:0;font-size:22px;font-weight:800}.brand p{margin:2px 0 0;font-size:13px;opacity:.75}
+.take{margin:12px 0 0;font-size:14px;color:#dfe6ee}
+.dsel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.dsel label{display:flex;gap:8px;align-items:center;font-size:13px}
+.sync{font-size:12px;opacity:.85;display:inline-flex;align-items:center;gap:6px;margin-left:auto}.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#9aa4ae}.sync.on::before{background:#4CC38A}
+main{max-width:1280px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid;gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.lb{color:var(--ink2);font-size:13px;margin:0}.big{font-size:24px;font-weight:800;margin:2px 0 0}.sm{font-size:12px;color:var(--ink3)}
+h2{font-size:17px;margin:0;font-weight:700}
+.dh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}.io{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input{font:inherit;font-size:14px;min-height:36px;padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:var(--sheet);color:var(--ink)}
+.btn{font:inherit;font-weight:600;min-height:36px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}.btn:disabled{opacity:.5}
+.scroll{overflow:auto;max-height:75vh}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 7px;border-bottom:1px solid var(--line2);text-align:center;vertical-align:middle}
+th{color:var(--ink2);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--sheet);z-index:1;white-space:nowrap}
+th.l,td.l{text-align:left}
+tr.g td{background:#E3EDF9;font-weight:700;color:#1A56DB;text-align:left}
+td input[type=date],td input.dte{width:132px;min-height:32px;padding:3px 6px;font-size:13px}
+td input.nt{width:100%;min-width:160px;min-height:32px;font-size:13px}
+td input.nm{width:100%;min-width:170px;min-height:32px;font-size:13px;font-weight:600}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.s0{background:#EEF0F4;color:#4B5A6E}.s1{background:#FFF1CC;color:#7A4F00}.s2{background:#E3ECF7;color:#1E4F8A}.s3{background:#FFF1CC;color:#8A4B00}.s4{background:#E3ECF7;color:#1E4F8A}.s5{background:var(--okbg);color:var(--ok)}.s9{background:#F3F4F6;color:#6B7280}
+.del{border:0;background:none;color:var(--bad);cursor:pointer;font:inherit;font-weight:700}
+.addr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.spq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:8px 12px;border:1px solid #c9def9;border-radius:8px;background:#e8f1fd}.spq b{color:#1673d2;white-space:nowrap}.spq input{flex:1 1 320px}.spq .sm{flex-basis:100%}.spq.off input,.spq.off button{opacity:.55;pointer-events:none}
+.iomsg{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#EEF4FB;border:1px solid #C9DAEE;font-size:13.5px}.iomsg.bad{background:var(--badbg);border-color:#F2C4BF;color:var(--bad)}
+.late{color:var(--bad);font-weight:700}
+@media print{td input{border:0!important;background:none!important;padding:0!important}.addr,.spq{display:none!important}}
+#tb td{padding:4px 4px}#tb td input:not(.nm):not(.nt){width:104px!important;min-width:0!important;font-size:12.5px!important;padding:3px 5px!important}#tb td .dmyw,#tb td span:has(>input){display:inline-flex;align-items:center;gap:2px}#tb td button:not(.del){min-height:0!important;padding:2px 4px!important}
+.qtabs{display:flex;gap:4px;margin:0 0 14px;background:#2d6ad8;border-radius:10px 10px 0 0;padding:6px 10px 0;overflow-x:auto}.qtabs a{padding:10px 22px;color:#fff;font-weight:700;font-size:14px;text-decoration:none;border-radius:12px 12px 0 0;white-space:nowrap}.qtabs a:hover{background:rgba(255,255,255,.12)}.qtabs a.sel{background:#fff;color:#1b3a6b}.qtabs a[hidden]{display:none}
+html body header.top.intab{margin:-14px 0 14px!important;padding:0!important;background:none!important}html body header.top.intab .top-in{margin:0!important;max-width:none!important;border-radius:0 0 12px 12px!important}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="dmy-date.js"></script>
+</head>
+<body>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel on" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all" data-alt="be-tong.html#vl-all" data-alt2="ho-so-ipc.html" selected>QAQC › Danh mục hồ sơ chất lượng</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="./#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng theo mặt bằng</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
+<main>
+<div class="qtabs" role="tablist" aria-label="Danh mục hồ sơ chất lượng"><a data-qt="hs" role="tab" href="be-tong.html#hs-all" aria-selected="false">Hồ sơ công việc</a><a data-qt="vl" role="tab" href="be-tong.html#vl-all" aria-selected="false">Hồ sơ vật liệu đầu vào</a><a data-qt="ipc" role="tab" class="sel" href="ho-so-ipc.html" aria-selected="true">Theo dõi hồ sơ IPC</a></div>
+<script>addEventListener("load",()=>setTimeout(()=>{if(window.appAuth&&appAuth.enabled&&appAuth.canView)document.querySelectorAll(".qtabs a").forEach(a=>a.hidden=!appAuth.canView(a.dataset.qt))},800))</script>
+<header class="top intab"><div class="top-in">
+ <div class="brand"><img src="img/logo-sol.png" alt="SOL E&amp;C"><div><h1 id="ttl">Danh mục theo dõi tình trạng hồ sơ IPC</h1><p>Dự án: Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca) · Khu cao tầng DV02.1 &amp; DV02.3</p></div></div>
+ <p class="take" id="take">Đang tải…</p>
+ <div class="dsel"><label>Đợt <select id="ipcSel" aria-label="Chọn đợt IPC"></select></label><button class="btn" id="ipcNew" type="button">+ Đợt IPC mới</button><span class="sync" id="sync">Đang kết nối…</span></div>
+</div></header>
+
+ <section class="tiles" id="tiles"></section>
+ <section class="card">
+  <div class="dh"><h2 id="tblH">Tình trạng hồ sơ</h2>
+   <div class="io"><select id="fKhu" aria-label="Lọc khu"><option value="">Tất cả khu</option></select><select id="fSt" aria-label="Lọc tình trạng"><option value="">Mọi tình trạng</option></select><button class="btn" id="ioI" type="button">Nhập Excel</button><button class="btn pri" id="ioX" type="button">Xuất Excel</button><input type="file" id="ioF" accept=".xlsx,.xls,.xlsm" hidden></div></div>
+  <div class="scroll"><table id="tb" class="hst"><thead><tr><th class="l">Hạng mục</th><th>Ngày trình TVGS</th><th>Ngày TVGS ký xong</th><th>Ngày trình PMU</th><th>Ngày PMU ký xong</th><th>Ngày có file scan</th><th>Tình trạng</th><th class="l">Ghi chú</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="addr" id="addr"><select id="aKhu" aria-label="Khu"></select><input id="aName" placeholder="Tên hạng mục, VD: Cột vách hầm B1" style="flex:1 1 260px"><button class="btn" id="aGo" type="button">+ Thêm hạng mục</button><span class="sm" id="aErr"></span></div>
+  <div class="spq" id="spq"><b>🔗 Link SharePoint</b><input id="spL" placeholder="Dán link file Excel danh mục theo dõi hồ sơ (loại “Anyone with the link”)"><button class="btn" id="spSave" type="button">Lưu link</button><button class="btn" id="spRun" type="button">Cập nhật ngay</button><span class="sm" id="spSt"></span></div>
+  <div class="iomsg" id="msg" hidden></div>
+ </section>
+</main>
+<script id="hsseed" type="application/json">{"IPC09":{"ipc":"IPC09","rows":[{"id":"r01","khu":"DV02.1","name":"Vật liệu đầu vào thép","tv_tr":"2026-11-23","tv_ky":"2026-11-25","pm_tr":"2026-11-26","pm_ky":"2026-11-28","scan":"2026-11-28","note":""},{"id":"r02","khu":"DV02.1","name":"Cột vách hầm B2","tv_tr":"2026-11-23","tv_ky":"2026-11-25","pm_tr":null,"pm_ky":null,"scan":"2026-11-25","note":"Shop đã duyệt"},{"id":"r03","khu":"DV02.1","name":"Cột vách hầm B1","tv_tr":null,"tv_ky":null,"pm_tr":null,"pm_ky":null,"scan":null,"note":"Hiện tại chưa đổ bê tông"},{"id":"r04","khu":"DV02.1","name":"Bê tông sàn hầm B1","tv_tr":"2026-11-23","tv_ky":"2026-11-25","pm_tr":null,"pm_ky":null,"scan":"2026-11-25","note":"Shop đã duyệt"},{"id":"r05","khu":"DV02.1","name":"Bản vẽ hoàn công","tv_tr":"2026-11-23","tv_ky":"2026-11-25","pm_tr":null,"pm_ky":null,"scan":"2026-11-25","note":""},{"id":"r06","khu":"DV02.3","name":"Vật liệu đầu vào thép","tv_tr":"2026-11-23","tv_ky":"2026-11-25","pm_tr":"2026-11-26","pm_ky":"2026-11-28","scan":"2026-11-28","note":""},{"id":"r07","khu":"DV02.3","name":"Cột vách hầm B3","tv_tr":"2026-11-23","tv_ky":"2026-11-25","pm_tr":null,"pm_ky":null,"scan":"2026-11-25","note":"Shop đã duyệt"},{"id":"r08","khu":"DV02.3","name":"Cột vách hầm B2","tv_tr":"2026-11-26","tv_ky":"2026-11-28","pm_tr":null,"pm_ky":null,"scan":"2026-11-28","note":"Shop đã duyệt"},{"id":"r09","khu":"DV02.3","name":"Bê tông sàn hầm B2","tv_tr":"2026-11-23","tv_ky":"2026-11-25","pm_tr":null,"pm_ky":null,"scan":"2026-11-28","note":"Shop đã duyệt"},{"id":"r10","khu":"DV02.3","name":"Bê tông sàn hầm B1","tv_tr":null,"tv_ky":null,"pm_tr":null,"pm_ky":null,"scan":null,"note":"Hiện tại chưa đổ bê tông"},{"id":"r11","khu":"DV02.3","name":"Bản vẽ hoàn công","tv_tr":"2026-11-26","tv_ky":"2026-11-28","pm_tr":null,"pm_ky":null,"scan":"2026-11-28","note":""}]}}</script>
+<script src="qc-runtime.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEED=JSON.parse(document.getElementById('hsseed').textContent);
+let DATA=JSON.parse(JSON.stringify(SEED)),CUR=Object.keys(DATA).sort().pop(),DB=null,CAN=false,SPC={},seedMode=true;
+const F=['tv_tr','tv_ky','pm_tr','pm_ky','scan'],FL={tv_tr:'Ngày trình TVGS',tv_ky:'Ngày TVGS ký xong',pm_tr:'Ngày trình PMU',pm_ky:'Ngày PMU ký xong',scan:'Ngày có file scan'};
+const ST=[['s0','Chưa trình'],['s1','Chờ TVGS ký'],['s2','TVGS đã ký'],['s3','Chờ PMU ký'],['s4','PMU đã ký'],['s5','Có file scan'],['s9','Chưa thực hiện']];
+const stOf=r=>r.scan?5:r.pm_ky?4:r.pm_tr?3:r.tv_ky?2:r.tv_tr?1:/chưa/i.test(r.note||'')?6:0;
+const dmy=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const today=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const ipcKey=k=>String(k).replace(/\d+/g,m=>m.padStart(4,'0'));
+const doc=()=>DATA[CUR]||(DATA[CUR]={ipc:CUR,rows:[]});
+function msg(t,bad){const m=$('#msg');m.hidden=!t;m.className='iomsg'+(bad?' bad':'');m.innerHTML=t||''}
+function rows(){const k=$('#fKhu').value,s=$('#fSt').value;return doc().rows.filter(r=>(!k||r.khu===k)&&(s===''||String(stOf(r))===s))}
+function render(){
+ const ks=Object.keys(DATA).sort((a,b)=>ipcKey(a).localeCompare(ipcKey(b)));$('#ipcSel').innerHTML=ks.map(k=>`<option${k===CUR?' selected':''}>${esc(k)}</option>`).join('');
+ $('#ttl').textContent='Danh mục theo dõi tình trạng hồ sơ '+CUR;$('#tblH').textContent='Tình trạng hồ sơ '+CUR;
+ const all=doc().rows,khus=[...new Set(all.map(r=>r.khu).filter(Boolean))];
+ const fk=$('#fKhu').value;$('#fKhu').innerHTML='<option value="">Tất cả khu</option>'+khus.map(k=>`<option${k===fk?' selected':''}>${esc(k)}</option>`).join('');
+ const fs=$('#fSt').value;$('#fSt').innerHTML='<option value="">Mọi tình trạng</option>'+ST.map(([c,l],i)=>`<option value="${i}"${String(i)===fs?' selected':''}>${l}</option>`).join('');
+ $('#aKhu').innerHTML=[...new Set(khus.concat(['DV02.1','DV02.3']))].map(k=>`<option>${esc(k)}</option>`).join('');
+ const c=i=>all.filter(r=>stOf(r)===i).length,act=all.filter(r=>stOf(r)!==6).length,done=c(5);
+ const T=[['Hạng mục hồ sơ',all.length,act+' cần làm'],['Chưa trình',c(0),'chưa trình TVGS'],['Chờ TVGS ký',c(1),''],['TVGS đã ký',all.filter(r=>r.tv_ky).length+'/'+all.filter(r=>r.tv_tr).length,'trong các hồ sơ đã trình TVGS'],['PMU đã ký',all.filter(r=>r.pm_ky).length+'/'+all.filter(r=>r.pm_tr).length,c(3)?c(3)+' đang chờ PMU ký':'trong các hồ sơ đã trình PMU'],['Có file scan',done+'/'+act,act?Math.round(done/act*100)+'% hồ sơ cần làm':'']];
+ $('#tiles').innerHTML=T.map(([l,v,s])=>`<div class="card"><p class="lb">${l}</p><p class="big">${v}</p><p class="sm">${s||'&nbsp;'}</p></div>`).join('');
+ const t=today(),waitT=all.filter(r=>r.tv_tr&&!r.tv_ky),waitP=all.filter(r=>r.pm_tr&&!r.pm_ky);
+ $('#take').innerHTML=`<b>${CUR}</b>: ${done}/${act} hồ sơ đã có file scan · ${waitT.length} hồ sơ chờ TVGS ký · ${waitP.length} hồ sơ chờ PMU ký · ${c(0)} hồ sơ chưa trình.`;
+ const can=CAN||!DB;let h='',last=null;
+ const dateIn=(r,f)=>can?`<input type="date" data-r="${esc(r.id)}" data-f="${f}" value="${esc(r[f]||'')}" aria-label="${FL[f]} – ${esc(r.name)}">`:esc(dmy(r[f]));
+ for(const r of rows()){if(r.khu!==last){last=r.khu;h+=`<tr class="g"><td colspan="9">${esc(r.khu||'Khác')}</td></tr>`}
+  const s=stOf(r),[cl,lb]=ST[s];let wait='';if(s===1)wait=days(r.tv_tr,t);else if(s===3)wait=days(r.pm_tr,t);
+  h+=`<tr><td class="l">${can?`<input class="nm" data-r="${esc(r.id)}" data-f="name" value="${esc(r.name)}">`:esc(r.name)}</td>${F.map(f=>`<td>${dateIn(r,f)}</td>`).join('')}<td><span class="pill ${cl}">${lb}</span>${wait!==''&&wait>0?`<div class="sm ${wait>3?'late':''}">chờ ${wait} ngày</div>`:''}</td><td class="l">${can?`<input class="nt" data-r="${esc(r.id)}" data-f="note" value="${esc(r.note||'')}">`:esc(r.note||'')}</td><td>${can?`<button type="button" class="del" data-del="${esc(r.id)}" title="Xoá hạng mục">✕</button>`:''}</td></tr>`}
+ $('#tb tbody').innerHTML=h||'<tr><td colspan="9" class="sm">Chưa có hạng mục nào.</td></tr>';
+ $('#addr').hidden=!can;$('#ioI').disabled=!can;$('#ipcNew').disabled=!can}
+async function save(){const d=doc();d.at=new Date().toISOString();d.by=(window.appAuth&&appAuth.me&&appAuth.me.email)||null;
+ if(DB){try{await DB.doc('hsipc/'+CUR).set(JSON.parse(JSON.stringify(d)))}catch(e){msg('Không lưu được: '+esc(e&&e.message||e),true)}}}
+$('#tb').addEventListener('change',async e=>{const t=e.target,id=t.dataset.r,f=t.dataset.f;if(!id||!f)return;const r=doc().rows.find(x=>x.id===id);if(!r)return;
+ r[f]=f==='name'||f==='note'?t.value.trim():(t.value||null);if(f==='name'&&!r[f]){r[f]=t.defaultValue;return render()}await save();render()});
+$('#tb').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Xoá?';setTimeout(()=>{b.dataset.ok='';b.textContent='✕'},3000);return}
+ doc().rows=doc().rows.filter(x=>x.id!==b.dataset.del);await save();render()});
+$('#aGo').addEventListener('click',async()=>{const n=$('#aName').value.trim(),k=$('#aKhu').value;if(!n){$('#aErr').textContent='Nhập tên hạng mục';return}$('#aErr').textContent='';
+ const d=doc(),i=d.rows.map(r=>r.khu).lastIndexOf(k),o={id:'r'+Date.now().toString(36),khu:k,name:n,tv_tr:null,tv_ky:null,pm_tr:null,pm_ky:null,scan:null,note:''};
+ if(i>=0)d.rows.splice(i+1,0,o);else d.rows.push(o);$('#aName').value='';await save();render()});
+$('#ipcSel').addEventListener('change',e=>{CUR=e.target.value;render()});
+$('#ipcNew').addEventListener('click',async()=>{const m=CUR.match(/^(.*?)(\d+)$/),sug=m?m[1]+String(+m[2]+1).padStart(m[2].length,'0'):'';const k=(prompt('Tên đợt IPC mới (hạng mục được chép từ '+CUR+', ngày để trống):',sug)||'').trim().toUpperCase();
+ if(!k)return;if(!/^[A-Z0-9.\-]{2,30}$/.test(k)){msg('Tên đợt chỉ gồm chữ, số, dấu chấm, gạch ngang.',true);return}if(DATA[k]){CUR=k;render();return}
+ DATA[k]={ipc:k,rows:doc().rows.map((r,i)=>({id:'r'+String(i+1).padStart(2,'0'),khu:r.khu,name:r.name,tv_tr:null,tv_ky:null,pm_tr:null,pm_ky:null,scan:null,note:''}))};CUR=k;await save();render();msg('Đã tạo đợt '+k+' với '+DATA[k].rows.length+' hạng mục.')});
+['fKhu','fSt'].forEach(id=>$('#'+id).addEventListener('change',render));
+
+/* ---------- Excel ---------- */
+let XL=null;const loadX=()=>XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='xlsx-style.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('Không tải được thư viện Excel'))};document.head.appendChild(s)}));
+const nk=v=>String(v??'').replace(/\s+/g,' ').trim().toLowerCase();
+const toIso=v=>{if(v==null||v==='')return null;if(typeof v==='number'&&v>30000&&v<80000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);if(v instanceof Date)return new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())).toISOString().slice(0,10);const m=String(v).trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null};
+const HM={name:['hạng mục'],tv_tr:['ngày trình tvgs'],tv_ky:['ngày tvgs ký xong','ngày tvgs ký'],pm_tr:['ngày trình pmu'],pm_ky:['ngày pmu ký xong','ngày pmu ký'],scan:['ngày có file scan','file scan'],note:['ghi chú']};
+function parse(wb,X){const out={};for(const sn of wb.SheetNames){const a=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
+  for(let r=0;r<Math.min(a.length,30);r++){const h=(a[r]||[]).map(nk),ix={};for(const k in HM){const i=h.findIndex(c=>HM[k].includes(c));if(i>=0)ix[k]=i}if(ix.name==null||ix.tv_tr==null)continue;
+   let ipc=null;for(let q=0;q<r;q++){const t=(a[q]||[]).map(x=>String(x??'')).join(' ');const m=t.match(/\b(IPC\s*\d+)\b/i);if(m)ipc=m[1].replace(/\s+/g,'').toUpperCase()}
+   if(!ipc){const m=sn.match(/IPC\s*\d+/i);ipc=m?m[0].replace(/\s+/g,'').toUpperCase():CUR}
+   const rows=[];let khu=null,i=0;for(const line of a.slice(r+1)){const n=String(line[ix.name]??'').trim();if(!n)continue;const vals=['tv_tr','tv_ky','pm_tr','pm_ky','scan','note'].map(k=>ix[k]==null?null:line[ix[k]]);
+    if(vals.every(v=>v==null||v==='')&&/^(dv|occ|khối|khu)/i.test(n)){khu=n;continue}
+    i++;rows.push({id:'r'+String(i).padStart(2,'0'),khu,name:n,tv_tr:toIso(vals[0]),tv_ky:toIso(vals[1]),pm_tr:toIso(vals[2]),pm_ky:toIso(vals[3]),scan:toIso(vals[4]),note:vals[5]==null?'':String(vals[5]).trim()})}
+   if(rows.length)out[ipc]={ipc,rows};break}}
+ if(!Object.keys(out).length)throw new Error('Không thấy bảng có cột “Hạng mục”, “Ngày trình TVGS”… trong file.');return out}
+async function importBuf(buf,fname){const X=await loadX(),got=parse(X.read(buf,{type:'array'}),X);const ks=Object.keys(got);
+ for(const k of ks){DATA[k]=got[k];CUR=k;await save()}render();return ks.map(k=>k+' ('+got[k].rows.length+' hạng mục)').join(', ')}
+$('#ioI').addEventListener('click',()=>$('#ioF').click());
+$('#ioF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{msg('Đã nhập '+esc(await importBuf(await f.arrayBuffer(),f.name))+' từ '+esc(f.name)+(DB?' – đã lưu cho cả đội.':'.'))}catch(err){msg('Nhập file lỗi: '+esc(err.message||err),true)}});
+$('#ioX').addEventListener('click',async()=>{try{const X=await loadX(),aoa=[['DANH MỤC THEO DÕI TÌNH TRẠNG HỒ SƠ '+CUR],['Dự án: Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca)'],[],['Hạng mục','Ngày trình TVGS','Ngày TVGS ký xong','Ngày trình PMU','Ngày PMU ký xong','Ngày có file scan','Tình trạng','Ghi chú']];
+ let last=null;for(const r of rows()){if(r.khu!==last){last=r.khu;aoa.push([r.khu||'Khác'])}aoa.push([r.name,...F.map(f=>r[f]?new Date(r[f]+'T00:00:00'):''),ST[stOf(r)][1],r.note||''])}
+ const ws=X.utils.aoa_to_sheet(aoa,{cellDates:true,dateNF:'dd/mm/yyyy'});ws['!cols']=[{wch:34},{wch:14},{wch:14},{wch:14},{wch:14},{wch:14},{wch:16},{wch:30}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}}];
+ const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,CUR);const buf=X.write(wb,{type:'array',bookType:'xlsx'}),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn='Danh muc theo doi ho so '+CUR+'.xlsx';
+ const dl=window.claude&&await window.claude.use('downloads');if(dl)await dl.save({filename:fn,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click()}}catch(e){msg('Xuất Excel lỗi: '+esc(e.message||e),true)}});
+
+/* ---------- SharePoint ---------- */
+function spShow(){const i=$('#spL');if(document.activeElement!==i)i.value=SPC.sp||'';$('#spSt').textContent=SPC.at?'Kiểm tra lần cuối '+new Date(SPC.at).toLocaleString('vi-VN')+(SPC.msg?' – '+SPC.msg:''):(SPC.sp?'Chưa kiểm tra lần nào.':'Chưa có link. App kiểm tra file mỗi khi mở trang (tối đa 15 phút một lần) và tự nhập khi file thay đổi.')}
+let spBusy=false;
+async function spRun(force){if(spBusy||!DB||!SPC.sp)return;spBusy=true;const st=Object.assign({},SPC,{at:Date.now()});
+ try{const r=await fetch('/api/sp-fetch?u='+encodeURIComponent(SPC.sp),{cache:'no-store'});if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
+  const hash=r.headers.get('X-File-Hash')||'';if(!force&&hash&&hash===SPC.hash)st.msg='file không đổi';else{st.msg='đã nhập '+await importBuf(await r.arrayBuffer(),'SharePoint');st.hash=hash}}
+ catch(e){st.msg='lỗi: '+(e&&e.message||e);if(force)msg('Không cập nhật được từ SharePoint: '+esc(e&&e.message||e),true)}
+ SPC=st;try{await DB.doc('hsipc/cfg-sp').set(SPC)}catch(e){}spShow();spBusy=false}
+$('#spSave').addEventListener('click',async()=>{if(!DB||!CAN)return msg('Cần kết nối máy chủ và quyền sửa mục IPC.',true);const u=$('#spL').value.trim();if(u&&!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(u))return msg('Link phải là link SharePoint dạng https://….sharepoint.com/…',true);
+ SPC=Object.assign({},SPC,{sp:u,hash:''});try{await DB.doc('hsipc/cfg-sp').set(SPC);spShow();if(u)spRun(true)}catch(e){msg('Không lưu được link: '+esc(e.message||e),true)}});
+$('#spRun').addEventListener('click',()=>spRun(true));
+
+render();spShow();
+(async()=>{try{DB=window.claude&&await window.claude.use('db')}catch(e){DB=null}
+ $('#sync').textContent=DB?'Đồng bộ trực tuyến':'Bản xem trước – chưa kết nối máy chủ';$('#sync').className='sync'+(DB?' on':'');
+ if(!DB){$('#spq').classList.add('off');$('#spSt').textContent='Ô link chỉ dùng được trên app thật (sunblanca-rgdv023.vercel.app).';render();return}
+ try{const u=await window.claude.use('user');CAN=!!(u&&await u.can('data.write'))}catch(e){CAN=false}if(!CAN)$('#spq').classList.add('off');
+ let first=true;DB.collection('hsipc').onSnapshot(s=>{const d={};let cfg={};s.docs.forEach(x=>{const v=x.data();if(x.id==='cfg-sp')cfg=v||{};else if(v&&Array.isArray(v.rows))d[x.id]=v});
+  if(Object.keys(d).length){if(seedMode){seedMode=false;DATA={}}Object.assign(DATA,d);if(!DATA[CUR])CUR=Object.keys(DATA).sort((a,b)=>ipcKey(a).localeCompare(ipcKey(b))).pop()}
+  SPC=cfg;spShow();if(!document.activeElement||!document.activeElement.closest('#tb'))render();
+  if(first){first=false;if(CAN&&SPC.sp&&(!SPC.at||Date.now()-SPC.at>15*60*1000))setTimeout(()=>spRun(false),1200)}},()=>{})})();
+}
+
+</script>
+</body>
+</html>

@@ -170,7 +170,7 @@ body.pdf #plan{min-width:0}
 <script src="dmy-date.js"></script>
 </head>
 <body>
-<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all">QAQC › Hồ sơ chất lượng</option><option value="be-tong.html#vl-all">QAQC › Hồ sơ vật liệu đầu vào</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel on" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>Planning</option><option value="./#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html" selected>Planning › Sản lượng theo mặt bằng</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all" data-alt="be-tong.html#vl-all" data-alt2="ho-so-ipc.html">QAQC › Danh mục hồ sơ chất lượng</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel on" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>Planning</option><option value="./#tien-do">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html" selected>Planning › Sản lượng theo mặt bằng</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
 <div id="capture">
 <header class="top">
   <div class="wrap">
@@ -214,7 +214,7 @@ body.pdf #plan{min-width:0}
       <div class="planscroll" id="planScroll"><svg id="plan" role="img" aria-label="Mặt bằng hầm B1"></svg></div>
       <div class="legend" id="legend"></div>
       <div class="editbar noprint" id="editbar">
-        <div class="eb1"><b>Chỉnh trạng thái:</b><div class="seg" id="ebKind" role="group" aria-label="Đối tượng chỉnh"><button type="button" data-k="col" aria-pressed="true">Cột, vách</button><button type="button" data-k="slab" aria-pressed="false">Dầm sàn</button></div> <span id="ebSel">bấm chọn cấu kiện trên mặt bằng</span><span style="flex:1"></span><label class="chk"><input type="checkbox" id="ebMulti"> Chọn nhiều</label><button class="btn" id="ebClear" type="button">Bỏ chọn</button></div>
+        <div class="eb1"><b>Chỉnh trạng thái:</b><div class="seg" id="ebKind" role="group" aria-label="Đối tượng chỉnh"><button type="button" data-k="col" aria-pressed="true">Cột, vách</button><button type="button" data-k="slab" aria-pressed="false">Dầm sàn</button><button type="button" data-ko="1" aria-pressed="false" title="Cầu thang, ram dốc, tường… – chỉnh trong danh sách bên dưới mặt bằng">Cấu kiện khác ↓</button></div> <span id="ebSel">bấm chọn cấu kiện trên mặt bằng</span><span style="flex:1"></span><label class="chk"><input type="checkbox" id="ebMulti"> Chọn nhiều</label><button class="btn" id="ebClear" type="button">Bỏ chọn</button></div>
         <div class="eb1" id="ebZones" hidden><span class="sub">Chọn nhanh theo zone:</span></div>
         <div class="eb2" id="ebSteps">
           <label class="step"><input type="checkbox" data-b="1"><i style="background:var(--thep)"></i>Lắp đặt cốt thép</label>
@@ -227,6 +227,7 @@ body.pdf #plan{min-width:0}
         <div class="sel" id="selBox"></div>
         <div class="scroll"><table class="stack" id="zoneTbl"></table><p class="note" id="zoneNote"></p></div>
       </div>
+      <div class="custc" id="custBox"></div>
     </div>
 
     <div class="two">
@@ -278,8 +279,8 @@ body.pdf #plan{min-width:0}
     <header><h2 id="mTitle" style="font-size:22px">Cập nhật báo cáo ngày</h2><button class="btn ic" id="mClose" type="button" aria-label="Đóng">✕</button></header>
     <div class="row2"><label class="f" for="mDate">Ngày <input type="date" id="mDate"></label></div>
     <div class="drop" id="drop">
-      <div><b>Ảnh báo cáo sản lượng ngày</b><p class="sub">Kéo thả hoặc chọn ảnh (JPG/PNG) như file 02.12.2026.</p>
-        <div class="row2"><label class="btn" for="mFile" style="cursor:pointer">Chọn ảnh</label><input type="file" id="mFile" accept="image/*" hidden><button class="btn" id="mAi" type="button" disabled>Đọc số liệu từ ảnh</button></div>
+      <div><b>Ảnh / PDF báo cáo sản lượng ngày</b><p class="sub">Kéo thả hoặc chọn ảnh (JPG/PNG) hoặc file PDF (≤ 4 MB) như file 02.12.2026.</p>
+        <div class="row2"><label class="btn" for="mFile" style="cursor:pointer">Chọn ảnh / PDF</label><input type="file" id="mFile" accept="image/*,application/pdf,.pdf" hidden><button class="btn" id="mAi" type="button" disabled>Đọc số liệu từ ảnh</button></div>
         <div class="status" id="mStat"></div></div>
       <div id="mPrev"></div>
     </div>
@@ -381,7 +382,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 
 /* ---------- Trạng thái ---------- */
 const st={reports:{},plans:[],sel:null,edit:false,pending:null,pendingS:null,ek:'col',selSlab:null,selSet:new Set(),selComp:null,zone:'b1',zoom:1,labels:false,item:'bt_cot',live:false,canWrite:false,db:null,assets:null,sample:null,downloads:null};
-function cleanReport(d,id){if(!d||!isDate(d.date||id))return null;RAWR[d.date||id]=d;const r={date:d.date||id,items:{},statuses:{},slabs:{},imageId:typeof d.imageId==='string'?d.imageId:null,imageAuto:!!d.imageAuto,note:typeof d.note==='string'?d.note:''};
+function cleanReport(d,id){if(!d||!isDate(d.date||id))return null;RAWR[d.date||id]=d;const r={date:d.date||id,items:{},statuses:{},slabs:{},imageId:typeof d.imageId==='string'?d.imageId:null,imageAuto:!!d.imageAuto,pdf:!!d.pdf,cust:(d.cust&&typeof d.cust==='object')?Object.assign({},d.cust):{},note:typeof d.note==='string'?d.note:''};
  for(const it of ITEMS){const v=(d.items||{})[it.k]||{};r.items[it.k]={kl:Number.isFinite(+v.kl)?+v.kl:0,lk:Number.isFinite(+v.lk)?+v.lk:0}}
  if(d.steps&&typeof d.steps==='object'){for(const c of COMPS){const v=+d.steps[c.id];r.statuses[c.id]=Number.isInteger(v)&&v>=0&&v<=7?v:0}}
  else{const s=d.statuses||{};for(const c of COMPS){const v=+s[c.id];r.statuses[c.id]=v===2?7:v===1?1:0}}
@@ -521,14 +522,14 @@ function renderEB(){const zb=$('#ebZones');zb.hidden=st.ek!=='slab';if(!zb.datas
  for(const cb of box.querySelectorAll('input')){const b=+cb.dataset.b;const n=ids.filter(id=>(P[id]||0)&b).length;cb.checked=ids.length>0&&n===ids.length;cb.indeterminate=n>0&&n<ids.length}}
 $('#ebSteps').addEventListener('change',e=>{const cb=e.target;const P=curP();if(!cb.dataset.b||!P)return;const b=+cb.dataset.b;for(const id of st.selSet){P[id]=cb.checked?((P[id]||0)|b):((P[id]||0)&~b)}renderEB();updEditCount();renderPlan();renderDonut();renderZones()});
 $('#ebZones').addEventListener('click',e=>{const k=e.target.closest('button[data-z]');if(!k||!st.edit||st.ek!=='slab')return;const ids=SLABS.filter(p=>p.zone===k.dataset.z).map(p=>p.id);const all=ids.every(id=>st.selSet.has(id));const multi=e.ctrlKey||e.metaKey||e.shiftKey||$('#ebMulti').checked;if(!multi)st.selSet=new Set();for(const id of ids)all&&multi?st.selSet.delete(id):st.selSet.add(id);renderEB();renderPlan()});
-$('#ebKind').addEventListener('click',e=>{const k=e.target.closest('button');if(!k||!st.edit)return;st.ek=k.dataset.k;st.selSet=new Set();renderEB();renderPlan()});
+$('#ebKind').addEventListener('click',e=>{const k=e.target.closest('button');if(k&&k.dataset.ko){$('#custBox').scrollIntoView({behavior:'smooth',block:'start'});return}if(!k||!st.edit)return;st.ek=k.dataset.k;st.selSet=new Set();renderEB();renderPlan()});
 $('#ebClear').addEventListener('click',()=>{st.selSet=new Set();renderEB();renderPlan()});
 function updEditCount(){const r=cur();let n=0;for(const k in st.pending)if(st.pending[k]!==r.statuses[k])n++;for(const k in (st.pendingS||{}))if(st.pendingS[k]!==((r.slabs||{})[k]||0))n++;$('#editCount').textContent=n?n+' thay đổi chưa lưu':''}
 function cancelEdit(){st.edit=false;st.pending=null;st.pendingS=null;st.selSet=new Set();$('#editbar').classList.remove('on');$('#btnEdit').textContent='Chỉnh trạng thái';renderPlan();renderDonut();renderZones()}
 $('#btnEdit').addEventListener('click',()=>{if(!cur())return;if(st.edit){cancelEdit();return}st.edit=true;st.pending=Object.assign({},cur().statuses);st.pendingS=Object.assign({},cur().slabs||{});st.ek=st.selSlab&&!st.selComp?'slab':'col';st.selSet=st.ek==='slab'?new Set([st.selSlab]):st.selComp?new Set([st.selComp]):new Set();renderPlan();renderEB();$('#editbar').classList.add('on');$('#btnEdit').textContent='Thoát chỉnh sửa';updEditCount()});
 $('#editCancel').addEventListener('click',cancelEdit);
 $('#editSave').addEventListener('click',async()=>{const r=cur();if(!r||!st.db)return;const b=$('#editSave');b.disabled=true;
- try{await st.db.doc('slreports/'+r.date).set({date:r.date,items:r.items,steps:st.pending,slabs:st.pendingS,imageId:r.imageId,imageAuto:!!r.imageAuto,updatedAt:new Date().toISOString()});toast('Đã lưu trạng thái ngày '+vn(r.date));setTimeout(()=>{if(!r.imageId||r.imageAuto)autoImage(r.date)},400);st.edit=false;st.pending=null;st.pendingS=null;st.selSet=new Set();$('#editbar').classList.remove('on');$('#btnEdit').textContent='Chỉnh trạng thái'}
+ try{await st.db.doc('slreports/'+r.date).set({date:r.date,items:r.items,steps:st.pending,slabs:st.pendingS,imageId:r.imageId,imageAuto:!!r.imageAuto,pdf:!!r.pdf,cust:r.cust||{},updatedAt:new Date().toISOString()});toast('Đã lưu trạng thái ngày '+vn(r.date));setTimeout(()=>{if(!r.imageId||r.imageAuto)autoImage(r.date)},400);st.edit=false;st.pending=null;st.pendingS=null;st.selSet=new Set();$('#editbar').classList.remove('on');$('#btnEdit').textContent='Chỉnh trạng thái'}
  catch(e){toast(e&&e.code==='invalid_argument'?'Bạn không có quyền ghi dữ liệu':'Không lưu được – thử lại')}b.disabled=false;renderAll()});
 
 /* ---------- Donut ---------- */
@@ -639,7 +640,8 @@ function renderCmp(){const r=cur();const p=r&&planFor(r.date);
  const bad=rows.filter(x=>x.cls==='bad'),warn=rows.filter(x=>x.cls==='warn'),ok=rows.filter(x=>x.cls==='ok');
  $('#verdict').textContent=!p?'Chưa có kế hoạch tuần để so sánh.':bad.length?('Ngày '+vn(r.date)+': '+bad.map(x=>x.it.n).join(', ')+' chậm so với kế hoạch tuần; '+ok.length+'/4 công tác đạt hoặc vượt.'):warn.length?('Ngày '+vn(r.date)+': '+ok.length+'/4 công tác vượt kế hoạch tuần; '+warn.map(x=>x.it.n).join(', ')+' sát kế hoạch (≥ 90%).'):('Ngày '+vn(r.date)+': cả 4 công tác đạt hoặc vượt kế hoạch tuần.');
  $('#planNote').textContent=p?('KL ngày KH = phần tăng của đường kế hoạch tuần '+vn(p.start)+' – '+vn(p.end)+' tại ngày báo cáo. Ngưỡng: ≥ 100% vượt, 90–100% sát, < 90% chậm. Kế hoạch tuần chỉnh trong “Cập nhật hằng ngày”.'):'';
- if(r.imageId){$('#shot').innerHTML='<h3>Ảnh báo cáo ngày '+esc(vn(r.date))+'</h3><img alt="Ảnh báo cáo sản lượng ngày '+esc(vn(r.date))+'" src="'+imgSrc(r.imageId)+'"><p class="note">Bấm vào ảnh để phóng to.</p>';$('#shot img').addEventListener('click',e=>openLB(e.target.src))}
+ if(r.imageId&&r.pdf){$('#shot').innerHTML='<h3>Báo cáo ngày '+esc(vn(r.date))+' (PDF)</h3><iframe title="Báo cáo PDF ngày '+esc(vn(r.date))+'" src="'+imgSrc(r.imageId)+'" style="width:100%;height:80vh;border:1px solid var(--line);border-radius:8px"></iframe><p class="note"><a href="'+imgSrc(r.imageId)+'" target="_blank" rel="noopener">Mở PDF trong tab mới ↗</a></p>'}
+ else if(r.imageId){$('#shot').innerHTML='<h3>Ảnh báo cáo ngày '+esc(vn(r.date))+'</h3><img alt="Ảnh báo cáo sản lượng ngày '+esc(vn(r.date))+'" src="'+imgSrc(r.imageId)+'"><p class="note">Bấm vào ảnh để phóng to.</p>';$('#shot img').addEventListener('click',e=>openLB(e.target.src))}
  else $('#shot').innerHTML='<h3>Ảnh báo cáo ngày '+esc(vn(r.date))+'</h3><div class="empty">Chưa có ảnh cho ngày này. Dùng “Cập nhật hằng ngày” để tải ảnh lên.</div>'}
 function openLB(src){const l=$('#lb');l.querySelector('img').src=src;l.classList.add('on')}
 $('#lb').addEventListener('click',()=>$('#lb').classList.remove('on'));
@@ -647,7 +649,7 @@ $('#lb').addEventListener('click',()=>$('#lb').classList.remove('on'));
 /* ---------- Nhật ký ---------- */
 function renderLog(){const ks=dates().reverse();if(!ks.length){$('#log').innerHTML='<div class="empty">Chưa có báo cáo nào.</div>';return}
  $('#log').innerHTML=ks.map(d=>{const r=st.reports[d];const bt=COMPS.filter(c=>r.statuses[c.id]&4).length;
-  return '<div class="logc">'+(r.imageId?'<img alt="Ảnh báo cáo '+esc(vn(d))+'" src="'+imgSrc(r.imageId)+'">':'<div class="ph">Không có ảnh'+(st.live&&st.canWrite?'<br><button class="btn" type="button" data-mk="'+esc(d)+'">Tạo ảnh báo cáo</button>':'')+'</div>')+'<div class="b"><strong>'+esc(vn(d))+'</strong>'+ITEMS.map(it=>'<span>'+esc(it.n)+': <b>+'+nf(r.items[it.k].kl,1)+'</b> · lũy kế '+nf(r.items[it.k].lk)+'/'+nf(it.tot)+'</span>').join('')+'<span class="sub">Mặt bằng: '+bt+'/'+COMPS.length+' cấu kiện đã đổ BT</span><button class="btn" type="button" data-d="'+esc(d)+'">Xem báo cáo ngày này</button></div></div>'}).join('')}
+  return '<div class="logc">'+(r.imageId&&r.pdf?'<a class="ph" href="'+imgSrc(r.imageId)+'" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">📄 Báo cáo PDF<br><small>Bấm để mở</small></a>':r.imageId?'<img alt="Ảnh báo cáo '+esc(vn(d))+'" src="'+imgSrc(r.imageId)+'">':'<div class="ph">Không có ảnh'+(st.live&&st.canWrite?'<br><button class="btn" type="button" data-mk="'+esc(d)+'">Tạo ảnh báo cáo</button>':'')+'</div>')+'<div class="b"><strong>'+esc(vn(d))+'</strong>'+ITEMS.map(it=>'<span>'+esc(it.n)+': <b>+'+nf(r.items[it.k].kl,1)+'</b> · lũy kế '+nf(r.items[it.k].lk)+'/'+nf(it.tot)+'</span>').join('')+'<span class="sub">Mặt bằng: '+bt+'/'+COMPS.length+' cấu kiện đã đổ BT</span><button class="btn" type="button" data-d="'+esc(d)+'">Xem báo cáo ngày này</button></div></div>'}).join('')}
 $('#log').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;st.sel=b.dataset.d;renderAll();showTab('mb');scrollTo({top:0})});
 $('#log').addEventListener('click',e=>{if(e.target.tagName==='IMG')openLB(e.target.src)});
 $('#log').addEventListener('click',async e=>{const b=e.target.closest('button[data-mk]');if(!b)return;b.disabled=true;b.textContent='Đang tạo ảnh…';if(await autoImage(b.dataset.mk,true))toast('Đã tạo ảnh báo cáo ngày '+vn(b.dataset.mk));else{b.disabled=false;b.textContent='Tạo ảnh báo cáo'}});
@@ -663,7 +665,7 @@ function openModal(){const last=dates().slice(-1)[0];const t=today();const d=las
  fillItems(d);fillPlan(d);$('#modal').classList.add('on');$('#mDate').focus()}
 function fillItems(d){const ex=st.reports[d];const pv=prevReport(d);
  $('#mTbl').innerHTML='<thead><tr><th>Công tác</th><th>ĐV</th><th class="r">KL thi công</th><th class="r">Lũy kế</th><th class="r">Tổng</th></tr></thead><tbody>'+ITEMS.map(it=>{const v=ex?ex.items[it.k]:{kl:0,lk:pv?pv.items[it.k].lk:0};
-  return '<tr><td>'+esc(it.n)+'</td><td>'+esc(it.u)+'</td><td><input type="number" step="any" min="0" id="kl-'+it.k+'" value="'+v.kl+'" aria-label="KL thi công '+esc(it.n)+'"></td><td><input type="number" step="any" min="0" id="lk-'+it.k+'" value="'+v.lk+'" aria-label="Lũy kế '+esc(it.n)+'"></td><td class="r">'+nf(it.tot)+'</td></tr>'}).join('')+'</tbody>';
+  return '<tr><td><input class="nmI" id="nm-'+it.k+'" value="'+esc(it.n)+'" aria-label="Tên công tác" title="Sửa tên công tác (lưu khi bấm Lưu báo cáo)"></td><td><input class="unI" id="un-'+it.k+'" value="'+esc(it.u)+'" aria-label="Đơn vị"></td><td><input type="number" step="any" min="0" id="kl-'+it.k+'" value="'+v.kl+'" aria-label="KL thi công '+esc(it.n)+'"></td><td><input type="number" step="any" min="0" id="lk-'+it.k+'" value="'+v.lk+'" aria-label="Lũy kế '+esc(it.n)+'"></td><td><input class="ttI" type="number" step="any" min="0" id="tt-'+it.k+'" value="'+(+it.tot||0)+'" aria-label="Khối lượng tổng"></td></tr>'}).join('')+'</tbody>';
  for(const it of ITEMS){$('#kl-'+it.k).addEventListener('input',e=>{const pv2=prevReport($('#mDate').value);if(pv2&&!st.reports[$('#mDate').value])$('#lk-'+it.k).value=+(pv2.items[it.k].lk+(+e.target.value||0)).toFixed(2)})}}
 function fillPlan(d){const p=planFor(d)||FALLBACK_PLAN;const inWeek=d>=p.start&&d<=p.end;let np=p;
  if(!inWeek){const k=Math.floor((dn(d)-dn(p.start))/7);const s=ds(dn(p.start)+7*k);const pv=prevReport(s);np={start:s,end:ds(dn(s)+6),items:{}};for(const it of ITEMS){const b=pv?pv.items[it.k].lk:0;const rate=(p.items[it.k].target-p.items[it.k].base)/(dn(p.end)-dn(p.start)+1);np.items[it.k]={base:b,target:Math.min(it.tot,Math.round(b+rate*7))}}}
@@ -674,7 +676,7 @@ $('#mDate').addEventListener('change',e=>{if(isDate(e.target.value)){fillItems(e
 function closeModal(){$('#modal').classList.remove('on')}
 $('#btnUpd').addEventListener('click',openModal);$('#mClose').addEventListener('click',closeModal);$('#mCancel').addEventListener('click',closeModal);
 $('#modal').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-function setFile(f){if(!f||!f.type.startsWith('image/')){$('#mStat').textContent='Hãy chọn tệp ảnh.';return}mFile=f;const u=URL.createObjectURL(f);$('#mPrev').innerHTML='<img alt="Ảnh đã chọn" src="'+u+'">';$('#mStat').className='status';$('#mStat').textContent=f.name+' · '+nf(f.size/1024,0)+' KB';$('#mAi').disabled=!st.sample;
+function setFile(f){const isPdf=!!f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name));if(!f||!(isPdf||f.type.startsWith('image/'))){$('#mStat').textContent='Hãy chọn tệp ảnh (JPG/PNG) hoặc PDF.';return}if(isPdf&&f.size>4*1024*1024){$('#mStat').className='status err';$('#mStat').textContent='File PDF lớn hơn 4 MB – hãy giảm dung lượng (in ít trang hơn / nén PDF).';return}mFile=f;const u=URL.createObjectURL(f);$('#mPrev').innerHTML=isPdf?'<iframe title="PDF đã chọn" src="'+u+'" style="width:100%;height:320px;border:1px solid var(--line);border-radius:8px"></iframe>':'<img alt="Ảnh đã chọn" src="'+u+'">';$('#mStat').className='status';$('#mStat').textContent=(isPdf?'📄 ':'')+f.name+' · '+nf(f.size/1024,0)+' KB';$('#mAi').disabled=!st.sample||isPdf;
  const m=f.name.match(/(\d{1,2})[._-](\d{1,2})[._-](\d{4})/);if(m){const d=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');if(isDate(d)){$('#mDate').value=d;fillItems(d);fillPlan(d)}}}
 $('#mFile').addEventListener('change',e=>setFile(e.target.files[0]));
 const drop=$('#drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
@@ -687,13 +689,13 @@ $('#mAi').addEventListener('click',async()=>{if(!st.sample||!mFile)return;const 
   s.className='status ok';s.textContent='Đã điền '+n+'/4 công tác từ ảnh – kiểm tra lại trước khi lưu.'}
  catch(e){s.className='status err';s.textContent=e&&e.code==='not_granted'?'Chức năng đọc ảnh chưa được cho phép.':e&&e.code==='rate_limited'?'Đang bận, thử lại sau ít phút.':'Không đọc được số liệu – hãy nhập tay.'}
  $('#mAi').disabled=false});
-$('#mSave').addEventListener('click',async()=>{const d=$('#mDate').value;const ss=$('#mSaveStat');if(!isDate(d)){ss.className='status err';ss.textContent='Chọn ngày báo cáo.';return}if(!st.db)return;
+$('#mSave').addEventListener('click',async()=>{try{if(st.db&&await saveNames())toast('Đã cập nhật tên / đơn vị / khối lượng tổng công tác')}catch(e){}const d=$('#mDate').value;const ss=$('#mSaveStat');if(!isDate(d)){ss.className='status err';ss.textContent='Chọn ngày báo cáo.';return}if(!st.db)return;
  const b=$('#mSave');b.disabled=true;ss.className='status';ss.textContent='Đang lưu…';
  try{const ex=st.reports[d];let imageId=ex?ex.imageId:null;
   if(mFile){if(!st.assets)throw{code:'noassets'};ss.textContent='Đang tải ảnh lên…';const up=await st.assets.upload(mFile);imageId=up.id}
   const items={};for(const it of ITEMS)items[it.k]={kl:+$('#kl-'+it.k).value||0,lk:+$('#lk-'+it.k).value||0};
   const pv=prevReport(d);const statuses=ex?ex.statuses:Object.assign({},(pv||cur()||FALLBACK_REPORT).statuses);
-  const slabs=ex?ex.slabs:Object.assign({},(pv||cur()||FALLBACK_REPORT).slabs||{});const imageAuto=mFile?false:!!(ex&&ex.imageAuto);await st.db.doc('slreports/'+d).set({date:d,items,steps:statuses,slabs,imageId,imageAuto,updatedAt:new Date().toISOString()});const needImg=!mFile&&(!imageId||imageAuto);
+  const slabs=ex?ex.slabs:Object.assign({},(pv||cur()||FALLBACK_REPORT).slabs||{});const imageAuto=mFile?false:!!(ex&&ex.imageAuto);const pdf=mFile?(mFile.type==='application/pdf'||/\.pdf$/i.test(mFile.name)):!!(ex&&ex.pdf);const cust=ex?(ex.cust||{}):Object.assign({},((pv||cur()||{}).cust)||{});await st.db.doc('slreports/'+d).set({date:d,items,steps:statuses,slabs,imageId,imageAuto,pdf,cust,updatedAt:new Date().toISOString()});const needImg=!mFile&&(!imageId||imageAuto);
   const ps=$('#pStart').value,pe=$('#pEnd').value;
   if(isDate(ps)&&isDate(pe)&&pe>=ps){const pi={};for(const it of ITEMS){const b=+$('#pb-'+it.k).value||0;pi[it.k]={base:b,target:b+(+$('#pt-'+it.k).value||0)}};
    const old=st.plans.find(p=>p.start===ps);if(!old||old.end!==pe||ITEMS.some(it=>old.items[it.k].base!==pi[it.k].base||old.items[it.k].target!==pi[it.k].target))await st.db.doc('slplans/'+ps).set({start:ps,end:pe,items:pi})}
@@ -730,7 +732,7 @@ async function makeReportImage(d){const r=st.reports[d];if(!r)throw new Error('K
  return new File([blob],'Bao cao san luong DV02.3 '+d.split('-').reverse().join('.')+'.jpg',{type:'image/jpeg'})}
 async function autoImage(d,force){const r=st.reports[d];if(!r||!st.db||!st.assets)return false;if(r.imageId&&!r.imageAuto&&!force)return false;
  try{const f=await makeReportImage(d);const up=await st.assets.upload(f);const raw=RAWR[d]||{};
-  await st.db.doc('slreports/'+d).set(Object.assign({},raw,{date:d,imageId:up.id,imageAuto:true,updatedAt:new Date().toISOString()}));
+  await st.db.doc('slreports/'+d).set(Object.assign({},raw,{date:d,imageId:up.id,imageAuto:true,pdf:false,updatedAt:new Date().toISOString()}));
   if(r.imageId&&r.imageAuto&&r.imageId!==up.id)st.assets.delete(r.imageId).catch(()=>{});return true}
  catch(e){console.warn('autoImage',e);toast('Đã lưu số liệu nhưng chưa tạo được ảnh báo cáo: '+(e&&e.message||'lỗi'));return false}}
 
@@ -835,10 +837,37 @@ const _rp=renderPlan;renderPlan=function(){_rp.apply(this,arguments);try{
  st.db.collection('cfg').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='slpours');LINKS=(d&&d.data().links)||{};if(!st.edit)renderPlan()},()=>{})})();
 
 
+
+/* ===== Cấu kiện khác (theo danh sách, không vẽ trên mặt bằng) – định nghĩa ở cfg/slcomps, trạng thái theo ngày ở slreports.cust ===== */
+document.head.insertAdjacentHTML('beforeend','<style>.custc{margin-top:16px}.custc .ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.custc h3{margin:0;font-size:15px}.custc table{width:100%;border-collapse:collapse;font-size:13px}.custc th,.custc td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}.custc td.c{text-align:center}.custc tr.g td{background:#EEF2F7;font-weight:700}.custc .add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.custc .add input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-height:38px}.custc .pl{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#EEF0F4;color:#4B5A6E}.custc .pl.on{color:#fff}.custc .del{border:0;background:none;color:#B42318;cursor:pointer;font:inherit;font-weight:700}.custc input[type=checkbox]{width:18px;height:18px}</style>');
+let CCOMP=[];const CSTEP=[[1,'Lắp đặt cốt thép','thep'],[2,'Lắp ghép cốp pha','cp'],[4,'Đổ bê tông','bt']];
+function custRender(){const box=$('#custBox');if(!box)return;const r=cur(),can=st.live&&st.canWrite&&r&&st.reports[r.date];const cs=(r&&r.cust)||{};
+ const types=[...new Set(CCOMP.map(c=>c.type))];
+ let h='<div class="ch"><h3>Cấu kiện khác'+(r?' – ngày '+esc(vn(r.date)):'')+'</h3><span class="sub">'+(CCOMP.length?CCOMP.length+' cấu kiện · '+CCOMP.filter(c=>(cs[c.id]||0)&4).length+' đã đổ bê tông':'Chưa có cấu kiện nào')+'</span></div>';
+ if(CCOMP.length){h+='<div class="scroll"><table><thead><tr><th>Loại / tên cấu kiện</th>'+CSTEP.map(x=>'<th class="c">'+x[1]+'</th>').join('')+'<th></th></tr></thead><tbody>';
+  for(const t of types){h+='<tr class="g"><td colspan="'+(CSTEP.length+2)+'">'+esc(t)+'</td></tr>';
+   for(const c of CCOMP.filter(x=>x.type===t)){const v=cs[c.id]||0;h+='<tr><td>'+esc(c.name)+'</td>'+CSTEP.map(([b,tx,k])=>'<td class="c">'+(can?'<input type="checkbox" data-cc="'+esc(c.id)+'" data-b="'+b+'"'+(v&b?' checked':'')+' aria-label="'+esc(tx+' – '+c.name)+'">':'<span class="pl'+(v&b?' on':'')+'"'+(v&b?' style="background:var(--'+k+')"':'')+'>'+(v&b?'Đã':'Chưa')+'</span>')+'</td>').join('')+'<td class="c">'+(st.live&&st.canWrite?'<button type="button" class="del" data-ccdel="'+esc(c.id)+'" title="Xoá cấu kiện khỏi danh sách">✕</button>':'')+'</td></tr>'}}
+  h+='</tbody></table></div>'}
+ if(st.live&&st.canWrite)h+='<div class="add"><input id="ccT" list="ccTL" placeholder="Loại, VD: Cầu thang" style="flex:1 1 160px"><datalist id="ccTL">'+[...new Set(types.concat(['Cầu thang','Ram dốc','Tường','Bể nước','Hố thang máy','Lõi thang']))].map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist><input id="ccN" placeholder="Tên / vị trí, VD: CT1 trục 2-3 (nhiều tên: cách nhau dấu ;)" style="flex:3 1 280px"><button type="button" class="btn pri" id="ccAdd">+ Thêm cấu kiện</button><span class="sub" id="ccErr"></span></div>'+(can?'':'<p class="sub">Chọn một ngày đã có báo cáo để tick trạng thái.</p>');
+ box.innerHTML=h}
+const _renderAll2=renderAll;renderAll=function(){_renderAll2();custRender()};
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.cc)return;const r=cur();if(!r||!st.db)return;
+ const cs=Object.assign({},r.cust||{}),id=t.dataset.cc,b=+t.dataset.b;cs[id]=t.checked?((cs[id]||0)|b):((cs[id]||0)&~b);t.disabled=true;
+ try{await st.db.doc('slreports/'+r.date).update({cust:cs,updatedAt:new Date().toISOString()});r.cust=cs;if(RAWR[r.date])RAWR[r.date].cust=cs;toast('Đã lưu trạng thái “'+(CCOMP.find(c=>c.id===id)||{}).name+'”')}
+ catch(x){t.checked=!t.checked;toast('Không lưu được – kiểm tra mạng / quyền ghi')}t.disabled=false;custRender()});
+document.addEventListener('click',async e=>{const t=e.target;
+ if(t.id==='ccAdd'){const ty=$('#ccT').value.trim(),names=$('#ccN').value.split(';').map(x=>x.trim()).filter(Boolean),er=$('#ccErr');
+  if(!ty){er.textContent='Nhập loại cấu kiện';return}if(!names.length){er.textContent='Nhập tên cấu kiện';return}
+  const add=names.filter(n=>!CCOMP.some(c=>c.type===ty&&c.name.toLowerCase()===n.toLowerCase())).map((n,i)=>({id:'cc'+Date.now().toString(36)+i,type:ty,name:n}));if(!add.length){er.textContent='Đã có trong danh sách';return}
+  t.disabled=true;try{await st.db.doc('cfg/slcomps').set({items:CCOMP.concat(add),at:new Date().toISOString()});CCOMP=CCOMP.concat(add);custRender();toast('Đã thêm '+add.length+' cấu kiện “'+ty+'”')}catch(x){er.textContent='Không lưu được – kiểm tra mạng / quyền ghi'}t.disabled=false;return}
+ const d=t.closest&&t.closest('[data-ccdel]');if(d){if(d.dataset.ok!=='1'){d.dataset.ok='1';d.textContent='Xoá?';setTimeout(()=>{d.dataset.ok='';d.textContent='✕'},3500);return}
+  const list=CCOMP.filter(c=>c.id!==d.dataset.ccdel);try{await st.db.doc('cfg/slcomps').set({items:list,at:new Date().toISOString()});CCOMP=list;custRender();toast('Đã xoá cấu kiện khỏi danh sách')}catch(x){toast('Không xoá được')}}});
+(async()=>{for(let i=0;i<80&&!st.db;i++)await new Promise(r=>setTimeout(r,250));custRender();if(!st.db)return;
+ st.db.collection('cfg').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='slcomps');const list=(d&&d.data().items)||[];if(JSON.stringify(list)!==JSON.stringify(CCOMP)){CCOMP=list;custRender()}},()=>{})})();
 /* ===== Thêm công tác tuỳ chọn (lưu chung ở cfg/slitems) ===== */
 const CIC=['#0f766e','#7c3aed','#b45309','#be123c','#0369a1','#4d7c0f'];
 document.head.insertAdjacentHTML('beforeend','<style>:root{'+CIC.map((c,i)=>'--ci'+i+':'+c).join(';')+'}#kpis{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important}'+
- '#mAddWrap{margin:8px 0 4px}#mAddWrap .row[hidden]{display:none}#mAddWrap .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#mAddWrap input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-height:40px}'+
+ '#mTbl input.nmI,#mTbl input.unI{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-height:40px;background:var(--card,#fff)}#mTbl input.nmI{min-width:170px;width:100%;text-align:left;font-weight:600}#mTbl input.unI{width:70px;text-align:center}#mTbl input.ttI{width:90px}#mAddWrap{margin:8px 0 4px}#mAddWrap .row[hidden]{display:none}#mAddWrap .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#mAddWrap input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-height:40px}'+
  '#mAddWrap .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:12.5px}#mAddWrap .chip2{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border:1px solid var(--line);border-radius:99px}'+
  '#mAddWrap .chip2 button{border:0;background:none;color:#B42318;cursor:pointer;font:inherit;font-weight:700;padding:0 6px}#mAddWrap .err{color:#B42318;font-size:12.5px}</style>');
 let CUST=[];
@@ -849,9 +878,17 @@ function itemsChanged(){
  if(!ITEMS.some(x=>x.k===st.item))st.item=ITEMS[0].k;
  renderAll();
  if($('#modal').classList.contains('on')){const keep={};document.querySelectorAll('#mTbl input,#pTbl input').forEach(i=>{if(i.id)keep[i.id]=i.value});const d=$('#mDate').value;fillItems(d);fillPlan(d);for(const id in keep){const e=document.getElementById(id);if(e)e.value=keep[id]}}}
-function applyItems(list){for(let i=ITEMS.length-1;i>=0;i--)if(ITEMS[i].cust)ITEMS.splice(i,1);
+function applyItems(list,ovr){if(ovr)OVR=ovr;for(const it of ITEMS)if(!it.cust){if(!BASE_IT[it.k])BASE_IT[it.k]={n:it.n,u:it.u,tot:it.tot};const o=OVR[it.k]||BASE_IT[it.k];it.n=o.n||BASE_IT[it.k].n;it.u=o.u!=null?o.u:BASE_IT[it.k].u;it.tot=+o.tot||BASE_IT[it.k].tot}
+ for(let i=ITEMS.length-1;i>=0;i--)if(ITEMS[i].cust)ITEMS.splice(i,1);
  (list||[]).forEach((x,i)=>{if(x&&x.k&&x.n)ITEMS.push({k:x.k,n:x.n,u:x.u||'',tot:+x.tot||0,c:'var(--ci'+(i%6)+')',h:'ci'+(i%6),cust:true})});CUST=(list||[]).slice();itemsChanged()}
-async function saveItems(list){if(st.db){await st.db.doc('cfg/slitems').set({items:list,at:new Date().toISOString()})}applyItems(list)}
+let OVR={};const BASE_IT={};
+async function saveItems(list,ovr){if(ovr)OVR=ovr;if(st.db){await st.db.doc('cfg/slitems').set({items:list,ovr:OVR,at:new Date().toISOString()})}applyItems(list,OVR)}
+// Sửa tên / đơn vị / khối lượng tổng của công tác ngay trong bảng “Cập nhật báo cáo ngày”
+async function saveNames(){const list=CUST.map(x=>Object.assign({},x)),ovr=Object.assign({},OVR);let ch=0;
+ for(const it of ITEMS){const n=($('#nm-'+it.k)||{}).value,u=($('#un-'+it.k)||{}).value,t=+(($('#tt-'+it.k)||{}).value);if(n==null)continue;const nn=n.trim()||it.n,uu=(u||'').trim(),tt=t>0?t:it.tot;
+  if(nn===it.n&&uu===it.u&&tt===it.tot)continue;ch++;
+  if(it.cust){const x=list.find(y=>y.k===it.k);if(x){x.n=nn;x.u=uu;x.tot=tt}}else ovr[it.k]={n:nn,u:uu,tot:tt}}
+ if(ch)await saveItems(list,ovr);return ch}
 function addRowUI(){let w=$('#mAddWrap');if(!w){$('#mTbl').insertAdjacentHTML('afterend','<div id="mAddWrap"></div>');w=$('#mAddWrap')}
  w.innerHTML='<button type="button" class="btn" id="mAddBtn">+ Thêm công tác</button>'+(CUST.length?'<div class="chips"><span class="sub">Công tác đã thêm:</span>'+CUST.map(x=>'<span class="chip2">'+esc(x.n)+' ('+esc(x.u)+', tổng '+nf(+x.tot||0)+')<button type="button" data-del="'+esc(x.k)+'" title="Xoá công tác này">✕</button></span>').join('')+'</div>':'')+
   '<div class="row" id="mAddForm" hidden><input id="naN" placeholder="Tên công tác, VD: Bê tông sàn B1" style="flex:2 1 220px"><input id="naU" placeholder="Đơn vị, VD: m³" style="flex:0 1 110px"><input id="naT" type="number" step="any" min="0" placeholder="KL tổng" style="flex:0 1 130px"><button type="button" class="btn pri" id="naOk">Thêm</button><button type="button" class="btn" id="naNo">Huỷ</button><span class="err" id="naErr"></span></div>'}
@@ -866,7 +903,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  const del=t.closest&&t.closest('#mAddWrap [data-del]');if(del){if(del.dataset.ok!=='1'){del.dataset.ok='1';del.textContent='Bấm lần nữa để xoá';setTimeout(()=>{del.dataset.ok='';del.textContent='✕'},3500);return}
   try{await saveItems(CUST.filter(x=>x.k!==del.dataset.del));toast('Đã xoá công tác (số liệu đã nhập vẫn lưu trong báo cáo)')}catch(x){toast('Không xoá được')}}});
 (async()=>{for(let i=0;i<80&&!st.db;i++)await new Promise(r=>setTimeout(r,250));if(!st.db)return;
- st.db.collection('cfg').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='slitems');const list=(d&&d.data().items)||[];if(JSON.stringify(list)!==JSON.stringify(CUST))applyItems(list)},()=>{})})();
+ st.db.collection('cfg').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='slitems');const list=(d&&d.data().items)||[],ovr=(d&&d.data().ovr)||{};if(JSON.stringify(list)!==JSON.stringify(CUST)||JSON.stringify(ovr)!==JSON.stringify(OVR))applyItems(list,ovr)},()=>{})})();
 
 }
 </script>
