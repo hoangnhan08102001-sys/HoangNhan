@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script>window.EMB=/[?&]embed=1/.test(location.search);window.EMB_D=(location.search.match(/[?&]d=(\d{4}-\d{2}-\d{2})/)||[])[1]||null;window.EMB_PL=window.EMB&&/[?&]plan=(\d+)/.test(location.search)?+location.search.match(/[?&]plan=(\d+)/)[1]:null;if(window.EMB)document.documentElement.classList.add("emb")</script><script src="auth.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><script>(function(){var s=location.search,on=/[?&]solo=1/.test(s);try{if(on)sessionStorage.setItem('dv023.solo','1');if(/[?&]solo=0/.test(s))sessionStorage.removeItem('dv023.solo');on=on||!!sessionStorage.getItem('dv023.solo')}catch(e){}if(on)document.documentElement.classList.add('solo')})()</script><style>html.solo #solSide,html.solo .appnav{display:none!important}html.solo.sol-side body,html.solo body{padding-left:0!important}</style><meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script>window.EMB=/[?&]embed=1/.test(location.search);window.EMB_D=(location.search.match(/[?&]d=(\d{4}-\d{2}-\d{2})/)||[])[1]||null;window.EMB_PL=window.EMB&&/[?&]plan=(\d+)/.test(location.search)?+location.search.match(/[?&]plan=(\d+)/)[1]:null;if(window.EMB)document.documentElement.classList.add("emb")</script><script src="auth.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Theo dõi cấu kiện 3D – DV02.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -581,7 +581,7 @@ function renderSide(){
  }else{const a=agg(list);const cats={};list.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+1);
   h+=`<h3>${list.length.toLocaleString('vi-VN')} cấu kiện</h3><div class="sub">${Object.entries(cats).map(([k,n])=>esc(CATS[k][0])+' '+n).join(' · ')}</div>
   <dl><dt>Tổng thể tích</dt><dd>${nf.format(a.t)} m³</dd><dt>Đã hoàn thành</dt><dd>${a.nd} cấu kiện · ${nf.format(a.d)} m³</dd></dl>`}
- if(!canWrite)h+='<div class="ro">Bạn đang xem ở chế độ chỉ đọc — không lưu được trạng thái.</div>';
+ if(!canWrite)h+='<div class="ro">Bạn đang xem ở chế độ chỉ đọc — không lưu được trạng thái.'+(window.appAuth&&window.appAuth.asOf?' Đang xem dữ liệu ngày cũ – bấm “Về hôm nay” để sửa.':' Tài khoản cần quyền <b>Sửa</b> mục “Sản lượng &amp; Quân số NTP” ở trang Phân quyền.')+'</div>';
  h+=`<div class="st" id="stBtns">${(cur===1?[0,1,3,4,2]:ORDER).map(k=>`<button data-s="${k}" aria-pressed="${k===cur}" ${canWrite?'':'disabled'}><i style="background:var(${ST[k][1]})"></i>${ST[k][0]}</button>`).join('')}</div>
  <label class="dt">Ngày <input type="date" id="dIn" value="${pendingDate}"></label>
  ${canWrite?`<div class="hidb">${list.some(e=>HID[e.key])?`<button id="bUnhide">↺ Khôi phục cấu kiện đã xóa</button>`:''}${list.some(e=>!HID[e.key])?`<button id="bHide">🗑 Xóa cấu kiện (mô hình sai)</button>`:''}</div>`:''}
@@ -640,7 +640,7 @@ function loadLocal(){try{ZON=JSON.parse(localStorage.getItem('dv023-zones')||'{}
 async function connect(){
  if(!window.claude?.use){loadLocal();recolor();renderLevels();note('Chế độ ngoại tuyến: trạng thái chỉ lưu trên trình duyệt này.');return}
  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;user=u;
- if(user){try{myId=await user.id()}catch(_){}try{const c=await user.can('data.write');if(c===false)canWrite=false}catch(_){}}
+ if(user){try{myId=await user.id()}catch(_){}try{if(window.appAuth&&window.appAuth.ready)await Promise.race([window.appAuth.ready,new Promise(r=>setTimeout(r,15000))]);const c=await user.can('data.write');canWrite=c!==false;renderSide()}catch(_){}}
  if(!db){loadLocal();recolor();renderLevels();note('Không kết nối được dữ liệu chung — trạng thái chỉ lưu trên trình duyệt này.');return}
  const t=setTimeout(()=>note('Chưa tải được dữ liệu chung, có thể đang hiển thị dữ liệu cũ.'),10000);
  db.collection('sl3d').onSnapshot(snap=>{
