@@ -424,7 +424,7 @@ a.adm-t{color:var(--ink);text-decoration:none}
       </section>
       <section class="adm-band"><h3><span>3</span>QS</h3>
         <div class="adm-grid g2">
-          <div class="adm-card ch"><a class="adm-t" href="hao-hut.html">Hao hụt bê tông<i>Mở →</i></a><div class="adm-c" id="admHh"></div><p class="adm-n" id="admHhN"></p></div>
+          <div class="adm-card ch"><a class="adm-t" href="hao-hut.html#DV02.3">Hao hụt bê tông – khu DV02.3<i>Mở →</i></a><div class="adm-c" id="admHh"></div><p class="adm-n" id="admHhN"></p></div>
           <div class="adm-card ch"><a class="adm-t" href="ipc.html">Theo dõi IPC<i>Mở →</i></a><div class="adm-c" id="admIpc"></div><p class="adm-n" id="admIpcN"></p></div>
         </div>
       </section>
@@ -2131,25 +2131,29 @@ function qc(d){LAST.qc=[...arguments];if(!d){['admHs','admVl','admKh'].forEach(i
   $a('admKh').innerHTML=kp([[over,'Lượt nén quá hạn',over?'bad':'ok'],[E.filter(x=>x===today).length,'Cần nén hôm nay'],[E.filter(x=>x>today&&x<=addD(today,7)).length,'Nén trong 7 ngày tới'],[po.length,'Đợt đổ đã ghi']])+'<div class="ttl">Lượt nén mẫu theo ngày (14 ngày tới)</div>'+cols(D)}}
 
 /* QS › Hao hụt bê tông */
-function hh(pours,src){LAST.hh=[...arguments];CUR=$a('admHh');const T=rs=>{const t=rs.reduce((a,r)=>a+(+r.theory||0),0),a=rs.reduce((s,r)=>s+(+r.actual||0),0);return{t,a,l:a-t,p:t?(a-t)/t:null,n:rs.length,o:rs.filter(r=>+r.theory&&(r.actual-r.theory)/r.theory>0.02).length}};
+function hh(pours,src){LAST.hh=[...arguments];CUR=$a('admHh');pours=(pours||[]).filter(r=>!r.zone||String(r.zone).replace(/\s/g,'').toUpperCase()==='DV02.3');const T=rs=>{const t=rs.reduce((a,r)=>a+(+r.theory||0),0),a=rs.reduce((s,r)=>s+(+r.actual||0),0);return{t,a,l:a-t,p:t?(a-t)/t:null,n:rs.length,o:rs.filter(r=>+r.theory&&(r.actual-r.theory)/r.theory>0.02).length}};
  const all=T(pours),zs=[...new Set(pours.map(r=>r.zone).filter(Boolean))];
  const segs=[{l:'Đạt định mức (≤ 2%)',v:all.n-all.o,c:C.done},{l:'Vượt định mức',v:all.o,c:C.late}];
  const G={};pours.forEach(r=>{const k=r.h1||r.group||'Khác';(G[k]=G[k]||[]).push(r)});
  const rowsH=Object.entries(G).map(([k,rs])=>({k,...T(rs)})).filter(x=>x.t>0).sort((a,b)=>b.a-a.a).slice(0,8);const mx=Math.max(0.04,Math.min(0.08,Math.max(...rowsH.map(x=>Math.abs(x.p||0)))*1.1));
  $a('admHh').innerHTML=kp([[pc(all.p,2),'Hao hụt chung',all.p>0.02?'bad':'ok'],[nf(all.l,1)+' m³','Khối lượng hao hụt'],[nf(all.a,0)+' m³','Bê tông thực tế ('+all.n+' đợt)'],[all.o+' đợt','Vượt định mức 2%',all.o?'bad':'']])+
   '<div class="row">'+donut(segs,pc(all.n?(all.n-all.o)/all.n:0,0),'đợt đạt ĐM')+legend(segs)+'</div>'+
-  (zs.length>1?'<div class="ttl">% hao hụt theo khu (vạch đen = định mức 2%)</div>'+hb(zs.map(z=>{const x=T(pours.filter(r=>r.zone===z));return{n:z,v:pc(x.p,2),s:[{w:Math.max(0,x.p||0)/mx*100,c:x.p>0.02?C.late:C.done}]}}),0.02/mx*100):'')+
+  (false?''+hb(zs.map(z=>{const x=T(pours.filter(r=>r.zone===z));return{n:z,v:pc(x.p,2),s:[{w:Math.max(0,x.p||0)/mx*100,c:x.p>0.02?C.late:C.done}]}}),0.02/mx*100):'')+
   '<div class="ttl">% hao hụt theo hạng mục (vạch đen = định mức 2%, thang tối đa '+pc(mx,0)+')</div>'+hb(rowsH.map(x=>({n:x.k,t:x.k+': '+nf(x.a,1)+' m³ thực tế / '+nf(x.t,1)+' m³ lý thuyết',v:pc(x.p,2),s:[{w:Math.max(0,x.p||0)/mx*100,c:x.p>0.02?C.late:C.done}]})),0.02/mx*100);
- $a('admHhN').textContent=src+'. % hao hụt = (KL thực tế − KL lý thuyết) / KL lý thuyết.'}
+ $a('admHhN').textContent='Khu DV02.3 · '+src+'. % hao hụt = (KL thực tế − KL lý thuyết) / KL lý thuyết.'}
 
 /* QS › IPC */
-function ipc(rows,src){LAST.ipc=[...arguments];CUR=$a('admIpc');const sum=k=>rows.reduce((a,r)=>a+(+r[k]||0),0),tn=sum('pm_tn'),paid=sum('da_tt'),debt=sum('cong_no');const od=rows.filter(r=>r.cong_no>0&&r.tre_tt>0);
- const segs=[{l:'Đã thanh toán',v:paid,c:C.done},{l:'Công nợ quá hạn',v:od.reduce((a,r)=>a+r.cong_no,0),c:C.late},{l:'Công nợ trong hạn',v:Math.max(0,debt-od.reduce((a,r)=>a+r.cong_no,0)),c:C.warn}];
- const R=rows.filter(r=>+r.pm_tn>0);const mx=Math.max(1,...R.map(r=>+r.pm_tn));
- $a('admIpc').innerHTML=kp([[ty(tn),'Giá trị thực nhận (PM duyệt)'],[ty(paid),'Đã thanh toán','ok'],[ty(debt),'Công nợ',debt>0?'bad':''],[rows.filter(r=>r.tt==='Đã duyệt').length+'/'+rows.length,'Hồ sơ đã duyệt']])+
+function ipc(rows,src){LAST.ipc=[...arguments];CUR=$a('admIpc');
+ /* cùng cách tính với trang IPC: công nợ chỉ ghi nhận khi đã đủ hồ sơ (ngày xuất hóa đơn) */
+ const R0=rows.map(r=>{const tn=+r.pm_tn||0,pd=+r.da_tt||0,debt=(r.pm_tn!=null&&r.du_hs)?Math.max(0,tn-pd):0;let tre=r.tre_tt!=null?+r.tre_tt:null;if(tre==null&&r.han_tt)tre=Math.round((Date.parse(r.ngay_tt||today)-Date.parse(r.han_tt))/DAY);
+  return {r,tn,pd,debt,od:debt>0&&tre>0,rest:Math.max(0,tn-pd-debt)}});
+ const S=k=>R0.reduce((a,x)=>a+x[k],0),tn=S('tn'),paid=S('pd'),debt=S('debt'),odv=R0.filter(x=>x.od).reduce((a,x)=>a+x.debt,0),rest=S('rest'),odN=R0.filter(x=>x.od).length;
+ const segs=[{l:'Đã thanh toán',v:paid,c:C.done},{l:'Công nợ quá hạn',v:odv,c:C.late},{l:'Công nợ trong hạn',v:debt-odv,c:C.warn},{l:'Chưa đủ hồ sơ (chưa tính công nợ)',v:rest,c:C.idle}];
+ const R=R0.filter(x=>x.tn>0);const mx=Math.max(1,...R.map(x=>x.tn));
+ $a('admIpc').innerHTML=kp([[ty(tn),'Thực nhận (PM duyệt)'],[ty(paid),'Đã thanh toán','ok'],[ty(debt),'Công nợ'+(odN?' · '+odN+' khoản quá hạn':''),odv>0?'bad':''],[ty(rest),'Chưa đủ hồ sơ'],[rows.filter(r=>r.tt==='Đã duyệt').length+'/'+rows.length,'Hồ sơ đã duyệt']])+
   '<div class="row">'+donut(segs,pc(tn?paid/tn:0,0),'đã thanh toán')+legend(segs,ty)+'</div>'+
-  (R.length?'<div class="ttl">Từng đợt thanh toán (đã thanh toán / công nợ)</div>'+hb(R.map(r=>({n:r.pl||r.nd||r.stt,t:(r.pl||'')+' – '+(r.nd||'')+': '+ty(+r.pm_tn),v:ty(+r.pm_tn),s:[{w:(+r.da_tt||0)/mx*100,c:C.done},{w:(+r.cong_no||0)/mx*100,c:r.tre_tt>0?C.late:C.warn}]}))):'');
- $a('admIpcN').textContent=src}
+  (R.length?'<div class="ttl">Từng đợt thanh toán</div>'+leg2([['Đã thanh toán',C.done],['Công nợ quá hạn',C.late],['Công nợ trong hạn',C.warn],['Chưa đủ hồ sơ',C.idle]])+hb(R.map(x=>({n:x.r.pl||x.r.nd||x.r.stt,t:(x.r.pl||'')+' – '+(x.r.nd||'')+': thực nhận '+ty(x.tn)+' · đã TT '+ty(x.pd)+(x.debt?' · công nợ '+ty(x.debt):'')+(x.rest?' · chưa đủ hồ sơ '+ty(x.rest):''),v:ty(x.tn),s:[{w:x.pd/mx*100,c:C.done},{w:x.debt/mx*100,c:x.od?C.late:C.warn},{w:x.rest/mx*100,c:C.idle}]}))):'');
+ $a('admIpcN').textContent=src+' · công nợ chỉ ghi nhận khi đã đủ hồ sơ (ngày xuất hóa đơn), như trang Theo dõi IPC'}
 
 let QC=null,RZ=null;const replay=()=>{if($a('v-tong-quan').classList.contains('hidden'))return;const F={td,qs,nt,qc,hh,ipc,sm3};for(const k in LAST)try{F[k](...LAST[k])}catch(e){}};addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(replay,300)});
 async function load(){
@@ -2165,7 +2169,7 @@ async function load(){
  sm3(qcd&&qcd.sl3d?qcd.sl3d:(qcd?{}:null));
  {const qm=qcd&&qcd.quanso&&qcd.quanso.main;if(qm&&Array.isArray(qm.dates)&&qm.dates.length)qs(qm,'File “'+(qm.file||'đã nhập')+'”');else{const sd=await getTxt('quan-so.html').then(t=>JSON.parse(t.match(/<script id="qsseed" type="application\/json">([\s\S]*?)<\/script>/)[1])).catch(()=>null);qs(sd,sd?'Số liệu gốc file “'+sd.file+'”':'')}}
  const H=await hhP,hm=qcd&&qcd.haohut&&qcd.haohut.main;
- if(hm&&hm.v===2&&Array.isArray(hm.pours))hh(hm.pours,'Số liệu nhập từ “'+(hm.file||'')+'”');else if(H)hh(H.pours,'Khu DV02.3 · file “'+H.meta.file+'”');else $a('admHh').innerHTML=off;
+ if(hm&&hm.v===2&&Array.isArray(hm.pours))hh(hm.pours,'số liệu nhập từ “'+(hm.file||'')+'”');else if(H)hh(H.pours,'file “'+H.meta.file+'”');else $a('admHh').innerHTML=off;
  const I=await ipP,im=qcd&&qcd.ipc&&(qcd.ipc.state&&Array.isArray(qcd.ipc.state.rows)?Object.assign({upd:(qcd.ipc.state.params||{}).upd},qcd.ipc.state):qcd.ipc.main);
  if(im&&Array.isArray(im.rows))ipc(im.rows,'Cập nhật '+(im.upd||'').split('-').reverse().join('/')+' (đã nhập trên app)');else if(I)ipc(I.rows,'Số liệu IPC lưu sẵn trên trang');else $a('admIpc').innerHTML=off;
  await ntP;
