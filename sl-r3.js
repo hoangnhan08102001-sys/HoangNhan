@@ -181,7 +181,11 @@
       if (!byT.has(t)) byT.set(t, [0, 0, 0, 0, 0]); byT.get(t)[st]++;
     }
     let h = '<div class="r3pg"><h4>Trạng thái thi công ' + G.n.toLowerCase() + '</h4><div class="r3pgt">' + donut(v, G.ord, tv || 1) + '<table class="r3pl">' +
-      G.ord.map((s) => '<tr><td><i style="background:' + STC[s] + '"></i>' + ST[s] + '</td><td><b>' + n[s] + '</b> (' + Math.round(n[s] / els.length * 100) + '%)</td><td>' + n1(v[s]) + ' m³</td></tr>').join('') +
+      /* lũy kế theo bước: đã đổ BT thì cũng đã xong cốt thép, ván khuôn; cột vách: cốt thép → ván khuôn → đổ BT; dầm sàn: ván khuôn → cốt thép → đổ BT */
+      '<tr class="h"><td colspan="3">Lũy kế theo bước thi công</td></tr>' +
+      (G.n === 'Cột, vách' ? [['Đã đổ bê tông', 2, [2]], ['Đã lắp ván khuôn', 4, [4, 2]], ['Đã lắp cốt thép', 3, [3, 4, 2]], ['Đã bắt đầu thi công', 1, [1, 3, 4, 2]], ['Chưa thi công', 0, [0]]]
+        : [['Đã đổ bê tông', 2, [2]], ['Đã lắp cốt thép', 3, [3, 2]], ['Đã lắp ván khuôn', 4, [4, 3, 2]], ['Đã bắt đầu thi công', 1, [1, 3, 4, 2]], ['Chưa thi công', 0, [0]]])
+        .map(([l, c, ss]) => { const cn = ss.reduce((a, k) => a + n[k], 0), cv = ss.reduce((a, k) => a + v[k], 0); return '<tr><td><i style="background:' + STC[c] + '"></i>' + l + '</td><td><b>' + cn + '</b> (' + Math.round(cn / els.length * 100) + '%)</td><td>' + n1(cv) + ' m³</td></tr>'; }).join('') +
       '<tr class="t"><td>Tổng cấu kiện</td><td><b>' + els.length + '</b></td><td>' + n1(tv) + ' m³</td></tr></table></div>';
     return h + '</div>';
   }
@@ -222,12 +226,12 @@
       const zs = Object.values(ZON).filter((z) => z && z.lv === o.lv && z.d <= DAY && z.fr && Object.keys(z.fr).some((k) => { const e = byKey.get(k); return e && twOf(e) === o.tw; }));
       h += '<div class="r3pl2"><div class="r3lvh">' + esc(LV[o.lv]) + ' – ' + esc(tn) + ' <small>' + n1(tot ? dn / tot * 100 : 0) + '% · đã đổ ' + n1(dn) + '/' + n1(tot) + ' m³' + (dd > 0.05 ? ' · trong ngày ' + n1(dd) + ' m³' : '') + '</small></div>' +
         '<div class="r3pgw">' + GR.map((G) => grpHtml(o.a, G)).join('') + '</div>' +
-        '<div class="scroll"><table class="r3t r3ct"><thead><tr><th style="text-align:left">Loại cấu kiện</th><th>Số CK</th><th>Đã đổ BT</th><th>Ván khuôn</th><th>Cốt thép</th><th>Đang TC</th><th>Chưa TC</th><th>Tổng m³</th><th>Đã đổ m³</th><th>%</th></tr></thead><tbody>' +
+        '<div class="scroll"><table class="r3t r3ct"><thead><tr><th style="text-align:left">Loại cấu kiện</th><th>Số CK</th><th>Đã đổ BT</th><th>Đã lắp VK*</th><th>Đã lắp CT*</th><th>Đã bắt đầu*</th><th>Chưa TC</th><th>Tổng m³</th><th>Đã đổ m³</th><th>%</th></tr></thead><tbody>' +
         cats.map((c) => { const L = o.a.filter((e) => e.cat === c), n = [0, 0, 0, 0, 0], v = [0, 0, 0, 0, 0]; let t = 0; L.forEach((e) => { n[e._st]++; e._sp.forEach((x, i) => { v[i] += x; }); t += e.vol; }); const q = t ? v[2] / t * 100 : 0;
-          return '<tr><td class="l">' + esc(CATS[c] || c) + '</td><td>' + L.length + '</td><td>' + n[2] + '</td><td>' + n[4] + '</td><td>' + n[3] + '</td><td>' + n[1] + '</td><td>' + n[0] + '</td><td>' + n1(t) + '</td><td>' + n1(v[2]) + '</td><td><span class="pb"><i style="width:' + q + '%"></i></span>' + n1(q) + '%</td></tr>'; }).join('') + '</tbody></table></div>' +
+          return '<tr><td class="l">' + esc(CATS[c] || c) + '</td><td>' + L.length + '</td><td>' + n[2] + '</td><td>' + (['DAM', 'SAN', 'RAM'].includes(c) ? n[4] + n[3] + n[2] : n[4] + n[2]) + '</td><td>' + (['DAM', 'SAN', 'RAM'].includes(c) ? n[3] + n[2] : n[3] + n[4] + n[2]) + '</td><td>' + (n[1] + n[3] + n[4] + n[2]) + '</td><td>' + n[0] + '</td><td>' + n1(t) + '</td><td>' + n1(v[2]) + '</td><td><span class="pb"><i style="width:' + q + '%"></i></span>' + n1(q) + '%</td></tr>'; }).join('') + '</tbody></table></div>' +
         (zs.length ? '<p class="sub" style="margin:4px 0 0">Vùng sàn theo mạch ngừng: ' + zs.map((z) => esc(z.name || 'Vùng') + ' (' + (z.st === 2 ? 'đổ BT' : ST[z.st].replace('Đang làm ', '')) + ' ' + vn(z.d) + ', ' + n1(z.area) + ' m², ' + n1(z.vol) + ' m³)').join(' · ') + '</p>' : '') + '</div>';
     }
-    return h + '<p class="sub" style="margin:6px 0 0">Mỗi sàn = một tầng của một tháp (phần ngầm + đế, tháp 1, tháp 2) có cấu kiện đang thi công hoặc đã đổ một phần. Số cấu kiện theo trạng thái; m³ có tính phần sàn khai báo theo vùng mạch ngừng.</p></div>';
+    return h + '<p class="sub" style="margin:6px 0 0">Mỗi sàn = một tầng của một tháp (phần ngầm + đế, tháp 1, tháp 2) có cấu kiện đang thi công hoặc đã đổ một phần. Cột (*) tính lũy kế theo bước: đã đổ BT thì cũng đã xong cốt thép và ván khuôn (cột, vách: cốt thép → ván khuôn → đổ BT; dầm, sàn: ván khuôn → cốt thép → đổ BT). m³ có tính phần sàn khai báo theo vùng mạch ngừng.</p></div>';
   }
 
   /* phạm vi đổ bê tông sàn trong ngày: mặt bằng 2D từng tầng (khung riêng, chỉ dựng lại khi đổi tầng/ngày) */
@@ -305,12 +309,33 @@
     h += '</div>';
     $('#r3Body').innerHTML = h;
     if (!$('#p-r3').hidden && $('#hdDate')) $('#hdDate').textContent = vn(DAY);
-    const f = $('#r3Frame'), want = 'sl-3d.html?embed=1&d=' + DAY;
-    if (f && !f.src.endsWith(want)) f.src = want;
+    lvCard();
     planCard();
     window.R3 = { day: DAY, U, cum, byLv, LV, ST, CATS, ZN, sc: () => { const f = planFn(SC), A = actualPts(SC); return { f, A }; } };
   }
 
+  /* mặt bằng + 3D của tầng đang thi công: tầng có cấu kiện đang làm dở (đã bắt đầu nhưng chưa đổ xong) đến hết ngày báo cáo */
+  let LVPICK = null;
+  function activeLvs() {
+    const m = new Map();
+    for (const e of E) { const sp = e._sp || split(e, DAY); const o = m.get(e.lv) || { s: 0, d: 0, n: 0 }; o.n += e.vol; o.d += sp[2]; o.s += sp[1] + sp[3] + sp[4]; m.set(e.lv, o); }
+    const act = [...m].filter(([, o]) => o.s > 0.01 || (o.d > 0.01 && o.d < o.n - 0.01)).map(([l]) => l).sort((a, b) => b - a);
+    return act;
+  }
+  function lvCard() {
+    const sel = $('#r3Lv'); if (!sel) return;
+    const act = activeLvs(), set = new Set(act);
+    const ups = new Set(updatedOn(DAY).map((u) => u.e.lv));
+    if (LVPICK == null || LVPICK.day !== DAY || (!LVPICK.man && !set.has(LVPICK.lv))) LVPICK = { day: DAY, lv: act.find((l) => ups.has(l)) ?? act[0] ?? 0 };
+    const opts = act.map((l) => '<option value="' + l + '"' + (l === LVPICK.lv ? ' selected' : '') + '>' + esc(LV[l]) + (ups.has(l) ? ' – cập nhật trong ngày' : ' – đang thi công') + '</option>').join('') +
+      '<optgroup label="Các tầng khác">' + LV.map((n, l) => set.has(l) ? '' : '<option value="' + l + '"' + (l === LVPICK.lv ? ' selected' : '') + '>' + esc(n) + '</option>').reverse().join('') + '</optgroup>';
+    if (sel.dataset.k !== DAY + '|' + act.join(',') + '|' + LVPICK.lv) { sel.innerHTML = opts; sel.dataset.k = DAY + '|' + act.join(',') + '|' + LVPICK.lv; }
+    const lv = LVPICK.lv, p = $('#r3LvPlan'), f = $('#r3Frame');
+    const wp = 'sl-3d.html?embed=1&d=' + DAY + '&plan=' + lv, w3 = 'sl-3d.html?embed=1&d=' + DAY + '&lv3=' + lv;
+    if (p && !p.src.endsWith(wp)) p.src = wp;
+    if (f && !f.src.endsWith(w3)) f.src = w3;
+  }
+  document.addEventListener('change', (e) => { if (e.target && e.target.id === 'r3Lv') { LVPICK = { day: DAY, lv: +e.target.value, man: true }; lvCard(); } });
   window.r3Load = load;
   document.addEventListener('change', (e) => { if (e.target && e.target.id === 'r3Date') { DAY = e.target.value; render(); } });
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-r3sc]'); if (b) { SC = b.dataset.r3sc; render(); } });
@@ -335,9 +360,13 @@
       return;
     }
     if (b.id === 'r3Snap') {
-      const f = $('#r3Frame'), u = f && f.contentWindow && f.contentWindow.snap3d && f.contentWindow.snap3d();
-      if (!u) { alert('Mô hình 3D chưa tải xong.'); return; }
-      const a = document.createElement('a'); a.href = u; a.download = 'Mo_hinh_3D_' + DAY + '.png'; document.body.appendChild(a); a.click(); a.remove(); return;
+      const nm = (LV[LVPICK && LVPICK.lv] || '').replace(/\s+/g, '_');
+      for (const [id, pre] of [['#r3LvPlan', 'Mat_bang_'], ['#r3Frame', 'Mo_hinh_3D_']]) {
+        const f = $(id), u = f && f.contentWindow && f.contentWindow.snap3d && f.contentWindow.snap3d();
+        if (!u) { alert('Mặt bằng / mô hình chưa tải xong.'); return; }
+        const a = document.createElement('a'); a.href = u; a.download = pre + nm + '_' + DAY + '.png'; document.body.appendChild(a); a.click(); a.remove();
+      }
+      return;
     }
     if (b.id === 'r3Xl') {
       try {

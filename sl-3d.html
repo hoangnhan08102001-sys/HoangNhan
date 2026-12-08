@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><script>(function(){var s=location.search,on=/[?&]solo=1/.test(s);try{if(on)sessionStorage.setItem('dv023.solo','1');if(/[?&]solo=0/.test(s))sessionStorage.removeItem('dv023.solo');on=on||!!sessionStorage.getItem('dv023.solo')}catch(e){}if(on)document.documentElement.classList.add('solo')})()</script><style>html.solo #solSide,html.solo .appnav{display:none!important}html.solo.sol-side body,html.solo body{padding-left:0!important}</style><meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script>window.EMB=/[?&]embed=1/.test(location.search);window.EMB_D=(location.search.match(/[?&]d=(\d{4}-\d{2}-\d{2})/)||[])[1]||null;window.EMB_PL=window.EMB&&/[?&]plan=(\d+)/.test(location.search)?+location.search.match(/[?&]plan=(\d+)/)[1]:null;if(window.EMB)document.documentElement.classList.add("emb")</script><script src="auth.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><script>(function(){var s=location.search,on=/[?&]solo=1/.test(s);try{if(on)sessionStorage.setItem('dv023.solo','1');if(/[?&]solo=0/.test(s))sessionStorage.removeItem('dv023.solo');on=on||!!sessionStorage.getItem('dv023.solo')}catch(e){}if(on)document.documentElement.classList.add('solo')})()</script><style>html.solo #solSide,html.solo .appnav{display:none!important}html.solo.sol-side body,html.solo body{padding-left:0!important}</style><meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script>window.EMB=/[?&]embed=1/.test(location.search);window.EMB_D=(location.search.match(/[?&]d=(\d{4}-\d{2}-\d{2})/)||[])[1]||null;window.EMB_PL=window.EMB&&/[?&]plan=(\d+)/.test(location.search)?+location.search.match(/[?&]plan=(\d+)/)[1]:null;window.EMB_L3=window.EMB&&/[?&]lv3=(\d+)/.test(location.search)?+location.search.match(/[?&]lv3=(\d+)/)[1]:null;if(window.EMB)document.documentElement.classList.add("emb")</script><script src="auth.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Theo dõi cấu kiện 3D – DV02.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -163,7 +163,7 @@ const nf=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1});
 let M,E=[],LV=[],byKey=new Map(),status={}; // status[key]={st,d,by}
 let catOn=Object.fromEntries(Object.keys(CATS).map(k=>[k,true]));
 let lvSel=null,lvMode='only',colorMode='st',ghostOn=true,sel=new Set();
-let db=null,user=null,canWrite=true,docs={},HID={},showHid=false,ZON={},zMode=false,zPts=[],zHover=null,zSnap=[],zSel=null,zEdit=null,zDrag=null;
+var zfCache=null;let db=null,user=null,canWrite=true,docs={},HID={},showHid=false,ZON={},zMode=false,zPts=[],zHover=null,zSnap=[],zSel=null,zEdit=null,zDrag=null;
 
 /* ---------- load ---------- */
 async function fetchProg(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const rd=r.body.getReader();const parts=[];let n=0;
@@ -187,6 +187,7 @@ async function init(){
  $('load').remove();
  connect();
  if(window.EMB){const t=document.createElement('div');t.className='embd';t.textContent=window.EMB_D?'Trạng thái đến hết ngày '+window.EMB_D.split('-').reverse().join('/'):'Trạng thái hiện tại';document.querySelector('main').appendChild(t)}
+ if(window.EMB_L3!=null&&LV[window.EMB_L3]){lvSel=window.EMB_L3;lvMode='only';ghostOn=true;applyFilter();fitAll();renderLevels();const fl=()=>{const b=boxOf(visList),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3());const cv=$('cv'),asp=Math.max(.5,(cv.clientWidth||800)/(cv.clientHeight||450));const hf=2*Math.atan(Math.tan(camera.fov*Math.PI/360)*asp);const w=Math.max(z.x,z.z)/2+2;const d=w/Math.tan(hf/2)*1.32;const v=new THREE.Vector3(0.22,0.66,0.72).normalize();camera.position.set(c.x+v.x*d,c.y+v.y*d,c.z+v.z*d);controls.target.copy(c);camera.near=Math.max(0.1,d/500);camera.far=d*20;camera.updateProjectionMatrix();controls.update&&controls.update()};fl();setTimeout(fl,350);setTimeout(fl,1200);const dd=(window.EMB_D||'').split('-').reverse().join('/');document.querySelector('.embd').textContent=LV[lvSel]+' – mô hình 3D, trạng thái đến hết ngày '+dd;const lg=document.createElement('div');lg.className='embl';lg.innerHTML=[[2,'Hoàn thành'],[4,'Ván khuôn'],[3,'Cốt thép'],[1,'Đang thi công'],[0,'Chưa thi công']].map(([k,t])=>'<span><i style="background:var('+ST[k][1]+')"></i>'+t+'</span>').join('')+'<span style="opacity:.7">· tầng khác làm mờ · kéo để xoay</span>';document.querySelector('main').appendChild(lg)}
  if(window.EMB_PL!=null&&LV[window.EMB_PL]){lvSel=window.EMB_PL;setView('2d');const dd=(window.EMB_D||'').split('-').reverse().join('/');document.querySelector('.embd').textContent=LV[lvSel]+' – phạm vi đổ bê tông ngày '+dd;const lg=document.createElement('div');lg.className='embl';lg.innerHTML='<span style="opacity:.7">Bấm cấu kiện để sửa/xóa ·</span><span><i style="background:#1e5fd6"></i>Đổ BT ngày '+dd+'</span><span><i style="background:'+css2.st[2]+'"></i>Đã đổ trước đó</span><span><i style="background:'+css2.st[4]+'"></i>Ván khuôn</span><span><i style="background:'+css2.st[3]+'"></i>Cốt thép</span><span><i style="background:'+css2.st[1]+'"></i>Đang thi công</span><span><i style="background:'+css2.st[0]+'"></i>Chưa thi công</span><span><i style="border:2px dashed #1e5fd6;background:transparent"></i>Vùng theo mạch ngừng</span>';document.querySelector('main').appendChild(lg);const zb=document.createElement('button');zb.id='embZ';zb.textContent='✂ Chia mạch ngừng sàn';zb.setAttribute('aria-pressed','false');zb.onclick=()=>setZMode(!zMode);document.querySelector('main').appendChild(zb)}
 }
 
@@ -232,11 +233,12 @@ window.snap3d=()=>{try{if(view==='2d'){draw2d();return $("c2").toDataURL("image/
 let palette={};
 function readPalette(){palette={st:ST.map(s=>new THREE.Color(rgb(s[1]))),cat:Object.fromEntries(Object.entries(CATS).map(([k,v])=>[k,new THREE.Color(v[1])])),sel:new THREE.Color('#2f6fde')}}
 const DPAL=['#1f77b4','#2ca02c','#9467bd','#17becf','#e377c2','#3f5f8f','#8c564b','#7cb342','#00897b','#6a3d9a','#0288d1','#ad1457'];
-let dCache=null;
+let dCache=null;zfCache=null;
 function doneDates(){if(dCache)return dCache;const s=new Set();for(const k in status){const v=status[k];if(v.st===2&&v.d)s.add(v.d)}for(const id in ZON){const z=ZON[id];if(z&&z.st===2&&z.d)s.add(z.d)}for(const d in LOGS){const L=LOGS[d];for(const k in L)if(L[k]&&L[k].st===2){s.add(d);break}}return dCache=[...s].sort()}
 function dateCss(d){if(!d)return '#7a7a7a';const all=doneDates();let i=all.indexOf(d);if(i<0)i=0;if(i<DPAL.length)return DPAL[i];return 'hsl('+Math.round((i*137.508)%360)+',62%,'+(i%2?42:52)+'%)'}
 function paint(e){
- const c=sel.has(e.i)?palette.sel:colorMode==='st'?palette.st[stOf(e)]:colorMode==='date'?(stOf(e)===2?new THREE.Color(dateCss(status[e.key].d)):palette.st[0]):palette.cat[e.cat];
+ let so=stOf(e),zd=null;if(so!==2){const z=zFrac(e);if(z&&z.f2>=0.5){so=2;let best=null;for(const q of (zfCache[e.key]||[]))if(q.st===2&&(!best||q.fr[e.key]>best.fr[e.key]))best=q;zd=best&&best.d}}
+ const c=sel.has(e.i)?palette.sel:colorMode==='st'?palette.st[so]:colorMode==='date'?(so===2?new THREE.Color(dateCss(zd||pourD(e)||(status[e.key]||{}).d)):palette.st[0]):palette.cat[e.cat];
  for(let k=e.vo;k<e.vo+e.vc;k++){col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b}
 }
 function recolor(){readPalette();E.forEach(paint);geo.attributes.color.needsUpdate=true;legend();draw2d()}
@@ -324,14 +326,19 @@ function zPoint(px,py,ortho){let x=(px-T.ox)/T.s,y=(py-T.oy)/T.s,best=10/T.s,hit
 function setZMode(on){if(on&&zEdit){zEdit=null;zDrag=null}zMode=on;zPts=[];zHover=null;$('bZone')&&$('bZone').setAttribute('aria-pressed',on);const eb=$('embZ');if(eb)eb.setAttribute('aria-pressed',on);c2&&c2.classList.toggle('box',on);if(on){setSel([]);zSel=null;zBuildSnap();zPanel('draw')}else zPanel(null);draw2d()}
 function polyArea(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]+p[i][0])*(p[j][1]-p[i][1]);return Math.abs(a/2)}
 /* tỷ lệ diện tích của từng sàn nằm trong vùng: lấy mẫu theo lưới điểm trên hình chiếu bằng của sàn */
-function zCompute(pts){const fr={};let area=0,vol=0;const pb=[Math.min(...pts.map(q=>q[0])),Math.min(...pts.map(q=>q[1])),Math.max(...pts.map(q=>q[0])),Math.max(...pts.map(q=>q[1]))];
- for(const e of planList()){if(e.cat!=='SAN'&&e.cat!=='RAM')continue;const sh=shape(e),b=sh.b;if(b[2]<pb[0]||b[0]>pb[2]||b[3]<pb[1]||b[1]>pb[3]||!sh.tri)continue;
+function zCompute(pts,lv){if(lv==null)lv=lvSel;const fr={};let area=0,vol=0;const pb=[Math.min(...pts.map(q=>q[0])),Math.min(...pts.map(q=>q[1])),Math.max(...pts.map(q=>q[0])),Math.max(...pts.map(q=>q[1]))];
+ /* dầm đổ cùng sàn: tỷ lệ phần hình chiếu của dầm nằm trong vùng */
+ for(const e of E){if(e.lv!==lv||e.cat!=='DAM'||HID[e.key])continue;const sh=shape(e),b=sh.b;if(b[2]<pb[0]||b[0]>pb[2]||b[3]<pb[1]||b[1]>pb[3]||!sh.poly||sh.poly.length<3)continue;
+  const W=b[2]-b[0],H=b[3]-b[1],st=Math.max(0.05,Math.sqrt(W*H/4000));let tot=0,inn=0;
+  for(let y=b[1]+st/2;y<b[3];y+=st)for(let x=b[0]+st/2;x<b[2];x+=st){if(!inPoly(x,y,sh.poly))continue;tot++;if(x>=pb[0]&&x<=pb[2]&&y>=pb[1]&&y<=pb[3]&&inPoly(x,y,pts))inn++}
+  if(!tot||!inn)continue;const f=Math.min(1,inn/tot);if(f<0.02)continue;fr[e.key]=Math.round(f*10000)/10000;vol+=e.vol*f}
+ for(const e of E){if(e.lv!==lv||HID[e.key])continue;if(e.cat!=='SAN'&&e.cat!=='RAM')continue;const sh=shape(e),b=sh.b;if(b[2]<pb[0]||b[0]>pb[2]||b[3]<pb[1]||b[1]>pb[3]||!sh.tri)continue;
   const W=b[2]-b[0],H=b[3]-b[1],st=Math.max(0.1,Math.sqrt(W*H/120000)),nx=Math.ceil(W/st)+1,ny=Math.ceil(H/st)+1,m=new Uint8Array(nx*ny);
   for(const t of sh.tri){const x0=Math.max(0,Math.floor((Math.min(t[0],t[2],t[4])-b[0])/st)),x1=Math.min(nx-1,Math.ceil((Math.max(t[0],t[2],t[4])-b[0])/st)),y0=Math.max(0,Math.floor((Math.min(t[1],t[3],t[5])-b[1])/st)),y1=Math.min(ny-1,Math.ceil((Math.max(t[1],t[3],t[5])-b[1])/st));
    for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){if(m[j*nx+i])continue;if(inTri(b[0]+i*st,b[1]+j*st,t))m[j*nx+i]=1}}
   let tot=0,inn=0;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(!m[j*nx+i])continue;tot++;const x=b[0]+i*st,y=b[1]+j*st;if(x>=pb[0]&&x<=pb[2]&&y>=pb[1]&&y<=pb[3]&&inPoly(x,y,pts))inn++}
   if(!tot||!inn)continue;const f=Math.min(1,inn/tot);if(f<0.002)continue;fr[e.key]=Math.round(f*10000)/10000;area+=tot*st*st*f;vol+=e.vol*f}
- return {fr,area:Math.round(area*10)/10,vol:Math.round(vol*100)/100}}
+ return {fr,area:Math.round(area*10)/10,vol:Math.round(vol*100)/100,v:2}}
 function zPanel(mode,data){let p=$('zP');if(!mode){if(p)p.remove();return}
  if(!p){p=document.createElement('div');p.id='zP';document.querySelector('main').appendChild(p)}
  const dd=window.EMB_D||pendingDate||today();
@@ -341,7 +348,7 @@ function zPanel(mode,data){let p=$('zP');if(!mode){if(p)p.remove();return}
   <div class="bt"><button id="zSave" class="pri" ${r.vol&&canWrite?'':'disabled'}>Lưu vùng</button><button id="zRedo">Vẽ lại</button><button id="zCancel">Hủy</button></div>${canWrite?'':'<div class="warn">Chỉ xem – không lưu được.</div>'}`;
   $('zCancel').onclick=()=>setZMode(false);$('zRedo').onclick=()=>{zPts=[];zPanel('draw');draw2d()};
   $('zSt').onchange=()=>{$('zDl').style.display=$('zSt').value==='2'?'none':''};$('zDl').style.display='none';
-  $('zSave').onclick=async()=>{const id='z'+Date.now().toString(36);const z={lv:lvSel,pts:data.pts,st:+$('zSt').value,d:$('zD').value||dd,name:$('zName').value.trim()||'Vùng',by:myId||'',t:Date.now(),area:r.area,vol:r.vol,fr:r.fr};
+  $('zSave').onclick=async()=>{const id='z'+Date.now().toString(36);const z={lv:lvSel,pts:data.pts,st:+$('zSt').value,d:$('zD').value||dd,name:$('zName').value.trim()||'Vùng',by:myId||'',t:Date.now(),area:r.area,vol:r.vol,fr:r.fr,v:2};
    const fin=async()=>{ZON=Object.assign({},ZON,{[id]:z});setZMode(false);await zSaveAll()};
    if(z.st===2){window.__pdSide=zSideOf(z.pts),choosePour(z.vol,lvSel,async p=>{z.pid=p.id;z.pn=p.name||'';if(p.date)z.d=String(p.date).slice(0,10);if(!$('zName').value.trim()||/^Vùng \d+$/.test(z.name))z.name=p.name||z.name;await fin()});return}
    await fin()};return}
@@ -369,7 +376,7 @@ function zEditPanel(statsOnly){const E2=zEdit;if(!E2)return;let p=$('zP');
  $('zCancel').onclick=zEditEnd;
  $('zSave').onclick=async()=>{const st=+$('zSt').value,name=$('zName').value.trim()||E2.name||'Vùng';
   if(E2.pts.length<3){$('zCf').innerHTML='<div class="warn">Vùng cần ít nhất 3 đỉnh.</div>';return}
-  const done=async()=>{const old=ZON[E2.id];if(!old)return zEditEnd();const z=Object.assign({},old,{pts:E2.pts,area:E2.calc.area,vol:E2.calc.vol,fr:E2.calc.fr,name,st,d:st===2?(E2.d||old.d):($('zD').value||old.d),by:myId||'',t:Date.now()});
+  const done=async()=>{const old=ZON[E2.id];if(!old)return zEditEnd();const z=Object.assign({},old,{pts:E2.pts,area:E2.calc.area,vol:E2.calc.vol,fr:E2.calc.fr,v:2,name,st,d:st===2?(E2.d||old.d):($('zD').value||old.d),by:myId||'',t:Date.now()});
    if(st===2){z.pid=E2.pid;z.pn=E2.pn}else{delete z.pid;delete z.pn}
    ZON=Object.assign({},ZON,{[E2.id]:z});zEditEnd();await zSaveAll()};
   if(st===2&&!E2.pid){window.__pdSide=zSideOf(E2.pts),choosePour(E2.calc.vol,ZON[E2.id]?.lv,async p=>{E2.pid=p.id;E2.pn=p.name||'';if(p.date)E2.d=String(p.date).slice(0,10);await done()});return}
@@ -377,7 +384,7 @@ function zEditPanel(statsOnly){const E2=zEdit;if(!E2)return;let p=$('zP');
 function zEditHit(px,py){if(!zEdit)return null;const P=zEdit.pts,X=x=>x*T.s+T.ox,Y=y=>y*T.s+T.oy;
  for(let i=0;i<P.length;i++)if(Math.hypot(X(P[i][0])-px,Y(P[i][1])-py)<=9)return {v:i};
  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(Math.hypot(X((a[0]+b[0])/2)-px,Y((a[1]+b[1])/2)-py)<=8)return {m:i}}return null}
-async function zSaveAll(){dCache=null;legend();draw2d();if(!db){try{localStorage.setItem('dv023-zones',JSON.stringify(ZON))}catch(_){}return}try{await db.doc('sl3d/zones').set({z:ZON})}catch(err){note('Không lưu được vùng thi công ('+(err?.code||'?')+').')}}
+async function zSaveAll(){dCache=null;zfCache=null;legend();draw2d();if(!db){try{localStorage.setItem('dv023-zones',JSON.stringify(ZON))}catch(_){}return}try{await db.doc('sl3d/zones').set({z:ZON})}catch(err){note('Không lưu được vùng thi công ('+(err?.code||'?')+').')}}
 function zPick(px,py){const x=(px-T.ox)/T.s,y=(py-T.oy)/T.s;const Z=zonesOn(lvSel);for(let i=Z.length-1;i>=0;i--)if(inPoly(x,y,Z[i].pts))return Z[i];return null}
 function zDraw(X,Y){
  for(const z of zonesOn(lvSel)){if(z.pts.length<3||(zEdit&&z.id===zEdit.id))continue;const c=zCol(z);g2.beginPath();g2.moveTo(X(z.pts[0][0]),Y(z.pts[0][1]));for(const q of z.pts.slice(1))g2.lineTo(X(q[0]),Y(q[1]));g2.closePath();
@@ -531,7 +538,12 @@ function legend(){
   :colorMode==='date'?(()=>{const ds=doneDates();if(!ds.length)return '<span>Chưa có cấu kiện nào hoàn thành</span>';const sh=ds.slice(-10);return (ds.length>10?`<span>…${ds.length-10} ngày cũ hơn</span>`:'')+sh.map(d=>`<span><i style="background:${dateCss(d)}"></i>Đổ BT ${fmtD(d)}</span>`).join('')+'<span><i style="background:var(--todo)"></i>Chưa đổ</span>'})()
   :Object.values(CATS).map(v=>`<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join('');
 }
-function agg(list){let t=0,d=0,g=0,r=0,f=0,nd=0;for(const e of list){t+=e.vol;const s=stOf(e);if(s===2){d+=e.vol;nd++}else if(s===1)g+=e.vol;else if(s===3)r+=e.vol;else if(s===4)f+=e.vol}return{t,d,g,r,f,nd,n:list.length}}
+/* phần cấu kiện đã khai báo theo vùng mạch ngừng (sàn, dầm) – theo trạng thái của vùng, tính đến ngày đang xem */
+function zFrac(e){if(!zfCache){zfCache={};const D=window.EMB_D;for(const id in ZON){const z=ZON[id];if(!z||!z.fr||(D&&z.d>D))continue;for(const k in z.fr)(zfCache[k]=zfCache[k]||[]).push(z)}}
+ const zs=zfCache[e.key];if(!zs)return null;const sm={2:0,3:0,4:0};for(const z of zs)if(sm[z.st]!=null)sm[z.st]+=z.fr[e.key];const f2=Math.min(1,sm[2]),f4=Math.min(1-f2,sm[4]),f3=Math.min(1-f2-f4,sm[3]);return {f2,f4,f3}}
+function agg(list){let t=0,d=0,g=0,r=0,f=0,nd=0;for(const e of list){t+=e.vol;const s=stOf(e);if(s===2){d+=e.vol;nd++;continue}
+  let rest=e.vol;const z=zFrac(e);if(z){d+=e.vol*z.f2;f+=e.vol*z.f4;r+=e.vol*z.f3;rest=e.vol*(1-z.f2-z.f4-z.f3);if(z.f2>=0.999)nd++}
+  if(s===1)g+=rest;else if(s===3)r+=rest;else if(s===4)f+=rest}return{t,d,g,r,f,nd,n:list.length}}
 const pct=(a,b)=>b?a/b*100:0;
 function barHtml(a){return `<i class="d" style="width:${pct(a.d,a.t)}%"></i><i class="f" style="width:${pct(a.f,a.t)}%"></i><i class="r" style="width:${pct(a.r,a.t)}%"></i><i class="g" style="width:${pct(a.g,a.t)}%"></i>`}
 function renderLevels(){
@@ -632,7 +644,7 @@ let myId=null;const writing={},queued={};
 async function setStatus(list,s,pr){
  const d=(s===2&&pr&&pr.date)?String(pr.date).slice(0,10):(pendingDate||today());const byLv={};
  for(const e of list){const v={st:s,d:s?d:'',by:myId||''};if(s===2&&pr){v.pid=pr.id;v.pn=pr.name||''}status[e.key]=v;(byLv[e.lv]??={})[e.key]=v}
- dCache=null;if(colorMode==='date')recolor();else repaint(list);renderLevels();renderSide();
+ dCache=null;zfCache=null;if(colorMode==='date')recolor();else repaint(list);renderLevels();renderSide();
  if(!db){saveLocal();return}
  for(const l in byLv)queueWrite(l,byLv[l]);
  {const lp={};for(const e of list){lp[e.key]={st:s,by:myId||'',t:Date.now()};if(s===2&&pr)lp[e.key].pid=pr.id}logWrite(d,lp)}
@@ -649,7 +661,7 @@ async function flush(l){
 }
 function note(t){const n=$('syncNote');n.textContent=t;n.style.display=t?'block':'none'}
 function saveLocal(){try{localStorage.setItem('dv023-status',JSON.stringify(status))}catch(_){}}
-function loadLocal(){try{ZON=JSON.parse(localStorage.getItem('dv023-zones')||'{}')||{}}catch(_){}try{const s=JSON.parse(localStorage.getItem('dv023-status')||'{}');if(s&&typeof s==='object')status=s;dCache=null}catch(_){}}
+function loadLocal(){try{ZON=JSON.parse(localStorage.getItem('dv023-zones')||'{}')||{}}catch(_){}try{const s=JSON.parse(localStorage.getItem('dv023-status')||'{}');if(s&&typeof s==='object')status=s;dCache=null;zfCache=null}catch(_){}}
 
 async function connect(){
  if(!window.claude?.use){loadLocal();recolor();renderLevels();note('Chế độ ngoại tuyến: trạng thái chỉ lưu trên trình duyệt này.');return}
@@ -666,7 +678,10 @@ async function connect(){
   /* cấu kiện thay thế khi cập nhật mô hình (model.json remap: mới → cũ) kế thừa trạng thái, nhật ký và ẩn của cấu kiện cũ */
   {const RM=M.remap||{};for(const n in RM){const o=RM[n],ro=ns[o]||(RAW[o]&&{st:[0,1,2,3,4].includes(RAW[o].st)?RAW[o].st:0,d:typeof RAW[o].d==='string'?RAW[o].d:'',by:typeof RAW[o].by==='string'?RAW[o].by:'',...(RAW[o].pid?{pid:RAW[o].pid,pn:RAW[o].pn||''}:{})});if(ro&&!ns[n]&&byKey.has(n))ns[n]=ro;if(nh[o]&&!nh[n])nh[n]=nh[o];for(const d in LOGS){const L=LOGS[d];if(L[o]&&!L[n])L[n]=L[o]}}}
   {const ch=JSON.stringify(Object.keys(nh).sort())!==JSON.stringify(Object.keys(HID).sort());HID=nh;if(ch){applyFilter();hidUI()}}
-  status=ns;dCache=null;E.forEach(paint);geo.attributes.color.needsUpdate=true;legend();draw2d();renderLevels();renderSide();
+  status=ns;dCache=null;zfCache=null;
+  /* vùng vẽ trước bản này chỉ tính sàn: tính lại một lần để gồm cả dầm đổ cùng sàn */
+  if(canWrite&&!window.__zMig&&Object.values(ZON).some(z=>z&&z.pts&&z.v!==2)){window.__zMig=true;const n={};for(const id in ZON){const z=ZON[id];if(z&&z.pts&&z.v!==2){const r=zCompute(z.pts,z.lv);n[id]=Object.assign({},z,{fr:r.fr,area:r.area||z.area,vol:r.vol,v:2})}else n[id]=z}ZON=n;zfCache=null;setTimeout(()=>zSaveAll(),0)}
+  E.forEach(paint);geo.attributes.color.needsUpdate=true;legend();draw2d();renderLevels();renderSide();
  },err=>{clearTimeout(t);note('Mất kết nối dữ liệu chung ('+(err?.code||'?')+').')});
  /* đợt đổ: bảng “Chi tiết từng đợt đổ” của Báo cáo hao hụt bê tông (haohut/main đã nhập Excel, không có thì số liệu gốc hao-hut-data.json) */
  let hhOrig=null;const hhMap=r=>({id:String(r.id||r.stt),stt:r.stt||'',name:r.item||'',date:r.date||null,zone:[r.tang,r.group].filter(Boolean).join(' · '),grp:r.h1&&r.h1!==r.group?r.h1:'',mac:r.grade||'',vol:r.actual!=null&&r.actual!==''?+r.actual:null,vlt:r.theory!=null&&r.theory!==''?+r.theory:null,ncc:r.supplier||'',site:r.zone||''});
