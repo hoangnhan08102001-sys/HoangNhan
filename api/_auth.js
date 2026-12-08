@@ -5,7 +5,10 @@
 // Quyền mỗi trang: '' = không xem, 'v' = chỉ xem, 'e' = xem và sửa. Admin (perm.admins) có toàn quyền.
 const crypto = require('crypto');
 
-const PAGES = ['reg', 'nt', 'hs', 'vl', 'kh', 'td', 'sl', 'hh', 'ipc'];
+const PAGES = ['reg', 'hs', 'vl', 'hsipc', 'kh', 'nt', 'td', 'sl', 'qs', 'hh', 'hht', 'ipc', 'ps', 'bill'];
+// đầu mục tách ra sau: người chưa được lưu lại theo bảng mới (u.v2) thì lấy theo quyền của mục gốc
+const PARENT = { hsipc: 'ipc', qs: 'sl', hht: 'hh', ps: 'ipc', bill: 'ipc' };
+const pageOf = (u, k) => { if (!u || !u.p) return ''; if (u.p[k]) return u.p[k]; return (!u.v2 && PARENT[k] && u.p[PARENT[k]]) || ''; };
 // Chủ app: người duy nhất xem/sửa được Phân quyền, Lịch sử chỉnh sửa và Bản lưu theo ngày.
 // Đổi bằng biến môi trường APP_OWNER trên Vercel (nhiều email cách nhau dấu phẩy).
 const OWNERS = String(process.env.APP_OWNER || 'hoangnhan.nguyen@solenc.vn').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -92,7 +95,7 @@ async function context(req, redis) {
   const admin = perm.admins.includes(who.email);
   const u = perm.users[who.email] || null;
   const pages = {};
-  for (const k of PAGES) pages[k] = admin ? 'e' : ((u && u.p && u.p[k]) || '');
+  for (const k of PAGES) pages[k] = admin ? 'e' : pageOf(u, k);
   const any = admin || PAGES.some(k => pages[k]);
   const can = (page, lvl) => {
     if (admin) return true;
@@ -106,4 +109,4 @@ function deny(res, ctx) {
   return res.status(ctx.status || 403).json({ error: ctx.error || 'forbidden', message: ctx.error === 'login' ? 'Cần đăng nhập Microsoft' : ctx.error === 'noaccess' ? 'Tài khoản chưa được cấp quyền' : ctx.error === 'pin' ? 'Sai mã PIN' : 'Bạn không có quyền sửa mục này' });
 }
 
-module.exports = { PAGES, OWNERS, isOwner, owner, makeRedis, context, deny, loadPerm, verify };
+module.exports = { PAGES, PARENT, pageOf, OWNERS, isOwner, owner, makeRedis, context, deny, loadPerm, verify };

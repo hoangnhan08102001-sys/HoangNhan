@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
     const me = () => {
       if (!who) return null;
       const u = perm.users[who.email] || null, pages = {};
-      for (const k of A.PAGES) pages[k] = isAdmin ? 'e' : ((u && u.p && u.p[k]) || '');
+      for (const k of A.PAGES) pages[k] = isAdmin ? 'e' : A.pageOf(u, k);
       return { email: who.email, name: (u && u.n) || who.name, admin: !!isAdmin, owner: isOwn, pages };
     };
     const PIN = process.env.APP_PIN;
@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
         for (const [em, u] of Object.entries(p.users || {})) {
           const e = String(em).trim().toLowerCase(); if (!EM.test(e)) continue;
           const pg = {}; for (const k of A.PAGES) { const v = u && u.p && u.p[k]; if (v === 'v' || v === 'e') pg[k] = v; }
-          users[e] = { n: String((u && u.n) || '').slice(0, 80), p: pg };
+          users[e] = { n: String((u && u.n) || '').slice(0, 80), p: pg, v2: true };
         }
         const flat = (ad, us) => { const o = { admins: ad.join(', ') }; for (const [e, u] of Object.entries(us)) o[e] = ad.includes(e) ? 'Admin' : A.PAGES.map(k => u.p && u.p[k] ? k + ':' + (u.p[k] === 'e' ? 'Sửa' : 'Xem') : '').filter(Boolean).join(' ') || '—'; return o; };
         await redis([['SET', 'perm', JSON.stringify({ enabled: !!perm.enabled, admins, users, at: Date.now(), by: who ? who.email : 'pin' })], ...AU.cmds(req, who ? { mode: 'ms', email: who.email, name: who.name } : null, [{ p: 'perm', c: 'perm', id: 'bảng phân quyền', act: 'edit', old: flat(perm.admins || [], perm.users || {}), now: flat(admins, users) }])]);
