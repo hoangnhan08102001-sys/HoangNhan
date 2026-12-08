@@ -170,7 +170,7 @@
     let a = 0, h = '';
     const R = 42, C = 2 * Math.PI * R;
     for (const s of ord) { if (!v[s]) continue; const l = v[s] / tot * C; h += '<circle r="' + R + '" cx="55" cy="55" fill="none" stroke="' + STC[s] + '" stroke-width="16" stroke-dasharray="' + l.toFixed(2) + ' ' + (C - l).toFixed(2) + '" stroke-dashoffset="' + (-a).toFixed(2) + '" transform="rotate(-90 55 55)"/>'; a += l; }
-    return '<svg viewBox="0 0 110 110" class="r3dn"><circle r="42" cx="55" cy="55" fill="none" stroke="#eceae4" stroke-width="16"/>' + h + '<text x="55" y="55" text-anchor="middle" class="p">' + Math.round(v[2] / tot * 100) + '%</text><text x="55" y="70" text-anchor="middle" class="s">đã đổ BT</text></svg>';
+    return '<svg viewBox="0 0 110 110" class="r3dn"><circle r="42" cx="55" cy="55" fill="none" stroke="#eceae4" stroke-width="16"/>' + h + '<text x="55" y="55" text-anchor="middle" class="p">' + Math.round(v[2] / tot * 100) + '%</text><text x="55" y="70" text-anchor="middle" class="s">số CK đã đổ BT</text></svg>';
   }
   function grpHtml(lvEls, G) {
     const els = lvEls.filter((e) => G.cats.includes(e.cat));
@@ -182,12 +182,12 @@
       const t = G.cats.length > 2 && e.cat !== 'COT' && e.cat !== 'VACH' ? (CATS[e.cat] || e.cat) : (G.n === 'Cột, vách' ? String(e.type || CATS[e.cat]) : (CATS[e.cat] || e.cat));
       if (!byT.has(t)) byT.set(t, [0, 0, 0, 0, 0]); byT.get(t)[st]++;
     }
-    let h = '<div class="r3pg"><h4>Trạng thái thi công ' + G.n.toLowerCase() + '</h4><div class="r3pgt">' + donut(v, G.ord, tv || 1) + '<table class="r3pl">' +
+    let h = '<div class="r3pg"><h4>Trạng thái thi công ' + G.n.toLowerCase() + '</h4><div class="r3pgt">' + donut(n, G.ord, els.length || 1) + '<table class="r3pl">' +
       /* lũy kế theo bước: đã đổ BT thì cũng đã xong cốt thép, ván khuôn; cột vách: cốt thép → ván khuôn → đổ BT; dầm sàn: ván khuôn → cốt thép → đổ BT */
       '<tr class="h"><td colspan="3">Lũy kế theo bước thi công</td></tr>' +
       (G.n === 'Cột, vách' ? [['Đã đổ bê tông', 2, [2]], ['Đã lắp ván khuôn', 4, [4, 2]], ['Đã lắp cốt thép', 3, [3, 4, 2]], ['Đã bắt đầu thi công', 1, [1, 3, 4, 2]], ['Chưa thi công', 0, [0]]]
         : [['Đã đổ bê tông', 2, [2]], ['Đã lắp cốt thép', 3, [3, 2]], ['Đã lắp ván khuôn', 4, [4, 3, 2]], ['Đã bắt đầu thi công', 1, [1, 3, 4, 2]], ['Chưa thi công', 0, [0]]])
-        .map(([l, c, ss]) => { const cn = ss.reduce((a, k) => a + n[k], 0), cv = ss.reduce((a, k) => a + v[k], 0); return '<tr><td><i style="background:' + STC[c] + '"></i>' + l + '</td><td><b>' + cn + '</b> CK</td><td>' + n1(cv) + ' m³ <span class="pc">(' + Math.round(tv ? cv / tv * 100 : 0) + '%)</span></td></tr>'; }).join('') +
+        .map(([l, c, ss]) => { const cn = ss.reduce((a, k) => a + n[k], 0), cv = ss.reduce((a, k) => a + v[k], 0); return '<tr><td><i style="background:' + STC[c] + '"></i>' + l + '</td><td><b>' + cn + '</b> CK <span class="pc">(' + Math.round(cn / els.length * 100) + '%)</span></td><td>' + n1(cv) + ' m³</td></tr>'; }).join('') +
       '<tr class="t"><td>Tổng cấu kiện</td><td><b>' + els.length + '</b></td><td>' + n1(tv) + ' m³</td></tr></table></div>';
     return h + '</div>';
   }
