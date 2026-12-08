@@ -9,16 +9,21 @@
   // định dạng ngày/tháng/năm cho mọi ô ngày ở mọi trang
   if (!window.__dmyDate && !document.querySelector('script[src*="dmy-date.js"]')) { const s = document.createElement('script'); s.src = 'dmy-date.js'; (document.head || document.documentElement).appendChild(s); }
   const SC = ['openid', 'profile', 'User.Read']; // chỉ xin quyền đăng nhập cơ bản – quyền đọc SharePoint xin riêng ở mục Register
-  const NAMES = { reg: 'Register', nt: 'Kế hoạch nghiệm thu', hs: 'Hồ sơ công việc', vl: 'Hồ sơ vật liệu đầu vào', kh: 'Kế hoạch thí nghiệm', td: 'Tiến độ thi công', sl: 'Sản lượng & Quân số NTP', hh: 'Báo cáo hao hụt bê tông', ipc: 'Theo dõi IPC & Phát sinh' };
+  const NAMES = { reg: 'Register', hs: 'Hồ sơ công việc', vl: 'Hồ sơ vật liệu đầu vào', hsipc: 'Theo dõi hồ sơ IPC', kh: 'Kế hoạch thí nghiệm', nt: 'Kế hoạch nghiệm thu', td: 'Tiến độ thi công', sl: 'Sản lượng thi công 3D', qs: 'Quân số nhà thầu phụ', hh: 'Báo cáo hao hụt bê tông', hht: 'Báo cáo hao hụt thép', ipc: 'Theo dõi IPC', ps: 'Phát sinh & Phụ lục hợp đồng', bill: 'Thống kê bill theo giám sát' };
   const ofHref = (h) => {
     const u = new URL(h, location.href), f = (u.pathname.split('/').pop() || 'index.html').toLowerCase(), hs = (u.hash || '').slice(1);
     if (f === 'index.html' || f === '') return hs.startsWith('danh-sach') ? 'reg' : hs.startsWith('tien-do') ? 'td' : 'admin';
     if (f === 'nghiem-thu.html') return 'nt';
     if (f === 'be-tong.html') return /^vl/.test(hs) ? 'vl' : /^(kh|log)/.test(hs) ? 'kh' : 'hs';
-    if (f === 'sl-mat-bang.html' || f === 'sl-3d.html' || f === 'san-luong.html' || f === 'quan-so.html') return 'sl';
-    if (f === 'hao-hut.html' || f === 'hao-hut-thep.html') return 'hh';
+    if (f === 'sl-mat-bang.html' || f === 'sl-3d.html' || f === 'san-luong.html') return 'sl';
+    if (f === 'quan-so.html') return 'qs';
+    if (f === 'hao-hut.html') return 'hh';
+    if (f === 'hao-hut-thep.html') return 'hht';
     if (f === 'tien-do.html') return 'td';
-    if (f === 'ipc.html' || f === 'phat-sinh.html' || f === 'ho-so-ipc.html' || f === 'bill-gs.html') return 'ipc';
+    if (f === 'ipc.html') return 'ipc';
+    if (f === 'phat-sinh.html') return 'ps';
+    if (f === 'ho-so-ipc.html') return 'hsipc';
+    if (f === 'bill-gs.html') return 'bill';
     if (f === 'phan-quyen.html') return 'perm';
     return 'admin';
   };

@@ -73,6 +73,7 @@
             if (d.id.startsWith('log-')) { lg[d.id.slice(4)] = b.e || {}; continue; }
             for (const k in (b.s || {})) { const v = b.s[k]; if (v && typeof v === 'object') s[k] = { st: +v.st || 0, d: v.d || '', by: v.by || '', pn: typeof v.pn === 'string' ? v.pn : '' }; }
           }
+          { const RM = (M && M.remap) || {}; for (const n in RM) { const o = RM[n]; if (s[o] && !s[n]) s[n] = s[o]; if (nh[o] && !nh[n]) nh[n] = nh[o]; for (const d in lg) { const L = lg[d]; if (L[o] && !L[n]) L[n] = L[o]; } } for (const id in zn) { const z = zn[id]; if (!z || !z.fr) continue; for (const n in RM) { const o = RM[n]; if (z.fr[o] != null && z.fr[n] == null) z.fr[n] = z.fr[o]; } } }
           STATUS = s; LOGS = lg; HID = nh; setZones(zn); E = EALL.filter((e) => !HID[e.key]); render();
         }, () => {});
       }

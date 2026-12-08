@@ -140,7 +140,7 @@ label.dt input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;ba
  <h2>Xuất dữ liệu</h2>
  <button id="bCopy" style="width:100%">Sao chép bảng trạng thái (CSV)</button>
  <p class="hint" id="copyMsg"></p>
- <p class="hint" style="margin-top:18px">Cao độ tính theo ±0.000 tại sàn Tầng 1. Nguồn: DV2.3-HAM.ifc và DV2.3-than.ifc (07/12/2026). Tháp 2 sao chép từ tháp 1, dời 83,40 m theo trục Đông — cùng vị trí tháp 2 trong mô hình rev01. Phần ngầm và đế bổ sung 462 cấu kiện chỉ có trong DV2_3-rev01.ifc. Thể tích tính từ hình học mô hình. Trạng thái lưu chung cho mọi người được chia sẻ trang này.</p>
+ <p class="hint" style="margin-top:18px">Cao độ tính theo ±0.000 tại sàn Tầng 1. Nguồn: Hầm B3 → Tầng 2 cập nhật theo DV2_3-08_12.ifc (08/12/2026); phần tháp từ Tầng 3 theo mô hình 07/12/2026 (DV2.3-than.ifc, tháp 2 sao chép từ tháp 1, dời 83,40 m theo trục Đông). Cấu kiện ngầm bị thay thế khi cập nhật mô hình được kế thừa trạng thái của cấu kiện cũ cùng vị trí. Thể tích tính từ hình học mô hình. Trạng thái lưu chung cho mọi người được chia sẻ trang này.</p>
 </section>
 </div>
 
@@ -645,10 +645,12 @@ async function connect(){
  const t=setTimeout(()=>note('Chưa tải được dữ liệu chung, có thể đang hiển thị dữ liệu cũ.'),10000);
  db.collection('sl3d').onSnapshot(snap=>{
   if(!(snap.metadata||{}).fromCache){clearTimeout(t);note('')}
-  const ns={};docs={};
+  const ns={},RAW={};docs={};
   LOGS={};let nh={};for(const doc of snap.docs){if(doc.id==='hidden'){nh=(doc.data()||{}).h||{};continue}if(doc.id==='zones'){ZON=(doc.data()||{}).z||{};continue}if(doc.id.startsWith('log-')){const b=doc.data()||{};LOGS[doc.id.slice(4)]=b.e||{};continue}const l=doc.id.slice(1);const body=doc.data()||{};docs[l]=body;const s=body.s||{};
-   for(const k in s){const v=s[k];if(v&&typeof v==='object'&&byKey.has(k)){ns[k]={st:[0,1,2,3,4].includes(v.st)?v.st:0,d:typeof v.d==='string'?v.d:'',by:typeof v.by==='string'?v.by:''};if(typeof v.pid==='string'&&v.pid){ns[k].pid=v.pid;ns[k].pn=typeof v.pn==='string'?v.pn:''}}}}
+   for(const k in s){const v=s[k];if(v&&typeof v==='object'&&!byKey.has(k))RAW[k]=v;if(v&&typeof v==='object'&&byKey.has(k)){ns[k]={st:[0,1,2,3,4].includes(v.st)?v.st:0,d:typeof v.d==='string'?v.d:'',by:typeof v.by==='string'?v.by:''};if(typeof v.pid==='string'&&v.pid){ns[k].pid=v.pid;ns[k].pn=typeof v.pn==='string'?v.pn:''}}}}
   for(const l in queued)Object.assign(ns,queued[l]);
+  /* cấu kiện thay thế khi cập nhật mô hình (model.json remap: mới → cũ) kế thừa trạng thái, nhật ký và ẩn của cấu kiện cũ */
+  {const RM=M.remap||{};for(const n in RM){const o=RM[n],ro=ns[o]||(RAW[o]&&{st:[0,1,2,3,4].includes(RAW[o].st)?RAW[o].st:0,d:typeof RAW[o].d==='string'?RAW[o].d:'',by:typeof RAW[o].by==='string'?RAW[o].by:'',...(RAW[o].pid?{pid:RAW[o].pid,pn:RAW[o].pn||''}:{})});if(ro&&!ns[n]&&byKey.has(n))ns[n]=ro;if(nh[o]&&!nh[n])nh[n]=nh[o];for(const d in LOGS){const L=LOGS[d];if(L[o]&&!L[n])L[n]=L[o]}}}
   {const ch=JSON.stringify(Object.keys(nh).sort())!==JSON.stringify(Object.keys(HID).sort());HID=nh;if(ch){applyFilter();hidUI()}}
   status=ns;dCache=null;E.forEach(paint);geo.attributes.color.needsUpdate=true;legend();draw2d();renderLevels();renderSide();
  },err=>{clearTimeout(t);note('Mất kết nối dữ liệu chung ('+(err?.code||'?')+').')});

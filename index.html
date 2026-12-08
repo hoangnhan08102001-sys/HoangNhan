@@ -2075,7 +2075,7 @@ function td(rows,src){LAST.td=[...arguments];CUR=$a('admTd');if(!rows||!rows.len
 let M3=null;async function sm3(sl){LAST.sm3=[sl];if(!sl){$a('admSm').innerHTML=off;return}
  let M=M3;if(!M)try{M=M3=await fetch('3d/model.json').then(r=>r.json())}catch(e){$a('admSm').innerHTML='<p class="adm-off">Không tải được mô hình 3D.</p>';return}
  CUR=$a('admSm');
- const HID=(sl.hidden&&sl.hidden.h)||{},Z=(sl.zones&&sl.zones.z)||{},S={};for(const id in sl)if(/^L\d+$/.test(id))Object.assign(S,(sl[id]&&sl[id].s)||{});
+ const HID=(sl.hidden&&sl.hidden.h)||{},Z=(sl.zones&&sl.zones.z)||{},S={};for(const id in sl)if(/^L\d+$/.test(id))Object.assign(S,(sl[id]&&sl[id].s)||{});{const RM=M.remap||{};for(const n in RM){const o=RM[n];if(S[o]&&!S[n])S[n]=S[o];if(HID[o]&&!HID[n])HID[n]=HID[o]}}
  const TW={HAM:'Phần ngầm + đế',R01:'Phần ngầm + đế',T1:'Tháp 1',T2:'Tháp 2'},agg={};const byD={};let tot=0,done=0;
  const zf={};for(const id in Z){const z=Z[id];if(!z||z.st!==2||!z.fr)continue;for(const k in z.fr)(zf[k]=zf[k]||[]).push(z)}
  for(const a of M.els){const k=a[0];if(HID[k])continue;const v=+a[6]||0,tw=TW[a[5]]||a[5],st=(S[k]&&+S[k].st)||0;const o=agg[tw]=agg[tw]||{t:0,d:0,w:0};o.t+=v;tot+=v;
