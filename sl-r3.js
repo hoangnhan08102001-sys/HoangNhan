@@ -47,6 +47,7 @@
     out[2] = e.vol * f2; out[4] += e.vol * f4; out[3] += e.vol * f3; out[st] += e.vol * (1 - f2 - f4 - f3);
     return out;
   }
+  const pourOf = (u) => { if (u.st !== 2) return ''; const v = STATUS[u.e.key]; return v && v.st === 2 && v.pn ? v.pn : ''; };
   const doneV = (e, D) => split(e, D)[2];
 
   async function load() {
@@ -70,7 +71,7 @@
             if (d.id === 'hidden') { nh = b.h || {}; continue; }
             if (d.id === 'zones') { zn = b.z || {}; continue; }
             if (d.id.startsWith('log-')) { lg[d.id.slice(4)] = b.e || {}; continue; }
-            for (const k in (b.s || {})) { const v = b.s[k]; if (v && typeof v === 'object') s[k] = { st: +v.st || 0, d: v.d || '', by: v.by || '' }; }
+            for (const k in (b.s || {})) { const v = b.s[k]; if (v && typeof v === 'object') s[k] = { st: +v.st || 0, d: v.d || '', by: v.by || '', pn: typeof v.pn === 'string' ? v.pn : '' }; }
           }
           STATUS = s; LOGS = lg; HID = nh; setZones(zn); E = EALL.filter((e) => !HID[e.key]); render();
         }, () => {});
@@ -243,7 +244,7 @@
     let h = '<div class="r3sh"><h3>Phạm vi đổ bê tông dầm sàn ngày ' + vn(DAY) + '</h3><button type="button" class="btn noprint" id="r3PlSnap">📷 Lưu ảnh mặt bằng</button></div>';
     if (none) h += '<p class="sub">Không có dầm, sàn nào đổ bê tông trong ngày ' + vn(DAY) + '.' + (lvs.length ? ' Dưới đây là mặt bằng tầng đang thi công dầm sàn.' : '') + '</p>';
     else h += '<table class="r3t" style="margin:6px 0 10px"><thead><tr><th>Tầng</th><th>Số CK đổ BT</th><th>Vùng sàn theo mạch ngừng</th><th>Dầm (m³)</th><th>Sàn, ram (m³)</th><th>Tổng (m³)</th></tr></thead><tbody>' + lvs.map((l) => { const o = g.get(l); return '<tr><td>' + esc(LV[l]) + '</td><td>' + o.n + '</td><td>' + (o.zn ? o.zn + ' vùng · ' + n1(o.za) + ' m²' : '—') + '</td><td>' + n1(o.d) + '</td><td>' + n1(o.s) + '</td><td><b>' + n1(o.v) + '</b></td></tr>'; }).join('') + '</tbody></table>' +
-      (zd.length ? '<table class="r3t" style="margin:0 0 10px"><thead><tr><th>Tầng</th><th style="text-align:left">Vùng</th><th>Diện tích sàn (m²)</th><th>Bê tông (m³)</th><th>Số tấm sàn</th></tr></thead><tbody>' + zd.sort((a, b) => a.lv - b.lv).map((z) => '<tr><td>' + esc(LV[z.lv]) + '</td><td class="l">' + esc(z.name || 'Vùng') + '</td><td>' + n1(z.area) + '</td><td>' + n1(z.vol) + '</td><td>' + Object.keys(z.fr || {}).length + '</td></tr>').join('') + '</tbody></table>' : '');
+      (zd.length ? '<table class="r3t" style="margin:0 0 10px"><thead><tr><th>Tầng</th><th style="text-align:left">Vùng</th><th>Diện tích sàn (m²)</th><th>Bê tông (m³)</th><th>Số tấm sàn</th><th style="text-align:left">Đợt đổ</th></tr></thead><tbody>' + zd.sort((a, b) => a.lv - b.lv).map((z) => '<tr><td>' + esc(LV[z.lv]) + '</td><td class="l">' + esc(z.name || 'Vùng') + '</td><td>' + n1(z.area) + '</td><td>' + n1(z.vol) + '</td><td>' + Object.keys(z.fr || {}).length + '</td><td class="l">' + esc(z.pn || '') + '</td></tr>').join('') + '</tbody></table>' : '');
     h += lvs.map((l) => '<iframe class="r3plf" data-lv="' + l + '" title="Mặt bằng ' + esc(LV[l]) + '" src="sl-3d.html?embed=1&d=' + DAY + '&plan=' + l + '" loading="lazy"></iframe>').join('');
     h += '<p class="sub" style="margin:6px 0 0">Mặt bằng lấy từ mô hình 3D: xanh dương = dầm, sàn đổ bê tông trong ngày (nhãn ghi số cấu kiện, m³ và diện tích sàn ước tính từ mô hình), xanh lá = đã đổ trước đó. Sàn đổ từng phần: bấm “✂ Chia mạch ngừng sàn” trên mặt bằng, vẽ đa giác theo mạch ngừng (tự bắt điểm vào giao trục, mép sàn, dầm) rồi lưu – app tính diện tích, m³ và cộng vào sản lượng. Bấm vào cấu kiện để bỏ khỏi đổ BT hoặc xóa nếu mô hình sai; bấm vào vùng để xóa vùng. Kéo để di chuyển, cuộn chuột để phóng to.</p>';
     box.innerHTML = h;
@@ -297,8 +298,8 @@
       '</tbody></table></div></div></div>';
     /* danh sách cấu kiện */
     h += '<div class="card"><h3>Cấu kiện cập nhật trong ngày ' + vn(DAY) + ' (' + U.length + ')</h3>';
-    if (U.length) h += '<div class="scroll" style="max-height:420px"><table class="r3t"><thead><tr><th>Tầng</th><th style="text-align:left">Khu vực</th><th style="text-align:left">Loại</th><th style="text-align:left">Tiết diện / kiểu</th><th>Revit ID</th><th style="text-align:left">Trạng thái</th><th>m³</th></tr></thead><tbody>' +
-      U.slice().sort((a, b) => a.e.lv - b.e.lv || a.e.cat.localeCompare(b.e.cat) || String(a.e.type).localeCompare(String(b.e.type))).map((u) => '<tr><td>' + esc(LV[u.e.lv]) + '</td><td class="l">' + esc(ZN[u.e.model] || u.e.model) + '</td><td class="l">' + esc(CATS[u.e.cat] || u.e.cat) + '</td><td class="l">' + esc(u.e.type) + '</td><td>' + esc(u.e.rid) + '</td><td class="l"><span class="stp" style="background:' + STC[u.st] + '">' + esc(ST[u.st]) + '</span></td><td>' + n1(u.e.vol) + '</td></tr>').join('') + '</tbody></table></div>';
+    if (U.length) h += '<div class="scroll" style="max-height:420px"><table class="r3t"><thead><tr><th>Tầng</th><th style="text-align:left">Khu vực</th><th style="text-align:left">Loại</th><th style="text-align:left">Tiết diện / kiểu</th><th>Revit ID</th><th style="text-align:left">Trạng thái</th><th style="text-align:left">Đợt đổ</th><th>m³</th></tr></thead><tbody>' +
+      U.slice().sort((a, b) => a.e.lv - b.e.lv || a.e.cat.localeCompare(b.e.cat) || String(a.e.type).localeCompare(String(b.e.type))).map((u) => '<tr><td>' + esc(LV[u.e.lv]) + '</td><td class="l">' + esc(ZN[u.e.model] || u.e.model) + '</td><td class="l">' + esc(CATS[u.e.cat] || u.e.cat) + '</td><td class="l">' + esc(u.e.type) + '</td><td>' + esc(u.e.rid) + '</td><td class="l"><span class="stp" style="background:' + STC[u.st] + '">' + esc(ST[u.st]) + '</span></td><td class="l">' + esc(pourOf(u)) + '</td><td>' + n1(u.e.vol) + '</td></tr>').join('') + '</tbody></table></div>';
     else h += '<p class="sub">Chưa có.</p>';
     h += '</div>';
     $('#r3Body').innerHTML = h;
@@ -341,7 +342,7 @@
       try {
         if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'xlsx-style.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
         const X = window.XLSX, R = window.R3, wb = X.utils.book_new();
-        const a1 = [['BÁO CÁO SẢN LƯỢNG NGÀY ' + vn(R.day) + ' – DV02.3 (theo mô hình 3D)'], [], ['Tầng', 'Khu vực', 'Loại', 'Tiết diện / kiểu', 'Revit ID', 'Trạng thái', 'Thể tích (m³)']].concat(R.U.map((u) => [R.LV[u.e.lv], R.ZN[u.e.model] || u.e.model, R.CATS[u.e.cat] || u.e.cat, u.e.type, u.e.rid, R.ST[u.st], Math.round(u.e.vol * 100) / 100]));
+        const a1 = [['BÁO CÁO SẢN LƯỢNG NGÀY ' + vn(R.day) + ' – DV02.3 (theo mô hình 3D)'], [], ['Tầng', 'Khu vực', 'Loại', 'Tiết diện / kiểu', 'Revit ID', 'Trạng thái', 'Đợt đổ', 'Thể tích (m³)']].concat(R.U.map((u) => [R.LV[u.e.lv], R.ZN[u.e.model] || u.e.model, R.CATS[u.e.cat] || u.e.cat, u.e.type, u.e.rid, R.ST[u.st], pourOf(u), Math.round(u.e.vol * 100) / 100]));
         const a2 = [['LŨY KẾ THEO TẦNG ĐẾN HẾT NGÀY ' + vn(R.day)], [], ['Tầng', 'Tổng (m³)', 'Hoàn thành (m³)', '% hoàn thành', 'Đang cốt thép', 'Đang ván khuôn', 'Đang thi công khác']].concat(R.byLv.map((o, i) => [R.LV[i], o.tot, o.st[2], o.tot ? Math.round(o.st[2] / o.tot * 1000) / 10 : 0, o.st[3], o.st[4], o.st[1]]).filter((r) => r[1] > 0).map((r) => r.map((x) => typeof x === 'number' ? Math.round(x * 10) / 10 : x)));
         const s1 = X.utils.aoa_to_sheet(a1); s1['!cols'] = [12, 16, 14, 34, 12, 22, 12].map((w) => ({ wch: w })); X.utils.book_append_sheet(wb, s1, 'Cap nhat trong ngay');
         const s2 = X.utils.aoa_to_sheet(a2); s2['!cols'] = [12, 12, 14, 12, 14, 14, 16].map((w) => ({ wch: w })); X.utils.book_append_sheet(wb, s2, 'Luy ke theo tang');

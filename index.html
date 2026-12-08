@@ -273,7 +273,69 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
 .adm-f .bad b{color:var(--late)}.adm-f .ok b{color:var(--done)}
 .adm-f .bar{height:6px;background:#EBEFF3;border-radius:3px;margin-top:4px;overflow:hidden}.adm-f .bar i{display:block;height:100%;background:#2E6FAE}
 .adm-n{margin:10px 0 0;font-size:12px;color:var(--mute)}
-.adm-wide{grid-column:1/-1}a.adm-t{color:var(--ink);text-decoration:none}
+.adm-wide{grid-column:1/-1}
+.adm-grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+.adm-grid.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.adm-card.ch{display:flex;flex-direction:column}
+.adm-c{margin-top:10px;flex:1;display:flex;flex-direction:column;gap:10px}
+.adm-c .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.adm-c .dn{width:128px;height:128px;flex:none}
+.adm-c .dn .p{font-size:20px;font-weight:800;fill:#16263A}.adm-c .dn .s{font-size:9px;fill:#6B7785}
+.adm-c .lg{display:grid;gap:4px;font-size:12.5px;flex:1;min-width:150px}
+.adm-c .lg div{display:grid;grid-template-columns:12px 1fr auto;gap:7px;align-items:center}
+.adm-c .lg i{width:10px;height:10px;border-radius:3px}.adm-c .lg b{font-variant-numeric:tabular-nums}
+.adm-c .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.adm-c .kp div{background:#F4F7FA;border-radius:8px;padding:7px 9px}
+.adm-c .kp b{display:block;font-size:19px;font-weight:800;line-height:1.15}.adm-c .kp span{display:block;font-size:11.5px;color:var(--mute);line-height:1.3}
+.adm-c .kp .bad b{color:var(--late)}.adm-c .kp .ok b{color:var(--done)}
+.adm-c svg.ln,.adm-c svg.cl{width:100%;height:auto;display:block;overflow:visible}
+.adm-c svg text{font-size:10.5px;fill:#6B7785}
+.adm-c .ttl{font-size:12px;font-weight:700;color:#16263A;margin:2px 0 -4px}
+.adm-c .hb{display:grid;gap:5px}
+.adm-c .hb>div{display:grid;grid-template-columns:minmax(70px,120px) 1fr 62px;gap:8px;align-items:center;font-size:12px}
+.adm-c .hb .tr{position:relative;display:flex;height:12px;border-radius:6px;background:#EBEFF3;overflow:hidden}
+.adm-c .hb .tr i{display:block;height:100%}.adm-c .hb .tr s{position:absolute;top:-2px;bottom:-2px;width:2px;background:#16263A}
+.adm-c .hb .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.adm-c .hb .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-c .leg2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute)}.adm-c .leg2 i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+/* ===== Tổng hợp – giao diện thẻ biểu đồ ===== */
+#v-tong-quan .adm{margin-top:22px}
+#v-tong-quan .adm-h h2{font-size:21px;color:var(--k-ink)}
+#v-tong-quan .adm-band{margin-top:26px}
+#v-tong-quan .adm-band h3{font-size:13px;letter-spacing:.08em;color:var(--k-label);margin-bottom:12px}
+#v-tong-quan .adm-band h3 span{width:22px;height:22px;font-size:12px;background:var(--k-nav)}
+#v-tong-quan .adm-band h3::after{content:"";flex:1;height:1px;background:var(--k-line);margin-left:6px}
+#v-tong-quan .adm-grid{gap:14px}
+#v-tong-quan .adm-grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+#v-tong-quan .adm-c .dn .p{font-size:23px;font-weight:800;fill:var(--k-num)}#v-tong-quan .adm-c .dn .s{fill:var(--k-label)}#v-tong-quan .adm-c .dn .s{font-size:9.5px}
+#v-tong-quan .adm-grid.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+#v-tong-quan .adm-card{border:1px solid var(--k-line);border-left:1px solid var(--k-line);border-radius:14px;padding:16px 18px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:box-shadow .15s,border-color .15s}
+#v-tong-quan .adm-card:hover{border-color:var(--k-input);box-shadow:0 6px 18px rgba(22,38,58,.08)}
+#v-tong-quan .adm-t{align-items:center;font-size:15px;color:var(--k-ink);padding-bottom:10px;border-bottom:1px solid var(--k-line2)}
+#v-tong-quan .adm-t i{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--k-soft2);color:var(--k-primary-dark)}
+#v-tong-quan .adm-t:hover i{background:var(--k-primary);color:#fff}
+#v-tong-quan .adm-c{margin-top:12px;gap:12px}
+#v-tong-quan .adm-n{margin-top:auto;padding-top:10px;font-size:11.5px;color:var(--k-faint)}
+#v-tong-quan .adm-c .kp{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:0;border:1px solid var(--k-line2);border-radius:10px;overflow:hidden}
+#v-tong-quan .adm-c .kp div{background:#fff;border-radius:0;padding:8px 10px;border-left:1px solid var(--k-line2);min-width:0}
+#v-tong-quan .adm-c .kp div:first-child{border-left:0;background:var(--k-soft2)}
+#v-tong-quan .adm-c .kp b{font-size:17px;color:var(--k-num);overflow-wrap:anywhere}
+#v-tong-quan .adm-c .kp span{font-size:11px;margin-top:2px}
+#v-tong-quan .adm-c .kp .bad b{color:var(--k-red)}#v-tong-quan .adm-c .kp .ok b{color:var(--k-green)}
+#v-tong-quan .adm-c .ttl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--k-label);margin:4px 0 -2px}
+#v-tong-quan .adm-c .row{gap:18px}
+#v-tong-quan .adm-c .dn{width:118px;height:118px}
+#v-tong-quan .adm-c .lg{gap:6px;font-size:12.5px;color:var(--k-text)}
+#v-tong-quan .adm-c .lg div{grid-template-columns:10px 1fr auto auto;gap:8px}
+#v-tong-quan .adm-c .lg i{width:10px;height:10px;border-radius:50%}
+#v-tong-quan .adm-c .lg em{font-style:normal;color:var(--k-faint);font-size:11.5px;min-width:38px;text-align:right}
+#v-tong-quan .adm-c .hb .tr{height:10px;background:var(--k-line2)}
+#v-tong-quan .adm-c .hb>div{font-size:12px;color:var(--k-text)}
+#v-tong-quan .adm-c svg text{font-size:10px;fill:var(--k-faint)}
+#v-tong-quan .adm-c .leg2{font-size:11px;color:var(--k-muted)}
+@media (max-width:640px){#v-tong-quan .adm-c .kp{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}#v-tong-quan .adm-c .kp div:nth-child(odd){border-left:0}#v-tong-quan .adm-c .kp div{border-top:1px solid var(--k-line2)}}
+.adm-c .leg2 i.d{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important;height:2px}
+a.adm-t{color:var(--ink);text-decoration:none}
 .adm-zt{display:grid;gap:6px;margin-top:10px}
 .adm-z{display:grid;grid-template-columns:minmax(90px,1.1fr) 90px minmax(80px,1.4fr) minmax(120px,1.2fr) 90px;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .adm-z:hover{border-color:#2E6FAE;background:#F7FAFD}.adm-z.all{background:#F1F5F9}
@@ -344,24 +406,26 @@ main.td-mode>:not(#v-tien-do):not(#spBox){display:none!important}main.td-mode>#s
     <div class="adm" id="adm">
       <div class="adm-h"><h2>Tổng hợp dự án DV02.3</h2><span class="adm-st" id="admSt">Đang tải số liệu…</span></div>
       <section class="adm-band"><h3><span>1</span>Planning</h3>
-        <div class="adm-grid">
-          <a class="adm-card" href="tien-do.html"><div class="adm-t">Tiến độ thi công<i>Mở →</i></div><div class="adm-f" id="admTd"></div><p class="adm-n" id="admTdN"></p></a>
-          <a class="adm-card" href="sl-mat-bang.html"><div class="adm-t">Sản lượng thi công 3D<i>Mở →</i></div><div class="adm-f" id="admSm"></div><p class="adm-n" id="admSmN"></p></a>
+        <div class="adm-grid g2">
+          <div class="adm-card ch"><a class="adm-t" href="tien-do.html">Tiến độ thi công<i>Mở →</i></a><div class="adm-c" id="admTd"></div><p class="adm-n" id="admTdN"></p></div>
+          <div class="adm-card ch"><a class="adm-t" href="sl-mat-bang.html">Sản lượng thi công 3D<i>Mở →</i></a><div class="adm-c" id="admSm"></div><p class="adm-n" id="admSmN"></p></div>
+          <div class="adm-card ch adm-wide"><a class="adm-t" href="quan-so.html">Quân số nhà thầu phụ<i>Mở →</i></a><div class="adm-c" id="admQs"></div><p class="adm-n" id="admQsN"></p></div>
         </div>
       </section>
       <section class="adm-band"><h3><span>2</span>QAQC</h3>
-        <div class="adm-grid">
-          <a class="adm-card" href="#danh-sach"><div class="adm-t">Register trình duyệt<i>Mở →</i></div><div class="adm-f" id="admReg"></div></a>
-          <a class="adm-card" href="nghiem-thu.html"><div class="adm-t">Kế hoạch nghiệm thu<i>Mở →</i></div><div class="adm-f" id="admNt"></div><p class="adm-n" id="admNtN"></p></a>
-          <a class="adm-card" href="be-tong.html#hs-all"><div class="adm-t">Hồ sơ công việc<i>Mở →</i></div><div class="adm-f" id="admHs"></div></a>
-          <a class="adm-card" href="be-tong.html#vl-all"><div class="adm-t">Hồ sơ vật liệu đầu vào<i>Mở →</i></div><div class="adm-f" id="admVl"></div></a>
-          <a class="adm-card" href="be-tong.html#kh-all"><div class="adm-t">Kế hoạch thí nghiệm<i>Mở →</i></div><div class="adm-f" id="admKh"></div><p class="adm-n">Lịch nén R7 / R28 theo các đợt đổ đã ghi</p></a>
+        <div class="adm-grid g3">
+          <div class="adm-card ch"><a class="adm-t" href="#danh-sach">Register trình duyệt<i>Mở →</i></a><div class="adm-c" id="admReg"></div></div>
+          <div class="adm-card ch"><a class="adm-t" href="nghiem-thu.html">Kế hoạch nghiệm thu<i>Mở →</i></a><div class="adm-c" id="admNt"></div><p class="adm-n" id="admNtN"></p></div>
+          <div class="adm-card ch"><a class="adm-t" href="be-tong.html#kh-all">Kế hoạch thí nghiệm<i>Mở →</i></a><div class="adm-c" id="admKh"></div><p class="adm-n">Lịch nén mẫu R7 / R28 theo các đợt đổ đã ghi</p></div>
+        </div><div class="adm-grid g2" style="margin-top:14px">
+          <div class="adm-card ch"><a class="adm-t" href="be-tong.html#hs-all">Hồ sơ công việc<i>Mở →</i></a><div class="adm-c" id="admHs"></div></div>
+          <div class="adm-card ch"><a class="adm-t" href="be-tong.html#vl-all">Hồ sơ vật liệu đầu vào<i>Mở →</i></a><div class="adm-c" id="admVl"></div></div>
         </div>
       </section>
       <section class="adm-band"><h3><span>3</span>QS</h3>
-        <div class="adm-grid">
-          <div class="adm-card adm-wide"><a class="adm-t" href="hao-hut.html">Báo cáo hao hụt bê tông theo khu<i>Mở →</i></a><div id="admHh"></div><p class="adm-n" id="admHhN"></p></div>
-          <a class="adm-card adm-wide" href="ipc.html"><div class="adm-t">Theo dõi IPC<i>Mở →</i></div><div class="adm-f" id="admIpc"></div><p class="adm-n" id="admIpcN"></p></a>
+        <div class="adm-grid g2">
+          <div class="adm-card ch"><a class="adm-t" href="hao-hut.html">Hao hụt bê tông<i>Mở →</i></a><div class="adm-c" id="admHh"></div><p class="adm-n" id="admHhN"></p></div>
+          <div class="adm-card ch"><a class="adm-t" href="ipc.html">Theo dõi IPC<i>Mở →</i></a><div class="adm-c" id="admIpc"></div><p class="adm-n" id="admIpcN"></p></div>
         </div>
       </section>
     </div>
@@ -1956,68 +2020,161 @@ const pin=()=>{try{return JSON.parse(localStorage.getItem('dv02r.pin')||'null')|
 const get=async(u)=>{const p=pin();const r=await fetch(u,{headers:p?{'X-App-Pin':String(p)}:{},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
 const getTxt=async(u)=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.text()};
 
-/* Planning › Tiến độ: lấy từ khung tiến độ kết cấu đã tính sẵn */
-function td(){const t=id=>($a(id)||{}).textContent||'—',c=id=>(($a(id)||{}).className||'').includes('c-late')?'bad':'';
- $a('admTd').innerHTML=fig([[t('tdov-ham'),'Phần hầm hoàn thành · '+t('tdov-ham-kh').toLowerCase()],[t('tdov-ham-tre'),'Phần hầm so với kế hoạch',c('tdov-ham-tre')],[t('tdov-kc-tre'),'Kết cấu so với kế hoạch',c('tdov-kc-tre')],[t('tdov-cham'),'Hạng mục đang chậm',c('tdov-cham')]]);
- $a('admTdN').textContent=t('tdov-ngay')}
-/* QAQC › Register: lấy từ hàng ô số liệu */
-function reg(){const m={};document.querySelectorAll('#kpis .kpi').forEach(k=>{m[k.dataset.f||'']={n:k.querySelector('b').textContent,l:k.querySelector('span').textContent}});
- const g=(f,c)=>m[f]?[m[f].n,m[f].l,c&&+m[f].n?c:'']:null;
- $a('admReg').innerHTML=fig([g(''),g('done'),g('late','bad'),g('redo','bad'),g('ncr','bad')].filter(Boolean))}
+/* ---------- biểu đồ SVG dùng chung ---------- */
+const CV=(n,f)=>{try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f}catch(e){return f}};
+const C={done:CV('--k-green','#1e8e3e'),prog:CV('--k-primary','#1e88f0'),late:CV('--k-red','#d93025'),warn:CV('--k-orange','#b25e00'),idle:CV('--k-input','#c5d2e6'),plan:CV('--k-faint','#8a96a8'),ink:CV('--k-ink','#1f2a44'),nav:CV('--k-nav','#1b3a6b'),blue2:CV('--k-th-a','#4a78bd'),grid:CV('--k-line2','#e9ebf0'),axis:CV('--k-tbl','#d5ddec'),txt:CV('--k-faint','#8a96a8'),lab:CV('--k-text','#233851')};
+const donut=(segs,big,sub)=>{const T=segs.reduce((a,x)=>a+(x.v||0),0)||1,R=44,L=2*Math.PI*R;let a=0;
+ return `<svg class="dn" viewBox="0 0 110 110" role="img" aria-label="${esc(sub||'')}"><circle r="${R}" cx="55" cy="55" fill="none" stroke="${C.grid}" stroke-width="12"/>${segs.filter(x=>x.v>0).map(x=>{const l=x.v/T*L;const h=`<circle r="${R}" cx="55" cy="55" fill="none" stroke="${x.c}" stroke-width="12" stroke-dasharray="${l.toFixed(2)} ${(L-l).toFixed(2)}" stroke-dashoffset="${(-a).toFixed(2)}" transform="rotate(-90 55 55)"><title>${esc(x.l)}: ${nf(x.v)}</title></circle>`;a+=l;return h}).join('')}<text x="55" y="57" text-anchor="middle" class="p">${big}</text><text x="55" y="72" text-anchor="middle" class="s">${esc(sub||'')}</text></svg>`};
+const legend=(segs,fmt)=>{const T=segs.reduce((a,x)=>a+(x.v||0),0);return '<div class="lg">'+segs.map(x=>`<div><i style="background:${x.c}"></i><span>${esc(x.l)}</span><b>${fmt?fmt(x.v):nf(x.v)}</b><em>${T?Math.round(x.v/T*100)+'%':''}</em></div>`).join('')+'</div>'};
+const kp=arr=>'<div class="kp">'+arr.map(([v,l,c])=>`<div class="${c||''}"><b>${v}</b><span>${l}</span></div>`).join('')+'</div>';
+const hb=(rows,mark)=>'<div class="hb">'+rows.map(r=>`<div title="${esc(r.t||r.n)}"><span class="n">${esc(r.n)}</span><span class="tr">${r.s.map(x=>`<i style="width:${Math.max(0,Math.min(100,x.w))}%;background:${x.c}"></i>`).join('')}${mark!=null?`<s style="left:${mark}%"></s>`:''}</span><span class="v">${r.v}</span></div>`).join('')+'</div>';
+/* đường lũy kế: series [{pts:[[t,v]],c,dash}], trục y 0..100 (%) hoặc tự động */
+let CUR=null;const LAST={};const CW=()=>{let w=CUR&&CUR.clientWidth;if(!w||w<200){const c=CUR&&CUR.closest&&CUR.closest('.adm-card');w=c&&c.clientWidth>200?c.clientWidth-38:0}if(!w||w<200){const g=document.querySelector('#v-tong-quan .adm-grid.g3');w=g&&g.clientWidth?g.clientWidth/3-50:420}return Math.max(260,Math.round(w))};const DAY=864e5,T0=d=>Date.parse(String(d).slice(0,10)+'T00:00:00Z'),dmy=t=>{const d=new Date(t);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')};
+function lineChart(series,o){o=o||{};const W=CW(),H=190,ml=34,mr=8,mt=8,mb=22;const all=series.flatMap(s=>s.pts);if(!all.length)return '';
+ const a=Math.min(...all.map(p=>p[0]),o.mark||Infinity),b=Math.max(...all.map(p=>p[0]),o.mark||-Infinity),ymax=o.ymax||Math.max(1,...all.map(p=>p[1]))*1.08;
+ const x=t=>ml+(t-a)/Math.max(1,b-a)*(W-ml-mr),y=v=>H-mb-v/ymax*(H-mt-mb);let g='';
+ for(let i=0;i<=4;i++){const v=ymax*i/4;g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="${C.grid}"/><text x="${ml-4}" y="${y(v)+3}" text-anchor="end">${o.pct?Math.round(v)+'%':nf(v)}</text>`}
+ const d0=new Date(a);let m=Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth()+1,1);const nM=(b-a)/(30.4*DAY),st=Math.max(1,Math.ceil(nM/7));let k=0;
+ while(m<=b){if(k++%st===0){const dd=new Date(m);g+=`<text x="${x(m)}" y="${H-6}" text-anchor="middle">${String(dd.getUTCMonth()+1).padStart(2,'0')}/${String(dd.getUTCFullYear()).slice(2)}</text>`}m=Date.UTC(new Date(m).getUTCFullYear(),new Date(m).getUTCMonth()+1,1)}
+ if(nM<1.2){const s2=Math.max(1,Math.round((b-a)/DAY/5));for(let t=a;t<=b;t+=s2*DAY)g+=`<text x="${x(t)}" y="${H-6}" text-anchor="middle">${dmy(t)}</text>`}
+ for(const s of series){if(!s.pts.length)continue;const P=s.pts.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1));if(s.area)g+=`<path d="M${x(s.pts[0][0]).toFixed(1)},${y(0)}L${P.join('L')}L${x(s.pts[s.pts.length-1][0]).toFixed(1)},${y(0)}Z" fill="${s.c}" opacity=".12"/>`;g+=`<path d="M${P.join('L')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.4}" ${s.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`}
+ if(o.mark!=null){g+=`<line x1="${x(o.mark)}" x2="${x(o.mark)}" y1="${mt}" y2="${H-mb}" stroke="${C.late}" stroke-dasharray="3 3"/><text x="${x(o.mark)+(x(o.mark)>W-80?-4:4)}" y="${mt+9}" text-anchor="${x(o.mark)>W-80?'end':'start'}" style="fill:${C.late}">Hôm nay</text>`;
+  for(const s of series){if(s.noDot)continue;let v=null;for(const p of s.pts)if(p[0]<=o.mark)v=p[1];if(v!=null)g+=`<circle cx="${x(o.mark)}" cy="${y(v)}" r="4" fill="${s.c}" stroke="#fff" stroke-width="1.5"/>`}}
+ g+=`<line x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}" stroke="${C.axis}"/>`;
+ return `<svg class="ln" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`}
+/* cột: [{l, v:[{v,c}]}] */
+function cols(data,o){o=o||{};const W=CW(),H=150,ml=26,mr=4,mt=12,mb=22;const mx=Math.max(1,...data.map(d=>d.v.reduce((a,x)=>a+x.v,0)));const bw=(W-ml-mr)/Math.max(1,data.length);let g='';
+ for(const v of (mx<4?[0,mx]:[0,Math.round(mx/2),mx])){const yy=H-mb-v/mx*(H-mt-mb);g+=`<line x1="${ml}" x2="${W-mr}" y1="${yy}" y2="${yy}" stroke="${C.grid}"/><text x="${ml-4}" y="${yy+3}" text-anchor="end">${Math.round(v)}</text>`}
+ data.forEach((d,i)=>{let y0=H-mb;const x0=ml+i*bw+bw*.18,w=bw*.64;let tot=0;for(const s of d.v){const h=s.v/mx*(H-mt-mb);y0-=h;tot+=s.v;if(h>0)g+=`<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.c}"><title>${esc(d.t||d.l)}: ${nf(s.v)}</title></rect>`}
+  if(tot&&data.length<=16)g+=`<text x="${(x0+w/2).toFixed(1)}" y="${(y0-3).toFixed(1)}" text-anchor="middle" style="fill:${C.lab};font-weight:700">${nf(tot)}</text>`;
+  if(!o.skip||i%o.skip===0)g+=`<text x="${(x0+w/2).toFixed(1)}" y="${H-7}" text-anchor="middle">${esc(d.l)}</text>`});
+ g+=`<line x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}" stroke="${C.axis}"/>`;return `<svg class="cl" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`}
+const leg2=a=>'<div class="leg2">'+a.map(([l,c,d])=>`<span><i class="${d?'d':''}" style="background:${c};color:${c}"></i>${esc(l)}</span>`).join('')+'</div>';
 
-/* Planning › Sản lượng: số liệu gốc 03/12/2026 + sản lượng ngày nhập trên app */
-const SL=[['thep_san_b1','Thép sàn B1',150,37],['thep_cot_b2','Thép cột B2',94,73],['bt_cot_b2','Bê tông cột B2',94,51],['copha_b1','Cốp pha dầm sàn B1',6180,2100]];
-function sl(daily){const a=(daily||[]).filter(d=>d&&d.ngay>'2026-12-03');const last=a.map(d=>d.ngay).sort().pop()||'2026-12-03';
- $a('admSl').innerHTML=fig(SL.map(([k,n,t,lk])=>{const v=lk+a.reduce((s,d)=>s+(+d[k]||0),0);return [pc(v/t),n,'',v/t*100]}));
- $a('admSlN').textContent='Cập nhật đến '+last.split('-').reverse().join('/')+(daily?'':' · chưa kết nối máy chủ, đang xem số liệu gốc')}
-/* Planning › Sản lượng theo mặt bằng (báo cáo ngày có ảnh) */
-const SMT=[['thep_san','Thép sàn B1',150,'tấn'],['thep_cot','Thép cột B2',94,'cây'],['bt_cot','Bê tông cột B2',94,'cây'],['cp_dam','Cốp pha dầm sàn B1',6180,'m²']];
-function sm(reps,live,cust){const T=SMT.concat((cust||[]).map(x=>[x.k,x.n,+x.tot||0,x.u||'']));const ds=Object.keys(reps||{}).sort();if(!ds.length){$a('admSm').innerHTML=off;return}const r=reps[ds[ds.length-1]],it=r.items||{};
- $a('admSm').innerHTML=fig(T.map(([k,n,t,u])=>{const x=it[k]||{};return [t?pc((+x.lk||0)/t):'—',n+' · +'+nf(+x.kl||0)+' '+u+' trong ngày','',t?(+x.lk||0)/t*100:0]}));
- $a('admSmN').textContent='Báo cáo ngày '+ds[ds.length-1].split('-').reverse().join('/')+' · '+ds.length+' ngày đã báo cáo'+(live?'':' · chưa kết nối máy chủ')}
+/* Planning › Tiến độ: dữ liệu trang Tiến độ (file đã nhập tdplan/cur, không có thì dữ liệu gốc) */
+const frac=(t,s,f)=>(s==null||f==null)?null:Math.max(0,Math.min(1,((t-s)/DAY+1)/((f-s)/DAY+1)));
+function td(rows,src){LAST.td=[...arguments];CUR=$a('admTd');if(!rows||!rows.length){$a('admTd').innerHTML=off;return}
+ const t=T0(today),P=v=>v?T0(v):null;
+ const R=rows.map(r=>{const bs=P(r.bl_bat_dau),bf=P(r.bl_ket_thuc),as=P(r.tt_bat_dau),af=P(r.tt_ket_thuc);const ap=frac(t,as,af),bp=frac(t,bs,bf),lk=bf!=null&&af!=null?Math.round((af-bf)/DAY):null;let st;
+  if(bs==null)st='x';else if(ap>=1)st='done';else if(ap===0&&bp===0)st=lk>0?'warn':'idle';else if(ap===0)st='late';else if(lk<=0&&ap>=bp)st='prog';else st='late';return{r,bs,bf,as,af,st,lk}}).filter(x=>x.st!=='x');
+ const n=k=>R.filter(x=>x.st===k).length;
+ const segs=[{l:'Hoàn thành',v:n('done'),c:C.done},{l:'Đang thi công đúng tiến độ',v:n('prog'),c:C.prog},{l:'Bị trễ',v:n('late'),c:C.late},{l:'Chưa thi công – dự báo trễ',v:n('warn'),c:C.warn},{l:'Chưa bắt đầu',v:n('idle'),c:C.idle}];
+ /* đường S: % kế hoạch (baseline) và thực tế / dự báo (theo ngày trong file), tỷ trọng theo số ngày baseline */
+ const W=R.map(x=>({w:(x.bf-x.bs)/DAY+1,...x})),Wt=W.reduce((a,x)=>a+x.w,0)||1;
+ const a=Math.min(...W.map(x=>Math.min(x.bs,x.as??x.bs))),b=Math.max(...W.map(x=>Math.max(x.bf,x.af??x.bf)));
+ const pl=[],ac=[],fc=[];const stp=Math.max(1,Math.round((b-a)/DAY/120))*DAY;
+ for(let d=a;d<=b+stp;d+=stp){const dd=Math.min(d,b);const p=W.reduce((s,x)=>s+x.w*frac(dd,x.bs,x.bf),0)/Wt*100,q=W.reduce((s,x)=>s+x.w*(x.as!=null?frac(dd,x.as,x.af):0),0)/Wt*100;pl.push([dd,p]);(dd<=t?ac:fc).push([dd,q]);if(dd>=b)break}
+ if(ac.length&&fc.length)fc.unshift(ac[ac.length-1]);
+ const pT=W.reduce((s,x)=>s+x.w*frac(t,x.bs,x.bf),0)/Wt*100,aT=W.reduce((s,x)=>s+x.w*(x.as!=null?frac(t,x.as,x.af):0),0)/Wt*100;
+ const endB=Math.max(...W.map(x=>x.bf)),endF=Math.max(...W.map(x=>x.af??x.bf)),lag=Math.round((endF-endB)/DAY);
+ $a('admTd').innerHTML=kp([[nf(aT,1)+'%','Thực tế đến hôm nay'],[nf(pT,1)+'%','Kế hoạch đến hôm nay'],[(aT-pT>=0?'+':'−')+nf(Math.abs(aT-pT),1)+'%','Chênh lệch',aT-pT<-0.05?'bad':'ok'],[(lag>0?'+':'')+lag+' ngày','Dự báo hoàn thành '+dmy(endF)+'/'+String(new Date(endF).getUTCFullYear()).slice(2),lag>0?'bad':'ok']])+
+  '<div class="row">'+donut(segs,R.length,'hạng mục')+legend(segs)+'</div><div class="ttl">Đường cong S – % lũy kế</div>'+leg2([['Kế hoạch (baseline)',C.plan],['Thực tế',C.done],['Dự báo',C.done,1]])+lineChart([{pts:pl,c:C.plan},{pts:ac,c:C.done,area:1},{pts:fc,c:C.done,dash:1,noDot:1}],{ymax:100,pct:1,mark:t});
+ $a('admTdN').textContent=src+' · tỷ trọng theo số ngày baseline của từng hạng mục'}
+
+/* Planning › Sản lượng thi công 3D (mô hình + trạng thái cấu kiện + vùng mạch ngừng) */
+let M3=null;async function sm3(sl){LAST.sm3=[sl];if(!sl){$a('admSm').innerHTML=off;return}
+ let M=M3;if(!M)try{M=M3=await fetch('3d/model.json').then(r=>r.json())}catch(e){$a('admSm').innerHTML='<p class="adm-off">Không tải được mô hình 3D.</p>';return}
+ CUR=$a('admSm');
+ const HID=(sl.hidden&&sl.hidden.h)||{},Z=(sl.zones&&sl.zones.z)||{},S={};for(const id in sl)if(/^L\d+$/.test(id))Object.assign(S,(sl[id]&&sl[id].s)||{});
+ const TW={HAM:'Phần ngầm + đế',R01:'Phần ngầm + đế',T1:'Tháp 1',T2:'Tháp 2'},agg={};const byD={};let tot=0,done=0;
+ const zf={};for(const id in Z){const z=Z[id];if(!z||z.st!==2||!z.fr)continue;for(const k in z.fr)(zf[k]=zf[k]||[]).push(z)}
+ for(const a of M.els){const k=a[0];if(HID[k])continue;const v=+a[6]||0,tw=TW[a[5]]||a[5],st=(S[k]&&+S[k].st)||0;const o=agg[tw]=agg[tw]||{t:0,d:0,w:0};o.t+=v;tot+=v;
+  if(st===2){o.d+=v;done+=v;const d=S[k].d;if(d)byD[d]=(byD[d]||0)+v}else{if(st)o.w+=v;if(zf[k]){let f=0;for(const z of zf[k]){const x=Math.min(1-f,z.fr[k]);f+=x;o.d+=v*x;done+=v*x;if(z.d)byD[z.d]=(byD[z.d]||0)+v*x}}}}
+ const ds=Object.keys(byD).sort();let cum=0;const pts=ds.map(d=>{cum+=byD[d];return [T0(d),cum]});if(pts.length)pts.unshift([pts[0][0]-DAY,0]);
+ const last=ds[ds.length-1];
+ $a('admSm').innerHTML=kp([[nf(done,0)+' m³','Bê tông đã đổ (lũy kế)'],[pc(tot?done/tot:0),'Trên tổng '+nf(tot,0)+' m³ mô hình'],[last?nf(byD[last],1)+' m³':'—',last?'Đổ ngày '+last.split('-').reverse().join('/'):'Chưa có ngày đổ'],[ds.length,'Ngày có đổ bê tông']])+
+  '<div class="ttl">Tiến độ theo tháp (m³ bê tông)</div>'+hb(Object.entries(agg).map(([n,o])=>({n,v:pc(o.t?o.d/o.t:0),t:n+': đã đổ '+nf(o.d,1)+' / '+nf(o.t,1)+' m³',s:[{w:o.t?o.d/o.t*100:0,c:C.done},{w:o.t?o.w/o.t*100:0,c:C.warn}]})))+leg2([['Đã đổ bê tông',C.done],['Đang thi công (cốt thép, ván khuôn)',C.warn]])+
+  (pts.length>1?'<div class="ttl">Khối lượng bê tông lũy kế (m³)</div>'+lineChart([{pts,c:C.done,area:1}],{mark:T0(today)}):'<p class="adm-n">Chưa có cấu kiện nào được cập nhật đã đổ bê tông trên mô hình 3D.</p>');
+ $a('admSmN').textContent='Tính trên mô hình 3D: cấu kiện đã đổ + phần sàn khai báo theo vùng mạch ngừng'}
+
+/* Planning › Quân số nhà thầu phụ (quanso/main đã nhập, không có thì số liệu gốc trang Quân số) */
+function qs(D,src){LAST.qs=[...arguments];CUR=$a('admQs');if(!D||!Array.isArray(D.dates)||!D.dates.length||!Array.isArray(D.ntp)){$a('admQs').innerHTML=off;return}
+ const num=v=>v==null||v===''||!isFinite(+v)?null:+v,at=(n,k,i)=>num(n.v&&n.v[k]&&n.v[k][i]);
+ const sumN=a=>{const b=a.filter(x=>x!=null);return b.length?b.reduce((x,y)=>x+y,0):null};
+ const hc=(n,i)=>sumN([at(n,'thep',i),at(n,'cp',i),at(n,'cn',i)])??at(n,'hc',i),tc=(n,i)=>sumN([at(n,'tc_thep',i),at(n,'tc_cp',i),at(n,'tc_cn',i)])??at(n,'tc',i);
+ const tot=i=>D.ntp.reduce((a,n)=>a+(hc(n,i)||0),0);
+ let L=D.dates.length-1;while(L>0&&!tot(L))L--;
+ const PAL=[C.prog,C.done,C.nav,C.warn,C.blue2,C.late,C.plan];
+ const from=Math.max(0,L-29),idx=[];for(let i=from;i<=L;i++)idx.push(i);
+ const a7=idx.slice(-7).map(tot),avg=a7.reduce((x,y)=>x+y,0)/Math.max(1,a7.length),peak=Math.max(...D.dates.map((_,i)=>tot(i))),tcL=D.ntp.reduce((a,n)=>a+(tc(n,L)||0),0);
+ const tr=[['Thép','thep',C.nav],['Cốp pha','cp',C.warn],['Công nhật','cn',C.idle]].map(([l,k,c])=>({l,c,v:D.ntp.reduce((a,n)=>a+(at(n,k,L)||0),0)}));
+ const dl=D.dates[L].split('-').reverse().join('/');
+ $a('admQs').innerHTML=kp([[nf(tot(L)),'Quân số ngày '+dl],[nf(avg,0),'Trung bình 7 ngày'],[nf(peak),'Cao nhất từ đầu kỳ'],[nf(tcL),'Tăng ca ngày '+dl],[D.ntp.length,'Nhà thầu phụ']])+
+  '<div class="row" style="align-items:flex-start"><div style="flex:2.2;min-width:300px">'+(()=>{CUR={clientWidth:Math.max(300,($a('admQs').clientWidth||900)*0.64)};return ''})()+'<div class="ttl">Quân số hằng ngày theo nhà thầu (30 ngày gần nhất)</div>'+leg2(D.ntp.map((n,j)=>[n.name,PAL[j%PAL.length]]))+
+  cols(idx.map(i=>({l:D.dates[i].slice(8)+'/'+D.dates[i].slice(5,7),t:D.dates[i].split('-').reverse().join('/'),v:D.ntp.map((n,j)=>({v:hc(n,i)||0,c:PAL[j%PAL.length]}))})),{skip:3})+'</div>'+
+  '<div style="flex:1;min-width:240px"><div class="ttl">Cơ cấu theo tổ đội ngày '+dl+'</div><div class="row">'+donut(tr,nf(tot(L)),'người')+legend(tr)+'</div><div class="ttl" style="margin-top:8px">Theo nhà thầu ngày '+dl+'</div>'+
+  hb(D.ntp.map((n,j)=>({n:n.name,v:nf(hc(n,L)||0),s:[{w:(hc(n,L)||0)/Math.max(1,...D.ntp.map(m=>hc(m,L)||0))*100,c:PAL[j%PAL.length]}]})))+'</div></div>';
+ $a('admQsN').textContent=src+' · quân số hành chính = thép + cốp pha + công nhật'}
+/* QAQC › Register: lấy từ hàng ô số liệu của trang Register */
+function reg(){const m={};document.querySelectorAll('#kpis .kpi').forEach(k=>{m[k.dataset.f||'']=+(k.querySelector('b').textContent.replace(/\D/g,''))||0});if(!Object.keys(m).length)return;
+ const segs=[{l:'Đã duyệt (A/B)',v:m.done||0,c:C.done},{l:'Đợi duyệt trong hạn',v:m.wait||0,c:C.prog},{l:'Trễ hạn duyệt',v:m.late||0,c:C.late},{l:'Không duyệt (C)',v:m.redo||0,c:C.warn},{l:'Chưa nộp',v:m.todo||0,c:C.idle}];
+ const act=m['']||segs.reduce((a,x)=>a+x.v,0);
+ $a('admReg').innerHTML='<div class="row">'+donut(segs,pc(act?(m.done||0)/act:0,0),'đã duyệt')+legend(segs)+'</div>'+kp([[act,'Hồ sơ đang theo dõi'],[m.nohard||0,'Chưa nhận bản cứng',m.nohard?'bad':''],[m.ncr||0,'NCR chưa đóng',m.ncr?'bad':'']])}
+
 /* QAQC › Kế hoạch nghiệm thu */
-function nt(items){if(!items){$a('admNt').innerHTML=off;return}const T=items.filter(x=>x.d===today);
- $a('admNt').innerHTML=fig([[T.length,'Công việc hôm nay'],[items.filter(x=>!x.st&&x.d>=today).length,'Chờ nghiệm thu (từ hôm nay)'],[items.filter(x=>x.st==='ok').length,'Đã đạt'],[items.filter(x=>x.st==='ng'||x.st==='pp').length,'Không đạt / hoãn','bad']]);
+function nt(items){LAST.nt=[...arguments];CUR=$a('admNt');if(!items){$a('admNt').innerHTML=off;return}
+ const ok=items.filter(x=>x.st==='ok').length,ng=items.filter(x=>x.st==='ng'||x.st==='pp').length,od=items.filter(x=>!x.st&&x.d&&x.d<today).length,wt=items.filter(x=>!x.st&&(!x.d||x.d>=today)).length;
+ const segs=[{l:'Đã đạt',v:ok,c:C.done},{l:'Chờ nghiệm thu',v:wt,c:C.prog},{l:'Quá ngày chưa nghiệm thu',v:od,c:C.warn},{l:'Không đạt / hoãn',v:ng,c:C.late}];
+ const D=[];for(let i=0;i<7;i++){const d=addD(today,i);D.push({l:i?d.slice(8)+'/'+d.slice(5,7):'Hôm nay',t:d,v:[{v:items.filter(x=>x.d===d&&x.st==='ok').length,c:C.done},{v:items.filter(x=>x.d===d&&x.st!=='ok').length,c:C.prog}]})}
+ $a('admNt').innerHTML='<div class="row">'+donut(segs,pc(items.length?ok/items.length:0,0),'đã đạt')+legend(segs)+'</div><div class="ttl">Công việc nghiệm thu 7 ngày tới</div>'+cols(D);
  $a('admNtN').textContent=items.length+' công việc trong kế hoạch'}
-/* QAQC › Hồ sơ CL, vật liệu, thí nghiệm (dữ liệu trang Bê tông) */
-function qc(d){if(!d){['admHs','admVl','admKh'].forEach(i=>$a(i).innerHTML=off);return}
- const hs=Object.values(d.hscl||{}),vl=Object.values(d.vl||{}),po=Object.values(d.pours||{});
- $a('admHs').innerHTML=fig([[hs.length,'Hồ sơ'],[new Set(hs.map(x=>x.ipc).filter(Boolean)).size,'Đợt IPC']]);
- $a('admVl').innerHTML=fig([[new Set(vl.map(x=>x.bb).filter(Boolean)).size,'Biên bản nghiệm thu'],[vl.length,'Dòng vật liệu'],[vl.filter(x=>x.kq||x.kqD).length,'Có KQ thí nghiệm']]);
- const E=[];po.forEach(r=>{if(!r.date)return;if(!r.n7&&!r.n28&&!r.kx7)E.push(r.kd7||addD(r.date,7));if(!r.n28&&!r.kx28)E.push(r.kd28||addD(r.date,28))});
- $a('admKh').innerHTML=fig([[E.filter(x=>x<today).length,'Lượt nén quá hạn',E.some(x=>x<today)?'bad':''],[E.filter(x=>x===today).length,'Cần nén hôm nay'],[E.filter(x=>x>today&&x<=addD(today,7)).length,'Nén trong 7 ngày tới'],[po.length,'Đợt đổ đã ghi']])}
-/* QS › Hao hụt bê tông */
-function hh(pours,src){const T=rs=>{const t=rs.reduce((a,r)=>a+(+r.theory||0),0),a=rs.reduce((s,r)=>s+(+r.actual||0),0);return{t,a,l:a-t,p:t?(a-t)/t:null,n:rs.length,o:rs.filter(r=>+r.theory&&(r.actual-r.theory)/r.theory>0.02).length}};
- const Z=[['','Tất cả 3 khu'],['OCC1','Khu OCC1'],['DV02.1','Khu DV02.1'],['DV02.3','Khu DV02.3']];
- const hdr='<div class="adm-z hd"><span>Khu vực</span><span>% hao hụt</span><span>So với định mức 2%<em><b>−2%</b><b>0%</b><b>+2% (ĐM)</b></em></span><span>Khối lượng bê tông</span><span>Đợt vượt định mức</span></div>';
- $a('admHh').innerHTML='<div class="adm-zt">'+hdr+Z.map(([z,l])=>{const x=T(z?pours.filter(r=>r.zone===z):pours);const w=Math.min(50,Math.abs(x.p||0)/0.02*50);
-  const ev=x.p>0.02?'Vượt định mức':x.p<=0?'Hụt âm (TT < LT)':'Trong định mức';
-  return `<a class="adm-z${z?'':' all'}" href="hao-hut.html#${z||'all'}" title="Mở báo cáo hao hụt ${esc(l)}"><span class="zn">${l}<small>${x.n} đợt đổ</small></span><span class="zp ${x.p>0.02?'bad':x.p<=0?'ok':''}">${pc(x.p,2)}<small>${ev}</small></span><span class="zb"><i class="${x.p>0.02?'bad':''}" style="${x.p<0?'right:50%':'left:50%'};width:${w}%"></i><s></s></span><span class="zm">Hao hụt: <b>${nf(x.l,1)} m³</b><br>Lý thuyết ${nf(x.t,1)} m³ · Thực tế ${nf(x.a,1)} m³</span><span class="zo ${x.o?'bad':''}">${x.o} / ${x.n}<small>${x.n?Math.round(x.o/x.n*100):0}% số đợt</small></span></a>`}).join('')+'</div>';
- $a('admHhN').textContent=src+'. % hao hụt = (KL thực tế − KL lý thuyết) / KL lý thuyết. Bấm một dòng để xem chi tiết khu đó.'}
-/* QS › IPC */
-function ipc(rows,src){const sum=k=>rows.reduce((a,r)=>a+(+r[k]||0),0),tn=sum('pm_tn'),paid=sum('da_tt'),debt=sum('cong_no');const od=rows.filter(r=>r.cong_no>0&&r.tre_tt>0);
- $a('admIpc').innerHTML=fig([[ty(paid),'Đã thanh toán · '+(tn?Math.round(paid/tn*100):0)+'% thực nhận','',tn?paid/tn*100:0],[ty(debt),'Công nợ',debt>0?'bad':''],[od.length,'Khoản quá hạn TT · '+ty(od.reduce((a,r)=>a+r.cong_no,0)),od.length?'bad':''],[rows.filter(r=>r.tt==='Đã duyệt').length+'/'+rows.length,'Hồ sơ đã duyệt']]);$a('admIpcN').textContent=src}
 
-let QC=null;
+/* QAQC › Hồ sơ CL, vật liệu, thí nghiệm (dữ liệu trang Bê tông) */
+function qc(d){LAST.qc=[...arguments];if(!d){['admHs','admVl','admKh'].forEach(i=>$a(i).innerHTML=off);return}
+ const hs=Object.values(d.hscl||{}),vl=Object.values(d.vl||{}),po=Object.values(d.pours||{});
+ {CUR=$a('admHs');const g={};hs.forEach(x=>{const k=x.ipc||'Chưa gán IPC';const o=g[k]=g[k]||{a:0,b:0};x.kq?o.a++:o.b++});const K=Object.keys(g).sort((a,b)=>a.localeCompare(b,'vi',{numeric:true})).slice(-10);const ok=hs.filter(x=>x.kq).length;
+  $a('admHs').innerHTML=kp([[hs.length,'Hồ sơ công việc'],[pc(hs.length?ok/hs.length:0,0),'Đã có kết quả / hoàn thiện','ok'],[Object.keys(g).filter(k=>k!=='Chưa gán IPC').length,'Đợt IPC']])+(K.length?'<div class="ttl">Số hồ sơ theo đợt IPC</div>'+leg2([['Đã có kết quả',C.done],['Chưa',C.idle]])+cols(K.map(k=>({l:k.replace(/^IPC\s*/i,''),t:k,v:[{v:g[k].a,c:C.done},{v:g[k].b,c:C.idle}]}))):'')}
+ {const ok=vl.filter(x=>x.kq||x.kqD).length,segs=[{l:'Có kết quả thí nghiệm',v:ok,c:C.done},{l:'Chưa có kết quả',v:vl.length-ok,c:C.idle}];
+  $a('admVl').innerHTML='<div class="row">'+donut(segs,pc(vl.length?ok/vl.length:0,0),'có KQ TN')+legend(segs)+'</div>'+kp([[new Set(vl.map(x=>x.bb).filter(Boolean)).size,'Biên bản nghiệm thu'],[vl.length,'Dòng vật liệu']])}
+ {CUR=$a('admKh');const E=[];po.forEach(r=>{if(!r.date)return;if(!r.n7&&!r.n28&&!r.kx7)E.push(r.kd7||addD(r.date,7));if(!r.n28&&!r.kx28)E.push(r.kd28||addD(r.date,28))});
+  const over=E.filter(x=>x<today).length,D=[{l:'Trễ',t:'Quá hạn',v:[{v:over,c:C.late}]}];for(let i=0;i<14;i++){const d=addD(today,i);D.push({l:i?d.slice(8):'Nay',t:d.split('-').reverse().join('/'),v:[{v:E.filter(x=>x===d).length,c:i?C.prog:C.warn}]})}
+  $a('admKh').innerHTML=kp([[over,'Lượt nén quá hạn',over?'bad':'ok'],[E.filter(x=>x===today).length,'Cần nén hôm nay'],[E.filter(x=>x>today&&x<=addD(today,7)).length,'Nén trong 7 ngày tới'],[po.length,'Đợt đổ đã ghi']])+'<div class="ttl">Lượt nén mẫu theo ngày (14 ngày tới)</div>'+cols(D)}}
+
+/* QS › Hao hụt bê tông */
+function hh(pours,src){LAST.hh=[...arguments];CUR=$a('admHh');const T=rs=>{const t=rs.reduce((a,r)=>a+(+r.theory||0),0),a=rs.reduce((s,r)=>s+(+r.actual||0),0);return{t,a,l:a-t,p:t?(a-t)/t:null,n:rs.length,o:rs.filter(r=>+r.theory&&(r.actual-r.theory)/r.theory>0.02).length}};
+ const all=T(pours),zs=[...new Set(pours.map(r=>r.zone).filter(Boolean))];
+ const segs=[{l:'Đạt định mức (≤ 2%)',v:all.n-all.o,c:C.done},{l:'Vượt định mức',v:all.o,c:C.late}];
+ const G={};pours.forEach(r=>{const k=r.h1||r.group||'Khác';(G[k]=G[k]||[]).push(r)});
+ const rowsH=Object.entries(G).map(([k,rs])=>({k,...T(rs)})).filter(x=>x.t>0).sort((a,b)=>b.a-a.a).slice(0,8);const mx=Math.max(0.04,Math.min(0.08,Math.max(...rowsH.map(x=>Math.abs(x.p||0)))*1.1));
+ $a('admHh').innerHTML=kp([[pc(all.p,2),'Hao hụt chung',all.p>0.02?'bad':'ok'],[nf(all.l,1)+' m³','Khối lượng hao hụt'],[nf(all.a,0)+' m³','Bê tông thực tế ('+all.n+' đợt)'],[all.o+' đợt','Vượt định mức 2%',all.o?'bad':'']])+
+  '<div class="row">'+donut(segs,pc(all.n?(all.n-all.o)/all.n:0,0),'đợt đạt ĐM')+legend(segs)+'</div>'+
+  (zs.length>1?'<div class="ttl">% hao hụt theo khu (vạch đen = định mức 2%)</div>'+hb(zs.map(z=>{const x=T(pours.filter(r=>r.zone===z));return{n:z,v:pc(x.p,2),s:[{w:Math.max(0,x.p||0)/mx*100,c:x.p>0.02?C.late:C.done}]}}),0.02/mx*100):'')+
+  '<div class="ttl">% hao hụt theo hạng mục (vạch đen = định mức 2%, thang tối đa '+pc(mx,0)+')</div>'+hb(rowsH.map(x=>({n:x.k,t:x.k+': '+nf(x.a,1)+' m³ thực tế / '+nf(x.t,1)+' m³ lý thuyết',v:pc(x.p,2),s:[{w:Math.max(0,x.p||0)/mx*100,c:x.p>0.02?C.late:C.done}]})),0.02/mx*100);
+ $a('admHhN').textContent=src+'. % hao hụt = (KL thực tế − KL lý thuyết) / KL lý thuyết.'}
+
+/* QS › IPC */
+function ipc(rows,src){LAST.ipc=[...arguments];CUR=$a('admIpc');const sum=k=>rows.reduce((a,r)=>a+(+r[k]||0),0),tn=sum('pm_tn'),paid=sum('da_tt'),debt=sum('cong_no');const od=rows.filter(r=>r.cong_no>0&&r.tre_tt>0);
+ const segs=[{l:'Đã thanh toán',v:paid,c:C.done},{l:'Công nợ quá hạn',v:od.reduce((a,r)=>a+r.cong_no,0),c:C.late},{l:'Công nợ trong hạn',v:Math.max(0,debt-od.reduce((a,r)=>a+r.cong_no,0)),c:C.warn}];
+ const R=rows.filter(r=>+r.pm_tn>0);const mx=Math.max(1,...R.map(r=>+r.pm_tn));
+ $a('admIpc').innerHTML=kp([[ty(tn),'Giá trị thực nhận (PM duyệt)'],[ty(paid),'Đã thanh toán','ok'],[ty(debt),'Công nợ',debt>0?'bad':''],[rows.filter(r=>r.tt==='Đã duyệt').length+'/'+rows.length,'Hồ sơ đã duyệt']])+
+  '<div class="row">'+donut(segs,pc(tn?paid/tn:0,0),'đã thanh toán')+legend(segs,ty)+'</div>'+
+  (R.length?'<div class="ttl">Từng đợt thanh toán (đã thanh toán / công nợ)</div>'+hb(R.map(r=>({n:r.pl||r.nd||r.stt,t:(r.pl||'')+' – '+(r.nd||'')+': '+ty(+r.pm_tn),v:ty(+r.pm_tn),s:[{w:(+r.da_tt||0)/mx*100,c:C.done},{w:(+r.cong_no||0)/mx*100,c:r.tre_tt>0?C.late:C.warn}]}))):'');
+ $a('admIpcN').textContent=src}
+
+let QC=null,RZ=null;const replay=()=>{if($a('v-tong-quan').classList.contains('hidden'))return;const F={td,qs,nt,qc,hh,ipc,sm3};for(const k in LAST)try{F[k](...LAST[k])}catch(e){}};addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(replay,300)});
 async function load(){
  let ok=0,fail=0;
  const qcP=get('/api/qc-sync?v=-1').then(j=>{QC=j.data||{};ok++}).catch(()=>{QC=null;fail++});
  const ntP=get('/api/nghiem-thu-sync').then(j=>{nt(Array.isArray(j.items)?j.items:Object.values(j.items||{}));ok++}).catch(()=>{nt(null);fail++});
  const hhP=fetch('hao-hut-data.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);
  const ipP=getTxt('ipc.html').then(t=>JSON.parse(t.match(/\nconst D=(\{.*?\});\n/)[1])).catch(()=>null);
+ const tdP=getTxt('tien-do.html').then(t=>JSON.parse(t.match(/<script id="tdseed" type="application\/json">([\s\S]*?)<\/script>/)[1])).catch(()=>null);
  await qcP;
  const qcd=QC;qc(qcd);
- const SR=await getTxt('sl-mat-bang.html').then(t=>JSON.parse(t.match(/\nconst SEED_R=(\{.*?\});\n/)[1])).catch(()=>({}));sm(Object.assign({},SR,(qcd&&qcd.slreports)||{}),!!qcd,(qcd&&qcd.cfg&&qcd.cfg.slitems&&qcd.cfg.slitems.items)||[]);
+ {const cur=qcd&&qcd.tdplan&&qcd.tdplan.cur;if(cur&&Array.isArray(cur.rows)&&cur.rows.length)td(cur.rows,'File tiến độ “'+(cur.file||'đã nhập')+'”');else{const sd=await tdP;td(sd,'Dữ liệu gốc trang Tiến độ')}}
+ sm3(qcd&&qcd.sl3d?qcd.sl3d:(qcd?{}:null));
+ {const qm=qcd&&qcd.quanso&&qcd.quanso.main;if(qm&&Array.isArray(qm.dates)&&qm.dates.length)qs(qm,'File “'+(qm.file||'đã nhập')+'”');else{const sd=await getTxt('quan-so.html').then(t=>JSON.parse(t.match(/<script id="qsseed" type="application\/json">([\s\S]*?)<\/script>/)[1])).catch(()=>null);qs(sd,sd?'Số liệu gốc file “'+sd.file+'”':'')}}
  const H=await hhP,hm=qcd&&qcd.haohut&&qcd.haohut.main;
- if(hm&&hm.v===2&&Array.isArray(hm.pours))hh(hm.pours,'3 khu OCC1, DV02.1, DV02.3 · số liệu nhập từ “'+(hm.file||'')+'”');else if(H)hh(H.pours,'Khu DV02.3 · file “'+H.meta.file+'” · OCC1, DV02.1 chưa có số liệu');else $a('admHh').innerHTML=off;
+ if(hm&&hm.v===2&&Array.isArray(hm.pours))hh(hm.pours,'Số liệu nhập từ “'+(hm.file||'')+'”');else if(H)hh(H.pours,'Khu DV02.3 · file “'+H.meta.file+'”');else $a('admHh').innerHTML=off;
  const I=await ipP,im=qcd&&qcd.ipc&&(qcd.ipc.state&&Array.isArray(qcd.ipc.state.rows)?Object.assign({upd:(qcd.ipc.state.params||{}).upd},qcd.ipc.state):qcd.ipc.main);
  if(im&&Array.isArray(im.rows))ipc(im.rows,'Cập nhật '+(im.upd||'').split('-').reverse().join('/')+' (đã nhập trên app)');else if(I)ipc(I.rows,'Số liệu IPC lưu sẵn trên trang');else $a('admIpc').innerHTML=off;
  await ntP;
+ requestAnimationFrame(()=>setTimeout(replay,60));
  $a('admSt').textContent=fail?'Một phần chưa kết nối máy chủ (kiểm tra mạng / mã PIN) · '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
-const syncLocal=()=>{td();reg()};
+const syncLocal=()=>{reg()};
 new MutationObserver(syncLocal).observe(document.getElementById('kpis'),{childList:true,subtree:true});
-new MutationObserver(syncLocal).observe(document.getElementById('tdov'),{childList:true,subtree:true,characterData:true});
 syncLocal();load();
+
 addEventListener('hashchange',()=>{if((location.hash||'#tong-quan')==='#tong-quan'){syncLocal();load()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(location.hash||'#tong-quan')==='#tong-quan')load()});
 }
