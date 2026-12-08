@@ -48,6 +48,8 @@
     return out;
   }
   const pourOf = (u) => { if (u.st !== 2) return ''; const v = STATUS[u.e.key]; return v && v.st === 2 && v.pn ? v.pn : ''; };
+  /* trạng thái để đếm cấu kiện: nếu phần lớn (≥ 50%) nằm trong vùng mạch ngừng thì theo trạng thái của vùng */
+  function effSt(e, D, sp) { const st = stAt(e.key, D); if (st === 2 || !ZK[e.key]) return st; sp = sp || split(e, D); const v = e.vol || 1; if (sp[2] / v >= 0.5) return 2; if (sp[4] / v >= 0.5) return 4; if (sp[3] / v >= 0.5) return 3; return st; }
   const doneV = (e, D) => split(e, D)[2];
 
   async function load() {
@@ -185,7 +187,7 @@
       '<tr class="h"><td colspan="3">Lũy kế theo bước thi công</td></tr>' +
       (G.n === 'Cột, vách' ? [['Đã đổ bê tông', 2, [2]], ['Đã lắp ván khuôn', 4, [4, 2]], ['Đã lắp cốt thép', 3, [3, 4, 2]], ['Đã bắt đầu thi công', 1, [1, 3, 4, 2]], ['Chưa thi công', 0, [0]]]
         : [['Đã đổ bê tông', 2, [2]], ['Đã lắp cốt thép', 3, [3, 2]], ['Đã lắp ván khuôn', 4, [4, 3, 2]], ['Đã bắt đầu thi công', 1, [1, 3, 4, 2]], ['Chưa thi công', 0, [0]]])
-        .map(([l, c, ss]) => { const cn = ss.reduce((a, k) => a + n[k], 0), cv = ss.reduce((a, k) => a + v[k], 0); return '<tr><td><i style="background:' + STC[c] + '"></i>' + l + '</td><td><b>' + cn + '</b> (' + Math.round(cn / els.length * 100) + '%)</td><td>' + n1(cv) + ' m³</td></tr>'; }).join('') +
+        .map(([l, c, ss]) => { const cn = ss.reduce((a, k) => a + n[k], 0), cv = ss.reduce((a, k) => a + v[k], 0); return '<tr><td><i style="background:' + STC[c] + '"></i>' + l + '</td><td><b>' + cn + '</b> CK</td><td>' + n1(cv) + ' m³ <span class="pc">(' + Math.round(tv ? cv / tv * 100 : 0) + '%)</span></td></tr>'; }).join('') +
       '<tr class="t"><td>Tổng cấu kiện</td><td><b>' + els.length + '</b></td><td>' + n1(tv) + ' m³</td></tr></table></div>';
     return h + '</div>';
   }
@@ -213,7 +215,7 @@
   /* chi tiết từng sàn (tầng × tháp) đang thi công */
   function progHtml() {
     const W = new Map();
-    for (const e of E) { e._st = stAt(e.key, DAY); e._sp = split(e, DAY); const k = e.lv + '|' + twOf(e); if (!W.has(k)) W.set(k, []); W.get(k).push(e); }
+    for (const e of E) { e._sp = split(e, DAY); e._st = effSt(e, DAY, e._sp); const k = e.lv + '|' + twOf(e); if (!W.has(k)) W.set(k, []); W.get(k).push(e); }
     const act = [...W].filter(([, a]) => a.some((e) => e._sp[2] + e._sp[1] + e._sp[3] + e._sp[4] > 0.001) && a.some((e) => e._sp[2] < e.vol - 0.001 && ['COT', 'VACH', 'DAM', 'SAN', 'RAM'].includes(e.cat)) && a.some((e) => e._sp[1] + e._sp[3] + e._sp[4] > 0.001 || (e._sp[2] > 0.001)))
       .map(([k, a]) => ({ k, lv: +k.split('|')[0], tw: k.split('|')[1], a })).filter((o) => o.a.some((e) => e._sp[0] < e.vol - 0.001)).sort((x, y) => y.lv - x.lv || x.tw.localeCompare(y.tw));
     let h = '<div class="card r3prog"><h3>Chi tiết từng sàn đang thi công (đến hết ngày ' + vn(DAY) + ')</h3>';
