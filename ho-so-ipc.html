@@ -125,17 +125,24 @@ $('#ipcNew').addEventListener('click',async()=>{const m=CUR.match(/^(.*?)(\d+)$/
 ['fKhu','fSt'].forEach(id=>$('#'+id).addEventListener('change',render));
 
 /* ---------- Excel ---------- */
-let XL=null;const loadX=()=>XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='xlsx-style.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('Không tải được thư viện Excel'))};document.head.appendChild(s)}));
+window.__hs={parse:(...x)=>parse(...x)};let XL=null;const loadX=()=>XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='xlsx-style.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('Không tải được thư viện Excel'))};document.head.appendChild(s)}));
 const nk=v=>String(v??'').replace(/\s+/g,' ').trim().toLowerCase();
 const toIso=v=>{if(v==null||v==='')return null;if(typeof v==='number'&&v>30000&&v<80000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);if(v instanceof Date)return new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())).toISOString().slice(0,10);const m=String(v).trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null};
-const HM={name:['hạng mục'],tv_tr:['ngày trình tvgs'],tv_ky:['ngày tvgs ký xong','ngày tvgs ký'],pm_tr:['ngày trình pmu'],pm_ky:['ngày pmu ký xong','ngày pmu ký'],scan:['ngày có file scan','file scan'],note:['ghi chú']};
+/* cột: nhận cả tiêu đề có “đợt 01 / đợt 2…” – lấy đợt trình gần nhất và ngày ký của chính đợt đó */
+const HM={name:c=>c==='hạng mục'||c.startsWith('hạng mục'),tv_tr:c=>c.startsWith('ngày trình tvgs'),tv_ky:c=>c.startsWith('ngày tvgs ký')||c.startsWith('ngày tvgs duyệt'),pm_tr:c=>c.startsWith('ngày trình pmu'),pm_ky:c=>c.startsWith('ngày pmu ký')||c.startsWith('ngày pmu duyệt'),scan:c=>c.includes('file scan'),note:c=>c.startsWith('ghi chú')};
+const MULTI=['tv_tr','tv_ky','pm_tr','pm_ky'];
 function parse(wb,X){const out={};for(const sn of wb.SheetNames){const a=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
-  for(let r=0;r<Math.min(a.length,30);r++){const h=(a[r]||[]).map(nk),ix={};for(const k in HM){const i=h.findIndex(c=>HM[k].includes(c));if(i>=0)ix[k]=i}if(ix.name==null||ix.tv_tr==null)continue;
-   let ipc=null;for(let q=0;q<r;q++){const t=(a[q]||[]).map(x=>String(x??'')).join(' ');const m=t.match(/\b(IPC\s*\d+)\b/i);if(m)ipc=m[1].replace(/\s+/g,'').toUpperCase()}
+  for(let r=0;r<Math.min(a.length,30);r++){const h=(a[r]||[]).map(nk),ix={};for(const k in HM){const idx=h.map((c,i)=>HM[k](c)?i:-1).filter(i=>i>=0);if(idx.length)ix[k]=MULTI.includes(k)?idx:idx[0]}if(ix.name==null||ix.tv_tr==null)continue;
+   let ipc=null;for(let q=0;q<=r;q++){const t=(a[q]||[]).map(x=>String(x??'')).join(' ');const m=t.match(/\b(IPC\s*\d+)\b/i);if(m)ipc=m[1].replace(/\s+/g,'').toUpperCase()}
    if(!ipc){const m=sn.match(/IPC\s*\d+/i);ipc=m?m[0].replace(/\s+/g,'').toUpperCase():CUR}
-   const rows=[];let khu=null,i=0;for(const line of a.slice(r+1)){const n=String(line[ix.name]??'').trim();if(!n)continue;const vals=['tv_tr','tv_ky','pm_tr','pm_ky','scan','note'].map(k=>ix[k]==null?null:line[ix[k]]);
-    if(vals.every(v=>v==null||v==='')&&/^(dv|occ|khối|khu)/i.test(n)){khu=n;continue}
-    i++;rows.push({id:'r'+String(i).padStart(2,'0'),khu,name:n,tv_tr:toIso(vals[0]),tv_ky:toIso(vals[1]),pm_tr:toIso(vals[2]),pm_ky:toIso(vals[3]),scan:toIso(vals[4]),note:vals[5]==null?'':String(vals[5]).trim()})}
+   const rows=[];let khu=null,i=0;for(const line of a.slice(r+1)){const n=String(line[ix.name]??'').trim();if(!n)continue;
+    const get=k=>ix[k]==null?[]:(Array.isArray(ix[k])?ix[k]:[ix[k]]).map(c=>line[c]),empty=v=>v==null||String(v).trim()==='';
+    const all=['tv_tr','tv_ky','pm_tr','pm_ky','scan','note'].flatMap(get);
+    if(all.every(empty)&&/^(dv|occ|khối|khu)/i.test(n)){khu=n;continue}
+    const pick=(trK,kyK)=>{const tr=get(trK).map(toIso),ky=get(kyK).map(toIso);let j=-1;tr.forEach((v,x)=>{if(v)j=x});const lastKy=ky.filter(Boolean).pop()||null;return j<0?[null,lastKy,0]:[tr[j],ky.length>j?ky[j]:(j===0?ky[0]||null:null),j]};
+    const [tvt,tvk,dt]=pick('tv_tr','tv_ky'),[pmt,pmk]=pick('pm_tr','pm_ky');
+    const nt=get('note')[0];let note=empty(nt)?'':String(nt).trim();if(!note&&dt>0)note='Trình TVGS đợt '+(dt+1);
+    i++;rows.push({id:'r'+String(i).padStart(2,'0'),khu,name:n,tv_tr:tvt,tv_ky:tvk,pm_tr:pmt,pm_ky:pmk,scan:toIso(get('scan')[0]),note})}
    if(rows.length)out[ipc]={ipc,rows};break}}
  if(!Object.keys(out).length)throw new Error('Không thấy bảng có cột “Hạng mục”, “Ngày trình TVGS”… trong file.');return out}
 async function importBuf(buf,fname){const X=await loadX(),got=parse(X.read(buf,{type:'array'}),X);const ks=Object.keys(got);
