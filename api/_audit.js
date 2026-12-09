@@ -34,6 +34,9 @@ function cmds(req, ctx, list) {
   const out = [];
   for (let i = 0; i < rows.length; i += 200) out.push(['LPUSH', 'audit', ...rows.slice(i, i + 200)]);
   out.push(['LTRIM', 'audit', '0', String(KEEP - 1)]);
+  // thời điểm cập nhật cuối của từng trang – dùng cho email nhắc nhở (api/remind.js)
+  const pg = [...new Set(rows.map(r => JSON.parse(r).p).filter(p => p && p !== 'perm' && p !== 'cfg'))];
+  if (pg.length) out.push(['HSET', 'lastup', ...pg.flatMap(p => [p, t])]);
   return out;
 }
 const parse = (s) => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
