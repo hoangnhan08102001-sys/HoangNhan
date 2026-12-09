@@ -2055,7 +2055,7 @@ const leg2=a=>'<div class="leg2">'+a.map(([l,c,d])=>`<span><i class="${d?'d':''}
 const frac=(t,s,f)=>(s==null||f==null)?null:Math.max(0,Math.min(1,((t-s)/DAY+1)/((f-s)/DAY+1)));
 function td(rows,src){LAST.td=[...arguments];CUR=$a('admTd');if(!rows||!rows.length){$a('admTd').innerHTML=off;return}
  const t=T0(today),P=v=>v?T0(v):null;
- const R=rows.map(r=>{const bs=P(r.bl_bat_dau),bf=P(r.bl_ket_thuc),as=P(r.tt_bat_dau),af=P(r.tt_ket_thuc);const ap=frac(t,as,af),bp=frac(t,bs,bf),lk=bf!=null&&af!=null?Math.round((af-bf)/DAY):null;let st;
+ const R=rows.map(r=>{const bs=P(r.bl_bat_dau),bf=P(r.bl_ket_thuc),as=P(r.tt_bat_dau),af=P(r.tt_ket_thuc);const ap=r.pct!=null&&r.pct!==''&&as!=null&&t>=as?(+r.pct>=100?1:Math.min(+r.pct/100,.999)):frac(t,as,af),bp=frac(t,bs,bf),lk=bf!=null&&af!=null?Math.round((af-bf)/DAY):null;let st;
   if(bs==null)st='x';else if(ap>=1)st='done';else if(ap===0&&bp===0)st=lk>0?'warn':'idle';else if(ap===0)st='late';else if(lk<=0&&ap>=bp)st='prog';else st='late';return{r,bs,bf,as,af,st,lk}}).filter(x=>x.st!=='x');
  const n=k=>R.filter(x=>x.st===k).length;
  const segs=[{l:'Hoàn thành',v:n('done'),c:C.done},{l:'Đang thi công đúng tiến độ',v:n('prog'),c:C.prog},{l:'Bị trễ',v:n('late'),c:C.late},{l:'Chưa thi công – dự báo trễ',v:n('warn'),c:C.warn},{l:'Chưa bắt đầu',v:n('idle'),c:C.idle}];
@@ -2065,7 +2065,7 @@ function td(rows,src){LAST.td=[...arguments];CUR=$a('admTd');if(!rows||!rows.len
  const pl=[],ac=[],fc=[];const stp=Math.max(1,Math.round((b-a)/DAY/120))*DAY;
  for(let d=a;d<=b+stp;d+=stp){const dd=Math.min(d,b);const p=W.reduce((s,x)=>s+x.w*frac(dd,x.bs,x.bf),0)/Wt*100,q=W.reduce((s,x)=>s+x.w*(x.as!=null?frac(dd,x.as,x.af):0),0)/Wt*100;pl.push([dd,p]);(dd<=t?ac:fc).push([dd,q]);if(dd>=b)break}
  if(ac.length&&fc.length)fc.unshift(ac[ac.length-1]);
- const pT=W.reduce((s,x)=>s+x.w*frac(t,x.bs,x.bf),0)/Wt*100,aT=W.reduce((s,x)=>s+x.w*(x.as!=null?frac(t,x.as,x.af):0),0)/Wt*100;
+ const apT=x=>x.r.pct!=null&&x.r.pct!==''&&x.as!=null&&t>=x.as?Math.min(1,+x.r.pct/100):(x.as!=null?frac(t,x.as,x.af):0);const pT=W.reduce((s,x)=>s+x.w*frac(t,x.bs,x.bf),0)/Wt*100,aT=W.reduce((s,x)=>s+x.w*apT(x),0)/Wt*100;
  const endB=Math.max(...W.map(x=>x.bf)),endF=Math.max(...W.map(x=>x.af??x.bf)),lag=Math.round((endF-endB)/DAY);
  $a('admTd').innerHTML=kp([[nf(aT,1)+'%','Thực tế đến hôm nay'],[nf(pT,1)+'%','Kế hoạch đến hôm nay'],[(aT-pT>=0?'+':'−')+nf(Math.abs(aT-pT),1)+'%','Chênh lệch',aT-pT<-0.05?'bad':'ok'],[(lag>0?'+':'')+lag+' ngày','Dự báo hoàn thành '+dmy(endF)+'/'+String(new Date(endF).getUTCFullYear()).slice(2),lag>0?'bad':'ok']])+
   '<div class="row">'+donut(segs,R.length,'hạng mục')+legend(segs)+'</div><div class="ttl">Đường cong S – % lũy kế</div>'+leg2([['Kế hoạch (baseline)',C.plan],['Thực tế',C.done],['Dự báo',C.done,1]])+lineChart([{pts:pl,c:C.plan},{pts:ac,c:C.done,area:1},{pts:fc,c:C.done,dash:1,noDot:1}],{ymax:100,pct:1,mark:t});

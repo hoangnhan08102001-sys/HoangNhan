@@ -145,24 +145,29 @@ function toRows(tasks){const out=[],stack=[];
  tasks.forEach((t,i)=>{while(stack.length&&stack[stack.length-1].lvl>=t.lvl)stack.pop();const nx=tasks[i+1],leaf=!(nx&&nx.lvl>t.lvl);
   if(leaf&&t.ts&&t.tf){let ph=t.phan||'';if(!ph){const anc=[t].concat(stack.slice().reverse()).find(a=>/phần\s*(hầm|ngầm|thân)|hầm|ngầm|thân/i.test(a.ten));if(anc)ph=/thân/i.test(anc.ten)?'Phần thân':'Phần hầm'}
    if(!ph){const m=t.ten.match(/tầng\s*(\d+|tum|mái)/i);ph=m&&(isNaN(+m[1])||+m[1]>=2)?'Phần thân':'Phần hầm'}
-   out.push({stt:String(out.length+1),phan:/thân/i.test(ph)?'Phần thân':'Phần hầm',hang_muc:t.ten,bl_bat_dau:t.bs&&t.bf?t.bs:'',bl_ket_thuc:t.bs&&t.bf?t.bf:'',tt_bat_dau:t.ts,tt_ket_thuc:t.tf})}
+   /* có cột % hoàn thành: công tác chưa xong 100% mà ngày kết thúc trong file đã qua → dự báo kết thúc = hôm nay + phần còn lại × thời lượng (baseline, không có thì theo file) */
+   let tf=t.tf;if(t.pc!=null&&t.pc<100){const td0=new Date(Date.now()+7*36e5).toISOString().slice(0,10),D=x=>Date.parse(x+'T00:00:00Z'),dur=(t.bs&&t.bf?D(t.bf)-D(t.bs):D(t.tf)-D(t.ts))/864e5+1,rem=Math.max(1,Math.ceil((1-t.pc/100)*dur));
+    if(t.pc>0||D(t.ts)<=D(td0)){const f2=new Date(D(td0)+(rem-1)*864e5).toISOString().slice(0,10);if(f2>tf)tf=f2}}
+   out.push({stt:String(out.length+1),phan:/thân/i.test(ph)?'Phần thân':'Phần hầm',hang_muc:t.ten,bl_bat_dau:t.bs&&t.bf?t.bs:'',bl_ket_thuc:t.bs&&t.bf?t.bf:'',tt_bat_dau:t.ts,tt_ket_thuc:tf,...(t.pc!=null?{pct:Math.round(t.pc*10)/10}:{})})}
   stack.push(t)});return out}
 function parseMSP(text){const doc=new DOMParser().parseFromString(text,'application/xml');const root=doc.documentElement;if(!root||root.localName!=='Project')throw new Error('Đây không phải file XML xuất từ MS Project.');
  const kids=(el,n)=>[...el.children].filter(c=>c.localName===n),one=(el,n)=>{const c=kids(el,n)[0];return c?c.textContent.trim():''};const T=kids(root,'Tasks')[0];if(!T)throw new Error('File MS Project không có công việc nào.');
  const tasks=[];for(const t of kids(T,'Task')){const name=one(t,'Name'),lvl=+one(t,'OutlineLevel')||0;if(!name||lvl<1||one(t,'IsNull')==='1')continue;let bs=null,bf=null;for(const b of kids(t,'Baseline'))if((one(b,'Number')||'0')==='0'){bs=iso(one(b,'Start'));bf=iso(one(b,'Finish'))}
-  tasks.push({ten:name,lvl,ts:iso(one(t,'Start')),tf:iso(one(t,'Finish')),bs,bf})}return toRows(tasks)}
+  const pcs=one(t,'PercentComplete');tasks.push({ten:name,lvl,ts:iso(one(t,'Start')),tf:iso(one(t,'Finish')),bs,bf,pc:pcs===''?null:Math.max(0,Math.min(100,+pcs||0))})}return toRows(tasks)}
 function parseXlsx(X,wb){const nrm=s=>String(s??'').replace(/\s+/g,' ').trim().toLowerCase();
  for(const name of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null});
   for(let hi=0;hi<Math.min(rows.length,15);hi++){const H=(rows[hi]||[]).map(nrm),f=(...k)=>H.findIndex(h=>k.includes(h));
-   const cN=f('task name','tên công việc','hạng mục','công việc','nội dung công việc','hang_muc'),cBS=f('baseline start','bắt đầu kế hoạch','bl bắt đầu','baseline bắt đầu','bl_bat_dau'),cBF=f('baseline finish','kết thúc kế hoạch','bl kết thúc','baseline kết thúc','bl_ket_thuc'),cS=f('start','bắt đầu','bắt đầu thực tế','tt bắt đầu','actual start','tt/db bắt đầu','tt_bat_dau'),cF=f('finish','kết thúc','kết thúc thực tế','tt kết thúc','actual finish','tt/db kết thúc','tt_ket_thuc'),cL=f('outline level','cấp','level'),cP=f('phần','phan');
+   const cN=f('task name','tên công việc','hạng mục','công việc','nội dung công việc','hang_muc'),cBS=f('baseline start','bắt đầu kế hoạch','bl bắt đầu','baseline bắt đầu','bl_bat_dau'),cBF=f('baseline finish','kết thúc kế hoạch','bl kết thúc','baseline kết thúc','bl_ket_thuc'),cS=f('start','bắt đầu','bắt đầu thực tế','tt bắt đầu','actual start','tt/db bắt đầu','tt_bat_dau'),cF=f('finish','kết thúc','kết thúc thực tế','tt kết thúc','actual finish','tt/db kết thúc','tt_ket_thuc'),cL=f('outline level','cấp','level'),cP=f('phần','phan'),cPc=f('% complete','%complete','percent complete','% hoàn thành','%hoàn thành','% ht','tỷ lệ hoàn thành','ti lệ hoàn thành','% thực tế','% tt','pct_tt');
    if(cN<0||cS<0||cF<0)continue;const tasks=[];
    for(const r of rows.slice(hi+1)){const raw=r[cN];if(raw==null||String(raw).trim()==='')continue;const s=String(raw),lead=s.length-s.replace(/^[\s ]+/,'').length;
-    tasks.push({ten:s.trim(),lead,lv:cL>=0?+r[cL]||0:null,phan:cP>=0?String(r[cP]||''):'',ts:iso(r[cS]),tf:iso(r[cF]),bs:cBS>=0?iso(r[cBS]):null,bf:cBF>=0?iso(r[cBF]):null})}
+    tasks.push({ten:s.trim(),lead,lv:cL>=0?+r[cL]||0:null,phan:cP>=0?String(r[cP]||''):'',ts:iso(r[cS]),tf:iso(r[cF]),bs:cBS>=0?iso(r[cBS]):null,bf:cBF>=0?iso(r[cBF]):null,pcRaw:cPc>=0?r[cPc]:null})}
+   if(cPc>=0){/* % hoàn thành: số 0–1 (ô định dạng %) hoặc 0–100 hoặc chuỗi "11%" */const nums=tasks.map(t=>t.pcRaw).filter(v=>typeof v==='number');const frac01=nums.length&&nums.every(v=>v<=1);tasks.forEach(t=>{const v=t.pcRaw;let p=null;if(typeof v==='number')p=frac01?v*100:v;else if(v!=null&&String(v).trim()!==''){const m=String(v).replace(',','.').match(/-?\d+(\.\d+)?/);if(m)p=+m[0]}t.pc=p==null?null:Math.max(0,Math.min(100,p));delete t.pcRaw})}else tasks.forEach(t=>delete t.pcRaw);
    if(!tasks.length)continue;const leads=[...new Set(tasks.map(t=>t.lead))].sort((a,b)=>a-b);
    tasks.forEach(t=>t.lvl=t.lv!=null&&t.lv>0?t.lv:leads.length>1?leads.indexOf(t.lead)+1:(/^\d+\.\d+/.test(t.ten)?2:/^\d+\./.test(t.ten)?1:3));
    return{rows:toRows(tasks),sheet:name}}}
  throw new Error('Không tìm thấy bảng có các cột Task Name / Hạng mục, Start, Finish (và Baseline Start, Baseline Finish).')}
 let XL=null;const loadX=()=>XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='xlsx-style.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('Không tải được thư viện Excel'))};document.head.appendChild(s)}));
+window.__td={parseXlsx,loadX,toRows};
 const MPP='File .mpp là định dạng riêng của MS Project, trình duyệt không đọc trực tiếp được. Mở file trong MS Project → File › Save As → chọn “XML Format (*.xml)”, rồi nhập file .xml đó (hoặc File › Export › Excel).';
 async function readFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();if(ext==='mpp')throw new Error(MPP);
  const head=await file.slice(0,300).text().catch(()=>'');if(ext==='xml'||/^\s*(﻿)?\s*<(\?xml|Project)/i.test(head))return{rows:parseMSP(await file.text()),sheet:'MS Project'};
@@ -186,8 +191,8 @@ function spShow(){const i=$('#spL'),e=$('#spSt');if(document.activeElement!==i)i
 async function spRun(force){if(spBusy||!DB||!SPC.sp||(!force&&!CAN))return;spBusy=true;const st={...SPC,at:Date.now()};
  try{const p=window.LS?null:null;const pin=(()=>{try{return JSON.parse(localStorage.getItem('dv02r.pin')||'null')}catch(e){return null}})();
   const r=await fetch('/api/sp-fetch?u='+encodeURIComponent(SPC.sp),{headers:pin?{'X-App-Pin':String(pin)}:{},cache:'no-store'});if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
-  const hash=r.headers.get('X-File-Hash')||'';if(!force&&hash&&hash===SPC.hash){st.msg='File không đổi'}else{const blob=await r.blob(),head=await blob.slice(0,200).text().catch(()=>''),x=/^\s*(﻿)?\s*<(\?xml|Project)/i.test(head);
-   const p2=await importFile(new File([blob],'Tiến độ (SharePoint).'+(x?'xml':'xlsx')),true);st.hash=hash;st.msg='Đã lấy số liệu mới ('+p2.rows.length+' hạng mục)';st.okAt=Date.now()}}
+  const hash=r.headers.get('X-File-Hash')||'';const PV='pc1',day=new Date(Date.now()+7*36e5).toISOString().slice(0,10);if(!force&&hash&&hash===SPC.hash&&SPC.pv===PV&&SPC.day===day){st.msg='File không đổi'}else{const blob=await r.blob(),head=await blob.slice(0,200).text().catch(()=>''),x=/^\s*(﻿)?\s*<(\?xml|Project)/i.test(head);
+   const p2=await importFile(new File([blob],'Tiến độ (SharePoint).'+(x?'xml':'xlsx')),true);st.hash=hash;st.pv=PV;st.day=day;st.msg='Đã lấy số liệu mới ('+p2.rows.length+' hạng mục'+(p2.rows.some(r=>r.pct!=null)?', có cột % hoàn thành':'')+')';st.okAt=Date.now()}}
  catch(e){st.msg='Lỗi – '+(e.message||e)}SPC=st;try{if(CAN)await DB.doc('tdplan/cfg-sp').set(st)}catch(e){}spShow();spBusy=false;if(force)msg(st.msg,/^Lỗi/.test(st.msg))}
 $('#spSave').onclick=async()=>{if(!DB)return;if(!CAN)return msg('Bạn chỉ có quyền xem.',true);const u=$('#spL').value.trim();if(u&&!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(u))return msg('Link phải là link SharePoint dạng https://….sharepoint.com/…',true);
  SPC={...SPC,sp:u,hash:''};try{await DB.doc('tdplan/cfg-sp').set(SPC);spShow();if(u)spRun(true)}catch(e){msg('Không lưu được link: '+(e.message||e),true)}};

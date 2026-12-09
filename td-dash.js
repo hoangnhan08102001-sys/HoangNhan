@@ -61,7 +61,7 @@ dash.calc('hang_muc_tinh', { inputs: ['tien_do'], fn: (tienDo) => {
   const today = todayVN();
   return tienDo.map((r) => {
     const bs = P(r.bl_bat_dau), bf = P(r.bl_ket_thuc), as = P(r.tt_bat_dau), af = P(r.tt_ket_thuc);
-    const ap = frac(today, as, af), bp = frac(today, bs, bf), lk = bf != null && af != null ? Math.round((af - bf) / DAY) : null;
+    const ap = r.pct != null && r.pct !== '' && today >= (as ?? today) ? (+r.pct >= 100 ? 1 : Math.min(+r.pct / 100, 0.999)) : frac(today, as, af), bp = frac(today, bs, bf), lk = bf != null && af != null ? Math.round((af - bf) / DAY) : null;
     let st;
     if (bs == null) st = 'Ngoài baseline';
     else if (ap >= 1) st = lk > 0 ? 'Hoàn thành trễ' : 'Hoàn thành';
@@ -82,7 +82,7 @@ dash.calc('nhom', { inputs: ['tien_do', 'hang_muc_tinh'], fn: (tienDo, hangMuc) 
     const bs = Math.min(...b.map((r) => P(r.bl_bat_dau))), bf = Math.max(...b.map((r) => P(r.bl_ket_thuc)));
     const as = Math.min(...rows.map((r) => P(r.tt_bat_dau))), af = Math.max(...rows.map((r) => P(r.tt_ket_thuc)));
     let W = 0, k = 0, a = 0;
-    b.forEach((r) => { const s = P(r.bl_bat_dau), f = P(r.bl_ket_thuc), w = (f - s) / DAY + 1; W += w; k += w * frac(today, s, f); a += w * frac(today, P(r.tt_bat_dau), P(r.tt_ket_thuc)); });
+    b.forEach((r) => { const s = P(r.bl_bat_dau), f = P(r.bl_ket_thuc), w = (f - s) / DAY + 1; W += w; k += w * frac(today, s, f); const as0 = P(r.tt_bat_dau); a += w * (r.pct != null && r.pct !== '' && as0 != null && today >= as0 ? Math.min(1, +r.pct / 100) : frac(today, as0, P(r.tt_ket_thuc))); });
     const kh = W ? Math.round(k / W * 1000) / 10 : 0, tt = W ? Math.round(a / W * 1000) / 10 : 0;
     const tkt = Math.round((af - bf) / DAY), tbd = Math.round((as - bs) / DAY);
     return { nhom: ten, bl_bat_dau: ISO(bs), bl_ket_thuc: ISO(bf), tt_bat_dau: ISO(as), tt_ket_thuc: ISO(af), tre_kt: tkt, tre_bd: tbd,
