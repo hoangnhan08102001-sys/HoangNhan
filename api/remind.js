@@ -284,8 +284,8 @@ module.exports = async (req, res) => {
       }
       return res.status(400).json({ error: 'action' });
     }
-    const own = await A.owner(req, redis);
-    if (!own) return res.status(403).json({ error: 'forbidden', message: 'Chỉ chủ app' });
+    const own = await A.manager(req, redis);
+    if (!own) return res.status(403).json({ error: 'forbidden', message: 'Chỉ chủ app hoặc Admin' });
     if (req.method === 'GET') {
       const { perm, ms } = await A.loadPerm(redis);
       const [c, lg] = await redis([['GET', 'remind:cfg'], ['LRANGE', 'remind:log', '0', '29']]);

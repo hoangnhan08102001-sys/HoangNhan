@@ -61,16 +61,35 @@ async function getWithCookies(start) {
   return { status: 'loop' };
 }
 
+/* Tải qua Microsoft Graph bằng chính app Azure (client credentials) – dùng được cả link chỉ chia sẻ trong công ty.
+   Cần: biến MAIL_CLIENT_SECRET (hoặc GRAPH_CLIENT_SECRET) trên Vercel + quyền ứng dụng Files.Read.All hoặc Sites.Read.All đã được admin chấp thuận. */
+async function viaGraph(url, ms) {
+  const e = process.env, secret = e.GRAPH_CLIENT_SECRET || e.MAIL_CLIENT_SECRET, tenant = e.MAIL_TENANT_ID || ms.tenant, client = e.MAIL_CLIENT_ID || ms.client;
+  if (!secret || !tenant || !client) return { skip: true };
+  const tr = await fetch('https://login.microsoftonline.com/' + encodeURIComponent(tenant) + '/oauth2/v2.0/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'client_credentials', client_id: client, client_secret: secret, scope: 'https://graph.microsoft.com/.default' }) });
+  const tj = await tr.json().catch(() => ({}));
+  if (!tr.ok || !tj.access_token) return { err: 'Graph token: ' + (tj.error_description || tj.error || tr.status).toString().split('\r')[0].slice(0, 160) };
+  const id = 'u!' + Buffer.from(url).toString('base64').replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
+  const r = await fetch('https://graph.microsoft.com/v1.0/shares/' + id + '/driveItem/content', { headers: { Authorization: 'Bearer ' + tj.access_token } });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).error.message } catch (_) {} return { err: 'Graph ' + r.status + (m ? ' – ' + m.slice(0, 160) : '') }; }
+  return { buf: Buffer.from(await r.arrayBuffer()) };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const redis = A.makeRedis();
-  if (redis) { const ctx = await A.context(req, redis); if (!ctx.ok || !ctx.can('*', 'e')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx); }
+  let MS = {};
+  if (redis) { const ctx = await A.context(req, redis); if (!ctx.ok || !ctx.can('*', 'e')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx); MS = ctx.ms || {}; }
   else { const PIN = process.env.APP_PIN; if (PIN && String(req.headers['x-app-pin'] || '') !== String(PIN)) return res.status(401).json({ error: 'pin' }); }
   let u;
   try { u = new URL(String((req.query && req.query.u) || '').trim()); } catch (e) { return res.status(400).json({ error: 'Link không hợp lệ' }); }
   if (!allowed(u)) return res.status(400).json({ error: 'Chỉ nhận link SharePoint (…sharepoint.com)' });
   const notes = [];
+  const send = (buf) => { if (buf.length > MAX) return res.status(413).json({ error: 'File lớn hơn 4 MB' }); const hash = crypto.createHash('sha1').update(buf).digest('hex'); res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); res.setHeader('X-File-Hash', hash); res.setHeader('Access-Control-Expose-Headers', 'X-File-Hash'); return res.status(200).send(buf); };
   try {
+    const gr = await viaGraph(u.toString(), MS);
+    if (gr.buf) return send(gr.buf);
+    if (gr.err) notes.push(gr.err);
     for (const c of candidates(u)) {
       const g = await getWithCookies(c);
       if (g.status === 200) {
@@ -86,7 +105,7 @@ module.exports = async (req, res) => {
       } else if (g.status === 'login') notes.push('chuyển tới ' + g.host);
       else notes.push('lỗi ' + g.status);
     }
-    return res.status(403).json({ error: 'Link yêu cầu đăng nhập – cần link loại “Anyone with the link”, đã tắt “Block download” (' + notes.join('; ') + ')' });
+    return res.status(403).json({ error: 'Không tải được file: link yêu cầu đăng nhập. Dùng link loại “Anyone with the link” (tắt “Block download”), hoặc để IT cấp quyền Files.Read.All cho app (' + notes.join('; ') + ')' });
   } catch (e) {
     return res.status(502).json({ error: 'Không tải được từ SharePoint: ' + String(e && e.message || e) });
   }

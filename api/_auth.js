@@ -22,6 +22,15 @@ async function owner(req, redis) {
   try { const w = await verify(m[1], ms); return isOwner(w.email) ? w : null; } catch (e) { return null; }
 }
 
+// chủ app hoặc Admin trong bảng phân quyền: được chỉnh bảng phân quyền và nhắc nhở (lịch sử, bản lưu vẫn chỉ chủ app)
+async function manager(req, redis) {
+  const m = /^Bearer\s+(.+)$/i.exec(String(req.headers.authorization || ''));
+  if (!m) return null;
+  const { perm, ms } = await loadPerm(redis);
+  if (!ms.client) return null;
+  try { const w = await verify(m[1], ms); return isOwner(w.email) || (perm.admins || []).includes(w.email) ? w : null; } catch (e) { return null; }
+}
+
 function env() {
   const e = process.env, k = Object.keys(e);
   const url = e.KV_REST_API_URL || e.UPSTASH_REDIS_REST_URL || e[k.find(x => /REST_API_URL$|REDIS_REST_URL$/.test(x))];
@@ -109,4 +118,4 @@ function deny(res, ctx) {
   return res.status(ctx.status || 403).json({ error: ctx.error || 'forbidden', message: ctx.error === 'login' ? 'Cần đăng nhập Microsoft' : ctx.error === 'noaccess' ? 'Tài khoản chưa được cấp quyền' : ctx.error === 'pin' ? 'Sai mã PIN' : 'Bạn không có quyền sửa mục này' });
 }
 
-module.exports = { PAGES, PARENT, pageOf, OWNERS, isOwner, owner, makeRedis, context, deny, loadPerm, verify };
+module.exports = { PAGES, PARENT, pageOf, OWNERS, isOwner, owner, manager, makeRedis, context, deny, loadPerm, verify };

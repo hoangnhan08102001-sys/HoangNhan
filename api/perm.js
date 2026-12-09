@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
 
     if (req.method === 'GET') {
       const out = { enabled: !!perm.enabled, cfg, me: me(), pinOk };
-      if (req.query && req.query.all && isOwn) out.perm = { admins: perm.admins, users: perm.users, enabled: !!perm.enabled, at: perm.at || null, by: perm.by || null };
+      if (req.query && req.query.all && (isOwn || isAdmin)) out.perm = { admins: perm.admins, users: perm.users, enabled: !!perm.enabled, at: perm.at || null, by: perm.by || null };
       return res.status(200).json(out);
     }
     if (req.method === 'POST') {
@@ -46,8 +46,9 @@ module.exports = async (req, res) => {
         await redis([['SET', 'perm', JSON.stringify(np)], ...AU.cmds(req, { mode: 'ms', email: who.email, name: who.name }, [{ p: 'perm', c: 'perm', id: 'bật phân quyền', act: 'edit', old: { enabled: false }, now: { enabled: true, admins: np.admins.join(', ') } }])]);
         return res.status(200).json({ ok: true });
       }
-      if (!isOwn) return res.status(403).json({ error: 'forbidden', message: 'Chỉ chủ app được thay đổi phân quyền' });
+      if (!isOwn && !isAdmin) return res.status(403).json({ error: 'forbidden', message: 'Chỉ chủ app hoặc Admin được thay đổi phân quyền' });
       if (b.action === 'disable') {
+        if (!isOwn) return res.status(403).json({ error: 'forbidden', message: 'Chỉ chủ app được tắt phân quyền' });
         await redis([['SET', 'perm', JSON.stringify({ ...perm, enabled: false, at: Date.now(), by: who && who.email })], ...AU.cmds(req, who ? { mode: 'ms', email: who.email, name: who.name } : null, [{ p: 'perm', c: 'perm', id: 'tắt phân quyền', act: 'edit', old: { enabled: true }, now: { enabled: false } }])]);
         return res.status(200).json({ ok: true });
       }
@@ -55,6 +56,7 @@ module.exports = async (req, res) => {
         const p = b.perm || {};
         const admins = [...new Set((p.admins || []).map(x => String(x).trim().toLowerCase()).filter(x => EM.test(x)))];
         if (perm.enabled && who && !admins.includes(who.email)) admins.push(who.email); // không tự khoá mình
+        if (!isOwn) for (const e of perm.admins || []) if (A.isOwner(e) && !admins.includes(e)) admins.push(e); // Admin không bỏ được quyền của chủ app
         if (perm.enabled && !admins.length) return res.status(400).json({ error: 'Cần ít nhất 1 Admin' });
         const users = {};
         for (const [em, u] of Object.entries(p.users || {})) {
