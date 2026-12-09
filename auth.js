@@ -25,6 +25,7 @@
     if (f === 'ho-so-ipc.html') return 'hsipc';
     if (f === 'bill-gs.html') return 'bill';
     if (f === 'phan-quyen.html') return 'perm';
+    if (f === 'nhac-viec.html') return 'mail';
     return 'admin';
   };
   const page = () => ofHref(location.href);
@@ -108,7 +109,7 @@
     if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
   }
   const errMsg = (e) => { const c = e && e.errorCode || ''; return c === 'popup_window_error' || c === 'empty_window_error' ? 'Trình duyệt đã chặn cửa sổ đăng nhập – cho phép cửa sổ bật lên (popup) rồi bấm lại.' : c === 'user_cancelled' ? 'Bạn đã đóng cửa sổ đăng nhập.' : (e && e.message || String(e)); };
-  const canView = (p) => !S.enabled || p === 'admin' || (p === 'perm' ? !!(S.me && S.me.owner) : !!(S.me && (S.me.admin || (S.me.pages || {})[p])));
+  const canView = (p) => !S.enabled || p === 'admin' || (p === 'perm' ? !!(S.me && S.me.owner) : p === 'mail' ? !!(S.me && (S.me.admin || S.me.owner)) : !!(S.me && (S.me.admin || (S.me.pages || {})[p])));
   const canEdit = (p) => { p = p || page(); if (asOf) return false; return !S.enabled || !!(S.me && (S.me.admin || (S.me.pages || {})[p] === 'e')); };
   function decorate() {
     if (!document.body) return document.addEventListener('DOMContentLoaded', decorate);
@@ -125,13 +126,14 @@
     if (nav && !nav.querySelector('.auMe')) {
       const d = document.createElement('span'); d.className = 'auMe';
       // chọn ngày xem lại
-      if (S.state === 'ok' && page() !== 'perm') {
+      if (S.state === 'ok' && page() !== 'perm' && page() !== 'mail') {
         const w = document.createElement('label'); w.className = 'auDay'; w.title = 'Xem lại dữ liệu cuối ngày đã chọn';
         const t = document.createElement('span'); t.textContent = 'Xem ngày'; const i = document.createElement('input'); i.type = 'date'; i.max = vnToday(); if (S.first) i.min = S.first; i.value = asOf || vnToday(); i.setAttribute('aria-label', 'Xem dữ liệu ngày');
         i.addEventListener('change', () => { if (/^\d{4}-\d{2}-\d{2}$/.test(i.value)) setAsOf(i.value); });
         w.append(t, i); d.appendChild(w);
       }
       if (S.enabled && S.me) { const n = document.createElement('span'); n.textContent = S.me.name || S.me.email; n.title = S.me.email; d.appendChild(n); }
+      if (canView('mail')) { const a = document.createElement('a'); a.href = 'nhac-viec.html'; a.textContent = 'Nhắc việc qua mail'; d.appendChild(a); }
       if (S.me && S.me.owner) { const a = document.createElement('a'); a.href = 'phan-quyen.html'; a.textContent = 'Phân quyền & lịch sử'; d.appendChild(a); }
       if (!S.enabled && S.cfg.client && !S.me) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Đăng nhập'; b.title = 'Đăng nhập Microsoft (tài khoản công ty)'; b.onclick = async () => { try { await login(); location.reload(); } catch (e) { b.textContent = 'Đăng nhập lỗi – thử lại'; b.title = errMsg(e); } }; d.appendChild(b); }
       if (!S.enabled && S.me) { const n = document.createElement('span'); n.textContent = S.me.name || S.me.email; n.title = S.me.email; d.appendChild(n); }
@@ -150,7 +152,7 @@
     }
     const g = document.getElementById('auGate'); if (g) g.remove();
     let ro = document.getElementById('auRo');
-    const show = p !== 'admin' && p !== 'perm' && !canEdit(p);
+    const show = p !== 'admin' && p !== 'perm' && p !== 'mail' && !canEdit(p);
     if (show && !ro) { ro = document.createElement('div'); ro.id = 'auRo'; const nav = document.querySelector('nav.appnav'); (nav && nav.parentNode ? nav.parentNode : document.body).insertBefore(ro, nav ? nav.nextSibling : document.body.firstChild); }
     if (asOf) {
       let h = document.getElementById('auHist');
@@ -198,6 +200,7 @@
   function crumbParts() {
     const f = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (f === 'phan-quyen.html') return ['Phân quyền & lịch sử'];
+    if (f === 'nhac-viec.html') return ['Nhắc việc qua mail'];
     const sel = document.querySelector('.appnav .navsel.on');
     if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) { const a = t.split('›').map((x) => x.trim()); if (f === 'be-tong.html') { const hh = location.hash.slice(1, 3); if (hh === 'hs') a.push('Hồ sơ công việc'); else if (hh === 'vl') a.push('Hồ sơ vật liệu đầu vào'); } if (f === 'ho-so-ipc.html') a.push('Theo dõi hồ sơ IPC'); if (f === 'sl-3d.html') a.push('Theo dõi cấu kiện 3D'); return a; } }
     const h = (location.hash || '#tong-quan').slice(1);
@@ -255,13 +258,14 @@
     ipc: '<rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/>',
     ps: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6" stroke="currentColor" stroke-width="2"/>',
     perm: '<rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/>',
     col: '<path d="M14 6l-6 6 6 6M20 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   const icOf = (href) => { const h = href.toLowerCase();
     if (h.includes('danh-sach')) return 'reg'; if (h.includes('tien-do')) return 'td'; if (h.includes('tong-quan')) return 'gen';
     if (h.includes('#hs')) return 'hs'; if (h.includes('#vl')) return 'vl'; if (h.includes('#kh')) return 'kh'; if (h.includes('nghiem-thu')) return 'nt';
     if (h.includes('sl-mat-bang')) return 'sl'; if (h.includes('quan-so')) return 'qs'; if (h.includes('hao-hut')) return 'hh';
-    if (h.includes('phat-sinh')) return 'ps'; if (h.includes('ho-so-ipc')) return 'reg'; if (h.includes('bill-gs')) return 'qs'; if (h.includes('ipc')) return 'ipc'; if (h.includes('phan-quyen')) return 'perm'; return 'gen'; };
+    if (h.includes('phat-sinh')) return 'ps'; if (h.includes('ho-so-ipc')) return 'reg'; if (h.includes('bill-gs')) return 'qs'; if (h.includes('ipc')) return 'ipc'; if (h.includes('phan-quyen')) return 'perm'; if (h.includes('nhac-viec')) return 'mail'; return 'gen'; };
   const svg = (k) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">' + (IC[k] || IC.gen) + '</svg>';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KEY = 'dv02r.side';
@@ -295,7 +299,9 @@
       const items = [...s.options].filter((o) => o.value && !o.hidden && !o.disabled).map((o) => ({ href: o.value, txt: o.text.split('›').pop().trim() }));
       const t = (s.options[0] && s.options[0].text) || ''; if (items.length) groups.push({ t, items });
     });
-    const pq = nav.querySelector('a[href*="phan-quyen"]'); if (pq) groups.push({ t: '', items: [{ href: pq.getAttribute('href'), txt: 'Phân quyền & lịch sử' }] });
+    const nv = nav.querySelector('a[href*="nhac-viec"]'), pq = nav.querySelector('a[href*="phan-quyen"]'), adm = [];
+    if (nv) adm.push({ href: nv.getAttribute('href'), txt: 'Nhắc việc qua mail' }); if (pq) adm.push({ href: pq.getAttribute('href'), txt: 'Phân quyền & lịch sử' });
+    if (adm.length) groups.push({ t: '', items: adm });
     side.innerHTML = '<button type="button" class="sd-tg" title="Thu gọn / mở rộng menu">' + svg('col') + '<span>Thu gọn</span></button><nav>' +
       groups.map((g) => { let shut = false; try { shut = !!JSON.parse(localStorage.getItem(KEY + '.g') || '{}')[g.t]; } catch (e) {}
         const cur = g.items.some((i) => isCur(i.href)); if (cur) shut = false;
@@ -364,4 +370,46 @@
     if (wf) X.writeFile = function (wb, f, o) { styleBook(X, wb); return wf.call(this, wb, f, Object.assign({ cellStyles: true }, o || {})); };
   };
   if (window.XLSX) window.solXlsx(window.XLSX);
+})();
+
+// Nút "Mở file" cạnh mỗi ô link SharePoint – ai xem được trang đều mở được file nguồn
+(function () {
+  function add() {
+    if (!document.getElementById('spOpenCss')) {
+      const s = document.createElement('style'); s.id = 'spOpenCss';
+      s.textContent = '.spopen{white-space:nowrap}.off .spopen,.spopen{opacity:1!important;pointer-events:auto!important}.spopen.nolink{opacity:.55!important}';
+      document.head.appendChild(s);
+    }
+    [...document.querySelectorAll('button')].forEach((b) => {
+      if (b.textContent.trim() !== 'Lưu link' || b.dataset.spo) return;
+      let p = b.parentElement, inp = null;
+      while (p && p !== document.body) { const ins = p.querySelectorAll('input:not([type=file]):not([type=hidden])'); if (ins.length) { if (ins.length === 1) inp = ins[0]; break; } p = p.parentElement; }
+      if (!inp || document.getElementById('splink')) return;
+      b.dataset.spo = '1';
+      const o = document.createElement('button'); o.type = 'button'; o.className = (b.className ? b.className + ' ' : '') + 'spopen'; o.textContent = 'Mở file';
+      if (b.getAttribute('style')) o.setAttribute('style', b.getAttribute('style'));
+      const upd = () => { const ok = /^https?:\/\//i.test(inp.value.trim()); o.classList.toggle('nolink', !ok); o.title = ok ? 'Mở file nguồn trên SharePoint (tab mới)' : 'Chưa có link – dán link rồi bấm Lưu link'; };
+      o.addEventListener('click', () => { const u = inp.value.trim(); if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener'); else { upd(); try { inp.focus(); } catch (e) {} } });
+      inp.addEventListener('input', upd); setInterval(upd, 1500); upd();
+      const nx = b.nextElementSibling && b.nextElementSibling.tagName === 'BUTTON' ? b.nextElementSibling : b;
+      nx.after(o);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
+
+// Nhắc nhở email: khi có người mở app, nhờ máy chủ kiểm tra đã đến giờ gửi nhắc chưa (tối đa 1 lần/giờ mỗi máy)
+(function () {
+  if (!window.appAuth || !/\.vercel\.app$|solenc/i.test(location.hostname)) return;
+  Promise.resolve(appAuth.ready).then(async () => {
+    try {
+      const k = 'dv02r.rtick', last = +localStorage.getItem(k) || 0;
+      if (Date.now() - last < 3600e3) return;
+      localStorage.setItem(k, String(Date.now()));
+      const h = { 'Content-Type': 'application/json' };
+      if (appAuth.enabled) { const t = await appAuth.token().catch(() => null); if (!t) return; h.Authorization = 'Bearer ' + t; }
+      try { const p = JSON.parse(localStorage.getItem('dv02r.pin') || 'null'); if (p) h['X-App-Pin'] = String(p); } catch (e) {}
+      fetch('/api/remind', { method: 'POST', headers: h, body: '{"action":"tick"}', cache: 'no-store', keepalive: true }).catch(() => {});
+    } catch (e) {}
+  });
 })();

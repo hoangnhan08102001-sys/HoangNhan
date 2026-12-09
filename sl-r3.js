@@ -201,14 +201,15 @@
     for (const [tk, tn] of TW) {
       const els = E.filter((e) => twOf(e) === tk); if (!els.length) continue;
       const v = [0, 0, 0, 0, 0]; let tot = 0, day = 0; const lv = new Map();
-      for (const e of els) { const sp = split(e, DAY); sp.forEach((x, i) => { v[i] += x; }); tot += e.vol; day += sp[2] - doneV(e, prev); if (!lv.has(e.lv)) lv.set(e.lv, [0, 0, 0]); const o = lv.get(e.lv); o[0] += e.vol; o[1] += sp[2]; o[2] += sp[1] + sp[3] + sp[4]; }
-      const p = tot ? v[2] / tot * 100 : 0, L = [...lv].sort((a, b) => b[0] - a[0]);
+      const cn = [0, 0, 0, 0, 0];
+      for (const e of els) { const sp = split(e, DAY), es = effSt(e, DAY, sp); cn[es]++; sp.forEach((x, i) => { v[i] += x; }); tot += e.vol; day += sp[2] - doneV(e, prev); if (!lv.has(e.lv)) lv.set(e.lv, [0, 0, 0, 0, 0, 0]); const o = lv.get(e.lv); o[0] += e.vol; o[1] += sp[2]; o[2] += sp[1] + sp[3] + sp[4]; o[3]++; if (es === 2) o[4]++; else if (es) o[5]++; }
+      const p = els.length ? cn[2] / els.length * 100 : 0, L = [...lv].sort((a, b) => b[0] - a[0]);
       const act = L.filter(([, o]) => o[2] > 0.01 || (o[1] > 0.01 && o[1] < o[0] - 0.01)).map(([l]) => LV[l]);
       const full = L.filter(([, o]) => o[1] >= o[0] - 0.01).map(([l]) => l); const top = full.length ? LV[Math.max(...full)] : '—';
       h += '<div class="r3twc"><div class="r3twh"><b>' + esc(tn) + '</b><span>' + n1(p) + '%</span></div>' +
-        '<div class="r3bar">' + [2, 4, 3, 1].map((s2) => v[s2] ? '<i style="width:' + (v[s2] / tot * 100) + '%;background:' + STC[s2] + '" title="' + ST[s2] + ': ' + n1(v[s2]) + ' m³"></i>' : '').join('') + '</div>' +
-        '<dl class="r3twd"><dt>Tổng khối lượng</dt><dd>' + n1(tot) + ' m³</dd><dt>Đã đổ bê tông</dt><dd><b>' + n1(v[2]) + ' m³</b></dd><dt>Đổ trong ngày</dt><dd>' + n1(day) + ' m³</dd><dt>Đang CT / VK / cốt thép</dt><dd>' + n1(v[1] + v[3] + v[4]) + ' m³</dd><dt>Còn lại</dt><dd>' + n1(v[0]) + ' m³</dd><dt>Tầng đang thi công</dt><dd>' + (act.length ? esc(act.reverse().join(', ')) : '—') + '</dd><dt>Tầng xong cao nhất</dt><dd>' + esc(top) + '</dd></dl>' +
-        '<div class="r3lad">' + L.map(([l, o]) => { const q = o[0] ? o[1] / o[0] * 100 : 0, w = o[0] ? o[2] / o[0] * 100 : 0; return '<div class="r3ld' + (o[2] > 0.01 || (q > 0 && q < 99.9) ? ' on' : '') + '" title="' + esc(LV[l]) + ': ' + n1(o[1]) + '/' + n1(o[0]) + ' m³"><span>' + esc(LV[l].replace('TẦNG ', 'T').replace('HẦM ', '')) + '</span><span class="tr"><i style="width:' + q + '%;background:' + STC[2] + '"></i><i style="width:' + w + '%;background:' + STC[4] + '"></i></span><span>' + Math.round(q) + '%</span></div>'; }).join('') + '</div></div>';
+        '<div class="r3bar">' + [2, 4, 3, 1].map((s2) => cn[s2] ? '<i style="width:' + (cn[s2] / els.length * 100) + '%;background:' + STC[s2] + '" title="' + ST[s2] + ': ' + cn[s2] + ' CK · ' + n1(v[s2]) + ' m³"></i>' : '').join('') + '</div>' +
+        '<dl class="r3twd"><dt>Tổng cấu kiện / khối lượng</dt><dd>' + els.length + ' CK · ' + n1(tot) + ' m³</dd><dt>Đã đổ bê tông</dt><dd><b>' + cn[2] + ' CK</b> · ' + n1(v[2]) + ' m³</dd><dt>Đổ trong ngày</dt><dd>' + n1(day) + ' m³</dd><dt>Đang CT / VK / cốt thép</dt><dd>' + n1(v[1] + v[3] + v[4]) + ' m³</dd><dt>Còn lại</dt><dd>' + n1(v[0]) + ' m³</dd><dt>Tầng đang thi công</dt><dd>' + (act.length ? esc(act.reverse().join(', ')) : '—') + '</dd><dt>Tầng xong cao nhất</dt><dd>' + esc(top) + '</dd></dl>' +
+        '<div class="r3lad">' + L.map(([l, o]) => { const q = o[3] ? o[4] / o[3] * 100 : 0, w = o[3] ? o[5] / o[3] * 100 : 0; return '<div class="r3ld' + (o[5] > 0 || (q > 0 && q < 99.9) ? ' on' : '') + '" title="' + esc(LV[l]) + ': ' + o[4] + '/' + o[3] + ' CK đã đổ · ' + n1(o[1]) + '/' + n1(o[0]) + ' m³"><span>' + esc(LV[l].replace('TẦNG ', 'T').replace('HẦM ', '')) + '</span><span class="tr"><i style="width:' + q + '%;background:' + STC[2] + '"></i><i style="width:' + w + '%;background:' + STC[4] + '"></i></span><span>' + Math.round(q) + '%</span></div>'; }).join('') + '</div></div>';
     }
     return h + '</div></div>';
   }
@@ -226,7 +227,7 @@
       const cats = CORD.filter((c) => o.a.some((e) => e.cat === c));
       let tot = 0, dn = 0, dd = 0; o.a.forEach((e) => { tot += e.vol; dn += e._sp[2]; dd += e._sp[2] - doneV(e, prev); });
       const zs = Object.values(ZON).filter((z) => z && z.lv === o.lv && z.d <= DAY && z.fr && Object.keys(z.fr).some((k) => { const e = byKey.get(k); return e && twOf(e) === o.tw; }));
-      h += '<div class="r3pl2"><div class="r3lvh">' + esc(LV[o.lv]) + ' – ' + esc(tn) + ' <small>' + n1(tot ? dn / tot * 100 : 0) + '% · đã đổ ' + n1(dn) + '/' + n1(tot) + ' m³' + (dd > 0.05 ? ' · trong ngày ' + n1(dd) + ' m³' : '') + '</small></div>' +
+      h += '<div class="r3pl2"><div class="r3lvh">' + esc(LV[o.lv]) + ' – ' + esc(tn) + ' <small>' + n1(o.a.length ? o.a.filter((e) => e._st === 2).length / o.a.length * 100 : 0) + '% số CK (' + o.a.filter((e) => e._st === 2).length + '/' + o.a.length + ') · đã đổ ' + n1(dn) + '/' + n1(tot) + ' m³' + (dd > 0.05 ? ' · trong ngày ' + n1(dd) + ' m³' : '') + '</small></div>' +
         '<div class="r3pgw">' + GR.map((G) => grpHtml(o.a, G)).join('') + '</div>' +
         '<div class="scroll"><table class="r3t r3ct"><thead><tr><th style="text-align:left">Loại cấu kiện</th><th>Số CK</th><th>Đã đổ BT</th><th>Đã lắp VK*</th><th>Đã lắp CT*</th><th>Đã bắt đầu*</th><th>Chưa TC</th><th>Tổng m³</th><th>Đã đổ m³</th><th>%</th></tr></thead><tbody>' +
         cats.map((c) => { const L = o.a.filter((e) => e.cat === c), n = [0, 0, 0, 0, 0], v = [0, 0, 0, 0, 0]; let t = 0; L.forEach((e) => { n[e._st]++; e._sp.forEach((x, i) => { v[i] += x; }); t += e.vol; }); const q = t ? v[2] / t * 100 : 0;
@@ -268,21 +269,21 @@
     const U = updatedOn(DAY);
     const tot = E.reduce((s, e) => s + e.vol, 0);
     const cum = [0, 0, 0, 0, 0], cumN = [0, 0, 0, 0, 0];
-    const byLv = LV.map(() => ({ tot: 0, st: [0, 0, 0, 0, 0] }));
-    for (const e of E) { const st = stAt(e.key, DAY), sp = split(e, DAY); cumN[st]++; byLv[e.lv].tot += e.vol; sp.forEach((v, i) => { cum[i] += v; byLv[e.lv].st[i] += v; }); }
+    const byLv = LV.map(() => ({ tot: 0, st: [0, 0, 0, 0, 0], n: 0, nd: 0 }));
+    for (const e of E) { const sp = split(e, DAY), st = effSt(e, DAY, sp); cumN[st]++; byLv[e.lv].n++; if (st === 2) byLv[e.lv].nd++; byLv[e.lv].tot += e.vol; sp.forEach((v, i) => { cum[i] += v; byLv[e.lv].st[i] += v; }); }
     const dayVol = [0, 0, 0, 0, 0]; U.forEach((u) => { dayVol[u.st] += u.e.vol; });
     const prev = new Date(Date.parse(DAY + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
     let donePrev = 0; for (const e of E) donePrev += doneV(e, prev);
     const k = [
       ['Cấu kiện cập nhật trong ngày', U.length, 'Ngày ' + vn(DAY)],
       ['Bê tông hoàn thành trong ngày', n1(cum[2] - donePrev) + ' m³', U.filter((u) => u.st === 2).length + ' cấu kiện đổ bê tông'],
-      ['Lũy kế hoàn thành', n1(cum[2]) + ' m³', (tot ? n1(cum[2] / tot * 100) : 0) + '% / ' + n1(tot) + ' m³ toàn mô hình'],
+      ['Lũy kế hoàn thành', n1(E.length ? cumN[2] / E.length * 100 : 0) + '% số CK', cumN[2] + '/' + E.length + ' CK · ' + n1(cum[2]) + '/' + n1(tot) + ' m³'],
       ['Đang làm cốt thép', n1(cum[3]) + ' m³', cumN[3] + ' cấu kiện'],
       ['Đang làm ván khuôn', n1(cum[4]) + ' m³', cumN[4] + ' cấu kiện'],
       ['Đang thi công (khác)', n1(cum[1]) + ' m³', cumN[1] + ' cấu kiện']
     ];
     let h = '<div class="r3k">' + k.map(([l, v, s]) => '<div><span>' + esc(l) + '</span><b>' + esc(v) + '</b><small>' + esc(s) + '</small></div>').join('') + '</div>';
-    h += '<div class="r3bar" title="Lũy kế theo m³">' + [2, 4, 3, 1].map((s) => cum[s] ? '<i style="width:' + (cum[s] / tot * 100) + '%;background:' + STC[s] + '" title="' + ST[s] + ': ' + n1(cum[s]) + ' m³"></i>' : '').join('') + '</div>';
+    h += '<div class="r3bar" title="Lũy kế theo số cấu kiện">' + [2, 4, 3, 1].map((s) => cumN[s] ? '<i style="width:' + (cumN[s] / E.length * 100) + '%;background:' + STC[s] + '" title="' + ST[s] + ': ' + cumN[s] + ' CK · ' + n1(cum[s]) + ' m³"></i>' : '').join('') + '</div>';
     h += '<div class="r3leg">' + [2, 4, 3, 1, 0].map((s) => '<span><i style="background:' + STC[s] + '"></i>' + ST[s] + '</span>').join('') + '</div>';
     h += '<div class="card r3scc"><div class="r3sh"><h3>Đường cong S – % lũy kế kế hoạch so với thực tế</h3><div class="r3seg">' + ['Toàn bộ kết cấu', 'Phần hầm', 'Phần thân'].map((n) => '<button type="button" data-r3sc="' + n + '" aria-pressed="' + (n === SC) + '">' + n + '</button>').join('') + '</div></div>' +
       '<div class="r3leg"><span><i style="background:#8a8f98"></i>Kế hoạch (baseline tiến độ)</span><span><i style="background:#2c9a5f"></i>Thực tế (m³ bê tông hoàn thành trên mô hình 3D)</span><span><i style="background:#b42318"></i>Ngày báo cáo</span></div>' +
@@ -300,8 +301,8 @@
         rows.map((o) => { sn += o.n; o.v.forEach((v, i) => sum[i] += v); return '<tr><td>' + esc(LV[o.lv] || '') + '</td><td class="l">' + esc(CATS[o.cat] || o.cat) + '</td><td>' + o.n + '</td><td>' + n1(o.v[2]) + '</td><td>' + n1(o.v[4]) + '</td><td>' + n1(o.v[3]) + '</td><td>' + n1(o.v[1]) + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><td colspan="2">Tổng</td><td>' + sn + '</td><td>' + n1(sum[2]) + '</td><td>' + n1(sum[4]) + '</td><td>' + n1(sum[3]) + '</td><td>' + n1(sum[1]) + '</td></tr></tfoot></table></div>';
     }
-    h += '</div><div class="card"><h3>Lũy kế theo tầng đến hết ngày ' + vn(DAY) + ' (m³)</h3><div class="scroll" style="max-height:420px"><table class="r3t"><thead><tr><th>Tầng</th><th>Tổng</th><th>Hoàn thành</th><th>%</th><th>Đang thi công</th></tr></thead><tbody>' +
-      byLv.map((o, i) => ({ o, i })).filter(({ o }) => o.tot > 0).filter(({ o }) => o.st[2] + o.st[1] + o.st[3] + o.st[4] > 0 || true).map(({ o, i }) => { const p = o.tot ? o.st[2] / o.tot * 100 : 0, dg = o.st[1] + o.st[3] + o.st[4]; return '<tr' + (p === 0 && !dg ? ' class="z"' : '') + '><td>' + esc(LV[i]) + '</td><td>' + n1(o.tot) + '</td><td>' + n1(o.st[2]) + '</td><td><span class="pb"><i style="width:' + p + '%"></i></span>' + n1(p) + '%</td><td>' + n1(dg) + '</td></tr>'; }).join('') +
+    h += '</div><div class="card"><h3>Lũy kế theo tầng đến hết ngày ' + vn(DAY) + '</h3><div class="scroll" style="max-height:420px"><table class="r3t"><thead><tr><th>Tầng</th><th>Tổng m³</th><th>Hoàn thành m³</th><th>Số CK đã đổ</th><th>% số CK</th><th>Đang thi công m³</th></tr></thead><tbody>' +
+      byLv.map((o, i) => ({ o, i })).filter(({ o }) => o.tot > 0).filter(({ o }) => o.st[2] + o.st[1] + o.st[3] + o.st[4] > 0 || true).map(({ o, i }) => { const p = o.n ? o.nd / o.n * 100 : 0, dg = o.st[1] + o.st[3] + o.st[4]; return '<tr' + (p === 0 && !dg ? ' class="z"' : '') + '><td>' + esc(LV[i]) + '</td><td>' + n1(o.tot) + '</td><td>' + n1(o.st[2]) + '</td><td>' + o.nd + '/' + o.n + '</td><td><span class="pb"><i style="width:' + p + '%"></i></span>' + n1(p) + '%</td><td>' + n1(dg) + '</td></tr>'; }).join('') +
       '</tbody></table></div></div></div>';
     /* danh sách cấu kiện */
     h += '<div class="card"><h3>Cấu kiện cập nhật trong ngày ' + vn(DAY) + ' (' + U.length + ')</h3>';
@@ -336,7 +337,10 @@
     const wp = 'sl-3d.html?embed=1&d=' + DAY + '&plan=' + lv, w3 = 'sl-3d.html?embed=1&d=' + DAY + '&lv3=' + lv;
     if (p && !p.src.endsWith(wp)) p.src = wp;
     if (f && !f.src.endsWith(w3)) f.src = w3;
+    const sf = $('#r3SlrF'), ws = 'sl-3d.html?embed=1&d=' + DAY + '&slr=' + lv;
+    if (sf && !sf.src.endsWith(ws)) sf.src = ws;
   }
+  addEventListener('message', (e) => { const f = $('#r3SlrF'); if (f && e.source === f.contentWindow && e.data && e.data.slrH > 50) f.style.height = Math.ceil(e.data.slrH) + 'px'; });
   document.addEventListener('change', (e) => { if (e.target && e.target.id === 'r3Lv') { LVPICK = { day: DAY, lv: +e.target.value, man: true }; lvCard(); } });
   window.r3Load = load;
   document.addEventListener('change', (e) => { if (e.target && e.target.id === 'r3Date') { DAY = e.target.value; render(); } });
@@ -353,9 +357,10 @@
     tip.hidden = false; const bx = box.getBoundingClientRect(); let lx = e.clientX - bx.left + 12; if (lx > bx.width - 190) lx -= 205; tip.style.left = lx + 'px'; tip.style.top = (e.clientY - bx.top - 10) + 'px';
   });
   document.addEventListener('click', async (e) => {
-    const b = e.target.closest && e.target.closest('#r3Snap,#r3Xl,#r3Open,#r3PlSnap');
+    const b = e.target.closest && e.target.closest('#r3Snap,#r3Xl,#r3Open,#r3PlSnap,#r3SlrSnap');
     if (!b) return;
     if (b.id === 'r3Open') { location.href = 'sl-3d.html'; return; }
+    if (b.id === 'r3SlrSnap') { const f = $('#r3SlrF'), u = f && f.contentWindow && f.contentWindow.slrPNG && f.contentWindow.slrPNG(); if (!u) { alert('Báo cáo chưa tải xong.'); return; } const a = document.createElement('a'); a.href = u; a.download = 'San_luong_mat_bang_' + (LV[LVPICK && LVPICK.lv] || '').replace(/\s+/g, '_') + '_' + DAY + '.png'; document.body.appendChild(a); a.click(); a.remove(); return; }
     if (b.id === 'r3PlSnap') {
       const fs = [...document.querySelectorAll('.r3plf')]; if (!fs.length) return;
       for (const f of fs) { const u = f.contentWindow && f.contentWindow.snap3d && f.contentWindow.snap3d(); if (!u) { alert('Mặt bằng chưa tải xong.'); return; } const a = document.createElement('a'); a.href = u; a.download = 'Pham_vi_do_BT_' + (LV[+f.dataset.lv] || '').replace(/\s+/g, '_') + '_' + DAY + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
@@ -389,11 +394,12 @@
   });
   /* in / xuất PDF: thay khung 3D bằng ảnh chụp */
   addEventListener('beforeprint', () => {
+    { const f = $('#r3SlrF'), u = f && f.contentWindow && f.contentWindow.slrPNG && f.contentWindow.slrPNG(); if (u && !$('#r3SlrShot')) { const i = document.createElement('img'); i.id = 'r3SlrShot'; i.src = u; i.style.cssText = 'width:100%'; f.after(i); f.style.display = 'none'; } }
     document.querySelectorAll('.r3plf').forEach((f) => { const u = f.contentWindow && f.contentWindow.snap3d && f.contentWindow.snap3d(); if (u) { const i = document.createElement('img'); i.className = 'r3plShot'; i.src = u; i.style.cssText = 'width:100%;border-radius:8px;margin-bottom:8px'; f.after(i); f.style.display = 'none'; } });
     const f = $('#r3Frame'); if (!f || $('#r3Shot')) return;
     const u = f.contentWindow && f.contentWindow.snap3d && f.contentWindow.snap3d();
     if (u) { const i = document.createElement('img'); i.id = 'r3Shot'; i.src = u; i.alt = 'Mô hình 3D'; i.style.cssText = 'width:100%;border-radius:8px'; f.after(i); f.style.display = 'none'; }
   });
-  addEventListener('afterprint', () => { document.querySelectorAll('.r3plShot').forEach((i) => i.remove()); document.querySelectorAll('.r3plf').forEach((f) => { f.style.display = ''; }); const i = $('#r3Shot'); if (i) i.remove(); const f = $('#r3Frame'); if (f) f.style.display = ''; });
+  addEventListener('afterprint', () => { { const i = $('#r3SlrShot'); if (i) i.remove(); const f = $('#r3SlrF'); if (f) f.style.display = ''; } document.querySelectorAll('.r3plShot').forEach((i) => i.remove()); document.querySelectorAll('.r3plf').forEach((f) => { f.style.display = ''; }); const i = $('#r3Shot'); if (i) i.remove(); const f = $('#r3Frame'); if (f) f.style.display = ''; });
 })();
 (function () { const p = document.getElementById('p-r3'); if (p && !p.hidden && window.r3Load) window.r3Load(); })();

@@ -26,7 +26,7 @@ th{background:#EEF2F6;position:sticky;top:0;z-index:1}
 td.l,th.l{text-align:left}
 td input[type=text],td input[type=email]{width:100%;min-width:160px;padding:5px 7px;border:1px solid #c9ced4;border-radius:5px}
 select.pg{padding:3px 4px;border:1px solid #c9ced4;border-radius:5px;background:#fff}
-select.pg.v{background:#E3ECF7}select.pg.e{background:#DFF3E6}
+select.pg.v{background-color:#E3ECF7}select.pg.e{background-color:#DFF3E6}
 .st{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700}
 .st.on{background:#DFF3E6;color:#1E7A43}.st.off{background:#FFF1CC;color:#7A4F00}
 .msg{margin-top:8px;min-height:1.2em}.msg.bad{color:#b3261e}.msg.ok{color:#1E7A43}
@@ -35,7 +35,17 @@ table.ht{min-width:1000px}table.ht td{text-align:left;vertical-align:top;font-si
 .ha{display:inline-block;padding:1px 8px;border-radius:99px;font-weight:700;font-size:11pt}.ha.add{background:#DFF3E6;color:#1E7A43}.ha.edit{background:#E3ECF7;color:#1E4F8A}.ha.del{background:#FDE7E6;color:#b3261e}
 .hc b{font-weight:600}.hc s{color:#b3261e}.hc u{text-decoration:none;color:#1E7A43}
 #lich-su select,#lich-su input[type=date]{padding:5px 6px;border:1px solid #c9ced4;border-radius:6px;background:#fff}
-tr.noacc td{background:#FFF4E5}</style>
+tr.noacc td{background:#FFF4E5}
+#nhac-nho .grid{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:8px 0}
+#nhac-nho select,#nhac-nho input[type=number],#nhac-nho input.rto{padding:5px 6px;border:1px solid #c9ced4;border-radius:6px;background:#fff}
+#nhac-nho input[type=number]{width:64px}#nhac-nho input.rto{width:100%;min-width:180px}
+#nhac-nho .wd label{margin-right:8px;white-space:nowrap}
+.od{display:inline-block;padding:1px 8px;border-radius:99px;font-weight:700;font-size:10.5pt}.od.bad{background:#FDE7E6;color:#b3261e}.od.ok{background:#DFF3E6;color:#1E7A43}.od.off{background:#EEF2F6;color:#4A5A6C}
+#pqT select.pg{-webkit-appearance:none;appearance:none;font-size:12.5px!important;padding:3px 16px 3px 7px!important;min-height:0!important;height:auto!important;background-image:linear-gradient(45deg,transparent 50%,#4A5A6C 50%),linear-gradient(135deg,#4A5A6C 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 5px) 55%;background-size:4px 4px;background-repeat:no-repeat;cursor:pointer}#pqT th,#pqT td{padding:5px 6px}
+.zm{display:inline-flex;align-items:center;gap:4px;margin-right:8px;color:#4A5A6C}.zm .btn{padding:3px 9px;min-width:30px}.zm b{min-width:44px;text-align:center;color:#16263A}
+#pqT tbody td:first-child,#pqT thead tr:first-child th:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 #E5E9EE}#pqT thead tr:first-child th:first-child{background:#EEF2F6;z-index:3}#pqT tr.noacc td:first-child{background:#FFF4E5}
+.mbox{padding:8px 12px;border-radius:8px;margin:6px 0}.mbox.ok{background:#DFF3E6}.mbox.bad{background:#FFF4E5}
+</style>
 <link rel="stylesheet" href="theme.css">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
 <body>
@@ -47,9 +57,24 @@ tr.noacc td{background:#FFF4E5}</style>
   <h2>Danh sách người dùng và quyền</h2>
   <p class="note">Mỗi ô chọn: <b>—</b> không được xem · <b>Xem</b> chỉ xem · <b>Sửa</b> xem và sửa. Cột <b>Admin</b>: toàn quyền mọi trang và được sửa trang Phân quyền này. Trang Admin (tổng quan) ai có quyền là xem được, nhưng chỉ hiện số liệu của các trang người đó được xem. Người không có trong danh sách sẽ không vào được app.</p>
   <div class="row"><input type="email" id="nEm" placeholder="email@solenc.vn" style="padding:6px 8px;border:1px solid #c9ced4;border-radius:6px;min-width:260px"><input type="text" id="nNm" placeholder="Họ tên (tuỳ chọn)" style="padding:6px 8px;border:1px solid #c9ced4;border-radius:6px;min-width:200px"><button class="btn" id="nAdd" type="button">+ Thêm người</button>
-   <span style="flex:1"></span><button class="btn" id="xOut" type="button">Xuất Excel</button><button class="btn" id="xIn" type="button">Nhập Excel</button><input type="file" id="xInF" accept=".xlsx,.xls" hidden></div>
-  <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+   <span style="flex:1"></span><span class="zm" title="Thu nhỏ bảng để thấy hết các cột (Ctrl + lăn chuột trên bảng cũng được)">Thu phóng <button class="btn" id="zOut" type="button" aria-label="Thu nhỏ">−</button><b id="zV">100%</b><button class="btn" id="zIn" type="button" aria-label="Phóng to">+</button><button class="btn" id="zFit" type="button">Vừa khung</button></span><button class="btn" id="xOut" type="button">Xuất Excel</button><button class="btn" id="xIn" type="button">Nhập Excel</button><input type="file" id="xInF" accept=".xlsx,.xls" hidden></div>
+  <div class="tw" id="pqW" style="max-height:72vh"><table id="pqT"><thead id="th"></thead><tbody id="tb"></tbody></table></div>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="save" type="button">Lưu phân quyền</button><span class="msg" id="svMsg"></span></div>
+ </section>
+
+ <section class="card" id="nhac-nho" hidden>
+  <h2>Nhắc nhở cập nhật bằng email</h2>
+  <p class="note">App ghi lại lần cập nhật cuối của từng trang. Đến giờ hẹn, trang nào quá số ngày cho phép mà chưa ai cập nhật thì app gửi email cho người có quyền <b>Sửa</b> trang đó (không có ai thì gửi Admin), kèm email thêm nếu có. Mỗi ngày gửi tối đa 1 lần. Chỉ chủ app xem và chỉnh được mục này.</p>
+  <div id="rMail"></div>
+  <div class="grid">
+   <label><input type="checkbox" id="rOn"> <b>Bật nhắc nhở tự động</b></label>
+   <label>Giờ gửi <select id="rHour"></select></label>
+   <span class="wd" id="rWd"></span>
+   <label><input type="checkbox" id="rCc"> Gửi bản tổng hợp cho Admin</label>
+  </div>
+  <div class="tw" style="max-height:60vh"><table class="ht" style="min-width:1050px"><thead><tr><th>Nhắc</th><th class="l">Trang</th><th>Quá hạn sau</th><th class="l">Cập nhật cuối</th><th>Tình trạng</th><th class="l">Người nhận (quyền Sửa)</th><th class="l">Email thêm</th></tr></thead><tbody id="rB"></tbody></table></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="rSave" type="button">Lưu cài đặt nhắc nhở</button><button class="btn" id="rTest" type="button">Gửi thử cho tôi</button><button class="btn" id="rRun" type="button">Gửi nhắc ngay</button><span class="msg" id="rMsg"></span></div>
+  <details style="margin-top:10px"><summary>Lịch sử gửi nhắc</summary><div id="rLog" class="note" style="margin-top:6px"></div></details>
  </section>
 
  <section class="card" id="ban-luu" hidden>
@@ -153,7 +178,36 @@ $('#bB').addEventListener('click',async e=>{const v=e.target.closest('[data-view
  const b=e.target.closest('[data-dl]');if(!b)return;b.disabled=true;const t0=b.textContent;b.textContent='Đang tải…';
  try{const r=await fetch('/api/snap?dl='+b.dataset.dl,{headers:await hdr(),cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Ban luu du lieu DV02.3 '+b.dataset.dl.split('-').reverse().join('.')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
  catch(err){b.disabled=false;b.textContent='Lỗi – thử lại';b.title=err.message;return}b.disabled=false;b.textContent=t0});
-load().then(loadH).then(loadB);
+// ---- Nhắc nhở bằng email ----
+let RM=null;const WDN=[[1,'T2'],[2,'T3'],[3,'T4'],[4,'T5'],[5,'T6'],[6,'T7'],[0,'CN']];
+const rdd=d=>d?d.split('-').reverse().join('/'):'';
+async function rApi(method,body){const h=await hdr();h['Content-Type']='application/json';const r=await fetch('/api/remind',{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.message||j.error||('HTTP '+r.status));return j}
+async function loadR(){const box=$('#nhac-nho');try{RM=await rApi('GET')}catch(e){box.hidden=true;return}box.hidden=false;drawR()}
+function drawR(){const c=RM.cfg,m=RM.mail;
+ $('#rMail').innerHTML=m.via?`<div class="mbox ok">Hộp thư gửi: <b>${esc(m.from)}</b> qua ${m.via==='graph'?'Microsoft 365':'Resend'}.</div>`:`<div class="mbox bad"><b>Chưa cài đặt hộp thư gửi</b> – vẫn lưu được cài đặt, nhưng chưa gửi được email. Cách cài (IT làm 1 lần):<ol style="margin:6px 0 0"><li>Azure Portal › App registrations › app đăng nhập của DV02.3 › <b>Certificates &amp; secrets</b> › tạo <b>Client secret</b>.</li><li><b>API permissions</b> › Microsoft Graph › <b>Application permissions</b> › <code>Mail.Send</code> › <b>Grant admin consent</b> (nên giới hạn chỉ hộp thư gửi bằng Application Access Policy).</li><li>Vercel › Project › Settings › <b>Environment Variables</b>: <code>MAIL_CLIENT_SECRET</code> = secret vừa tạo, <code>MAIL_FROM</code> = hộp thư gửi (VD: <code>qaqc.dv023@solenc.vn</code>). Tuỳ chọn <code>CRON_SECRET</code>. Sau đó Redeploy.</li></ol></div>`;
+ $('#rOn').checked=c.on;$('#rCc').checked=c.cc;
+ $('#rHour').innerHTML=Array.from({length:24},(_,h)=>`<option value="${h}"${h===c.hour?' selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
+ $('#rWd').innerHTML='Ngày gửi: '+WDN.map(([d,l])=>`<label><input type="checkbox" data-wd="${d}"${c.wd.includes(d)?' checked':''}> ${l}</label>`).join('');
+ const td=Date.parse(RM.today);
+ $('#rB').innerHTML=RM.pages.map(p=>{const r=c.rules[p.k]||{on:false,d:p.d,to:''},lt=RM.last[p.k],ld=lt?new Date(Date.parse(lt)+7*3600e3).toISOString().slice(0,10):'',days=ld?Math.round((td-Date.parse(ld))/864e5):null;
+  const st=!r.on?'<span class="od off">Không nhắc</span>':days===null||days>=r.d?`<span class="od bad">Quá hạn${days===null?'':' · '+days+' ngày'}</span>`:`<span class="od ok">Còn ${r.d-days} ngày</span>`;
+  return `<tr data-k="${p.k}"><td class="c"><input type="checkbox" data-f="on"${r.on?' checked':''}></td><td><a href="${esc(p.u)}">${esc(p.n)}</a></td><td class="c"><input type="number" min="1" max="365" data-f="d" value="${r.d}"> ngày</td><td>${ld?rdd(ld)+'<small>'+vnT(lt)+'</small>':'<small>Chưa ghi nhận</small>'}</td><td class="c">${st}</td><td>${esc((RM.who[p.k]||[]).join(', '))||'—'}</td><td><input class="rto" data-f="to" value="${esc(r.to||'')}" placeholder="email cách nhau dấu phẩy"></td></tr>`}).join('');
+ $('#rLog').innerHTML=(RM.log||[]).map(l=>`<div>${vnT(l.t)} · ${esc(l.by)}${l.test?' · <b>gửi thử</b>':''} · ${l.pages&&l.pages.length?esc(l.pages.length+' trang quá hạn: '+l.pages.join(', ')):'không có trang quá hạn'} · gửi ${l.mails.length} email${l.mails.length?' ('+esc(l.mails.join(', '))+')':''}${l.errors&&l.errors.length?' · <span style="color:#b3261e">lỗi: '+esc(l.errors.join('; '))+'</span>':''}</div>`).join('')||'Chưa gửi lần nào.'}
+function rCfg(){const rules={};for(const tr of document.querySelectorAll('#rB tr[data-k]')){const g=f=>tr.querySelector(`[data-f="${f}"]`);rules[tr.dataset.k]={on:g('on').checked,d:+g('d').value||1,to:g('to').value}}
+ return{on:$('#rOn').checked,cc:$('#rCc').checked,hour:+$('#rHour').value,wd:[...document.querySelectorAll('#rWd [data-wd]')].filter(x=>x.checked).map(x=>+x.dataset.wd),rules}}
+const rBtn=(id,f)=>{$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await f()}catch(e){msg('#rMsg',e.message,'bad')}b.disabled=false}};
+rBtn('#rSave',async()=>{await rApi('POST',{action:'save',cfg:rCfg()});await loadR();msg('#rMsg','Đã lưu cài đặt nhắc nhở','ok')});
+rBtn('#rTest',async()=>{const j=await rApi('POST',{action:'test'});await loadR();msg('#rMsg',j.errors&&j.errors.length?'Không gửi được: '+j.errors.join('; '):j.error?j.error:'Đã gửi email thử tới '+(appAuth.me&&appAuth.me.email||'bạn'),j.sent?'ok':'bad')});
+rBtn('#rRun',async()=>{await rApi('POST',{action:'save',cfg:rCfg()});if(!confirm('Gửi email nhắc ngay bây giờ cho người phụ trách các trang đang quá hạn?'))return;const j=await rApi('POST',{action:'run'});await loadR();msg('#rMsg',j.error?j.error:j.pages&&j.pages.length?'Đã gửi '+j.sent+' email'+(j.errors&&j.errors.length?' · lỗi: '+j.errors.join('; '):''):'Không có trang nào quá hạn – không gửi email',j.error||(j.errors&&j.errors.length)?'bad':'ok')});
+$('#rB').addEventListener('change',()=>msg('#rMsg','Có thay đổi chưa lưu'));
+// ---- Thu phóng bảng phân quyền ----
+{const T=$('#pqT'),W=$('#pqW');let z=+(localStorage.getItem('dv02r.pqzoom')||1)||1;
+ const set=v=>{z=Math.min(1.3,Math.max(.3,Math.round(v*100)/100));T.style.zoom=z;$('#zV').textContent=Math.round(z*100)+'%';try{localStorage.setItem('dv02r.pqzoom',z)}catch(e){}};
+ $('#zOut').onclick=()=>set(z-.1);$('#zIn').onclick=()=>set(z+.1);
+ $('#zFit').onclick=()=>{let v=1;T.style.zoom=1;for(let i=0;i<6;i++){const w=T.getBoundingClientRect().width,r=(W.clientWidth-4)/w;if(r>.98&&r<1.02)break;v=Math.max(.3,Math.min(1,v*r));T.style.zoom=v}set(Math.floor(v*100)/100)};
+ W.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();set(z+(e.deltaY<0?.05:-.05))},{passive:false});
+ set(z)}
+load().then(loadR).then(loadH).then(loadB);
 }
 </script>
 </body>

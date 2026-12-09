@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nhắc việc qua mail – Sun Blanca DV02.3</title>
+<script src="auth.js"></script>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F6F8;color:#16263A}
+.band{background:#17324D;color:#fff;padding:16px max(4vw,16px)}
+.band .in{max-width:1280px;margin:0 auto}
+main{max-width:1280px;margin:0 auto;padding:18px max(4vw,16px) 48px}
+.card{background:#fff;border:1px solid #D8DEE5;border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 6px}
+.note{color:#4A5A6C}
+.btn{border:1px solid #9aa4ae;background:#fff;color:#16263A;border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn.pri{background:#17324D;border-color:#17324D;color:#fff}.btn.dang{border-color:#d93b40;color:#b3261e}.btn.sm{padding:3px 9px}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{margin-top:8px;min-height:1.2em}.msg.bad{color:#b3261e}.msg.ok{color:#1E7A43}
+.mbox{padding:8px 12px;border-radius:8px;margin:6px 0}.mbox.ok{background:#DFF3E6}.mbox.bad{background:#FFF4E5}
+.fg{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:start;margin-top:10px}
+.fg>label{font-weight:600;padding-top:6px}
+.fg input[type=text],.fg input[type=email],.fg input[type=date],.fg input[type=time],.fg input[type=number],.fg select,.fg textarea{padding:6px 8px;border:1px solid #c9ced4;border-radius:6px;background:#fff;font:inherit}
+.fg input[type=text],.fg textarea{width:100%}.fg textarea{min-height:110px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px;border:1px solid #c9ced4;border-radius:6px;min-height:38px;background:#fff}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#E3ECF7;color:#1E4F8A;border-radius:99px;padding:2px 4px 2px 10px;font-size:10.5pt}
+.chip.g{background:#DFF3E6;color:#1E7A43}
+.chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:12pt;line-height:1;padding:0 4px}
+.chips input{border:0!important;outline:0;min-width:160px;flex:1;padding:4px!important}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wd label{margin-right:10px;white-space:nowrap}
+.sch>div{margin:4px 0}
+.tplrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px;color:#4A5A6C}.tpl{display:flex;flex-wrap:wrap;gap:6px}.acts{display:flex;flex-wrap:wrap;gap:4px;min-width:150px}
+.tw{overflow:auto;border:1px solid #D8DEE5;border-radius:8px;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{border-bottom:1px solid #E5E9EE;padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#EEF2F6;position:sticky;top:0;z-index:1}
+td small{display:block;color:#4A5A6C}
+.st{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:700;font-size:10.5pt}.st.on{background:#DFF3E6;color:#1E7A43}.st.off{background:#EEF2F6;color:#4A5A6C}.st.err{background:#FDE7E6;color:#b3261e}
+tr.off td{color:#7A8794}
+@media(max-width:700px){.fg{grid-template-columns:1fr}.fg>label{padding-top:0}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
+<body>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all" data-alt="be-tong.html#vl-all" data-alt2="ho-so-ipc.html">QAQC › Danh mục hồ sơ chất lượng</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="tien-do.html">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng thi công 3D</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="hao-hut-thep.html">QS › Báo cáo hao hụt thép</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
+
+<header class="band"><div class="in th-brand"><img class="th-logo" src="img/logo-sol.png" alt="SOL E&amp;C"><div><h1>Nhắc việc qua mail</h1><p class="sub">Tạo lời nhắc gửi email tự động cho người phụ trách: một lần, hằng ngày, theo thứ trong tuần hoặc hằng tháng · chỉ Admin dùng được trang này</p></div></div></header>
+<main>
+ <section class="card" id="stBox"><h2>Trạng thái</h2><div id="stTxt" class="note">Đang tải…</div></section>
+ <section class="card" id="fmBox" hidden>
+  <h2 id="fmTitle">Tạo nhắc việc</h2>
+  <div class="tplrow"><span>Mẫu nhanh:</span><span class="tpl" id="tpl"></span></div>
+  <div class="fg">
+   <label for="fT">Tiêu đề</label><input type="text" id="fT" maxlength="150" placeholder="VD: Nhắc cập nhật sản lượng thi công 3D">
+   <label for="fB">Nội dung</label><textarea id="fB" placeholder="Nội dung email…"></textarea>
+   <label>Người nhận</label><div><div class="chips" id="toC"><input id="toI" type="email" placeholder="Gõ email rồi Enter…" list="uL"></div><div class="pick"><select id="toU"><option value="">+ Thêm người…</option></select><select id="toG"><option value="">+ Thêm nhóm…</option></select></div></div>
+   <label>CC</label><div><div class="chips" id="ccC"><input id="ccI" type="email" placeholder="Tuỳ chọn – gõ email rồi Enter…" list="uL"></div><div class="pick"><select id="ccU"><option value="">+ Thêm người…</option></select><select id="ccG"><option value="">+ Thêm nhóm…</option></select></div></div>
+   <label for="fP">Trang liên quan</label><div><select id="fP"><option value="">— Không gắn link —</option></select> <span class="note">Email có nút mở thẳng trang này.</span></div>
+   <label>Lịch gửi</label><div class="sch">
+    <div><label><input type="radio" name="sT" value="once"> Một lần</label> &nbsp; <label><input type="radio" name="sT" value="weekly" checked> Lặp theo thứ trong tuần</label> &nbsp; <label><input type="radio" name="sT" value="monthly"> Hằng tháng</label></div>
+    <div id="sOnce">Ngày <input type="date" id="sD"></div>
+    <div id="sWeek" class="wd"></div>
+    <div id="sMon">Ngày <input type="number" id="sDom" min="1" max="31" value="15" style="width:70px"> hằng tháng <span class="note">(31 = ngày cuối tháng)</span></div>
+    <div>Giờ gửi <input type="time" id="sH" value="08:00" step="300"></div>
+   </div>
+   <label>Trạng thái</label><label style="font-weight:400"><input type="checkbox" id="fOn" checked> Bật – tự động gửi theo lịch</label>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="bSave" type="button">Lưu nhắc việc</button><button class="btn" id="bSaveSend" type="button">Lưu &amp; gửi ngay</button><button class="btn" id="bNew" type="button" hidden>Huỷ sửa</button><span class="msg" id="fMsg"></span></div>
+  <datalist id="uL"></datalist>
+ </section>
+ <section class="card" id="lsBox" hidden>
+  <h2>Danh sách nhắc việc</h2>
+  <div class="tw"><table><thead><tr><th>Tiêu đề</th><th>Người nhận</th><th>Lịch gửi</th><th>Lần gửi kế tiếp</th><th>Gửi gần nhất</th><th>Trạng thái</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="msg" id="lMsg"></div>
+  <details style="margin-top:10px"><summary>Lịch sử gửi nhắc việc</summary><div id="lg" class="note" style="margin-top:6px"></div></details>
+ </section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WDN=[[1,'T2'],[2,'T3'],[3,'T4'],[4,'T5'],[5,'T6'],[6,'T7'],[0,'CN']];
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+let D=null,edit=null;const TO=[],CC=[];
+const msg=(id,t,c)=>{const e=$(id);e.textContent=t||'';e.className='msg'+(c?' '+c:'')};
+const dd=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+const vnT=t=>{if(!t)return'';const d=new Date(Date.parse(t)+7*3600e3).toISOString();return dd(d.slice(0,10))+' '+d.slice(11,16)};
+async function api(body){if(window.__nvDemo)throw new Error('Bản xem trước – không lưu/gửi được. Dùng trên app thật.');const h={'Content-Type':'application/json'};if(appAuth.enabled){const t=await appAuth.token().catch(()=>null);if(t)h.Authorization='Bearer '+t}
+ try{const p=JSON.parse(localStorage.getItem('dv02r.pin')||'null');if(p)h['X-App-Pin']=String(p)}catch(e){}
+ const r=await fetch('/api/remind',{method:'POST',headers:h,body:JSON.stringify(body),cache:'no-store'});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.message||j.error||('HTTP '+r.status));return j}
+const pgName=k=>(D.pages.find(p=>p.k===k)||{}).n||k;
+const label=x=>x==='all'?'Mọi người trong app':x.startsWith('edit:')?'Người có quyền Sửa: '+pgName(x.slice(5)):((D.users.find(u=>u.e===x)||{}).n||x);
+const lab2=x=>x==='all'||x.startsWith('edit:');
+function chips(){for(const[box,arr,inp] of [['#toC',TO,'#toI'],['#ccC',CC,'#ccI']]){const b=$(box),i=$(inp);b.querySelectorAll('.chip').forEach(c=>c.remove());
+ arr.forEach((x,k)=>{const c=document.createElement('span');c.className='chip'+(lab2(x)?' g':'');c.title=x;c.innerHTML=esc(label(x))+'<button type="button" aria-label="Bỏ">×</button>';c.querySelector('button').onclick=()=>{arr.splice(k,1);chips()};b.insertBefore(c,i)})}}
+const addTo=(arr,x)=>{x=String(x||'').trim().toLowerCase();if(!x)return false;if(!(EM.test(x)||lab2(x)))return false;if(!arr.includes(x))arr.push(x);chips();return true};
+function wireInput(inp,arr){const i=$(inp);const go=()=>{const v=i.value.split(/[\s,;]+/).filter(Boolean);let bad=[];for(const x of v)if(!addTo(arr,x))bad.push(x);i.value=bad.join(', ');if(bad.length)msg('#fMsg','Email không hợp lệ: '+bad.join(', '),'bad')};
+ i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','||e.key===';'){e.preventDefault();go()}else if(e.key==='Backspace'&&!i.value&&arr.length){arr.pop();chips()}});i.addEventListener('blur',go);i.addEventListener('change',()=>{if(EM.test(i.value.trim()))go()})}
+function schedUI(){const t=document.querySelector('input[name=sT]:checked').value;$('#sOnce').hidden=t!=='once';$('#sWeek').hidden=t!=='weekly';$('#sMon').hidden=t!=='monthly'}
+function schedTxt(s){const t=s.time;if(s.type==='once')return'Một lần: '+dd(s.date)+' '+t;if(s.type==='monthly')return(s.dom>=31?'Ngày cuối tháng':'Ngày '+s.dom+' hằng tháng')+' · '+t;
+ const w=WDN.filter(([d])=>s.wd.includes(d)).map(x=>x[1]);return(w.length===7?'Hằng ngày':w.length===6&&!s.wd.includes(0)?'T2 – T7':w.join(', '))+' · '+t}
+function fill(j){edit=j?j.id:null;$('#fmTitle').textContent=j&&j.id?'Sửa nhắc việc':'Tạo nhắc việc';$('#bNew').hidden=!(j&&j.id);
+ j=j||{};$('#fT').value=j.title||'';$('#fB').value=j.body||'';TO.splice(0,TO.length,...(j.to||[]));CC.splice(0,CC.length,...(j.cc||[]));chips();$('#fP').value=j.page||'';
+ const s=j.sched||{type:'weekly',wd:[1,2,3,4,5,6],time:'08:00',date:D.today,dom:15};document.querySelector(`input[name=sT][value=${s.type}]`).checked=true;
+ $('#sD').value=s.date||D.today;$('#sDom').value=s.dom||15;$('#sH').value=s.time||'08:00';document.querySelectorAll('#sWeek [data-wd]').forEach(c=>c.checked=(s.wd||[]).includes(+c.dataset.wd));$('#fOn').checked=j.on!==false;schedUI()}
+function job(){const t=document.querySelector('input[name=sT]:checked').value;
+ return{id:edit||undefined,title:$('#fT').value.trim(),body:$('#fB').value,to:TO,cc:CC,page:$('#fP').value,on:$('#fOn').checked,
+  sched:{type:t,date:$('#sD').value,time:$('#sH').value||'08:00',dom:+$('#sDom').value||1,wd:[...document.querySelectorAll('#sWeek [data-wd]')].filter(c=>c.checked).map(c=>+c.dataset.wd)}}}
+const TPL=[
+ ['Cập nhật sản lượng 3D hằng ngày',{title:'Nhắc cập nhật sản lượng thi công 3D',body:'Anh/chị vui lòng cập nhật trạng thái cấu kiện (cốt thép, ván khuôn, đổ bê tông) trên trang Sản lượng thi công 3D trước 17:00 hôm nay.',to:['edit:sl'],page:'sl',sched:{type:'weekly',wd:[1,2,3,4,5,6],time:'16:00'}}],
+ ['Lập kế hoạch nghiệm thu ngày mai',{title:'Nhắc lập kế hoạch nghiệm thu ngày mai',body:'Anh/chị vui lòng nhập kế hoạch nghiệm thu của ngày mai trên app và cập nhật kết quả nghiệm thu hôm nay.',to:['edit:nt'],page:'nt',sched:{type:'weekly',wd:[1,2,3,4,5,6],time:'15:30'}}],
+ ['Báo cáo quân số',{title:'Nhắc cập nhật báo cáo quân số',body:'Anh/chị vui lòng cập nhật file quân số nhà thầu phụ hôm nay trên SharePoint.',to:['edit:qs'],page:'qs',sched:{type:'weekly',wd:[1,2,3,4,5,6],time:'10:00'}}],
+ ['Chốt bill giám sát (ngày 15)',{title:'Nhắc chốt bill giám sát đợt 1',body:'Đến hạn chốt bill đợt 1 (ngày 1–15). Anh/chị vui lòng tổng hợp và nhập báo cáo lập bill.',to:['edit:bill'],page:'bill',sched:{type:'monthly',dom:15,time:'09:00'}}],
+ ['Chốt bill giám sát (cuối tháng)',{title:'Nhắc chốt bill giám sát đợt 2',body:'Đến hạn chốt bill đợt 2 (ngày 16 – cuối tháng). Anh/chị vui lòng tổng hợp và nhập báo cáo lập bill.',to:['edit:bill'],page:'bill',sched:{type:'monthly',dom:31,time:'09:00'}}]];
+function draw(){const m=D.mail;
+ $('#stTxt').innerHTML=(m.via?`<div class="mbox ok">Hộp thư gửi: <b>${esc(m.from)}</b> qua ${m.via==='graph'?'Microsoft 365':'Resend'}.</div>`:`<div class="mbox bad"><b>Chưa cài đặt hộp thư gửi</b> – vẫn tạo và lưu được nhắc việc, nhưng email chỉ gửi được sau khi cài. Hướng dẫn cài ở mục “Nhắc nhở cập nhật bằng email” trên trang <a href="phan-quyen.html#nhac-nho">Phân quyền</a>.</div>`)+
+  `<p class="note" style="margin:6px 0 0">App tự gửi khi đến giờ hẹn: máy chủ kiểm tra mỗi sáng và mỗi khi có người mở app (nhắc có thể trễ tối đa khoảng 1 giờ nếu không ai mở app). Mỗi lần hẹn chỉ gửi 1 lần. Muốn gửi đúng giờ hơn, IT có thể đặt lịch gọi <code>/api/remind?cron=1</code> mỗi 15 phút.</p>`;
+ $('#tb').innerHTML=D.jobs.length?D.jobs.map(j=>`<tr class="${j.on?'':'off'}"><td><b>${esc(j.title)}</b>${j.page?`<small>Trang: ${esc(pgName(j.page))}</small>`:''}<small>Tạo bởi ${esc(label(j.by))}</small></td><td>${j.to.map(x=>esc(label(x))).join(', ')}${j.cc.length?'<small>CC: '+j.cc.map(x=>esc(label(x))).join(', ')+'</small>':''}</td><td>${esc(schedTxt(j.sched))}</td><td>${j.next?esc(dd(j.next.slice(0,10))+j.next.slice(10)):'—'}</td><td>${j.sentAt?vnT(j.sentAt):'—'}${j.err?`<small style="color:#b3261e">Lỗi: ${esc(j.err)}</small>`:''}</td><td><span class="st ${j.err?'err':j.on?'on':'off'}">${j.err?'Lỗi gửi':j.on?'Đang bật':'Tắt'}</span></td><td><div class="acts"><button class="btn sm" data-a="edit" data-id="${j.id}">Sửa</button> <button class="btn sm" data-a="send" data-id="${j.id}">Gửi ngay</button> <button class="btn sm" data-a="tog" data-id="${j.id}">${j.on?'Tắt':'Bật'}</button> <button class="btn sm dang" data-a="del" data-id="${j.id}">Xoá</button></div></td></tr>`).join(''):'<tr><td colspan="7" class="note">Chưa có nhắc việc nào – tạo ở khung bên trên hoặc chọn một mẫu nhanh.</td></tr>';
+ $('#lg').innerHTML=(D.log||[]).map(l=>`<div>${vnT(l.t)} · <b>${esc(l.job)}</b> · ${esc(l.by)} · gửi tới ${esc(l.mails.map(label).join(', '))}</div>`).join('')||'Chưa gửi lần nào.'}
+function init(){
+ const uo=D.users.map(u=>`<option value="${esc(u.e)}">${esc(u.n&&u.n!==u.e?u.n+' – '+u.e:u.e)}</option>`).join('');
+ const go='<option value="all">Mọi người trong app</option>'+D.pages.map(p=>`<option value="edit:${p.k}">Người có quyền Sửa: ${esc(p.n)}</option>`).join('');
+ $('#toU').insertAdjacentHTML('beforeend',uo);$('#ccU').insertAdjacentHTML('beforeend',uo);$('#toG').insertAdjacentHTML('beforeend',go);$('#ccG').insertAdjacentHTML('beforeend',go);
+ $('#uL').innerHTML=D.users.map(u=>`<option value="${esc(u.e)}">${esc(u.n)}</option>`).join('');
+ $('#fP').insertAdjacentHTML('beforeend',D.pages.map(p=>`<option value="${p.k}">${esc(p.n)}</option>`).join(''));
+ for(const[s,arr] of [['#toU',()=>TO],['#toG',()=>TO],['#ccU',()=>CC],['#ccG',()=>CC]])$(s).onchange=e=>{addTo(arr(),e.target.value);e.target.value=''};
+ wireInput('#toI',TO);wireInput('#ccI',CC);
+ $('#sWeek').innerHTML='Các ngày: '+WDN.map(([d,l])=>`<label><input type="checkbox" data-wd="${d}"> ${l}</label>`).join('')+' <button class="btn sm" type="button" id="wAll">Hằng ngày</button> <button class="btn sm" type="button" id="wWork">T2 – T7</button>';
+ $('#wAll').onclick=()=>document.querySelectorAll('#sWeek [data-wd]').forEach(c=>c.checked=true);$('#wWork').onclick=()=>document.querySelectorAll('#sWeek [data-wd]').forEach(c=>c.checked=+c.dataset.wd!==0);
+ document.querySelectorAll('input[name=sT]').forEach(r=>r.onchange=schedUI);
+ $('#tpl').innerHTML=TPL.map(([n],i)=>`<button class="btn sm" type="button" data-t="${i}">${esc(n)}</button>`).join('');
+ $('#tpl').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=TPL[+b.dataset.t][1];fill({...t,sched:{date:D.today,dom:15,wd:[1,2,3,4,5,6],...t.sched}});msg('#fMsg','Đã điền mẫu – kiểm tra rồi bấm Lưu','ok')};
+ $('#bNew').onclick=()=>{fill(null);msg('#fMsg','')};
+ const save=async send=>{const j=job();if(!j.title){msg('#fMsg','Nhập tiêu đề','bad');return}if(!j.to.length){msg('#fMsg','Chọn ít nhất 1 người nhận','bad');return}
+  if(j.sched.type==='weekly'&&!j.sched.wd.length){msg('#fMsg','Chọn ít nhất 1 ngày trong tuần','bad');return}
+  const r=await api({action:'jobSave',job:j});let t='Đã lưu nhắc việc';if(send){const s=await api({action:'jobSend',id:r.job.id});t='Đã lưu và gửi tới '+s.sent+' người'}await reload();fill(null);msg('#fMsg',t,'ok')};
+ const guard=(id,f)=>{$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await f()}catch(e){msg('#fMsg',e.message,'bad')}b.disabled=false}};
+ guard('#bSave',()=>save(false));guard('#bSaveSend',()=>save(true));
+ $('#tb').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const j=D.jobs.find(x=>x.id===b.dataset.id);if(!j)return;b.disabled=true;
+  try{if(b.dataset.a==='edit'){fill(j);$('#fmBox').scrollIntoView({behavior:'smooth'})}
+   else if(b.dataset.a==='send'){if(confirm('Gửi ngay “'+j.title+'”?')){const s=await api({action:'jobSend',id:j.id});msg('#lMsg','Đã gửi tới '+s.sent+' người','ok');await reload()}}
+   else if(b.dataset.a==='tog'){await api({action:'jobSave',job:{...j,on:!j.on}});await reload()}
+   else if(b.dataset.a==='del'){if(confirm('Xoá nhắc việc “'+j.title+'”?')){await api({action:'jobDel',id:j.id});await reload()}}}
+  catch(err){msg('#lMsg',err.message,'bad')}b.disabled=false};
+ fill(null)}
+async function reload(){D=await api({action:'jobs'});draw()}
+(async()=>{await appAuth.ready;
+ let demo=false;
+ try{await reload()}catch(e){
+  if(/forbidden|Admin/i.test(e.message)){$('#stTxt').innerHTML='<div class="mbox bad">Trang này chỉ dành cho Admin của app.</div>';return}
+  if(/\.vercel\.app$|solenc/i.test(location.hostname)){$('#stTxt').textContent='Không tải được: '+e.message;return}
+  // bản xem trước (không có máy chủ): hiện giao diện với dữ liệu mẫu, không lưu/gửi được
+  demo=true;const td=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+  D={jobs:[{id:'demo1',title:'Nhắc cập nhật sản lượng thi công 3D',body:'',to:['edit:sl'],cc:[],page:'sl',on:true,sched:{type:'weekly',wd:[1,2,3,4,5,6],time:'16:00',date:td,dom:1},by:'',t:'',last:'',sentAt:'',err:'',next:td+' 16:00'}],
+   users:[],pages:[['reg','Register'],['hs','Hồ sơ công việc'],['vl','Hồ sơ vật liệu'],['hsipc','Hồ sơ IPC'],['kh','Kế hoạch thí nghiệm'],['nt','Kế hoạch nghiệm thu'],['td','Tiến độ thi công'],['sl','Sản lượng thi công 3D'],['qs','Quân số nhà thầu phụ'],['hh','Báo cáo hao hụt bê tông'],['hht','Báo cáo hao hụt thép'],['ipc','Theo dõi IPC & Phát sinh'],['bill','Thống kê bill theo giám sát']].map(([k,n])=>({k,n})),mail:{via:null,from:''},log:[],today:td};
+  draw();$('#stTxt').insertAdjacentHTML('afterbegin','<div class="mbox bad"><b>Bản xem trước</b> – dữ liệu mẫu, không lưu và không gửi email được. Trang chạy thật trên app sunblanca-rgdv023.vercel.app sau khi upload lên GitHub.</div>')}
+ $('#fmBox').hidden=false;$('#lsBox').hidden=false;init();
+ if(demo){window.__nvDemo=true}})();
+}
+</script>
+</body>
+</html>

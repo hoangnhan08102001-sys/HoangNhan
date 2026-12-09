@@ -158,5 +158,11 @@
       "source": "/img/:file",
       "destination": "/:file"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/remind?cron=1",
+      "schedule": "0 1 * * *"
+    }
   ]
 }
