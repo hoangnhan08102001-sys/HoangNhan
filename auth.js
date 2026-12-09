@@ -109,7 +109,7 @@
     if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
   }
   const errMsg = (e) => { const c = e && e.errorCode || ''; return c === 'popup_window_error' || c === 'empty_window_error' ? 'Trình duyệt đã chặn cửa sổ đăng nhập – cho phép cửa sổ bật lên (popup) rồi bấm lại.' : c === 'user_cancelled' ? 'Bạn đã đóng cửa sổ đăng nhập.' : (e && e.message || String(e)); };
-  const canView = (p) => !S.enabled || p === 'admin' || (p === 'perm' ? !!(S.me && S.me.owner) : p === 'mail' ? !!(S.me && (S.me.admin || S.me.owner)) : !!(S.me && (S.me.admin || (S.me.pages || {})[p])));
+  const canView = (p) => !S.enabled || p === 'admin' || (p === 'perm' ? !!(S.me && (S.me.owner || S.me.admin)) : p === 'mail' ? !!(S.me && (S.me.admin || S.me.owner)) : !!(S.me && (S.me.admin || (S.me.pages || {})[p])));
   const canEdit = (p) => { p = p || page(); if (asOf) return false; return !S.enabled || !!(S.me && (S.me.admin || (S.me.pages || {})[p] === 'e')); };
   function decorate() {
     if (!document.body) return document.addEventListener('DOMContentLoaded', decorate);
@@ -134,7 +134,7 @@
       }
       if (S.enabled && S.me) { const n = document.createElement('span'); n.textContent = S.me.name || S.me.email; n.title = S.me.email; d.appendChild(n); }
       if (canView('mail')) { const a = document.createElement('a'); a.href = 'nhac-viec.html'; a.textContent = 'Nhắc việc qua mail'; d.appendChild(a); }
-      if (S.me && S.me.owner) { const a = document.createElement('a'); a.href = 'phan-quyen.html'; a.textContent = 'Phân quyền & lịch sử'; d.appendChild(a); }
+      if (S.me && (S.me.owner || S.me.admin)) { const a = document.createElement('a'); a.href = 'phan-quyen.html'; a.textContent = 'Phân quyền & lịch sử'; d.appendChild(a); }
       if (!S.enabled && S.cfg.client && !S.me) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Đăng nhập'; b.title = 'Đăng nhập Microsoft (tài khoản công ty)'; b.onclick = async () => { try { await login(); location.reload(); } catch (e) { b.textContent = 'Đăng nhập lỗi – thử lại'; b.title = errMsg(e); } }; d.appendChild(b); }
       if (!S.enabled && S.me) { const n = document.createElement('span'); n.textContent = S.me.name || S.me.email; n.title = S.me.email; d.appendChild(n); }
       if (S.enabled && S.me) { const b = document.createElement('button'); b.textContent = 'Đăng xuất'; b.onclick = logout; d.appendChild(b); }
@@ -392,6 +392,10 @@
       o.addEventListener('click', () => { const u = inp.value.trim(); if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener'); else { upd(); try { inp.focus(); } catch (e) {} } });
       inp.addEventListener('input', upd); setInterval(upd, 1500); upd();
       const nx = b.nextElementSibling && b.nextElementSibling.tagName === 'BUTTON' ? b.nextElementSibling : b;
+      /* "Cập nhật ngay" khi vừa dán link mà chưa bấm "Lưu link": lưu link rồi lấy file luôn (trước đây nút không làm gì) */
+      if (nx !== b && /Cập nhật ngay/.test(nx.textContent)) nx.addEventListener('click', (ev) => { const v = inp.value.trim(); if (v && v !== (inp.dataset.spSaved || '')) { ev.stopImmediatePropagation(); ev.preventDefault(); inp.dataset.spSaved = v; b.click(); } }, true);
+      b.addEventListener('click', () => { inp.dataset.spSaved = inp.value.trim(); }, true);
+      { let first = true; const mark = () => { if (first && inp.value.trim()) { inp.dataset.spSaved = inp.value.trim(); first = false; } }; mark(); setTimeout(mark, 3000); setTimeout(mark, 8000); }
       nx.after(o);
     });
   }

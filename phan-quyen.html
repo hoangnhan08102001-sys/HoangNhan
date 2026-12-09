@@ -117,13 +117,14 @@ async function load(){await appAuth.ready;msg('#stMsg','');
   $('#stTxt').innerHTML=`<span class="st off">Chưa bật phân quyền</span> – app đang dùng mã PIN chung của đội. Các bước bật:<ol><li>Đăng nhập Microsoft ${me?`<b>✓ ${esc(me.email)}</b>`:'(bấm nút bên dưới)'}</li><li>Có mã PIN của đội trên máy này ${J.pinOk?'<b>✓</b>':'– chưa đúng: mở trang Admin, nhập mã PIN rồi quay lại'}</li><li>Thêm người dùng và cấp quyền ở bảng bên dưới, bấm <b>Lưu phân quyền</b></li><li>Bấm <b>Bật phân quyền</b>. Bạn sẽ là Admin đầu tiên. Từ lúc này mọi người phải đăng nhập Microsoft, mã PIN chung không còn dùng được.</li></ol>`;
   if(!me)b('Đăng nhập Microsoft',async()=>{await appAuth.login();location.reload()},'pri');
   else if(J.pinOk)b('Bật phân quyền',async()=>{if(dirty)throw new Error('Hãy bấm “Lưu phân quyền” trước khi bật.');if(!confirm('Bật phân quyền? Sau khi bật, chỉ những người có trong danh sách mới vào được app.'))return;await api('POST',{action:'enable'});location.reload()},'pri');
-  $('#tbBox').hidden=!(me&&me.owner&&J.pinOk);
+  $('#tbBox').hidden=!(me&&(me.owner||me.admin)&&J.pinOk);
  }else{
   $('#stTxt').innerHTML=`<span class="st on">Đã bật phân quyền</span> – mọi người đăng nhập bằng tài khoản Microsoft công ty. ${J.perm&&J.perm.at?'Cập nhật lần cuối '+new Date(J.perm.at).toLocaleString('vi-VN')+(J.perm.by?' bởi '+esc(J.perm.by):'')+'.':''}`;
   if(me&&me.owner)b('Tắt phân quyền (quay lại mã PIN chung)',async()=>{if(!confirm('Tắt phân quyền? Ai có mã PIN chung sẽ lại sửa được mọi trang.'))return;await api('POST',{action:'disable'});location.reload()},'dang');
-  $('#tbBox').hidden=!(me&&me.owner);
+  $('#tbBox').hidden=!(me&&(me.owner||me.admin));
  }
- if(me&&!me.owner){$('#stTxt').innerHTML='Trang Phân quyền, Lịch sử chỉnh sửa và Bản lưu theo ngày chỉ dành cho chủ app. Tài khoản '+esc(me.email)+' không có quyền xem.';act.innerHTML='';$('#tbBox').hidden=true}
+ if(me&&!me.owner&&!me.admin){$('#stTxt').innerHTML='Trang Phân quyền chỉ dành cho chủ app và Admin. Tài khoản '+esc(me.email)+' không có quyền xem.';act.innerHTML='';$('#tbBox').hidden=true}
+ if(me&&!me.owner&&me.admin)$('#stTxt').insertAdjacentHTML('beforeend','<p class="note" style="margin:6px 0 0">Bạn là Admin: chỉnh được bảng phân quyền và nhắc nhở email. Lịch sử chỉnh sửa và bản lưu theo ngày chỉ chủ app xem được.</p>');
  if(!me){const ow=document.createElement('p');ow.className='note';ow.textContent='Chỉ chủ app (đăng nhập Microsoft) mới xem được trang này.';$('#stTxt').appendChild(ow);if(!act.childNodes.length)b('Đăng nhập Microsoft',async()=>{await appAuth.login();location.reload()},'pri')}
  if(J.perm){fromJ(J.perm);dirty=false;draw()}}
 $('#tb').addEventListener('change',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const r=R[+tr.dataset.i];const t=e.target;
