@@ -417,3 +417,29 @@
     } catch (e) {}
   });
 })();
+
+// Thu phóng các bảng rộng (cuộn ngang) để thấy hết cột – tiện chụp màn hình gửi báo cáo
+(function () {
+  const KEY = 'dv02r.tz.' + (location.pathname.split('/').pop() || 'index') + '.';
+  function scrollBox(t) { let p = t.parentElement; while (p && p !== document.body) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll') return p; p = p.parentElement; } return null; }
+  function add(t, i) {
+    const box = scrollBox(t); if (!box || box.dataset.tz || box.id === 'pqW' || box.closest('#pqW')) return;
+    if (t.scrollWidth < box.clientWidth + 40 && !box.dataset.tzWas) return;
+    box.dataset.tz = '1';
+    const k = KEY + i, bar = document.createElement('div'); bar.className = 'tzBar noprint';
+    bar.innerHTML = '<span>Thu phóng bảng</span><button type="button" data-z="-" aria-label="Thu nhỏ">−</button><b>100%</b><button type="button" data-z="+" aria-label="Phóng to">+</button><button type="button" data-z="fit">Vừa khung</button><button type="button" data-z="1">100%</button>';
+    box.parentElement.insertBefore(bar, box);
+    let z = +(localStorage.getItem(k) || 1) || 1;
+    const set = (v) => { z = Math.min(1.4, Math.max(0.3, Math.round(v * 100) / 100)); t.style.zoom = z === 1 ? '' : z; bar.querySelector('b').textContent = Math.round(z * 100) + '%'; try { localStorage.setItem(k, z); } catch (e) {} };
+    const fit = () => { t.style.zoom = ''; let v = 1; for (let n = 0; n < 6; n++) { const w = t.getBoundingClientRect().width, r = (box.clientWidth - 4) / w; if (r > 0.98 && r < 1.02) break; v = Math.max(0.3, Math.min(1, v * r)); t.style.zoom = v; } set(Math.floor(v * 100) / 100); };
+    bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.z; if (a === '-') set(z - 0.1); else if (a === '+') set(z + 0.1); else if (a === 'fit') fit(); else set(1); });
+    box.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); set(z + (e.deltaY < 0 ? 0.05 : -0.05)); }, { passive: false });
+    set(z);
+  }
+  function scan() { [...document.querySelectorAll('table')].forEach((t, i) => { if (t.offsetParent !== null) add(t, i); }); }
+  const css = document.createElement('style');
+  css.textContent = '.tzBar{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin:4px 0;font-size:12px;color:#4A5A6C}.tzBar button{border:1px solid #c9ced4!important;background:#fff!important;border-radius:6px!important;padding:1px 9px!important;min-height:0!important;height:24px!important;cursor:pointer;font-size:12px!important;color:#16263A!important;min-width:28px;box-shadow:none!important}.tzBar b{min-width:40px;text-align:center;color:#16263A}@media print{.tzBar{display:none!important}}';
+  document.head.appendChild(css);
+  const go = () => { scan(); setInterval(scan, 2500); addEventListener('resize', scan); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 800)); else setTimeout(go, 800);
+})();
