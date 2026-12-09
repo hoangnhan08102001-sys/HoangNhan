@@ -48,7 +48,7 @@ td input.nm{width:100%;min-width:170px;min-height:32px;font-size:13px;font-weigh
 #tb td{padding:4px 4px}#tb td input:not(.nm):not(.nt){width:104px!important;min-width:0!important;font-size:12.5px!important;padding:3px 5px!important}#tb td .dmyw,#tb td span:has(>input){display:inline-flex;align-items:center;gap:2px}#tb td button:not(.del){min-height:0!important;padding:2px 4px!important}
 .qtabs{display:flex;gap:4px;margin:0 0 14px;background:#2d6ad8;border-radius:10px 10px 0 0;padding:6px 10px 0;overflow-x:auto}.qtabs a{padding:10px 22px;color:#fff;font-weight:700;font-size:14px;text-decoration:none;border-radius:12px 12px 0 0;white-space:nowrap}.qtabs a:hover{background:rgba(255,255,255,.12)}.qtabs a.sel{background:#fff;color:#1b3a6b}.qtabs a[hidden]{display:none}
 html body header.top.intab{margin:-14px 0 14px!important;padding:0!important;background:none!important}html body header.top.intab .top-in{margin:0!important;max-width:none!important;border-radius:0 0 12px 12px!important}
-#tb input.fut{color:#8a6d00!important;font-style:italic!important;background:#fffbea!important}.sm.dk{white-space:nowrap;color:#8a6d00}#tb td:has(.pill){min-width:170px}.chg{margin:4px 0 0;padding:8px 12px;border-radius:8px;background:#EEF5FF;color:#16263A;font-size:10.5pt;border-left:4px solid #1E88F0}</style>
+#tb input.fut{color:#8a6d00!important;font-style:italic!important;background:#fffbea!important}.sm.dk{white-space:nowrap;color:#8a6d00}#tb td:has(.pill){min-width:170px}.chg{margin:4px 0 0;padding:8px 12px;border-radius:8px;background:#EEF5FF;color:#16263A;font-size:10.5pt;border-left:4px solid #1E88F0}.pill.cd{display:inline-block;white-space:nowrap;margin:4px 0}</style>
 <link rel="stylesheet" href="theme.css">
 <script src="dmy-date.js"></script>
 </head>
@@ -83,11 +83,12 @@ let DATA=JSON.parse(JSON.stringify(SEED)),CUR=Object.keys(DATA).sort().pop(),DB=
 const F=['tv_tr','tv_ky','pm_tr','pm_ky','scan'],FL={tv_tr:'Ngày trình TVGS',tv_ky:'Ngày TVGS ký xong',pm_tr:'Ngày trình PMU',pm_ky:'Ngày PMU ký xong',scan:'Ngày có file scan'};
 const ST=[['s0','Chưa trình'],['s1','Chờ TVGS ký'],['s2','TVGS đã ký'],['s3','Chờ PMU ký'],['s4','PMU đã ký'],['s5','Đã hoàn thành'],['s9','Chưa thực hiện']];
 /* ngày sau hôm nay = ngày dự kiến, chưa tính là đã làm */
-const ok=v=>!!v&&v<=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+/* ô ghi “Đã hoàn thành” thay cho ngày = bước đó đã xong (lưu 'done') */
+const ok=v=>v==='done'||!!v&&v<=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
 /* file ghi “Đã hoàn thành” ở bất kỳ ô nào của dòng (tình trạng, ghi chú…) → hoàn thành luôn */
 const isDone=t=>/hoàn\s*thành/i.test(String(t||''))&&!/chưa\s*hoàn\s*thành/i.test(String(t||''));
 const stOf=r=>r.done||ok(r.scan)?5:ok(r.pm_ky)?4:ok(r.pm_tr)?3:ok(r.tv_ky)?2:ok(r.tv_tr)?1:/chưa/i.test(r.note||'')?6:0;
-const dmy=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const dmy=s=>s==='done'?'Đã hoàn thành':s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
 const today=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
 const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 const ipcKey=k=>String(k).replace(/\d+/g,m=>m.padStart(4,'0'));
@@ -115,7 +116,7 @@ function render(){
  $('#take').innerHTML=`<b>${CUR}</b>: ${done}/${act} hồ sơ đã hoàn thành · ${waitT.length} hồ sơ chờ TVGS ký · ${waitP.length} hồ sơ chờ PMU ký · ${c(0)} hồ sơ chưa trình.`;
  const can=CAN||!DB;let h='',last=null;const CC=COLS(),NC=CC.length+4;
  $('#tb thead').innerHTML='<tr><th class="l">Hạng mục</th>'+CC.map(c=>`<th>${esc(c.label)}</th>`).join('')+'<th>Tình trạng</th><th class="l">Ghi chú</th><th></th></tr>';
- const dateIn=(r,c)=>can?`<input type="date" data-r="${esc(r.id)}" data-f="${esc(c.k)}" value="${esc(cv(r,c)||'')}"${cv(r,c)&&!ok(cv(r,c))?' class="fut" title="Ngày dự kiến (sau hôm nay)"':''} aria-label="${esc(c.label)} – ${esc(r.name)}">`:esc(dmy(cv(r,c)));
+ const dateIn=(r,c)=>cv(r,c)==='done'?`<span class="pill s5 cd" title="File ghi “Đã hoàn thành”">✓ Đã hoàn thành</span>`:can?`<input type="date" data-r="${esc(r.id)}" data-f="${esc(c.k)}" value="${esc(cv(r,c)||'')}"${cv(r,c)&&!ok(cv(r,c))?' class="fut" title="Ngày dự kiến (sau hôm nay)"':''} aria-label="${esc(c.label)} – ${esc(r.name)}">`:esc(dmy(cv(r,c)));
  for(const r of rows()){if(r.khu!==last){last=r.khu;h+=`<tr class="g"><td colspan="${NC}">${esc(r.khu||'Khác')}</td></tr>`}
   const s=stOf(r),[cl,lb]=ST[s];let wait='';if(s===1)wait=days(r.tv_tr,t);else if(s===3)wait=days(r.pm_tr,t);
   h+=`<tr><td class="l">${can?`<input class="nm" data-r="${esc(r.id)}" data-f="name" value="${esc(r.name)}">`:esc(r.name)}</td>${CC.map(c=>`<td>${dateIn(r,c)}</td>`).join('')}<td><span class="pill ${cl}">${lb}</span>${s===5?'':(()=>{const n=[['tv_tr','trình TVGS'],['tv_ky','TVGS ký'],['pm_tr','trình PMU'],['pm_ky','PMU ký'],['scan','có file scan']].find(([f])=>r[f]&&!ok(r[f]));return n?`<div class="sm dk" title="Ngày trong file sau hôm nay nên được coi là ngày dự kiến">Dự kiến ${n[1]}: ${dmy(r[n[0]]).slice(0,5)}</div>`:''})()}${wait!==''&&wait>0?`<div class="sm ${wait>3?'late':''}">chờ ${wait} ngày</div>`:''}</td><td class="l">${can?`<input class="nt" data-r="${esc(r.id)}" data-f="note" value="${esc(r.note||'')}">`:esc(r.note||'')}</td><td>${can?`<button type="button" class="del" data-del="${esc(r.id)}" title="Xoá hạng mục">✕</button>`:''}</td></tr>`}
@@ -152,12 +153,12 @@ function parse(wb,X){const out={};for(const sn of wb.SheetNames){const a=X.utils
     const get=k=>ix[k]==null?[]:(Array.isArray(ix[k])?ix[k]:[ix[k]]).map(c=>line[c]),empty=v=>v==null||String(v).trim()==='';
     const all=['tv_tr','tv_ky','pm_tr','pm_ky','scan','note'].flatMap(get);
     if(all.every(empty)&&/^(dv|occ|khối|khu)/i.test(n)){khu=n;continue}
-    const pick=(trK,kyK)=>{const tr=get(trK).map(toIso),ky=get(kyK).map(toIso);let j=-1;tr.forEach((v,x)=>{if(v)j=x});const lastKy=ky.filter(Boolean).pop()||null;return j<0?[null,lastKy,0]:[tr[j],ky.length>j?ky[j]:(j===0?ky[0]||null:null),j]};
+    const td=v=>typeof v==='string'&&isDone(v)?'done':toIso(v);const pick=(trK,kyK)=>{const tr=get(trK).map(td),ky=get(kyK).map(td);let j=-1;tr.forEach((v,x)=>{if(v)j=x});const lastKy=ky.filter(Boolean).pop()||null;return j<0?[null,lastKy,0]:[tr[j],ky.length>j?ky[j]:(j===0?ky[0]||null:null),j]};
     const [tvt,tvk,dt]=pick('tv_tr','tv_ky'),[pmt,pmk]=pick('pm_tr','pm_ky');
-    const d={};for(const c of colsF)d[c.k]=toIso(line[c.i]);
-    const done=line.some((v,ci)=>ci!==ix.name&&typeof v==='string'&&isDone(v));
+    const d={};for(const c of colsF){const v=line[c.i];d[c.k]=typeof v==='string'&&isDone(v)?'done':toIso(v)}
+    const inCols=new Set(colsF.map(c=>c.i)),done=line.some((v,ci)=>ci!==ix.name&&!inCols.has(ci)&&typeof v==='string'&&isDone(v));
     const nt=get('note')[0];let note=empty(nt)?'':String(nt).trim();if(!note&&dt>0)note='Trình TVGS đợt '+(dt+1);
-    i++;rows.push({id:'r'+String(i).padStart(2,'0'),khu,name:n,tv_tr:tvt,tv_ky:tvk,pm_tr:pmt,pm_ky:pmk,scan:toIso(get('scan')[0]),note,d,...(done?{done:true}:{})})}
+    i++;rows.push({id:'r'+String(i).padStart(2,'0'),khu,name:n,tv_tr:tvt,tv_ky:tvk,pm_tr:pmt,pm_ky:pmk,scan:td(get('scan')[0]),note,d,...(done?{done:true}:{})})}
    if(rows.length)out[ipc]={ipc,rows,cols:colsF.map(({k,label,role})=>({k,label,role}))};break}}
  if(!Object.keys(out).length)throw new Error('Không thấy bảng có cột “Hạng mục”, “Ngày trình TVGS”… trong file.');return out}
 /* so sánh với dữ liệu trước khi nhập: tăng/giảm số hạng mục và số đã hoàn thành */
@@ -174,7 +175,7 @@ async function importBuf(buf,fname){const X=await loadX(),got=parse(X.read(buf,{
 $('#ioI').addEventListener('click',()=>$('#ioF').click());
 $('#ioF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{msg('Đã nhập '+esc(await importBuf(await f.arrayBuffer(),f.name))+' từ '+esc(f.name)+(DB?' – đã lưu cho cả đội.':'.'))}catch(err){msg('Nhập file lỗi: '+esc(err.message||err),true)}});
 $('#ioX').addEventListener('click',async()=>{try{const X=await loadX(),aoa=[['DANH MỤC THEO DÕI TÌNH TRẠNG HỒ SƠ '+CUR],['Dự án: Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca)'],[],['Hạng mục',...COLS().map(c=>c.label),'Tình trạng','Ghi chú']];
- let last=null;for(const r of rows()){if(r.khu!==last){last=r.khu;aoa.push([r.khu||'Khác'])}aoa.push([r.name,...COLS().map(c=>cv(r,c)?new Date(cv(r,c)+'T00:00:00'):''),ST[stOf(r)][1],r.note||''])}
+ let last=null;for(const r of rows()){if(r.khu!==last){last=r.khu;aoa.push([r.khu||'Khác'])}aoa.push([r.name,...COLS().map(c=>cv(r,c)==='done'?'Đã hoàn thành':cv(r,c)?new Date(cv(r,c)+'T00:00:00'):''),ST[stOf(r)][1],r.note||''])}
  const ws=X.utils.aoa_to_sheet(aoa,{cellDates:true,dateNF:'dd/mm/yyyy'});ws['!cols']=[{wch:34},{wch:14},{wch:14},{wch:14},{wch:14},{wch:14},{wch:16},{wch:30}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}}];
  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,CUR);const buf=X.write(wb,{type:'array',bookType:'xlsx'}),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn='Danh muc theo doi ho so '+CUR+'.xlsx';
  const dl=window.claude&&await window.claude.use('downloads');if(dl)await dl.save({filename:fn,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click()}}catch(e){msg('Xuất Excel lỗi: '+esc(e.message||e),true)}});
