@@ -1374,10 +1374,10 @@ async function hdPlScan(){const st=hdEl('hdplst'),ul=hdEl('hdplls');
   catch(e){st.textContent='Chưa đọc được thư mục ('+((e&&e.code)||'lỗi')+').';return null}}
 const HD_LINK='https://claude.ai/artifact/5nCeNHKcqzMMPJXBCuHSVE';
 /* App Vercel (không có kết nối Microsoft 365 / Claude): vẫn hiện ô thư mục cho chủ sở hữu & Admin, liệt kê HĐ/PL đã có trên link. */
-async function hdPlLite(){try{if(!window.appAuth)return;await appAuth.ready;if(!appAuth.enabled||!appAuth.canView('perm'))return}catch(e){return}
+async function hdPlLite(){let adm=true;try{if(window.appAuth){await appAuth.ready;if(appAuth.enabled){if(!appAuth.canView('hd'))return;adm=appAuth.canView('perm')}}}catch(e){return}
   const bar=hdEl('hdplbar'),st=hdEl('hdplst'),ul=hdEl('hdplls');if(!bar)return;
   try{const v=JSON.parse(localStorage.getItem('dv02r.hdspdir')||'null');if(v&&v.url)HD_SPDIR=v}catch(e){}
-  hdSpShow();bar.hidden=false;{const t=bar.querySelector('b');if(t&&t.lastChild&&t.lastChild.nodeType===3)t.lastChild.textContent=' (chỉ chủ sở hữu & Admin thấy ô này)'}
+  hdSpShow();bar.hidden=false;{const t=bar.querySelector('b');if(t&&t.lastChild&&t.lastChild.nodeType===3)t.lastChild.textContent=''}{const r=bar.querySelector('.hdsprow');if(r)r.style.display=adm?'':'none'}
   const base=()=>{ul.innerHTML=Object.values(HD_KNOWN).map(n=>`<li><span class="hdpltag ok">Đã có trên link</span>${esc(n)}</li>`).join('');st.textContent='Danh sách hợp đồng và phụ lục đã có trên link.'};base();
   const only=()=>{st.innerHTML='Kiểm tra thư mục và báo Claude chỉ làm được trên <a href="'+HD_LINK+'" target="_blank" rel="noopener">trang Theo dõi IPC trên claude.ai</a>. Up PL vào thư mục, mở trang đó rồi bấm "Báo Claude: đã up PL mới".'};
   hdEl('hdplchk').addEventListener('click',only);hdEl('hdplb').addEventListener('click',only);

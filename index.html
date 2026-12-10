@@ -353,7 +353,8 @@ a.adm-t{color:var(--ink);text-decoration:none}
 #regSide{position:sticky;top:10px;display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel,var(--bg));max-height:calc(100vh - 20px);overflow:auto;z-index:3}
 #regSide .sideh{display:flex;align-items:center;justify-content:space-between}#regSide h3{margin:0}
 #regSide label,#regSide .sg{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
-#regSide select,#regSide input,#regSide .sbtn button,#regSide .ms summary{width:100%}#regSide .sbtn{display:grid;gap:8px}
+#regSide select,#regSide input,#regSide .sbtn button,#regSide .ms summary{width:100%}
+.fdt{display:flex;flex-direction:column;gap:4px}.fdt .fdr{display:grid;grid-template-columns:28px 1fr;gap:4px;align-items:center;font-size:12.5px;color:var(--mut,#626873)}.fdt>span:first-child{font-weight:600}.fdt .fdq{display:grid;grid-template-columns:1fr 1fr;gap:4px}.fdt .fdq button{padding:4px 6px;font-size:12px;min-width:0;white-space:nowrap}#regSide .sbtn{display:grid;gap:8px}
 #regSide .ms-pop{position:static;width:auto;margin-top:6px;box-shadow:none;border-width:1px}
 #regSide .lnk{min-height:0;padding:2px 6px;border:0;background:none;color:var(--blue);font-size:13px;text-decoration:underline}
 #regSide .jump{display:flex;gap:6px;border-top:1px solid var(--line);padding-top:10px}#regSide .jump button{flex:1;min-height:34px;padding:4px 8px;font-size:13px}
@@ -437,6 +438,9 @@ a.adm-t{color:var(--ink);text-decoration:none}
       <label>Khối nhà<select id="fBlock" aria-label="Khối nhà"><option value="">Tất cả khối nhà</option><option>DV02.3</option><option>Chung</option></select></label>
       <label>Loại hồ sơ<select id="fCat" aria-label="Loại hồ sơ"></select></label>
       <label>Người phụ trách<select id="fPerson" aria-label="Người phụ trách"></select></label>
+      <div class="fdt"><span>Lọc theo ngày</span><select id="fDk" aria-label="Lọc theo loại ngày"><option value="sub">Ngày nộp</option><option value="app">Ngày duyệt thực tế</option><option value="req">Ngày duyệt yêu cầu</option><option value="hard">Ngày nhận bản cứng</option></select>
+        <div class="fdr"><span>Từ</span><input type="date" id="fD1" aria-label="Từ ngày"></div><div class="fdr"><span>Đến</span><input type="date" id="fD2" aria-label="Đến ngày"></div>
+        <div class="fdq"><button type="button" data-dq="7">7 ngày</button><button type="button" data-dq="30">30 ngày</button><button type="button" data-dq="m">Tháng này</button><button type="button" data-dq="">Bỏ</button></div></div>
       <div class="sg reg-only"><span>Tình trạng</span><details class="ms" id="fSt"><summary id="fStLab">Tình trạng</summary><div class="ms-pop">
         <div class="acts"><button type="button" data-preset="active">Đang theo dõi</button><button type="button" data-preset="all">Chọn tất cả</button><button type="button" data-preset="none">Bỏ chọn</button></div>
         <div id="fStList"></div></div></details></div>
@@ -1524,7 +1528,7 @@ function build(){
 }
 function apply(r){const s=status(r);r._s=s.k;r._l=s.l;r._d=s.d??null;r._left=s.left??null;r._o=!!s.over;r._nh=!!s.noHard}
 function fillPersons(){const el=$('#fPerson'),v=el.value;const ps=[...new Set(ROWS.map(r=>r.person).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));el.innerHTML='<option value="">Mọi người phụ trách</option>'+ps.map(p=>`<option${p===v?' selected':''}>${esc(p)}</option>`).join('')}
-const filt=(src=ROWS)=>{const b=$('#fBlock').value,c=$('#fCat').value,p=$('#fPerson').value;return src.filter(r=>(!b||r.block===b)&&(!c||r.cat===c)&&(!p||r.person===p))};
+const filt=(src=ROWS)=>{const b=$('#fBlock').value,c=$('#fCat').value,p=$('#fPerson').value,dk=$('#fDk').value,d1=$('#fD1').value,d2=$('#fD2').value;return src.filter(r=>(!b||r.block===b)&&(!c||r.cat===c)&&(!p||r.person===p)&&(!(d1||d2)||(r[dk]&&(!d1||r[dk]>=d1)&&(!d2||r[dk]<=d2))))};
 const badge=r=>`<span class="badge ${['todo','cancel','sup'].includes(r._s)?'lt':''}" style="--c:var(--${r._s})">${esc(r._l)}</span>${r._nh?'<br><span class="flag">Chưa nhận bản cứng</span>':''}`;
 const lateTxt=r=>r._s==='late'?r._d:r._s==='wait'?`còn ${r._left}`:'';
 
@@ -1804,6 +1808,7 @@ $('#btnListX').onclick=async()=>{try{const rs=listRows(filt());if(!rs.length)ret
   const H=['STT','Loại','Khối','Mã số','Phiên bản','Mô tả','Người phụ trách','Ngày nộp','Ngày duyệt yêu cầu','Ngày duyệt thực tế','Phê duyệt - TVGS','Phê duyệt - CĐT','Kết quả','Tình trạng (app)','Trễ (ngày)','Ngày nhận bản cứng','Bình luận','Ghi chú'];
   const lab=[];const st=$('#fStLab').textContent.trim();if(st&&st!=='Tình trạng')lab.push(/^Tình trạng/i.test(st)?st:'Tình trạng: '+st);
   for(const [id,t] of [['#fBlock','Khối'],['#fCat','Loại'],['#fPerson','Phụ trách']]){const el=$(id);if(el&&el.value)lab.push(t+': '+el.options[el.selectedIndex].text)}
+  {const d1=$('#fD1').value,d2=$('#fD2').value,f=x=>x.split('-').reverse().join('/');if(d1||d2)lab.push($('#fDk').options[$('#fDk').selectedIndex].text+': '+(d1?'từ '+f(d1)+' ':'')+(d2?'đến '+f(d2):''))}
   const q=$('#q').value.trim();if(q)lab.push('Tìm: '+q);
   const a=[['DANH SÁCH HỒ SƠ – SUN BLANCA DV02.3'],['Ngày xuất:',D(isoT(TODAY))],['Bộ lọc:',lab.join(' · ')||'Tất cả'],[],H];
   rs.forEach((r,i)=>a.push([i+1,r.cat,r.block||'',r.code||'',r._ncr?'':(+r.rev||0),r.name||'',r.person||'',D(r.sub),D(r._ncr?r.req:reqOf(r)),D(r.app),r.tvgs||'',r.cdt||'',r.st||'',r._l||'',r._s==='late'?r._d:'',D(r.hard),r.cmt||'',r.note||'']));
@@ -1841,7 +1846,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('#fSt'))$('#fSt').ope
 syncSel();
 $('#nDays').innerHTML='<span>Số ngày duyệt thỏa thuận với TVGS:</span>'+Object.keys(NDEF).map(c=>`<label>${c} <input type="number" min="1" data-nd="${c}" value="${N[c]}"></label>`).join('');
 $('#nDays').addEventListener('change',e=>{const c=e.target.dataset.nd;if(!c)return;N[c]=Math.max(1,+e.target.value||NDEF[c]);LS.set('ndays',N);build()});
-['#fBlock','#fCat','#fPerson'].forEach(s=>$(s).addEventListener('change',render));
+['#fBlock','#fCat','#fPerson','#fDk','#fD1','#fD2'].forEach(s=>$(s).addEventListener('change',render));
+document.querySelector('#regSide .fdq').addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const q=b.dataset.dq,iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),now=new Date();
+  if(!q){$('#fD1').value='';$('#fD2').value=''}else{$('#fD2').value=iso(now);$('#fD1').value=q==='m'?iso(new Date(now.getFullYear(),now.getMonth(),1)):iso(new Date(now.getTime()-(+q-1)*864e5))}render()});
 let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,150)});
 window.addEventListener('hashchange',()=>{if(location.hash==='#tien-do')return location.replace('tien-do.html');render()});
 document.addEventListener('click',e=>{
@@ -1854,7 +1861,7 @@ document.addEventListener('click',e=>{
 function goList(){setTimeout(()=>{const el=$('#v-danh-sach').classList.contains('bv-mode')?$('#bvSec'):$('#count');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}
 try{if(localStorage.getItem('dv02r.fmini')==='1')$('.regwrap').classList.add('fmini')}catch(e){}
 $('#regSide').addEventListener('click',e=>{if(e.target.id==='fFold'){const m=$('.regwrap').classList.toggle('fmini');e.target.setAttribute('aria-expanded',String(!m));try{localStorage.setItem('dv02r.fmini',m?'1':'0')}catch(x){}return}const j=e.target.closest('[data-jump]');if(j){if(j.dataset.jump==='list')goList();else $('#regDash').scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(e.target.id==='fClear'){$('#fBlock').value='';$('#fCat').value='';$('#fPerson').value='';$('#q').value='';setSel(ACTIVE);render()}});
+  if(e.target.id==='fClear'){$('#fBlock').value='';$('#fCat').value='';$('#fPerson').value='';$('#q').value='';$('#fD1').value='';$('#fD2').value='';setSel(ACTIVE);render()}});
 let tt;function toast(m,stay){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);if(!stay)tt=setTimeout(()=>t.classList.remove('on'),3500)}
 function setSync(cls,txt){const c=$('#sync');c.querySelector('.dot').className='dot '+cls;c.querySelector('span:last-child').textContent=txt}
 function srcInfo(){const f=Object.values(DATASETS).sort((a,b)=>b.ts-a.ts)[0];$('#srcInfo').textContent=f?`Dữ liệu từ “${f.file}” nhập lúc ${new Date(f.ts).toLocaleString('vi-VN')}.`:'Dữ liệu gốc: file SunBalanca-Register-XD Gói DV02.1-DV02.3.'}
