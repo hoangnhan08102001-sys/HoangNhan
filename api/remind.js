@@ -163,7 +163,7 @@ function cleanJob(j, by) {
   const sc = j.sched || {}, type = ['once', 'weekly', 'monthly'].includes(sc.type) ? sc.type : 'weekly';
   return {
     id, title: String(j.title || '').trim().slice(0, 150) || 'Nhắc việc', body: String(j.body || '').slice(0, 5000),
-    to: tok(j.to), cc: tok(j.cc), page: KEYS.includes(j.page) ? j.page : '', on: j.on !== false,
+    to: tok(j.to), cc: tok(j.cc), page: KEYS.includes(j.page) ? j.page : '', on: j.on !== false, sig: /^[^\s]{1,120}$/.test(j.sig || '') ? String(j.sig).toLowerCase() : '',
     sched: { type, date: /^\d{4}-\d{2}-\d{2}$/.test(sc.date || '') ? sc.date : vnDay(), time: hhmm(sc.time), wd: Array.isArray(sc.wd) ? [...new Set(sc.wd.map(Number).filter(x => x >= 0 && x <= 6))] : [1, 2, 3, 4, 5, 6], dom: Math.min(31, Math.max(1, Math.round(+sc.dom || 1))) },
     by: j.by || by || '', t: j.t || new Date().toISOString(), last: j.last || '', sentAt: j.sentAt || '', err: j.err || ''
   };
@@ -199,17 +199,27 @@ function expand(perm, list) {
   }
   return [...out];
 }
-function jobHtml(base, j, by) {
+// Chữ ký email của từng Admin: hash nv:sig {email → {text, img (data URL), v}}; ảnh chữ ký phục vụ công khai qua GET /api/remind?sig=<id>
+const SK = 'nv:sig';
+const sigId = e => require('crypto').createHash('sha256').update(String(e || '').toLowerCase()).digest('hex').slice(0, 20);
+async function getSig(redis, e) { if (!e) return null; const [v] = await redis([['HGET', SK, String(e).toLowerCase()]]); return parse(v, null); }
+function sigHtml(base, e, sg) {
+  if (!sg || (!sg.text && !sg.img)) return '';
+  const lines = String(sg.text || '').split('\n').map((l, i) => i === 0 ? '<b>' + esc(l) + '</b>' : esc(l)).join('<br>');
+  return `<div style="margin-top:18px;padding-top:10px;border-top:1px solid #D8DEE5;font-size:13px;line-height:1.5;color:#16263A">${sg.img ? `<img src="${esc(base + 'api/remind?sig=' + sigId(e) + '&v=' + (sg.v || 1))}" alt="Chữ ký" style="max-height:90px;max-width:260px;display:block;margin-bottom:6px">` : ''}${lines}</div>`;
+}
+function jobHtml(base, j, by, sig) {
   const pg = PAGES.find(p => p[0] === j.page);
   const body = esc(j.body).replace(/\n/g, '<br>');
-  return `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#16263A"><div style="background:#17324D;color:#fff;padding:10px 14px;border-radius:6px 6px 0 0;font-weight:700">${esc(j.title)}</div><div style="border:1px solid #D8DEE5;border-top:0;padding:14px;border-radius:0 0 6px 6px">${body || ''}${pg ? `<p style="margin-top:14px"><a href="${esc(base + pg[2])}" style="background:#1E88F0;color:#fff;padding:7px 14px;border-radius:6px;text-decoration:none;font-weight:600">Mở trang ${esc(pg[1])}</a></p>` : ''}</div><p style="color:#4A5A6C;font-size:12px">Nhắc việc tự động từ App QAQC &amp; Tiến độ – Sun Blanca DV02.3${by ? ' · tạo bởi ' + esc(by) : ''}</p></div>`;
+  return `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#16263A"><div style="background:#17324D;color:#fff;padding:10px 14px;border-radius:6px 6px 0 0;font-weight:700">${esc(j.title)}</div><div style="border:1px solid #D8DEE5;border-top:0;padding:14px;border-radius:0 0 6px 6px">${body || ''}${pg ? `<p style="margin-top:14px"><a href="${esc(base + pg[2])}" style="background:#1E88F0;color:#fff;padding:7px 14px;border-radius:6px;text-decoration:none;font-weight:600">Mở trang ${esc(pg[1])}</a></p>` : ''}${sig || ''}</div><p style="color:#4A5A6C;font-size:12px">Nhắc việc tự động từ App QAQC &amp; Tiến độ – Sun Blanca DV02.3${by ? ' · tạo bởi ' + esc(by) : ''}</p></div>`;
 }
 async function loadJobs(redis) { const [h] = await redis([['HGETALL', JK]]); const o = []; for (let i = 0; i < (h || []).length; i += 2) { const j = parse(h[i + 1], null); if (j) o.push(j); } return o; }
 async function sendJob(redis, req, perm, mc, j, who) {
   const base = 'https://' + String(req.headers['x-forwarded-host'] || req.headers.host || 'sunblanca-rgdv023.vercel.app').split(',')[0].trim() + '/';
   const to = expand(perm, j.to), cc = expand(perm, j.cc).filter(e => !to.includes(e));
   if (!to.length) throw new Error('Không có người nhận');
-  await send(mc, to, cc, j.title, jobHtml(base, j, (perm.users[j.by] && perm.users[j.by].n) || j.by));
+  const sig = j.sig ? sigHtml(base, j.sig, await getSig(redis, j.sig)) : '';
+  await send(mc, to, cc, j.title, jobHtml(base, j, (perm.users[j.by] && perm.users[j.by].n) || j.by, sig));
   await redis([['LPUSH', 'remind:log', JSON.stringify({ t: new Date().toISOString(), by: who, job: j.title, pages: [], mails: to.concat(cc), errors: [] })], ['LTRIM', 'remind:log', '0', '99']]);
   return to.length + cc.length;
 }
@@ -237,6 +247,16 @@ module.exports = async (req, res) => {
   if (!redis) return res.status(503).json({ configured: false });
   try {
     const q = req.query || {};
+    if (req.method === 'GET' && q.sig) {
+      const [h] = await redis([['HGETALL', SK]]);
+      for (let i = 0; i < (h || []).length; i += 2) if (sigId(h[i]) === String(q.sig)) {
+        const sg = parse(h[i + 1], null), m = /^data:(image\/(?:png|jpeg));base64,(.+)$/.exec((sg && sg.img) || '');
+        if (!m) break;
+        res.setHeader('Content-Type', m[1]); res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        return res.status(200).send(Buffer.from(m[2], 'base64'));
+      }
+      return res.status(404).json({ error: 'sig' });
+    }
     if (req.method === 'GET' && q.cron) {
       const sec = process.env.CRON_SECRET;
       const ok = sec ? String(req.headers.authorization || '') === 'Bearer ' + sec : /vercel-cron/i.test(String(req.headers['user-agent'] || ''));
@@ -261,17 +281,28 @@ module.exports = async (req, res) => {
         const users = [...new Set([...perm.admins, ...Object.keys(perm.users || {})])].map(e => ({ e, n: nameOf(perm, e) }));
         const jobs = (await loadJobs(redis)).map(j => { j = cleanJob(j); j.next = nextOf(j); return j; }).sort((a, c) => (c.t || '').localeCompare(a.t || ''));
         const [lg] = await redis([['LRANGE', 'remind:log', '0', '49']]);
-        return res.status(200).json({ jobs, users, pages: PAGES.map(([k, n]) => ({ k, n })), mail: { via: mc.via, from: mc.from }, log: (lg || []).map(x => parse(x, null)).filter(x => x && x.job), today: vnDay(), now: vn().toISOString().slice(11, 16) });
+        const mySig = await getSig(redis, who);
+        return res.status(200).json({ me: who, mySig: mySig ? { text: mySig.text || '', img: mySig.img || '' } : null, jobs, users, pages: PAGES.map(([k, n]) => ({ k, n })), mail: { via: mc.via, from: mc.from }, log: (lg || []).map(x => parse(x, null)).filter(x => x && x.job), today: vnDay(), now: vn().toISOString().slice(11, 16) });
       }
       if (b.action === 'jobSave') {
         const old = b.job && b.job.id ? parse((await redis([['HGET', JK, b.job.id]]))[0], null) : null;
-        const j = cleanJob({ ...(old || {}), ...b.job, by: old ? old.by : who, t: old ? old.t : undefined, last: '' }, who);
+        const j = cleanJob({ ...(old || {}), ...b.job, sig: b.job && b.job.useSig ? ((old && old.sig) || who) : '', by: old ? old.by : who, t: old ? old.t : undefined, last: '' }, who);
         // lịch giữ nguyên → giữ mốc đã gửi; lịch mới/đổi → lần đã qua trong hôm nay coi như xong, chờ lần kế tiếp (trừ nhắc 1 lần)
         if (old && JSON.stringify(cleanJob(old).sched) === JSON.stringify(j.sched)) j.last = old.last || '';
         else if (j.sched.type !== 'once') j.last = occOf(j) || '';
         if (!j.to.length) return res.status(400).json({ error: 'to', message: 'Chọn ít nhất 1 người nhận' });
         await redis([['HSET', JK, j.id, JSON.stringify(j)]]);
         return res.status(200).json({ ok: true, job: j });
+      }
+      if (b.action === 'jobSig') {
+        const text = String(b.text || '').replace(/\r/g, '').slice(0, 1000), img = String(b.img || '');
+        if (img && !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(img)) return res.status(400).json({ error: 'img', message: 'Ảnh chữ ký phải là PNG hoặc JPG' });
+        if (img.length > 300000) return res.status(400).json({ error: 'img', message: 'Ảnh chữ ký quá lớn (tối đa ~200 KB)' });
+        if (!text.trim() && !img) { await redis([['HDEL', SK, who]]); return res.status(200).json({ ok: true, sig: null }); }
+        const old = await getSig(redis, who);
+        const sg = { text, img, v: ((old && old.v) || 0) + 1, t: new Date().toISOString() };
+        await redis([['HSET', SK, who, JSON.stringify(sg)]]);
+        return res.status(200).json({ ok: true, sig: { text, img } });
       }
       if (b.action === 'jobDel') { await redis([['HDEL', JK, String(b.id || '')]]); return res.status(200).json({ ok: true }); }
       if (b.action === 'jobSend') {
