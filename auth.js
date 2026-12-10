@@ -261,7 +261,8 @@
     mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/>',
     col: '<path d="M14 6l-6 6 6 6M20 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
   };
-  const icOf = (href) => { const h = href.toLowerCase();
+  const IPC_EXT = 'https://claude.ai/artifact/5nCeNHKcqzMMPJXBCuHSVE';
+  const icOf = (href) => { const h = href.toLowerCase(); if (h === IPC_EXT.toLowerCase()) return 'ipc';
     if (h.includes('danh-sach')) return 'reg'; if (h.includes('tien-do')) return 'td'; if (h.includes('tong-quan')) return 'gen';
     if (h.includes('#hs')) return 'hs'; if (h.includes('#vl')) return 'vl'; if (h.includes('#kh')) return 'kh'; if (h.includes('nghiem-thu')) return 'nt';
     if (h.includes('sl-mat-bang')) return 'sl'; if (h.includes('quan-so')) return 'qs'; if (h.includes('hao-hut')) return 'hh';
@@ -297,7 +298,10 @@
     if (gen) groups.push({ t: '', items: [{ href: gen.getAttribute('href'), txt: 'Tổng quan (General)' }] });
     nav.querySelectorAll('select.navsel').forEach((s) => {
       const items = [...s.options].filter((o) => o.value && !o.hidden && !o.disabled).map((o) => ({ href: o.value, txt: o.text.split('›').pop().trim() }));
-      const t = (s.options[0] && s.options[0].text) || ''; if (items.length) groups.push({ t, items });
+      const t = (s.options[0] && s.options[0].text) || '';
+      /* link ngoài: bảng Theo dõi IPC trên Claude – mở tab mới, ai xem được trang Theo dõi IPC thì thấy */
+      if (/\bQS\b/i.test(t) && (!window.appAuth || !appAuth.canView || appAuth.canView('ipc'))) items.push({ href: IPC_EXT, txt: 'Theo dõi IPC (Claude)', ext: true });
+      if (items.length) groups.push({ t, items });
     });
     const nv = nav.querySelector('a[href*="nhac-viec"]'), pq = nav.querySelector('a[href*="phan-quyen"]'), adm = [];
     if (nv) adm.push({ href: nv.getAttribute('href'), txt: 'Nhắc việc qua mail' }); if (pq) adm.push({ href: pq.getAttribute('href'), txt: 'Phân quyền & lịch sử' });
@@ -305,7 +309,7 @@
     side.innerHTML = '<button type="button" class="sd-tg" title="Thu gọn / mở rộng menu">' + svg('col') + '<span>Thu gọn</span></button><nav>' +
       groups.map((g) => { let shut = false; try { shut = !!JSON.parse(localStorage.getItem(KEY + '.g') || '{}')[g.t]; } catch (e) {}
         const cur = g.items.some((i) => isCur(i.href)); if (cur) shut = false;
-        const links = g.items.map((i) => '<a href="' + esc(i.href) + '" class="' + (isCur(i.href) ? 'on' : '') + '" title="' + esc(i.txt) + '">' + svg(icOf(i.href)) + '<span>' + esc(i.txt) + '</span></a>').join('');
+        const links = g.items.map((i) => '<a href="' + esc(i.href) + '" class="' + (!i.ext && isCur(i.href) ? 'on' : '') + '" title="' + esc(i.txt) + (i.ext ? ' – mở tab mới' : '') + '"' + (i.ext ? ' target="_blank" rel="noopener"' : '') + '>' + svg(icOf(i.href)) + '<span>' + esc(i.txt) + '</span></a>').join('');
         return g.t ? '<div class="sd-grp' + (shut ? ' shut' : '') + '"><button type="button" class="sd-g" data-g="' + esc(g.t) + '" aria-expanded="' + !shut + '"><span>' + esc(g.t) + '</span><i></i></button><div class="sd-items">' + links + '</div></div>' : links; }).join('') + '</nav>';
   }
   function init() {

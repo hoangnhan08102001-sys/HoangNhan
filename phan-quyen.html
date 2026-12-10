@@ -59,6 +59,15 @@ tr.noacc td{background:#FFF4E5}
   <div class="row"><input type="email" id="nEm" placeholder="email@solenc.vn" style="padding:6px 8px;border:1px solid #c9ced4;border-radius:6px;min-width:260px"><input type="text" id="nNm" placeholder="Họ tên (tuỳ chọn)" style="padding:6px 8px;border:1px solid #c9ced4;border-radius:6px;min-width:200px"><button class="btn" id="nAdd" type="button">+ Thêm người</button>
    <span style="flex:1"></span><span class="zm" title="Thu nhỏ bảng để thấy hết các cột (Ctrl + lăn chuột trên bảng cũng được)">Thu phóng <button class="btn" id="zOut" type="button" aria-label="Thu nhỏ">−</button><b id="zV">100%</b><button class="btn" id="zIn" type="button" aria-label="Phóng to">+</button><button class="btn" id="zFit" type="button">Vừa khung</button></span><button class="btn" id="xOut" type="button">Xuất Excel</button><button class="btn" id="xIn" type="button">Nhập Excel</button><input type="file" id="xInF" accept=".xlsx,.xls" hidden></div>
   <div class="tw" id="pqW" style="max-height:72vh"><table id="pqT"><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <div id="ppBox" style="margin-top:16px;border-top:1px solid #e2e6ec;padding-top:12px">
+   <h3 style="margin:0 0 4px;font-size:15px">Người xem theo từng trang</h3>
+   <p class="note" style="margin:0 0 8px">Chọn một trang để xem và chỉnh ai được <b>Xem</b> / <b>Sửa</b> trang đó. Thay đổi ở đây và ở bảng phía trên là một, bấm <b>Lưu phân quyền</b> để áp dụng.</p>
+   <div class="row"><label>Trang <select id="ppPg" style="padding:6px 8px;border:1px solid #c9ced4;border-radius:6px;min-width:220px"></select></label>
+    <span id="ppCnt" class="note" style="margin:0"></span><span style="flex:1"></span>
+    <button class="btn" id="ppAllV" type="button">Mọi người được xem</button><button class="btn dang" id="ppNone" type="button">Bỏ quyền xem tất cả</button></div>
+   <div class="row" style="margin-top:8px"><select id="ppAddU" style="padding:6px 8px;border:1px solid #c9ced4;border-radius:6px;min-width:280px"></select><select id="ppAddL" style="padding:6px 8px;border:1px solid #c9ced4;border-radius:6px"><option value="v">Xem</option><option value="e">Sửa</option></select><button class="btn" id="ppAdd" type="button">+ Cho người này vào trang</button></div>
+   <div class="tw" style="margin-top:8px;max-height:46vh"><table id="ppT"><thead><tr><th class="l">Email</th><th class="l">Họ tên</th><th>Quyền ở trang này</th><th></th></tr></thead><tbody id="ppB"></tbody></table></div>
+  </div>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="save" type="button">Lưu phân quyền</button><span class="msg" id="svMsg"></span></div>
  </section>
 
@@ -104,7 +113,7 @@ async function api(method,body){const t=await appAuth.token().catch(()=>null),h=
  const r=await fetch('/api/perm'+(method==='GET'?'?all=1':''),{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.message||j.error||('HTTP '+r.status));return j}
 const msg=(id,t,c)=>{const e=$(id);e.textContent=t||'';e.className='msg'+(c?' '+c:'')};
 function head(){ $('#th').innerHTML=`<tr><th class="l" rowspan="2">Email</th><th class="l" rowspan="2">Họ tên</th><th rowspan="2">Admin</th>${GRP.map(([g,n])=>`<th colspan="${n}">${g}</th>`).join('')}<th rowspan="2">Nhanh</th><th rowspan="2"></th></tr><tr>${PG.map(([,l])=>`<th>${l}</th>`).join('')}</tr>`}
-function draw(){head();const me=appAuth.me&&appAuth.me.email;
+function draw(){setTimeout(drawPg,0);head();const me=appAuth.me&&appAuth.me.email;
  $('#tb').innerHTML=R.length?R.map((r,i)=>`<tr data-i="${i}"${!r.a&&!PG.some(([k])=>r.p[k])?' class="noacc" title="Chưa có quyền trang nào – người này sẽ không vào được app"':''}><td class="l">${esc(r.e)}${r.e===me?' <small>(bạn)</small>':''}${!r.a&&!PG.some(([k])=>r.p[k])?' <small style="color:#B45309">⚠ chưa có quyền</small>':''}</td><td class="l"><input type="text" data-f="n" value="${esc(r.n||'')}"></td><td><input type="checkbox" data-f="a"${r.a?' checked':''}></td>${PG.map(([k])=>{const v=r.a?'e':(r.p[k]||'');return `<td><select class="pg ${v}" data-k="${k}"${r.a?' disabled':''}><option value=""${v===''?' selected':''}>—</option><option value="v"${v==='v'?' selected':''}>Xem</option><option value="e"${v==='e'?' selected':''}>Sửa</option></select></td>`}).join('')}<td style="white-space:nowrap"><button class="btn" data-q="v" type="button">Xem hết</button> <button class="btn" data-q="e" type="button">Sửa hết</button></td><td><button class="btn dang" data-del type="button">Xoá</button></td></tr>`).join(''):'<tr><td colspan="14" class="note">Chưa có ai trong danh sách – thêm email ở trên.</td></tr>'}
 function fromJ(p){const m=new Map();for(const e of p.admins||[])m.set(e,{e,n:'',a:true,p:{}});for(const [e,u] of Object.entries(p.users||{})){const x=m.get(e)||{e,a:false};x.n=u.n||'';x.p={...(u.p||{})};if(!u.v2)for(const k in PARENT)if(!x.p[k]&&x.p[PARENT[k]])x.p[k]=x.p[PARENT[k]];m.set(e,x)}R=[...m.values()].sort((a,b)=>(b.a-a.a)||a.e.localeCompare(b.e))}
 function toP(){const admins=R.filter(r=>r.a).map(r=>r.e),users={};for(const r of R)users[r.e]={n:r.n||'',p:r.a?{}:r.p};return{admins,users}}
@@ -135,6 +144,22 @@ $('#tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if
 $('#nAdd').onclick=()=>{const e=$('#nEm').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){msg('#svMsg','Email không hợp lệ','bad');return}
  if(R.some(r=>r.e===e)){msg('#svMsg','Email đã có trong danh sách','bad');return}const p0={};for(const [k] of PG)p0[k]='v';R.push({e,n:$('#nNm').value.trim(),a:false,p:p0});$('#nEm').value=$('#nNm').value='';dirty=true;draw();msg('#svMsg','Đã thêm '+e+' với quyền Xem mọi trang – chỉnh lại nếu cần rồi bấm “Lưu phân quyền”')};
 $('#save').onclick=async()=>{const none=R.filter(r=>!r.a&&!PG.some(([k])=>r.p[k]));if(none.length&&!confirm(none.map(r=>r.e).join(', ')+' chưa được chọn quyền trang nào (tất cả “—”) nên sẽ KHÔNG vào được app.\n\nVẫn lưu?'))return;const b=$('#save');b.disabled=true;try{await api('POST',{action:'save',perm:toP()});dirty=false;msg('#svMsg','Đã lưu phân quyền cho '+R.length+' người','ok');await load()}catch(e){msg('#svMsg','Không lưu được: '+e.message,'bad')}b.disabled=false};
+
+// ---- Người xem theo từng trang ----
+let PPK=PG[0][0];
+function drawPg(){const sel=$('#ppPg');if(!sel)return;
+ if(!sel.options.length){sel.innerHTML=PG.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');}sel.value=PPK;
+ const lv=r=>r.a?'e':(r.p[PPK]||''),inP=R.filter(r=>lv(r)),out=R.filter(r=>!lv(r));
+ $('#ppCnt').textContent=`${inP.filter(r=>lv(r)==='v').length} người xem · ${inP.filter(r=>lv(r)==='e').length} người sửa · ${out.length} người không được xem`;
+ $('#ppB').innerHTML=inP.length?inP.map(r=>{const i=R.indexOf(r),v=lv(r);return `<tr data-pi="${i}"><td class="l">${esc(r.e)}</td><td class="l">${esc(r.n||'')}</td><td>${r.a?'<b>Admin</b> (toàn quyền)':`<select class="pg ${v}" data-pp><option value="v"${v==='v'?' selected':''}>Xem</option><option value="e"${v==='e'?' selected':''}>Sửa</option></select>`}</td><td>${r.a?'':'<button class="btn dang" data-pprm type="button">Bỏ khỏi trang</button>'}</td></tr>`}).join(''):'<tr><td colspan="4" class="note">Chưa ai được xem trang này (trừ Admin).</td></tr>';
+ $('#ppAddU').innerHTML=out.length?'<option value="">— Chọn người chưa được xem trang này —</option>'+out.map(r=>`<option value="${R.indexOf(r)}">${esc(r.e)}${r.n?' – '+esc(r.n):''}</option>`).join(''):'<option value="">Mọi người đều đã được xem trang này</option>'}
+const ppDirty=()=>{dirty=true;draw();msg('#svMsg','Có thay đổi chưa lưu')};
+$('#ppPg').onchange=e=>{PPK=e.target.value;drawPg()};
+$('#ppB').addEventListener('change',e=>{const tr=e.target.closest('tr[data-pi]');if(!tr||!e.target.hasAttribute('data-pp'))return;R[+tr.dataset.pi].p[PPK]=e.target.value;ppDirty()});
+$('#ppB').addEventListener('click',e=>{const tr=e.target.closest('tr[data-pi]');if(!tr||!e.target.hasAttribute('data-pprm'))return;delete R[+tr.dataset.pi].p[PPK];ppDirty()});
+$('#ppAdd').onclick=()=>{const i=$('#ppAddU').value;if(i==='')return;R[+i].p[PPK]=$('#ppAddL').value;ppDirty()};
+$('#ppAllV').onclick=()=>{for(const r of R)if(!r.a&&!r.p[PPK])r.p[PPK]='v';ppDirty()};
+$('#ppNone').onclick=()=>{const l=PG.find(p=>p[0]===PPK)[1];if(!confirm('Bỏ quyền xem trang “'+l+'” của tất cả người dùng (trừ Admin)?'))return;for(const r of R)if(!r.a)delete r.p[PPK];ppDirty()};
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 // Excel
 let xl=null;const X=()=>xl||(xl=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='xlsx-style.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{xl=null;no(new Error('Không tải được thư viện Excel'))};document.head.appendChild(s)}));
