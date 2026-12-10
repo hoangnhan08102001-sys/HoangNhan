@@ -204,6 +204,7 @@ table.ed .eact button{min-height:30px;padding:2px 8px;font-size:13px;margin:2px}
 .hdvbar{gap:10px}.hdvx{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:50%;width:30px;height:30px;padding:0;font-size:15px;line-height:1;cursor:pointer;flex:none}.hdvx:hover{background:var(--red);border-color:var(--red);color:#fff}
 .hdplbox{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:13px}.hdplbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 4px}.hdplbar b{margin-right:auto}.hdplpick span{display:inline-block;border:1px solid var(--blue);color:var(--blue);border-radius:8px;padding:4px 12px;cursor:pointer;font-weight:600}.hdplpick span:hover{background:var(--blue);color:#fff}.hdplls{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}.hdpltag{display:inline-block;font-size:11px;font-weight:600;border-radius:9px;padding:0 7px;margin-right:6px}.hdpltag.ok{background:color-mix(in srgb,var(--grn) 15%,transparent);color:var(--grn)}.hdpltag.new{background:color-mix(in srgb,var(--org) 18%,transparent);color:var(--org)}.hdplbar button{font-size:13px;padding:4px 12px}.hdplbar .m{font-size:12.5px}
 .hdtip{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--blue) 10%,var(--card));border:1px solid color-mix(in srgb,var(--blue) 45%,transparent);border-left:4px solid var(--blue);border-radius:8px;padding:10px 12px;margin:6px 0 12px;font-size:14px;line-height:1.55}.hdtipi{flex:none;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-style:italic;font-family:Georgia,serif;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.hdtips{font-size:12.5px;color:var(--mut);margin-top:2px}.hdrefdemo{cursor:default;display:inline-block;font-size:12px;padding:0 7px;line-height:1.6;vertical-align:1px}
+.hdvtxt .hdvtx{white-space:pre-wrap;font-size:14px;line-height:1.55;max-height:75vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--card)}
 .hdaskbox{border:2px solid var(--blue);border-radius:12px;padding:10px;background:var(--card);box-shadow:0 2px 10px color-mix(in srgb,var(--blue) 12%,transparent)}
 .hdaskbox #hdq{border:none;padding:4px;font-size:16px;background:transparent;outline:none;min-height:70px}
 .hdaskrow{display:flex;align-items:center;gap:10px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
@@ -248,7 +249,7 @@ h3.hdsec{font-size:15px;margin:14px 0 8px;padding-left:8px;border-left:4px solid
 .hdlist .rt{text-align:right}.hdlist .nw{white-space:nowrap}.hdlist td span.m{display:block;font-size:12px;margin-top:3px}
 .hdval{display:inline-block;font-weight:800;font-size:14px;border-radius:8px;padding:3px 10px}
 .hdval.base{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}.hdval.pos{background:color-mix(in srgb,var(--grn) 15%,transparent);color:var(--grn)}.hdval.same{background:var(--chip);color:var(--mut);font-weight:600;font-size:13px}
-.hdlist tfoot td{background:var(--blue);color:#fff;border:none;padding:12px}.hdlist tfoot .tottl{font-size:15px}.hdlist tfoot span.m{color:rgba(255,255,255,.85)}
+body .hdlist table tfoot td{background:#0a4a8f!important;color:#fff!important;border:none!important;padding:12px}.hdlist tfoot .tottl{font-size:15px;color:#fff}.hdlist tfoot span.m{color:rgba(255,255,255,.85);display:block;margin-top:2px}
 .hdlist tfoot b.tot{color:#fff;font-size:19px;font-weight:800}
 .hdlist tfoot .hdref{background:#fff;border-color:#fff}
 .hdlist .hdref{min-height:0;height:auto;line-height:1.5;padding:0 6px;font-size:11px;margin:1px}
@@ -1220,7 +1221,7 @@ const HD_VS={sum:null,qa:null};const hdCurSub=()=>document.getElementById('tabHD
 async function hdOpen(doc,page,quote,sub,noScroll){const D=HD_DOCS[doc];if(!D)return;page=Math.max(1,Math.min(D.n,+page||1));sub=sub||hdCurSub();HD_VS[sub]={doc,page,quote:quote||''};if(sub!==hdCurSub())return;HD_VIEW={doc,page};
   let T;try{T=await hdLoadImg()}catch(e){return}const tok=T[doc]&&T[doc][page-1];if(!tok)return;
   const u='hd/p/'+tok+'.jpg';hdEl('hdvph').hidden=true;document.querySelector('#tabHD .hdgrid').classList.add('vopen');hdEl('hdvt').textContent=D.name+' – trang '+page;
-  const img=hdEl('hdvimg');img.src=u;img.alt=D.name+' – trang '+page;const f=hdEl('hdvfull');f.href=u;f.hidden=false;
+  const img=hdEl('hdvimg');let tx=document.getElementById('hdvtxt');if(!tx){tx=document.createElement('div');tx.id='hdvtxt';tx.className='hdvtxt';img.after(tx)}tx.hidden=true;img.hidden=false;img.onerror=async()=>{if(!HD_VIEW||HD_VIEW.doc!==doc||HD_VIEW.page!==page)return;img.hidden=true;f.hidden=true;try{await hdLoadText();const t=HDTXT[doc]&&HDTXT[doc].pages[page-1];tx.innerHTML='<p class="m">Chưa có ảnh scan trang này trên app – đang hiện chữ của trang (nhận dạng từ bản scan, có thể sai chính tả/số).</p>';const pre=document.createElement('div');pre.className='hdvtx';pre.textContent=t||'(trang trống)';tx.appendChild(pre);if(quote){const n=hdNorm(quote).slice(0,40);}tx.hidden=false}catch(e){tx.hidden=false;tx.textContent='Không tải được trang này.'}};img.src=u;img.alt=D.name+' – trang '+page;const f=hdEl('hdvfull');f.href=u;f.hidden=false;
   const q=hdEl('hdvq');if(quote){q.hidden=false;q.textContent='Đoạn trích: “'+quote+'”'}else q.hidden=true;
   if(!noScroll&&window.innerWidth<1000)hdEl('hdviewer').scrollIntoView({behavior:'smooth',block:'start'})}
 function hdViewClose(){document.querySelector('#tabHD .hdgrid').classList.remove('vopen');const i=hdEl('hdvimg');i.removeAttribute('src');HD_VIEW=null}
@@ -1368,7 +1369,19 @@ async function hdPlScan(){const st=hdEl('hdplst'),ul=hdEl('hdplls');
     ul.innerHTML=L.map(f=>`<li><span class="hdpltag ${f.ok?'ok':'new'}">${f.ok?'Đã có trên link':'Mới – chưa cập nhật'}</span>${esc(f.name)}${f.ok?` <span class="m">(${esc(HD_KNOWN[f.id])})</span>`:''}</li>`).join('');
     st.textContent=(nw.length?nw.length+' file mới chưa đưa lên link.':'Tất cả file trong thư mục đã có trên link.')+' Kiểm tra lúc '+n.t+'.';return L}
   catch(e){st.textContent='Chưa đọc được thư mục ('+((e&&e.code)||'lỗi')+').';return null}}
-async function hdPlSetup(){try{const c=await claude.use('comments');if(!c||!c.sendToClaude)return;const ok=await c.canSendToClaude();if(ok!=='available')return;
+const HD_LINK='https://claude.ai/artifact/5nCeNHKcqzMMPJXBCuHSVE';
+/* App Vercel (không có kết nối Microsoft 365 / Claude): vẫn hiện ô thư mục cho chủ sở hữu & Admin, liệt kê HĐ/PL đã có trên link. */
+async function hdPlLite(){try{if(!window.appAuth)return;await appAuth.ready;if(!appAuth.enabled||!appAuth.canView('perm'))return}catch(e){return}
+  const bar=hdEl('hdplbar'),st=hdEl('hdplst'),ul=hdEl('hdplls');if(!bar)return;
+  try{const v=JSON.parse(localStorage.getItem('dv02r.hdspdir')||'null');if(v&&v.url)HD_SPDIR=v}catch(e){}
+  hdSpShow();bar.hidden=false;{const t=bar.querySelector('b');if(t&&t.lastChild&&t.lastChild.nodeType===3)t.lastChild.textContent=' (chỉ chủ sở hữu & Admin thấy ô này)'}
+  const base=()=>{ul.innerHTML=Object.values(HD_KNOWN).map(n=>`<li><span class="hdpltag ok">Đã có trên link</span>${esc(n)}</li>`).join('');st.textContent='Danh sách hợp đồng và phụ lục đã có trên link.'};base();
+  const only=()=>{st.innerHTML='Kiểm tra thư mục và báo Claude chỉ làm được trên <a href="'+HD_LINK+'" target="_blank" rel="noopener">trang Theo dõi IPC trên claude.ai</a>. Up PL vào thư mục, mở trang đó rồi bấm "Báo Claude: đã up PL mới".'};
+  hdEl('hdplchk').addEventListener('click',only);hdEl('hdplb').addEventListener('click',only);
+  const save=()=>{const u=hdEl('hdspurl').value.trim();const P=hdSpParse(u);if(P.err){st.textContent=P.err;return}
+    HD_SPDIR={uri:P.uri,url:u,name:P.name};try{localStorage.setItem('dv02r.hdspdir',JSON.stringify(HD_SPDIR))}catch(e){}hdSpShow();st.textContent='Đã lưu link thư mục "'+P.name+'" trên máy này.'};
+  hdEl('hdspsave').addEventListener('click',save);hdEl('hdspurl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}})}
+async function hdPlSetup(){try{let c=null;try{c=await claude.use('comments')}catch(e){}if(!c||!c.sendToClaude||(await c.canSendToClaude())!=='available')return hdPlLite();
   const bar=hdEl('hdplbar'),b=hdEl('hdplb'),st=hdEl('hdplst');bar.hidden=false;await hdSpLoadCfg();hdPlScan();
   hdEl('hdplchk').addEventListener('click',()=>hdPlScan());hdEl('hdspsave').addEventListener('click',hdSpSave);hdEl('hdspurl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hdSpSave()}});
   b.addEventListener('click',async()=>{b.disabled=true;

@@ -9,7 +9,7 @@
   // định dạng ngày/tháng/năm cho mọi ô ngày ở mọi trang
   if (!window.__dmyDate && !document.querySelector('script[src*="dmy-date.js"]')) { const s = document.createElement('script'); s.src = 'dmy-date.js'; (document.head || document.documentElement).appendChild(s); }
   const SC = ['openid', 'profile', 'User.Read']; // chỉ xin quyền đăng nhập cơ bản – quyền đọc SharePoint xin riêng ở mục Register
-  const NAMES = { reg: 'Register', hs: 'Hồ sơ công việc', vl: 'Hồ sơ vật liệu đầu vào', hsipc: 'Theo dõi hồ sơ IPC', kh: 'Kế hoạch thí nghiệm', nt: 'Kế hoạch nghiệm thu', td: 'Tiến độ thi công', sl: 'Sản lượng thi công 3D', qs: 'Quân số nhà thầu phụ', hh: 'Báo cáo hao hụt bê tông', hht: 'Báo cáo hao hụt thép', ipc: 'Theo dõi IPC', ps: 'Phát sinh & Phụ lục hợp đồng', bill: 'Thống kê bill theo giám sát' };
+  const NAMES = { reg: 'Register', hs: 'Hồ sơ công việc', vl: 'Hồ sơ vật liệu đầu vào', hsipc: 'Theo dõi hồ sơ IPC', kh: 'Kế hoạch thí nghiệm', nt: 'Kế hoạch nghiệm thu', td: 'Tiến độ thi công', sl: 'Sản lượng thi công 3D', qs: 'Quân số nhà thầu phụ', hh: 'Báo cáo hao hụt bê tông', hht: 'Báo cáo hao hụt thép', ipc: 'Theo dõi IPC', ps: 'Phát sinh & Phụ lục hợp đồng', bill: 'Thống kê bill theo giám sát', hd: 'Hỏi đáp hợp đồng' };
   const ofHref = (h) => {
     const u = new URL(h, location.href), f = (u.pathname.split('/').pop() || 'index.html').toLowerCase(), hs = (u.hash || '').slice(1);
     if (f === 'index.html' || f === '') return hs.startsWith('danh-sach') ? 'reg' : hs.startsWith('tien-do') ? 'td' : 'admin';
@@ -147,7 +147,7 @@
     if (!canView(p)) {
       const first = Object.keys(NAMES).find((k) => canView(k));
       gate('Không có quyền xem trang này', 'Tài khoản ' + (S.me ? S.me.email : '') + ' chưa được cấp quyền xem “' + (NAMES[p] || 'Phân quyền') + '”. Liên hệ Admin nếu cần.',
-        [['Về trang General', () => { location.href = './#tong-quan'; }], ...(first ? [['Mở ' + NAMES[first], () => { location.href = { reg: './#danh-sach', td: 'tien-do.html', nt: 'nghiem-thu.html', hs: 'be-tong.html#hs-all', vl: 'be-tong.html#vl-all', kh: 'be-tong.html#kh-all', sl: 'sl-mat-bang.html', hh: 'hao-hut.html', ipc: 'ipc.html' }[first]; if (/^\.\/#/.test(location.href)) location.reload(); }, true]] : [])]);
+        [['Về trang General', () => { location.href = './#tong-quan'; }], ...(first ? [['Mở ' + NAMES[first], () => { location.href = { reg: './#danh-sach', td: 'tien-do.html', nt: 'nghiem-thu.html', hs: 'be-tong.html#hs-all', vl: 'be-tong.html#vl-all', kh: 'be-tong.html#kh-all', sl: 'sl-mat-bang.html', hh: 'hao-hut.html', ipc: 'ipc.html', hd: 'ipc.html#hd-qa' }[first]; if (/^\.\/#/.test(location.href)) location.reload(); }, true]] : [])]);
       return;
     }
     const g = document.getElementById('auGate'); if (g) g.remove();
@@ -300,10 +300,10 @@
     nav.querySelectorAll('select.navsel').forEach((s) => {
       const items = [...s.options].filter((o) => o.value && !o.hidden && !o.disabled).map((o) => ({ href: o.value, txt: o.text.split('›').pop().trim() }));
       const t = (s.options[0] && s.options[0].text) || '';
-      /* Hỏi đáp hợp đồng: tab hỏi đáp trong trang Theo dõi IPC, hiện ngay dưới mục Theo dõi IPC */
-      { const k = items.findIndex((i) => /(^|\/)ipc\.html($|#)/i.test(i.href)); if (k >= 0) items.splice(k + 1, 0, { href: 'ipc.html#hd-qa', txt: 'Hỏi đáp hợp đồng' }); }
       if (items.length) groups.push({ t, items });
     });
+    /* Hỏi đáp hợp đồng: mục riêng ngay dưới nhóm QS (mở tab hỏi đáp trong trang Theo dõi IPC) */
+    { const k = groups.findIndex((g) => g.items.some((i) => /(^|\/)ipc\.html($|#)/i.test(i.href))); if (k >= 0 && (!window.appAuth || !appAuth.canView || appAuth.canView('hd'))) groups.splice(k + 1, 0, { t: '', items: [{ href: 'ipc.html#hd-qa', txt: 'Hỏi đáp hợp đồng' }] }); }
     const nv = nav.querySelector('a[href*="nhac-viec"]'), pq = nav.querySelector('a[href*="phan-quyen"]'), adm = [];
     if (nv) adm.push({ href: nv.getAttribute('href'), txt: 'Nhắc việc qua mail' }); if (pq) adm.push({ href: pq.getAttribute('href'), txt: 'Phân quyền & lịch sử' });
     if (adm.length) groups.push({ t: '', items: adm });
