@@ -5,7 +5,8 @@
 // Quyền mỗi trang: '' = không xem, 'v' = chỉ xem, 'e' = xem và sửa. Admin (perm.admins) có toàn quyền.
 const crypto = require('crypto');
 
-const PAGES = ['reg', 'hs', 'vl', 'hsipc', 'kh', 'nt', 'td', 'sl', 'qs', 'hh', 'hht', 'ipc', 'ps', 'bill'];
+const PAGES = ['reg', 'hs', 'vl', 'hsipc', 'kh', 'nt', 'td', 'sl', 'qs', 'hh', 'hht', 'ipc', 'ps', 'bill', 'hd'];
+// 'hd' = Hỏi đáp hợp đồng (tab hỏi đáp trong Theo dõi IPC, tốn phí API mỗi câu hỏi) – không kế thừa từ mục khác, phải cấp riêng
 // đầu mục tách ra sau: người chưa được lưu lại theo bảng mới (u.v2) thì lấy theo quyền của mục gốc
 const PARENT = { hsipc: 'ipc', qs: 'sl', hht: 'hh', ps: 'ipc', bill: 'ipc' };
 const pageOf = (u, k) => { if (!u || !u.p) return ''; if (u.p[k]) return u.p[k]; return (!u.v2 && PARENT[k] && u.p[PARENT[k]]) || ''; };

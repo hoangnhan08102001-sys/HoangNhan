@@ -1,7 +1,7 @@
 // Hỏi đáp hợp đồng cho app Vercel (trang ipc.html, tab "Hợp đồng & hỏi đáp").
 // Trên claude.ai trang hỏi Claude trực tiếp; trên Vercel trang gọi API này.
 // Cần biến môi trường ANTHROPIC_API_KEY (Vercel → Settings → Environment Variables). Tuỳ chọn HD_MODEL.
-// Chỉ người đã đăng nhập và có quyền xem trang Theo dõi IPC mới hỏi được (key nằm trên máy chủ, không lộ ra trình duyệt).
+// Chỉ người đã đăng nhập và được cấp quyền 'Hỏi đáp HĐ' (mục Phân quyền) mới hỏi được (key nằm trên máy chủ, không lộ ra trình duyệt).
 // POST /api/hoi-dap {q} → {text}
 const A = require('./_auth');
 const MODEL = process.env.HD_MODEL || 'claude-haiku-5-5';
@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
   if (!key) return res.status(503).json({ error: 'Chưa cài hỏi đáp trên app: Admin cần thêm biến ANTHROPIC_API_KEY trên Vercel.' });
   try {
     const redis = A.makeRedis();
-    if (redis) { const ctx = await A.context(req, redis); if (!ctx.ok) return A.deny(res, ctx); if (!ctx.can('ipc')) return res.status(403).json({ error: 'Bạn chưa có quyền xem trang Theo dõi IPC' }); }
+    if (redis) { const ctx = await A.context(req, redis); if (!ctx.ok) return A.deny(res, ctx); if (!ctx.can('hd')) return res.status(403).json({ error: 'Bạn chưa được cấp quyền Hỏi đáp hợp đồng. Liên hệ Admin để được cấp trong mục Phân quyền.' }); }
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const q = String(body.q || '').trim().slice(0, 1000);
     if (!q) return res.status(400).json({ error: 'Chưa nhập câu hỏi' });
