@@ -41,7 +41,7 @@ function search(q, k) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST' });
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = String(process.env.ANTHROPIC_API_KEY || '').replace(/^\s*["']?|["']?\s*$/g, '').replace(/\s+/g, ''); // bỏ khoảng trắng, xuống dòng, dấu nháy lỡ dán thừa
   if (!key) return res.status(503).json({ error: 'Chưa cài hỏi đáp trên app: Admin cần thêm biến ANTHROPIC_API_KEY trên Vercel.' });
   try {
     const redis = A.makeRedis();
