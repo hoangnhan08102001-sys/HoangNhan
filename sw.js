@@ -1,4 +1,4 @@
-const CACHE='register-dv023-v136';
+const CACHE='register-dv023-v139';
 const CORE=['./','./index.html','./nghiem-thu.html','./be-tong.html','./san-luong.html','./sl-mat-bang.html','./quan-so.html','./ho-so-ipc.html', './bill-gs.html', './hao-hut-thep.html', './tien-do.html', './sl-3d.html', './sl-r3.js', './td-dash.js', './d3.min.js','./xlsx-style.js','./ipc.html','./phat-sinh.html','./hao-hut.html','./hao-hut-data.json','./theme.css','./dmy-date.js','./img/logo-sol.png','./qc-runtime.js','./auth.js','./phan-quyen.html','./nhac-viec.html','./msal-browser.min.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./favicon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

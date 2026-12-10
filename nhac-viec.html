@@ -39,6 +39,7 @@ table{border-collapse:collapse;width:100%;min-width:900px}
 th,td{border-bottom:1px solid #E5E9EE;padding:7px 8px;text-align:left;vertical-align:top}
 th{background:#EEF2F6;position:sticky;top:0;z-index:1}
 td small{display:block;color:#4A5A6C}
+.sgw{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:14px;margin-top:10px}.sgw textarea{width:100%;min-height:120px;padding:6px 8px;border:1px solid #c9ced4;border-radius:6px;font:inherit;resize:vertical}.sgpv{border:1px dashed #c9ced4;border-radius:8px;padding:12px;background:#FAFBFC;font-family:Segoe UI,Arial,sans-serif;font-size:13px;line-height:1.5;min-height:120px}.sgpv img{max-height:90px;max-width:260px;display:block;margin-bottom:6px}.sgimg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}@media(max-width:700px){.sgw{grid-template-columns:1fr}}
 .st{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:700;font-size:10.5pt}.st.on{background:#DFF3E6;color:#1E7A43}.st.off{background:#EEF2F6;color:#4A5A6C}.st.err{background:#FDE7E6;color:#b3261e}
 tr.off td{color:#7A8794}
 @media(max-width:700px){.fg{grid-template-columns:1fr}.fg>label{padding-top:0}}
@@ -60,6 +61,7 @@ tr.off td{color:#7A8794}
    <label>Người nhận</label><div><div class="chips" id="toC"><input id="toI" type="email" placeholder="Gõ email rồi Enter…" list="uL"></div><div class="pick"><select id="toU"><option value="">+ Thêm người…</option></select><select id="toG"><option value="">+ Thêm nhóm…</option></select></div></div>
    <label>CC</label><div><div class="chips" id="ccC"><input id="ccI" type="email" placeholder="Tuỳ chọn – gõ email rồi Enter…" list="uL"></div><div class="pick"><select id="ccU"><option value="">+ Thêm người…</option></select><select id="ccG"><option value="">+ Thêm nhóm…</option></select></div></div>
    <label for="fP">Trang liên quan</label><div><select id="fP"><option value="">— Không gắn link —</option></select> <span class="note">Email có nút mở thẳng trang này.</span></div>
+   <label>Chữ ký</label><div style="padding-top:5px"><label style="font-weight:400"><input type="checkbox" id="fSig" checked> Kèm chữ ký cuối email</label> <span class="note" id="fSigN"></span></div>
    <label>Lịch gửi</label><div class="sch">
     <div><label><input type="radio" name="sT" value="once"> Một lần</label> &nbsp; <label><input type="radio" name="sT" value="weekly" checked> Lặp theo thứ trong tuần</label> &nbsp; <label><input type="radio" name="sT" value="monthly"> Hằng tháng</label></div>
     <div id="sOnce">Ngày <input type="date" id="sD"></div>
@@ -71,6 +73,14 @@ tr.off td{color:#7A8794}
   </div>
   <div class="row" style="margin-top:14px"><button class="btn pri" id="bSave" type="button">Lưu nhắc việc</button><button class="btn" id="bSaveSend" type="button">Lưu &amp; gửi ngay</button><button class="btn" id="bNew" type="button" hidden>Huỷ sửa</button><span class="msg" id="fMsg"></span></div>
   <datalist id="uL"></datalist>
+ </section>
+ <section class="card" id="sgBox" hidden>
+  <h2>Chữ ký email của bạn</h2>
+  <p class="note" style="margin:0">Lưu một lần, các nhắc việc có tích “Kèm chữ ký” sẽ tự thêm chữ ký này vào cuối email. Dòng đầu tiên được in đậm (thường là họ tên).</p>
+  <div class="sgw"><div><textarea id="sgT" maxlength="1000" placeholder="VD:&#10;Nguyễn Hoàng Nhân&#10;Kỹ sư QAQC – SOL E&amp;C&#10;ĐT: 09xx xxx xxx&#10;Email: ten@solenc.vn"></textarea>
+   <div class="sgimg"><label class="btn sm" style="cursor:pointer">Chọn ảnh chữ ký / logo<input type="file" id="sgF" accept="image/png,image/jpeg" hidden></label><button class="btn sm" type="button" id="sgX" hidden>Bỏ ảnh</button><span class="note">PNG/JPG, tự thu nhỏ – tuỳ chọn</span></div>
+   <div class="row" style="margin-top:10px"><button class="btn pri" type="button" id="sgS">Lưu chữ ký</button><span class="msg" id="sgM"></span></div></div>
+   <div><div class="note" style="margin-bottom:4px">Xem trước cuối email:</div><div class="sgpv" id="sgP"></div></div></div>
  </section>
  <section class="card" id="lsBox" hidden>
   <h2>Danh sách nhắc việc</h2>
@@ -105,9 +115,9 @@ function schedTxt(s){const t=s.time;if(s.type==='once')return'Một lần: '+dd(
 function fill(j){edit=j?j.id:null;$('#fmTitle').textContent=j&&j.id?'Sửa nhắc việc':'Tạo nhắc việc';$('#bNew').hidden=!(j&&j.id);
  j=j||{};$('#fT').value=j.title||'';$('#fB').value=j.body||'';TO.splice(0,TO.length,...(j.to||[]));CC.splice(0,CC.length,...(j.cc||[]));chips();$('#fP').value=j.page||'';
  const s=j.sched||{type:'weekly',wd:[1,2,3,4,5,6],time:'08:00',date:D.today,dom:15};document.querySelector(`input[name=sT][value=${s.type}]`).checked=true;
- $('#sD').value=s.date||D.today;$('#sDom').value=s.dom||15;$('#sH').value=s.time||'08:00';document.querySelectorAll('#sWeek [data-wd]').forEach(c=>c.checked=(s.wd||[]).includes(+c.dataset.wd));$('#fOn').checked=j.on!==false;schedUI()}
+ $('#sD').value=s.date||D.today;$('#sDom').value=s.dom||15;$('#sH').value=s.time||'08:00';document.querySelectorAll('#sWeek [data-wd]').forEach(c=>c.checked=(s.wd||[]).includes(+c.dataset.wd));$('#fOn').checked=j.on!==false;$('#fSig').checked=j.id?!!j.sig:true;$('#fSigN').textContent=j.id&&j.sig&&j.sig!==D.me?'(chữ ký của '+label(j.sig)+')':(D.mySig?'':'– bạn chưa lưu chữ ký, xem mục “Chữ ký email của bạn” bên dưới');schedUI()}
 function job(){const t=document.querySelector('input[name=sT]:checked').value;
- return{id:edit||undefined,title:$('#fT').value.trim(),body:$('#fB').value,to:TO,cc:CC,page:$('#fP').value,on:$('#fOn').checked,
+ return{id:edit||undefined,title:$('#fT').value.trim(),body:$('#fB').value,to:TO,cc:CC,page:$('#fP').value,on:$('#fOn').checked,useSig:$('#fSig').checked,
   sched:{type:t,date:$('#sD').value,time:$('#sH').value||'08:00',dom:+$('#sDom').value||1,wd:[...document.querySelectorAll('#sWeek [data-wd]')].filter(c=>c.checked).map(c=>+c.dataset.wd)}}}
 const TPL=[
  ['Cập nhật sản lượng 3D hằng ngày',{title:'Nhắc cập nhật sản lượng thi công 3D',body:'Anh/chị vui lòng cập nhật trạng thái cấu kiện (cốt thép, ván khuôn, đổ bê tông) trên trang Sản lượng thi công 3D trước 17:00 hôm nay.',to:['edit:sl'],page:'sl',sched:{type:'weekly',wd:[1,2,3,4,5,6],time:'16:00'}}],
@@ -145,6 +155,15 @@ function init(){
    else if(b.dataset.a==='tog'){await api({action:'jobSave',job:{...j,on:!j.on}});await reload()}
    else if(b.dataset.a==='del'){if(confirm('Xoá nhắc việc “'+j.title+'”?')){await api({action:'jobDel',id:j.id});await reload()}}}
   catch(err){msg('#lMsg',err.message,'bad')}b.disabled=false};
+ // ---- chữ ký email ----
+ let SGI=(D.mySig&&D.mySig.img)||'';$('#sgT').value=(D.mySig&&D.mySig.text)||'';
+ const sgPrev=()=>{const t=$('#sgT').value.split('\n').map((l,i)=>i===0?'<b>'+esc(l)+'</b>':esc(l)).join('<br>');$('#sgP').innerHTML=(SGI?`<img src="${SGI}" alt="">`:'')+(t||(SGI?'':'<span class="note">Chưa có chữ ký</span>'));$('#sgX').hidden=!SGI};sgPrev();
+ $('#sgT').oninput=sgPrev;$('#sgX').onclick=()=>{SGI='';sgPrev()};
+ $('#sgF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!/^image\/(png|jpeg)$/.test(f.type)){msg('#sgM','Chỉ nhận ảnh PNG hoặc JPG','bad');return}
+  const im=new Image();im.onload=()=>{const k=Math.min(1,520/im.width,180/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   let u=c.toDataURL('image/png');if(u.length>280000){const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const x=c2.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c2.width,c2.height);x.drawImage(c,0,0);u=c2.toDataURL('image/jpeg',.85)}
+   URL.revokeObjectURL(im.src);if(u.length>280000){msg('#sgM','Ảnh quá lớn, chọn ảnh khác','bad');return}SGI=u;sgPrev();msg('#sgM','Đã chọn ảnh – bấm Lưu chữ ký','ok')};im.onerror=()=>msg('#sgM','Không đọc được ảnh','bad');im.src=URL.createObjectURL(f)};
+ $('#sgS').onclick=async()=>{const b=$('#sgS');b.disabled=true;try{const r=await api({action:'jobSig',text:$('#sgT').value,img:SGI});D.mySig=r.sig;msg('#sgM',r.sig?'Đã lưu chữ ký':'Đã xoá chữ ký','ok');if(!edit)$('#fSigN').textContent=D.mySig?'':'– bạn chưa lưu chữ ký, xem mục “Chữ ký email của bạn” bên dưới'}catch(e){msg('#sgM',e.message,'bad')}b.disabled=false};
  fill(null)}
 async function reload(){D=await api({action:'jobs'});draw()}
 (async()=>{await appAuth.ready;
@@ -157,7 +176,7 @@ async function reload(){D=await api({action:'jobs'});draw()}
   D={jobs:[{id:'demo1',title:'Nhắc cập nhật sản lượng thi công 3D',body:'',to:['edit:sl'],cc:[],page:'sl',on:true,sched:{type:'weekly',wd:[1,2,3,4,5,6],time:'16:00',date:td,dom:1},by:'',t:'',last:'',sentAt:'',err:'',next:td+' 16:00'}],
    users:[],pages:[['reg','Register'],['hs','Hồ sơ công việc'],['vl','Hồ sơ vật liệu'],['hsipc','Hồ sơ IPC'],['kh','Kế hoạch thí nghiệm'],['nt','Kế hoạch nghiệm thu'],['td','Tiến độ thi công'],['sl','Sản lượng thi công 3D'],['qs','Quân số nhà thầu phụ'],['hh','Báo cáo hao hụt bê tông'],['hht','Báo cáo hao hụt thép'],['ipc','Theo dõi IPC & Phát sinh'],['bill','Thống kê bill theo giám sát']].map(([k,n])=>({k,n})),mail:{via:null,from:''},log:[],today:td};
   draw();$('#stTxt').insertAdjacentHTML('afterbegin','<div class="mbox bad"><b>Bản xem trước</b> – dữ liệu mẫu, không lưu và không gửi email được. Trang chạy thật trên app sunblanca-rgdv023.vercel.app sau khi upload lên GitHub.</div>')}
- $('#fmBox').hidden=false;$('#lsBox').hidden=false;init();
+ $('#fmBox').hidden=false;$('#sgBox').hidden=false;$('#lsBox').hidden=false;init();
  if(demo){window.__nvDemo=true}})();
 }
 </script>
