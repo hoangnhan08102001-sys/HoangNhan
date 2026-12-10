@@ -245,6 +245,7 @@
 /* ===== Menu dọc bên trái (thu gọn được) – thay cho các ô chọn General / QAQC / Planning / QS trên thanh trên ===== */
 (function () {
   const IC = {
+    qa: '<path d="M4 4h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10.2 8.3a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12.9" r=".9"/>',
     gen: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14 2.5V10h7.5A8 8 0 0 0 14 2.5z"/>',
     reg: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 11h7M9 15h7" stroke="currentColor" stroke-width="2"/>',
     hs: '<path d="M4 5h6l2 2h8v12H4z" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -261,8 +262,7 @@
     mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/>',
     col: '<path d="M14 6l-6 6 6 6M20 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
   };
-  const IPC_EXT = 'https://claude.ai/artifact/5nCeNHKcqzMMPJXBCuHSVE';
-  const icOf = (href) => { const h = href.toLowerCase(); if (h === IPC_EXT.toLowerCase()) return 'ipc';
+  const icOf = (href) => { const h = href.toLowerCase(); if (h.includes('#hd-qa')) return 'qa';
     if (h.includes('danh-sach')) return 'reg'; if (h.includes('tien-do')) return 'td'; if (h.includes('tong-quan')) return 'gen';
     if (h.includes('#hs')) return 'hs'; if (h.includes('#vl')) return 'vl'; if (h.includes('#kh')) return 'kh'; if (h.includes('nghiem-thu')) return 'nt';
     if (h.includes('sl-mat-bang')) return 'sl'; if (h.includes('quan-so')) return 'qs'; if (h.includes('hao-hut')) return 'hh';
@@ -278,6 +278,7 @@
     if (fa === 'sl-mat-bang.html' && fb === 'sl-3d.html') return true;
     if (fa !== fb) return false;
     if (fa === 'index.html') return (ha || 'tong-quan') === (hb || 'tong-quan');
+    if (fa === 'ipc.html') return /^hd/.test(ha) === /^hd/.test(hb);
     if (fa === 'be-tong.html') { const g = (x) => { x = x.slice(0, 2) || 'hs'; return x === 'vl' ? 'hs' : x; }; return g(ha) === g(hb); }
     return true;
   }
@@ -299,8 +300,8 @@
     nav.querySelectorAll('select.navsel').forEach((s) => {
       const items = [...s.options].filter((o) => o.value && !o.hidden && !o.disabled).map((o) => ({ href: o.value, txt: o.text.split('›').pop().trim() }));
       const t = (s.options[0] && s.options[0].text) || '';
-      /* link ngoài: bảng Theo dõi IPC trên Claude – mở tab mới, ai xem được trang Theo dõi IPC thì thấy */
-      if (/\bQS\b/i.test(t) && (!window.appAuth || !appAuth.canView || appAuth.canView('ipc'))) items.push({ href: IPC_EXT, txt: 'Theo dõi IPC (Claude)', ext: true });
+      /* Hỏi đáp hợp đồng: tab hỏi đáp trong trang Theo dõi IPC, hiện ngay dưới mục Theo dõi IPC */
+      { const k = items.findIndex((i) => /(^|\/)ipc\.html($|#)/i.test(i.href)); if (k >= 0) items.splice(k + 1, 0, { href: 'ipc.html#hd-qa', txt: 'Hỏi đáp hợp đồng' }); }
       if (items.length) groups.push({ t, items });
     });
     const nv = nav.querySelector('a[href*="nhac-viec"]'), pq = nav.querySelector('a[href*="phan-quyen"]'), adm = [];

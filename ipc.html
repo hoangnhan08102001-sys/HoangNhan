@@ -849,6 +849,8 @@ function applyTab(t){TAB=t;document.querySelectorAll('#maintabs button').forEach
   try{history.replaceState(null,'',t==='hd'?'#hd':location.pathname+location.search)}catch(e){}
   {const fl=document.getElementById('flow');if(fl)fl.style.display=t==='hd'?'none':''}['spbar','dbst'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=t==='hd'?'none':''});const ft=document.querySelector('#flow .fmt');if(ft)ft.innerHTML=t==='ps'?'Quy trình duyệt phát sinh và PLHĐ &amp; đầu mối liên hệ':t==='hd'?'Đầu mối liên hệ':'Quy trình duyệt IPC &amp; đầu mối liên hệ'}
 document.getElementById('maintabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab)});
+/* mở thẳng tab Hỏi đáp khi bấm mục "Hỏi đáp hợp đồng" ở menu trái (ipc.html#hd-qa) */
+addEventListener('hashchange',()=>{if(PAGE!=='ipc')return;const h=location.hash;if(/^#hd/.test(h)){if(h==='#hd-qa'){HD_START_QA=true;if(HD_INIT&&typeof hdSub==='function')hdSub('qa')}if(TAB!=='hd')setTab('hd')}else if(!h&&TAB==='hd')setTab('ipc')});
 // ---- xuất file cho phát sinh ----
 function buildPS(mini){
   const rows=[],merges=[],heights={};const C=(v,s)=>({v,s});const push=(r,h)=>{rows.push(r);if(h)heights[rows.length-1]=h;return rows.length-1};
