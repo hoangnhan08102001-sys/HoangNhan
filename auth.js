@@ -201,6 +201,7 @@
     const f = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (f === 'phan-quyen.html') return ['Phân quyền & lịch sử'];
     if (f === 'nhac-viec.html') return ['Nhắc việc qua mail'];
+    if (f === 'ipc.html' && /^#hd/.test(location.hash)) return ['QS', 'Hỏi đáp hợp đồng'];
     const sel = document.querySelector('.appnav .navsel.on');
     if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) { const a = t.split('›').map((x) => x.trim()); if (f === 'be-tong.html') { const hh = location.hash.slice(1, 3); if (hh === 'hs') a.push('Hồ sơ công việc'); else if (hh === 'vl') a.push('Hồ sơ vật liệu đầu vào'); } if (f === 'ho-so-ipc.html') a.push('Theo dõi hồ sơ IPC'); if (f === 'sl-3d.html') a.push('Theo dõi cấu kiện 3D'); return a; } }
     const h = (location.hash || '#tong-quan').slice(1);
@@ -234,7 +235,7 @@
     });
     w.appendChild(pb);
     const c = document.createElement('div'); c.id = 'solCrumb'; c.className = 'sol-crumb'; nav.insertAdjacentElement('afterend', c);
-    paint();
+    paint(); window.solCrumb = paint; addEventListener('hashchange', paint);
     addEventListener('hashchange', () => setTimeout(paint, 0));
     document.addEventListener('change', (e) => { if (e.target.classList && e.target.classList.contains('navsel')) setTimeout(paint, 0); });
     setTimeout(paint, 600);
