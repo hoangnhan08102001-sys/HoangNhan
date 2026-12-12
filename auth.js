@@ -15,7 +15,7 @@
     if (f === 'index.html' || f === '') return hs.startsWith('danh-sach') ? 'reg' : hs.startsWith('tien-do') ? 'td' : 'admin';
     if (f === 'nghiem-thu.html') return 'nt';
     if (f === 'be-tong.html') return /^vl/.test(hs) ? 'vl' : /^(kh|log)/.test(hs) ? 'kh' : 'hs';
-    if (f === 'sl-mat-bang.html' || f === 'sl-3d.html' || f === 'san-luong.html') return 'sl';
+    if (f === 'sl-mat-bang.html' || f === 'sl-3d.html' || f === 'san-luong.html' || f === 'bc-nhanh.html') return 'sl';
     if (f === 'quan-so.html') return 'qs';
     if (f === 'hao-hut.html') return 'hh';
     if (f === 'hao-hut-thep.html') return 'hht';
@@ -203,7 +203,7 @@
     if (f === 'nhac-viec.html') return ['Nhắc việc qua mail'];
     if (f === 'ipc.html' && /^#hd/.test(location.hash)) return ['QS', 'Hỏi đáp hợp đồng'];
     const sel = document.querySelector('.appnav .navsel.on');
-    if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) { const a = t.split('›').map((x) => x.trim()); if (f === 'be-tong.html') { const hh = location.hash.slice(1, 3); if (hh === 'hs') a.push('Hồ sơ công việc'); else if (hh === 'vl') a.push('Hồ sơ vật liệu đầu vào'); } if (f === 'ho-so-ipc.html') a.push('Theo dõi hồ sơ IPC'); if (f === 'sl-3d.html') a.push('Theo dõi cấu kiện 3D'); return a; } }
+    if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) { const a = t.split('›').map((x) => x.trim()); if (f === 'be-tong.html') { const hh = location.hash.slice(1, 3); if (hh === 'hs') a.push('Hồ sơ công việc'); else if (hh === 'vl') a.push('Hồ sơ vật liệu đầu vào'); } if (f === 'ho-so-ipc.html') a.push('Theo dõi hồ sơ IPC'); if (f === 'sl-3d.html') a.push('Theo dõi cấu kiện 3D'); if (f === 'bc-nhanh.html') a.push('Báo cáo nhanh hiện trường'); return a; } }
     const h = (location.hash || '#tong-quan').slice(1);
     if ((f === 'index.html' || f === '') && h === 'danh-sach') return ['QAQC', 'Register'];
     if ((f === 'index.html' || f === '') && h === 'tien-do') return ['Planning', 'Tiến độ thi công'];
@@ -276,7 +276,7 @@
     const fa = f(u.pathname), fb = f(location.pathname);
     const ha = u.hash.slice(1), hb = location.hash.slice(1);
     if (fa === 'be-tong.html' && fb === 'ho-so-ipc.html' && (ha.slice(0, 2) || 'hs') === 'hs') return true;
-    if (fa === 'sl-mat-bang.html' && fb === 'sl-3d.html') return true;
+    if (fa === 'sl-mat-bang.html' && (fb === 'sl-3d.html' || fb === 'bc-nhanh.html')) return true;
     if (fa !== fb) return false;
     if (fa === 'index.html') return (ha || 'tong-quan') === (hb || 'tong-quan');
     if (fa === 'ipc.html') return /^hd/.test(ha) === /^hd/.test(hb);
