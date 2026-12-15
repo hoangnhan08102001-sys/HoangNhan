@@ -26,6 +26,7 @@
     if (f === 'bill-gs.html') return 'bill';
     if (f === 'phan-quyen.html') return 'perm';
     if (f === 'nhac-viec.html') return 'mail';
+    if (f === 'cai-app.html') return 'admin';
     return 'admin';
   };
   const page = () => ofHref(location.href);
@@ -201,6 +202,7 @@
     const f = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (f === 'phan-quyen.html') return ['Phân quyền & lịch sử'];
     if (f === 'nhac-viec.html') return ['Nhắc việc qua mail'];
+    if (f === 'cai-app.html') return ['Đăng nhập & cài app'];
     if (f === 'ipc.html' && /^#hd/.test(location.hash)) return ['QS', 'Hỏi đáp hợp đồng'];
     const sel = document.querySelector('.appnav .navsel.on');
     if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) { const a = t.split('›').map((x) => x.trim()); if (f === 'be-tong.html') { const hh = location.hash.slice(1, 3); if (hh === 'hs') a.push('Hồ sơ công việc'); else if (hh === 'vl') a.push('Hồ sơ vật liệu đầu vào'); } if (f === 'ho-so-ipc.html') a.push('Theo dõi hồ sơ IPC'); if (f === 'sl-3d.html') a.push('Theo dõi cấu kiện 3D'); if (f === 'bc-nhanh.html') a.push('Báo cáo nhanh hiện trường'); return a; } }
@@ -260,14 +262,16 @@
     ipc: '<rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/>',
     ps: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6" stroke="currentColor" stroke-width="2"/>',
     perm: '<rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>',
-    mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/>',
+    xls: '<rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9h16M4 15h16M10 3v18" stroke="currentColor" stroke-width="1.6"/>',
+app: '<rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/>',
     col: '<path d="M14 6l-6 6 6 6M20 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   const icOf = (href) => { const h = href.toLowerCase(); if (h.includes('#hd-qa')) return 'qa';
     if (h.includes('danh-sach')) return 'reg'; if (h.includes('tien-do')) return 'td'; if (h.includes('tong-quan')) return 'gen';
     if (h.includes('#hs')) return 'hs'; if (h.includes('#vl')) return 'vl'; if (h.includes('#kh')) return 'kh'; if (h.includes('nghiem-thu')) return 'nt';
     if (h.includes('sl-mat-bang')) return 'sl'; if (h.includes('quan-so')) return 'qs'; if (h.includes('hao-hut')) return 'hh';
-    if (h.includes('phat-sinh')) return 'ps'; if (h.includes('ho-so-ipc')) return 'reg'; if (h.includes('bill-gs')) return 'qs'; if (h.includes('ipc')) return 'ipc'; if (h.includes('phan-quyen')) return 'perm'; if (h.includes('nhac-viec')) return 'mail'; return 'gen'; };
+    if (h.includes('phat-sinh')) return 'ps'; if (h.includes('ho-so-ipc')) return 'reg'; if (h.includes('bill-gs')) return 'qs'; if (h.includes('ipc')) return 'ipc'; if (h.includes('phan-quyen')) return 'perm'; if (h.includes('nhac-viec')) return 'mail'; if (h.includes('cai-app')) return 'app'; if (h.includes('sharepoint.com/:x:')) return 'xls'; return 'gen'; };
   const svg = (k) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">' + (IC[k] || IC.gen) + '</svg>';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KEY = 'dv02r.side';
@@ -305,8 +309,14 @@
     });
     /* Hỏi đáp hợp đồng: mục riêng ngay dưới nhóm QS (mở tab hỏi đáp trong trang Theo dõi IPC) */
     { const k = groups.findIndex((g) => g.items.some((i) => /(^|\/)ipc\.html($|#)/i.test(i.href))); if (k >= 0 && (!window.appAuth || !appAuth.canView || appAuth.canView('hd'))) groups.splice(k + 1, 0, { t: '', items: [{ href: 'ipc.html#hd-qa', txt: 'Hỏi đáp hợp đồng' }] }); }
+    /* Báo cáo HST: các file Excel trên SharePoint (mở tab mới) */
+    groups.push({ t: 'Báo cáo HST', items: [
+      { href: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQovFXN741VuTaclqXtNK702EgUDYlFYvqDeCwWW5d3E6htQYg', txt: 'Lesson Learn', ext: true },
+      { href: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqfZNb1j1FnR4SCAgiOLt3XEgUDjMa3JjKGWQSsmpb5aFzh_w', txt: 'Kế hoạch doanh thu', ext: true },
+      { href: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqO-ZcbefgTR7LNvKXYiMG-EgUD-sK5j42SI7GsGpqnc5DimA', txt: 'Quản lý đối tác', ext: true },
+      { href: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqRipFhyNMdRrqvTrVg7Hq8EgUDP-8Ot0ovfZWa7tUzQEngJQ', txt: 'Kế hoạch nhân sự', ext: true }] });
     const nv = nav.querySelector('a[href*="nhac-viec"]'), pq = nav.querySelector('a[href*="phan-quyen"]'), adm = [];
-    if (nv) adm.push({ href: nv.getAttribute('href'), txt: 'Nhắc việc qua mail' }); if (pq) adm.push({ href: pq.getAttribute('href'), txt: 'Phân quyền & lịch sử' });
+    if (nv) adm.push({ href: nv.getAttribute('href'), txt: 'Nhắc việc qua mail' }); if (pq) adm.push({ href: pq.getAttribute('href'), txt: 'Phân quyền & lịch sử' }); adm.push({ href: 'cai-app.html', txt: 'Đăng nhập & cài app' });
     if (adm.length) groups.push({ t: '', items: adm });
     side.innerHTML = '<button type="button" class="sd-tg" title="Thu gọn / mở rộng menu">' + svg('col') + '<span>Thu gọn</span></button><nav>' +
       groups.map((g) => { let shut = false; try { shut = !!JSON.parse(localStorage.getItem(KEY + '.g') || '{}')[g.t]; } catch (e) {}
