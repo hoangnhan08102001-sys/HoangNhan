@@ -9,7 +9,7 @@
   // định dạng ngày/tháng/năm cho mọi ô ngày ở mọi trang
   if (!window.__dmyDate && !document.querySelector('script[src*="dmy-date.js"]')) { const s = document.createElement('script'); s.src = 'dmy-date.js'; (document.head || document.documentElement).appendChild(s); }
   const SC = ['openid', 'profile', 'User.Read']; // chỉ xin quyền đăng nhập cơ bản – quyền đọc SharePoint xin riêng ở mục Register
-  const NAMES = { reg: 'Register', hs: 'Hồ sơ công việc', vl: 'Hồ sơ vật liệu đầu vào', hsipc: 'Theo dõi hồ sơ IPC', kh: 'Kế hoạch thí nghiệm', nt: 'Kế hoạch nghiệm thu', td: 'Tiến độ thi công', sl: 'Sản lượng thi công 3D', qs: 'Quân số nhà thầu phụ', hh: 'Báo cáo hao hụt bê tông', hht: 'Báo cáo hao hụt thép', ipc: 'Theo dõi IPC', ps: 'Phát sinh & Phụ lục hợp đồng', bill: 'Thống kê bill theo giám sát', hd: 'Hỏi đáp hợp đồng' };
+  const NAMES = { reg: 'Register', hs: 'Hồ sơ công việc', vl: 'Hồ sơ vật liệu đầu vào', hsipc: 'Theo dõi hồ sơ IPC', kh: 'Kế hoạch thí nghiệm', nt: 'Kế hoạch nghiệm thu', td: 'Tiến độ thi công', sl: 'Sản lượng thi công 3D', qs: 'Quân số nhà thầu phụ', hh: 'Báo cáo hao hụt bê tông', hht: 'Báo cáo hao hụt thép', ipc: 'Theo dõi IPC', ps: 'Phát sinh & Phụ lục hợp đồng', bill: 'Thống kê bill theo giám sát', hd: 'Hỏi đáp hợp đồng', hst: 'Báo cáo HST' };
   const ofHref = (h) => {
     const u = new URL(h, location.href), f = (u.pathname.split('/').pop() || 'index.html').toLowerCase(), hs = (u.hash || '').slice(1);
     if (f === 'index.html' || f === '') return hs.startsWith('danh-sach') ? 'reg' : hs.startsWith('tien-do') ? 'td' : 'admin';
@@ -27,6 +27,7 @@
     if (f === 'phan-quyen.html') return 'perm';
     if (f === 'nhac-viec.html') return 'mail';
     if (f === 'cai-app.html') return 'admin';
+    if (f === 'bao-cao-hst.html') return 'hst';
     return 'admin';
   };
   const page = () => ofHref(location.href);
@@ -148,7 +149,7 @@
     if (!canView(p)) {
       const first = Object.keys(NAMES).find((k) => canView(k));
       gate('Không có quyền xem trang này', 'Tài khoản ' + (S.me ? S.me.email : '') + ' chưa được cấp quyền xem “' + (NAMES[p] || 'Phân quyền') + '”. Liên hệ Admin nếu cần.',
-        [['Về trang General', () => { location.href = './#tong-quan'; }], ...(first ? [['Mở ' + NAMES[first], () => { location.href = { reg: './#danh-sach', td: 'tien-do.html', nt: 'nghiem-thu.html', hs: 'be-tong.html#hs-all', vl: 'be-tong.html#vl-all', kh: 'be-tong.html#kh-all', sl: 'sl-mat-bang.html', hh: 'hao-hut.html', ipc: 'ipc.html', hd: 'ipc.html#hd-qa' }[first]; if (/^\.\/#/.test(location.href)) location.reload(); }, true]] : [])]);
+        [['Về trang General', () => { location.href = './#tong-quan'; }], ...(first ? [['Mở ' + NAMES[first], () => { location.href = { reg: './#danh-sach', td: 'tien-do.html', nt: 'nghiem-thu.html', hs: 'be-tong.html#hs-all', vl: 'be-tong.html#vl-all', kh: 'be-tong.html#kh-all', sl: 'sl-mat-bang.html', hh: 'hao-hut.html', ipc: 'ipc.html', hd: 'ipc.html#hd-qa', hst: 'bao-cao-hst.html' }[first]; if (/^\.\/#/.test(location.href)) location.reload(); }, true]] : [])]);
       return;
     }
     const g = document.getElementById('auGate'); if (g) g.remove();
@@ -203,6 +204,7 @@
     if (f === 'phan-quyen.html') return ['Phân quyền & lịch sử'];
     if (f === 'nhac-viec.html') return ['Nhắc việc qua mail'];
     if (f === 'cai-app.html') return ['Đăng nhập & cài app'];
+    if (f === 'bao-cao-hst.html') return ['Báo cáo HST', { dt: 'Kế hoạch doanh thu', dtac: 'Quản lý đối tác', ns: 'Kế hoạch nhân sự' }[location.hash.slice(1)] || 'Lesson Learn'];
     if (f === 'ipc.html' && /^#hd/.test(location.hash)) return ['QS', 'Hỏi đáp hợp đồng'];
     const sel = document.querySelector('.appnav .navsel.on');
     if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) { const a = t.split('›').map((x) => x.trim()); if (f === 'be-tong.html') { const hh = location.hash.slice(1, 3); if (hh === 'hs') a.push('Hồ sơ công việc'); else if (hh === 'vl') a.push('Hồ sơ vật liệu đầu vào'); } if (f === 'ho-so-ipc.html') a.push('Theo dõi hồ sơ IPC'); if (f === 'sl-3d.html') a.push('Theo dõi cấu kiện 3D'); if (f === 'bc-nhanh.html') a.push('Báo cáo nhanh hiện trường'); return a; } }
@@ -267,7 +269,7 @@ app: '<rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="curr
 mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/>',
     col: '<path d="M14 6l-6 6 6 6M20 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
   };
-  const icOf = (href) => { const h = href.toLowerCase(); if (h.includes('#hd-qa')) return 'qa';
+  const icOf = (href) => { const h = href.toLowerCase(); if (h.includes('#hd-qa')) return 'qa'; if (h.includes('bao-cao-hst')) return 'xls';
     if (h.includes('danh-sach')) return 'reg'; if (h.includes('tien-do')) return 'td'; if (h.includes('tong-quan')) return 'gen';
     if (h.includes('#hs')) return 'hs'; if (h.includes('#vl')) return 'vl'; if (h.includes('#kh')) return 'kh'; if (h.includes('nghiem-thu')) return 'nt';
     if (h.includes('sl-mat-bang')) return 'sl'; if (h.includes('quan-so')) return 'qs'; if (h.includes('hao-hut')) return 'hh';
@@ -284,6 +286,7 @@ mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="curre
     if (fa !== fb) return false;
     if (fa === 'index.html') return (ha || 'tong-quan') === (hb || 'tong-quan');
     if (fa === 'ipc.html') return /^hd/.test(ha) === /^hd/.test(hb);
+    if (fa === 'bao-cao-hst.html') return (ha || 'll') === (hb || 'll');
     if (fa === 'be-tong.html') { const g = (x) => { x = x.slice(0, 2) || 'hs'; return x === 'vl' ? 'hs' : x; }; return g(ha) === g(hb); }
     return true;
   }
@@ -309,12 +312,12 @@ mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="curre
     });
     /* Hỏi đáp hợp đồng: mục riêng ngay dưới nhóm QS (mở tab hỏi đáp trong trang Theo dõi IPC) */
     { const k = groups.findIndex((g) => g.items.some((i) => /(^|\/)ipc\.html($|#)/i.test(i.href))); if (k >= 0 && (!window.appAuth || !appAuth.canView || appAuth.canView('hd'))) groups.splice(k + 1, 0, { t: '', items: [{ href: 'ipc.html#hd-qa', txt: 'Hỏi đáp hợp đồng' }] }); }
-    /* Báo cáo HST: các file Excel trên SharePoint (mở tab mới) */
-    groups.push({ t: 'Báo cáo HST', items: [
-      { href: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQovFXN741VuTaclqXtNK702EgUDYlFYvqDeCwWW5d3E6htQYg', txt: 'Lesson Learn', ext: true },
-      { href: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqfZNb1j1FnR4SCAgiOLt3XEgUDjMa3JjKGWQSsmpb5aFzh_w', txt: 'Kế hoạch doanh thu', ext: true },
-      { href: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqO-ZcbefgTR7LNvKXYiMG-EgUD-sK5j42SI7GsGpqnc5DimA', txt: 'Quản lý đối tác', ext: true },
-      { href: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqRipFhyNMdRrqvTrVg7Hq8EgUDP-8Ot0ovfZWa7tUzQEngJQ', txt: 'Kế hoạch nhân sự', ext: true }] });
+    /* Báo cáo HST: bảng + dashboard đọc từ 4 file Excel trên SharePoint (quyền riêng 'hst') */
+    if (!window.appAuth || !appAuth.canView || appAuth.canView('hst')) groups.push({ t: 'Báo cáo HST', items: [
+      { href: 'bao-cao-hst.html#ll', txt: 'Lesson Learn' },
+      { href: 'bao-cao-hst.html#dt', txt: 'Kế hoạch doanh thu' },
+      { href: 'bao-cao-hst.html#dtac', txt: 'Quản lý đối tác' },
+      { href: 'bao-cao-hst.html#ns', txt: 'Kế hoạch nhân sự' }] });
     const nv = nav.querySelector('a[href*="nhac-viec"]'), pq = nav.querySelector('a[href*="phan-quyen"]'), adm = [];
     if (nv) adm.push({ href: nv.getAttribute('href'), txt: 'Nhắc việc qua mail' }); if (pq) adm.push({ href: pq.getAttribute('href'), txt: 'Phân quyền & lịch sử' }); adm.push({ href: 'cai-app.html', txt: 'Đăng nhập & cài app' });
     if (adm.length) groups.push({ t: '', items: adm });
