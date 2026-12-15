@@ -285,7 +285,7 @@ function parseKHDT(o){
     const L=[];let par='',top='';for(let i=h2+3;i<R.length;i++){const r=R[i]||[];const n=String(r[cj.name]==null?'':r[cj.name]).trim();if(!n||r[0]!=null&&String(r[0]).trim())continue;if(!C.some(c=>c.c>cj.name&&isNum(r[c.c])&&r[c.c]!==0))continue;
       const lv=/\(total\)$/i.test(n)?0:/\(total /i.test(n)?1:/^(phần |blanca|ctx|spana|cora)/i.test(n)?2:3;
       if(lv===0)top=n;if(lv===1)par=n.replace(/\(total\s*/i,'').replace(/\)\s*$/,'').replace(/\s+/g,' ').trim().replace(/NEWTECONS/,'Newtecons').replace(/RICONS/,'Ricons');
-      L.push({n,r,lv,top:top||n,full:lv>=2&&par?par+' · '+n:n})}
+      L.push({n,r,lv,top:top||n,par:lv>=1?par:'',full:lv>=2&&par?par+' · '+n:n})}
     pk={cj,L,khLab}}
   return{s,ci,rows,tot,pk,khLab:(R[h][ci.kh]||'Lũy kế kế hoạch doanh thu'),upd:updOf(R)};
 }
@@ -308,58 +308,67 @@ function parseCN(o){
 }
 const tyv=v=>isNum(v)?ty(v):'';
 const inPj=n=>{const p=UI.dt.pj,t=norm(n);return p==='all'||(p==='blanca'?/blanca/.test(t):p==='ctx'?/ctx/.test(t):/spana|cora/.test(t))};
+const inNt=n=>{const p=UI.dt.nt,t=norm(n);return p==='all'||(p==='sol'?/sol e&c/.test(t):p==='ric'?/ricons/.test(t):/newtecons/.test(t))};
 const tdN=(v,neg)=>'<td class="n"><span class="'+(isNum(v)&&v<0?'neg':'')+'">'+tyv(v)+'</span></td>';
 function viewDT(o){
   const u=UI.dt;if(!DTSUB.some(x=>x[0]===u.sub))u.sub='th';
   const PJS=[['blanca','Sun Blanca'],['ctx','CTX'],['sc','Spana & Cora'],['all','Tất cả dự án']];if(!PJS.some(x=>x[0]===u.pj))u.pj='blanca';
   const pjLab=PJS.find(x=>x[0]===u.pj)[1];
-  let h='<div class="sub" style="margin-bottom:0"><span style="font-size:12.5px;color:var(--ink3);font-weight:600;align-self:center;margin-right:4px">DỰ ÁN</span>'+PJS.map(([v,l])=>'<button type="button" data-pj="'+v+'" class="'+(u.pj===v?'on':'')+'">'+l+'</button>').join('')+'</div>'+subTabs('dt',DTSUB);
+  const NTS=[['all','Tất cả nhà thầu'],['sol','SOL E&C'],['ric','Ricons'],['new','Newtecons']];if(!NTS.some(x=>x[0]===u.nt))u.nt='all';
+  const ntLab=u.nt==='all'?'':NTS.find(x=>x[0]===u.nt)[1],lab2=pjLab+(ntLab?' · '+ntLab:'');
+  const ntBar='<div class="sub" style="margin:8px 0 0"><span style="font-size:12.5px;color:var(--ink3);font-weight:600;align-self:center;margin-right:4px;min-width:62px">NHÀ THẦU</span>'+NTS.map(([v,l])=>'<button type="button" data-nt="'+v+'" class="'+(u.nt===v?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  let h='<div class="sub" style="margin-bottom:0"><span style="font-size:12.5px;color:var(--ink3);font-weight:600;align-self:center;margin-right:4px;min-width:62px">DỰ ÁN</span>'+PJS.map(([v,l])=>'<button type="button" data-pj="'+v+'" class="'+(u.pj===v?'on':'')+'">'+l+'</button>').join('')+'</div>'+ntBar+subTabs('dt',DTSUB);
   if(u.sub==='raw')return h+rawView(o,'dt');
   if(u.sub==='th'){const P=parseTH(o);if(!P)return h+'<div class="empty"><b>Không tìm thấy sheet “TH”</b>Xem tab “Dữ liệu gốc”.</div>';
-    const{ci}=P,pj=P.pj.filter(p=>inPj(p.n));if(!pj.length)return h+'<div class="empty">File không có số liệu dự án “'+esc(pjLab)+'”.</div>';
+    const{ci}=P;let pj=P.pj.filter(p=>inPj(p.n));
+    if(u.nt!=='all')pj=pj.map(p=>{if(p.sub.length){const s=p.sub.find(x=>inNt(x.n));return s?{n:p.n,sub:[],only:s.n,r:s.r}:null}return inNt(p.only||'')?{n:p.n,sub:[],only:p.only,r:p.r}:null}).filter(Boolean);
+    if(!pj.length)return h+'<div class="empty">File không có số liệu “'+esc(lab2)+'”.</div>';
     const sumR=L=>{const o=[];L.forEach(x=>x.r.forEach((v,i)=>{if(isNum(v))o[i]=(o[i]||0)+v}));return o};
-    const tot=u.pj==='all'&&P.tot?P.tot:sumR(pj),T=tot;
-    const nt=u.pj==='all'?P.nt:(()=>{const m={};pj.forEach(p=>(p.sub.length?p.sub:[{n:p.only||p.n,r:p.r}]).forEach(x=>{(m[x.n]=m[x.n]||[]).push(x)}));return Object.entries(m).map(([n,L])=>({n,r:sumR(L)}))})();
+    const tot=u.pj==='all'&&u.nt==='all'&&P.tot?P.tot:sumR(pj),T=tot;
+    const nt=u.nt!=='all'?[]:u.pj==='all'?P.nt:(()=>{const m={};pj.forEach(p=>(p.sub.length?p.sub:[{n:p.only||p.n,r:p.r}]).forEach(x=>{(m[x.n]=m[x.n]||[]).push(x)}));return Object.entries(m).map(([n,L])=>({n,r:sumR(L)}))})();
     const K=(l,v,s,cls)=>'<div class="kpi'+(cls?' '+cls:'')+'"><div class="l">'+l+'</div><div class="v">'+tyv(v)+'<small> tỷ</small></div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';
     const r1=(a,b)=>isNum(a)&&isNum(b)&&b?pc(a/b):'';
-    const kp='<div class="kpis">'+K('Giá trị HĐ + PLHĐ (gồm VAT)',T[ci.hd],pj.length+' dự án · '+nt.length+' nhà thầu')+K('Sản lượng thực hiện',T[ci.sl],r1(T[ci.sl],T[ci.hd])+' giá trị HĐ<div class="mini"><span style="width:'+Math.min(100,(T[ci.sl]/T[ci.hd]||0)*100)+'%"></span></div>')+
+    const kp='<div class="kpis">'+K('Giá trị HĐ + PLHĐ (gồm VAT)',T[ci.hd],pj.length+' dự án'+(nt.length?' · '+nt.length+' nhà thầu':' · '+esc(ntLab)))+K('Sản lượng thực hiện',T[ci.sl],r1(T[ci.sl],T[ci.hd])+' giá trị HĐ<div class="mini"><span style="width:'+Math.min(100,(T[ci.sl]/T[ci.hd]||0)*100)+'%"></span></div>')+
       K('IPC đã duyệt',T[ci.ipc],r1(T[ci.ipc],T[ci.sl])+' sản lượng','ok')+K('IPC chờ duyệt',T[ci.cho])+K('Tồn kho chưa trình hồ sơ',T[ci.ton],'',T[ci.ton]>0?'bad':'')+
       K('Đã thanh toán',T[ci.tt],r1(T[ci.tt],T[ci.dn])+' giá trị đề nghị','ok')+K('Còn thanh toán',T[ci.con],'','bad')+K('Tổng chi thực tế',T[ci.chi])+K('Chênh lệch thu − chi',T[ci.clc],'',T[ci.clc]<0?'bad':'ok')+K('Công nợ NTP/NCC',T[ci.cn])+K('Chênh lệch thu − công nợ',T[ci.clcn],'',T[ci.clcn]<0?'bad':'ok')+'</div>';
     const ser=[{n:'Sản lượng',c:'#17324D'},{n:'IPC đã duyệt',c:'#1E88F0'},{n:'Đã thanh toán',c:'#12A594'},{n:'Tổng chi',c:'#E8A33D'}];
     const bars=L=>hbars(L.map(x=>({l:x.n,v:[x.r[ci.sl]||0,x.r[ci.ipc]||0,x.r[ci.tt]||0,x.r[ci.chi]||0]})),ser,ty);
-    const ch='<div class="grid2">'+(pj.length>1?'<div class="card"><h3>Theo dự án (tỷ, gồm VAT)</h3>'+bars(pj)+'</div>':'')+'<div class="card"><h3>Theo nhà thầu'+(u.pj==='all'?'':' – '+esc(pjLab))+' (tỷ, gồm VAT)</h3>'+bars(nt)+'</div></div>';
+    const ch='<div class="grid2">'+(pj.length>1?'<div class="card"><h3>Theo dự án (tỷ, gồm VAT)</h3>'+bars(pj)+'</div>':'')+(nt.length?'<div class="card"><h3>Theo nhà thầu'+(u.pj==='all'?'':' – '+esc(pjLab))+' (tỷ, gồm VAT)</h3>'+bars(nt)+'</div>':'')+(pj.length===1&&!nt.length?'<div class="card"><h3>'+esc(lab2)+' (tỷ, gồm VAT)</h3>'+bars(pj.map(p=>({n:p.only||p.n,r:p.r})))+'</div>':'')+'</div>';
     const cols=[['hd','Giá trị HĐ + PLHĐ'],['sl','Sản lượng'],['ipc','IPC đã duyệt'],['cho','IPC chờ duyệt'],['ton','Tồn kho chưa trình'],['dn','Đề nghị TT'],['tt','Đã thanh toán'],['con','Còn thanh toán'],['chi','Tổng chi'],['clc','CL thu − chi'],['cn','Công nợ NTP/NCC'],['clcn','CL thu − công nợ']].filter(([k])=>ci[k]>=0);
     const row=(lab,r,cls,ts)=>'<tr class="'+(cls||'')+'"><td style="min-width:150px">'+lab+'</td>'+cols.map(([k])=>tdN(r[ci[k]])).join('')+(ci.ts>=0?'<td style="min-width:280px;white-space:pre-line;font-weight:400">'+esc(ts?r[ci.ts]||'':'')+'</td>':'')+'</tr>';
     const tb='<h2 class="sec">Bảng theo dõi sản lượng &amp; công nợ <small>'+(P.upd?'file cập nhật '+esc(P.upd)+' · ':'')+'đơn vị: tỷ VNĐ, gồm VAT</small></h2><div class="tw"><table class="t"><thead><tr><th>Dự án / nhà thầu</th>'+cols.map(([,l])=>'<th class="n">'+l+'</th>').join('')+(ci.ts>=0?'<th>Tình trạng thi công</th>':'')+'</tr></thead><tbody>'+
       pj.map(p=>row('<b>'+esc(p.n)+'</b>'+(p.only?' · '+esc(p.only):''),p.r,p.sub.length?'grp':'',!p.sub.length)+p.sub.map(x=>row('&nbsp;&nbsp;&nbsp;'+esc(x.n),x.r,'',true)).join('')).join('')+(pj.length>1?row('Tổng cộng',tot,'tot'):'')+'</tbody></table></div>';
     return h+kp+ch+tb}
   if(u.sub==='kh'||u.sub==='ct'){const P=parseKHDT(o);if(!P)return h+'<div class="empty"><b>Không tìm thấy sheet “Bảng chi tiết”</b>Xem tab “Dữ liệu gốc”.</div>';
-    if(u.sub==='kh'){const{ci}=P,rows=P.rows.filter(x=>inPj(x.n)),tot=u.pj==='all'?P.tot:null,T=tot||[];if(!rows.length)return h+'<div class="empty">File không có số liệu dự án “'+esc(pjLab)+'”.</div>';const withKH=rows.filter(x=>isNum(x.r[ci.kh])&&x.r[ci.kh]>0);
+    if(u.sub==='kh'){const{ci}=P;let rows=P.rows.filter(x=>inPj(x.n)),tot=u.pj==='all'&&u.nt==='all'?P.tot:null;
+      if(u.nt!=='all'&&P.pk){const cj=P.pk.cj,K=['hd','sl','ipc','cho','ct','ton','kh','khc'];rows=P.pk.L.filter(x=>x.lv===1&&inPj(x.top)&&inNt(x.n)).map(x=>{const r=[];K.forEach(k=>{if(ci[k]>=0&&cj[k]>=0)r[ci[k]]=x.r[cj[k]]});return{n:x.par||x.n,r}})}
+      const T=tot||[];if(!rows.length)return h+'<div class="empty">File không có số liệu “'+esc(lab2)+'”.</div>';const withKH=rows.filter(x=>isNum(x.r[ci.kh])&&x.r[ci.kh]>0);
       const KH=withKH.reduce((a,x)=>a+x.r[ci.kh],0),IP=withKH.reduce((a,x)=>a+(x.r[ci.ipc]||0),0),SL=withKH.reduce((a,x)=>a+(x.r[ci.sl]||0),0);
-      const kp='<div class="kpis"><div class="kpi"><div class="l">Lũy kế kế hoạch doanh thu</div><div class="v">'+ty(KH)+'<small> tỷ</small></div><div class="s">'+withKH.map(x=>esc(x.n)).join(', ')+'</div></div>'+
+      const kp=!withKH.length?'<div class="msg warn">File chưa có lũy kế kế hoạch doanh thu cho “'+esc(lab2)+'” – xem số sản lượng, IPC trong bảng dưới.</div>':'<div class="kpis"><div class="kpi"><div class="l">Lũy kế kế hoạch doanh thu</div><div class="v">'+ty(KH)+'<small> tỷ</small></div><div class="s">'+withKH.map(x=>esc(x.n)).join(', ')+'</div></div>'+
         '<div class="kpi ok"><div class="l">IPC đã duyệt (dự án có kế hoạch)</div><div class="v">'+ty(IP)+'<small> tỷ</small></div><div class="s">đạt '+pc(KH?IP/KH:null)+' kế hoạch<div class="mini"><span style="width:'+Math.min(100,(KH?IP/KH:0)*100)+'%"></span></div></div></div>'+
         '<div class="kpi'+(IP-KH<0?' bad':' ok')+'"><div class="l">IPC đã duyệt − kế hoạch</div><div class="v">'+ty(IP-KH)+'<small> tỷ</small></div><div class="s">'+(IP-KH<0?'chậm so với kế hoạch':'vượt kế hoạch')+'</div></div>'+
         '<div class="kpi"><div class="l">Sản lượng đã thực hiện</div><div class="v">'+ty(SL)+'<small> tỷ</small></div><div class="s">'+pc(KH?SL/KH:null)+' kế hoạch</div></div>'+
         '<div class="kpi"><div class="l">IPC chờ duyệt + chưa trình</div><div class="v">'+ty(withKH.reduce((a,x)=>a+(x.r[ci.cho]||0)+(x.r[ci.ct]||0),0))+'<small> tỷ</small></div><div class="s">có thể đưa vào doanh thu</div></div></div>';
       const ser=[{n:'Lũy kế kế hoạch',c:'#B9C6D3'},{n:'IPC đã duyệt',c:'#17324D'},{n:'Sản lượng',c:'#12A594'}];
-      const pkL=P.pk?P.pk.L.filter(x=>x.lv===2&&inPj(x.top)&&isNum(x.r[P.pk.cj.kh])&&x.r[P.pk.cj.kh]>0):[];
+      const pkL=P.pk?P.pk.L.filter(x=>x.lv===2&&inPj(x.top)&&inNt(x.par||'')&&isNum(x.r[P.pk.cj.kh])&&x.r[P.pk.cj.kh]>0):[];
       const cj=P.pk&&P.pk.cj;
-      const ch='<div class="grid2">'+(withKH.length>1?'<div class="card"><h3>Theo dự án (tỷ, gồm VAT)</h3>':'<div class="card" style="display:'+(withKH.length?'block':'none')+'"><h3>'+esc(pjLab)+' (tỷ, gồm VAT)</h3>')+hbars(withKH.map(x=>({l:x.n,v:[x.r[ci.kh],x.r[ci.ipc]||0,x.r[ci.sl]||0],x:['','('+pc((x.r[ci.ipc]||0)/x.r[ci.kh])+')','']})),ser,ty)+'</div>'+
-        (pkL.length?'<div class="card"><h3>Theo gói thầu (tỷ, gồm VAT)</h3>'+hbars(pkL.map(x=>({l:x.full,v:[x.r[cj.kh],x.r[cj.ipc]||0,x.r[cj.sl]||0],x:['','('+pc((x.r[cj.ipc]||0)/x.r[cj.kh])+')','']})),ser,ty)+'</div>':'')+'</div>';
+      const ch='<div class="grid2">'+(withKH.length>1?'<div class="card"><h3>Theo dự án (tỷ, gồm VAT)</h3>':'<div class="card" style="display:'+(withKH.length?'block':'none')+'"><h3>'+esc(lab2)+' (tỷ, gồm VAT)</h3>')+hbars(withKH.map(x=>({l:x.n,v:[x.r[ci.kh],x.r[ci.ipc]||0,x.r[ci.sl]||0],x:['','('+pc((x.r[ci.ipc]||0)/x.r[ci.kh])+')','']})),ser,ty)+'</div>'+
+        (pkL.length?'<div class="card"><h3>Theo gói thầu (tỷ, gồm VAT)</h3>'+hbars(pkL.map(x=>({l:u.nt!=='all'&&u.pj!=='all'?x.n:x.full,full:x.full,v:[x.r[cj.kh],x.r[cj.ipc]||0,x.r[cj.sl]||0],x:['','('+pc((x.r[cj.ipc]||0)/x.r[cj.kh])+')','']})),ser,ty)+'</div>':'')+'</div>';
       const C2=[['hd','Hợp đồng + PLHĐ'],['sl','Sản lượng đã thực hiện'],['ipc','IPC đã duyệt'],['cho','IPC chờ duyệt'],['ct','Chưa trình hồ sơ'],['ton','Tồn kho'],['kh','Lũy kế KH doanh thu'],['khc','KH − IPC đã duyệt']].filter(([k])=>ci[k]>=0);
-      const tb='<h2 class="sec">Kế hoạch doanh thu theo dự án <small>sheet “'+esc(P.s.name)+'”'+(P.upd?' · cập nhật '+esc(P.upd):'')+' · tỷ VNĐ</small></h2><div class="tw"><table class="t"><thead><tr><th>Dự án</th>'+C2.map(([,l])=>'<th class="n">'+l+'</th>').join('')+'<th class="n">% đạt KH</th></tr></thead><tbody>'+
+      const tb='<h2 class="sec">Kế hoạch doanh thu theo '+(u.nt==='all'?'dự án':'dự án · nhà thầu')+' <small>sheet “'+esc(P.s.name)+'”'+(P.upd?' · cập nhật '+esc(P.upd):'')+' · tỷ VNĐ</small></h2><div class="tw"><table class="t"><thead><tr><th>Dự án</th>'+C2.map(([,l])=>'<th class="n">'+l+'</th>').join('')+'<th class="n">% đạt KH</th></tr></thead><tbody>'+
         rows.map(x=>'<tr><td><b>'+esc(x.n)+'</b></td>'+C2.map(([k])=>tdN(x.r[ci[k]])).join('')+'<td class="n">'+(x.r[ci.kh]>0?pc((x.r[ci.ipc]||0)/x.r[ci.kh]):'')+'</td></tr>').join('')+(tot?'<tr class="tot"><td>Tổng</td>'+C2.map(([k])=>tdN(T[ci[k]])).join('')+'<td class="n">'+(KH?pc(IP/KH):'')+'</td></tr>':'')+'</tbody></table></div>'+
-        (pkL.length?'<h2 class="sec">Kế hoạch doanh thu theo gói thầu</h2><div class="tw"><table class="t"><thead><tr><th>Gói thầu</th><th class="n">Lũy kế KH</th><th class="n">Sản lượng</th><th class="n">IPC đã duyệt</th><th class="n">KH − IPC</th><th class="n">% đạt</th></tr></thead><tbody>'+pkL.map(x=>'<tr><td>'+esc(x.full)+'</td>'+tdN(x.r[cj.kh])+tdN(x.r[cj.sl])+tdN(x.r[cj.ipc])+tdN(cj.khc>=0?x.r[cj.khc]:(x.r[cj.ipc]||0)-x.r[cj.kh])+'<td class="n">'+pc((x.r[cj.ipc]||0)/x.r[cj.kh])+'</td></tr>').join('')+'</tbody></table></div>':'');
+        (pkL.length?'<h2 class="sec">Kế hoạch doanh thu theo gói thầu</h2><div class="tw"><table class="t"><thead><tr><th>Gói thầu</th><th class="n">Lũy kế KH</th><th class="n">Sản lượng</th><th class="n">IPC đã duyệt</th><th class="n">KH − IPC</th><th class="n">% đạt</th></tr></thead><tbody>'+pkL.map(x=>'<tr><td>'+esc(u.nt!=='all'&&u.pj!=='all'?x.n:x.full)+'</td>'+tdN(x.r[cj.kh])+tdN(x.r[cj.sl])+tdN(x.r[cj.ipc])+tdN(cj.khc>=0?x.r[cj.khc]:(x.r[cj.ipc]||0)-x.r[cj.kh])+'<td class="n">'+pc((x.r[cj.ipc]||0)/x.r[cj.kh])+'</td></tr>').join('')+'</tbody></table></div>':'');
       return h+kp+ch+tb}
     if(!P.pk)return h+'<div class="empty">Không tìm thấy bảng chi tiết gói thầu.</div>';
-    const{cj}=P.pk,L=P.pk.L.filter(x=>inPj(x.top));const cols=[['hd','HĐ + PLHĐ đã duyệt'],['hdc','PLHĐ chờ duyệt'],['sl','Sản lượng'],['ipc','IPC đã duyệt'],['cho','IPC chờ duyệt'],['ct','Chưa trình'],['ton','Tồn kho'],['kh','Lũy kế KH DT'],['khc','KH − IPC'],['dn','Đề nghị TT'],['tt','Đã thanh toán'],['con','Còn thanh toán'],['chi','Tổng chi'],['clc','CL thu − chi'],['cn','Công nợ NTP/NCC'],['clcn','CL thu − công nợ']].filter(([k])=>cj[k]>=0);
+    const{cj}=P.pk,L=P.pk.L.filter(x=>inPj(x.top)&&(u.nt==='all'||x.lv>=1&&inNt(x.par)));if(!L.length)return h+'<div class="empty">File không có số liệu “'+esc(lab2)+'”.</div>';const cols=[['hd','HĐ + PLHĐ đã duyệt'],['hdc','PLHĐ chờ duyệt'],['sl','Sản lượng'],['ipc','IPC đã duyệt'],['cho','IPC chờ duyệt'],['ct','Chưa trình'],['ton','Tồn kho'],['kh','Lũy kế KH DT'],['khc','KH − IPC'],['dn','Đề nghị TT'],['tt','Đã thanh toán'],['con','Còn thanh toán'],['chi','Tổng chi'],['clc','CL thu − chi'],['cn','Công nợ NTP/NCC'],['clcn','CL thu − công nợ']].filter(([k])=>cj[k]>=0);
     return h+'<h2 class="sec">Chi tiết theo dự án → nhà thầu → gói thầu <small>sheet “'+esc(P.s.name)+'” · tỷ VNĐ, gồm VAT</small></h2><div class="tw"><table class="t"><thead><tr><th>Hạng mục</th>'+cols.map(([,l])=>'<th class="n">'+l+'</th>').join('')+'</tr></thead><tbody>'+
       L.map(x=>'<tr class="'+(x.lv===0?'tot':x.lv===1?'grp':'')+'"><td style="min-width:200px;padding-left:'+(8+x.lv*14)+'px">'+esc(x.n)+'</td>'+cols.map(([k])=>tdN(x.r[cj[k]])).join('')+'</tr>').join('')+'</tbody></table></div>'}
   if(u.sub==='cn'){if(u.pj!=='all'&&u.pj!=='blanca'&&!(o.sheets||[]).some(s=>/^cn\b/i.test(s.name.trim())&&inPj(s.name)))return h+'<div class="empty"><b>Chưa có bảng công nợ theo claim cho '+esc(pjLab)+'</b>File hiện chỉ có sheet “CN SOL E&C Blanca” (dự án Sun Blanca).</div>';const P=parseCN(o);if(!P)return h+'<div class="empty"><b>Không tìm thấy sheet công nợ theo claim</b>Xem tab “Dữ liệu gốc”.</div>';
+    P.secs=P.secs.filter(s=>u.nt==='all'||inNt(s.who));if(P.sum&&u.nt!=='all')P.sum=P.sum.filter(x=>inNt(x.n));if(!P.secs.length)return h+'<div class="empty">Chưa có công nợ theo claim của '+esc(ntLab)+' trong file.</div>';
     const all=[];P.secs.forEach(s=>s.items.forEach(it=>it.cls.forEach(c=>all.push(Object.assign({who:s.who,pk:it.pk,tt:it.tt,hd:it.hd},c)))));
     const due=all.filter(c=>isNum(c.qh)&&c.qh>0&&isNum(c.con)&&c.con>0);
     const con=P.secs.reduce((a,s)=>a+(s.tot&&isNum(s.tot.con)?s.tot.con:s.items.reduce((b,i)=>b+(i.con||0),0)),0);
-    const sm=P.sum&&P.sum.find(x=>/^tổng/i.test(x.n));const Q=sm&&isNum(sm.q)?sm.q:due.reduce((a,c)=>a+c.con,0),W=sm&&isNum(sm.w)?sm.w:null;
+    const sm=u.nt==='all'?P.sum&&P.sum.find(x=>/^tổng/i.test(x.n)):P.sum&&P.sum[0];const Q=sm&&isNum(sm.q)?sm.q:due.reduce((a,c)=>a+c.con,0),W=sm&&isNum(sm.w)?sm.w:null;
     const mx=due.reduce((a,c)=>c.qh>a.qh?c:a,{qh:0});
     const kp='<div class="kpis"><div class="kpi"><div class="l">Còn phải thu (theo claim)</div><div class="v">'+ty(con)+'<small> tỷ</small></div><div class="s">'+P.secs.length+' nhà thầu · '+all.length+' claim</div></div>'+
       '<div class="kpi bad"><div class="l">Số tiền quá hạn</div><div class="v">'+ty(Q)+'<small> tỷ</small></div><div class="s">'+due.length+' claim quá hạn</div></div>'+
@@ -375,7 +384,7 @@ function viewDT(o){
     return h+kp+ch+tb}
   return h;
 }
-function bindDT(){document.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{UI.dt.pj=b.dataset.pj;render()});bindSub('dt');bindRaw('dt');const q=$('#cnQ');if(q)q.onchange=()=>{UI.dt.cnq=q.checked;render()}}
+function bindDT(){document.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{UI.dt.pj=b.dataset.pj;render()});document.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{UI.dt.nt=b.dataset.nt;render()});bindSub('dt');bindRaw('dt');const q=$('#cnQ');if(q)q.onchange=()=>{UI.dt.cnq=q.checked;render()}}
 
 /* ---------- 3. Quản lý đối tác ---------- */
 const NHOM=[['Cọc, cừ, shoring, kingpost',/cọc|cừ|shoring|kingpost|larsen|chống vách|khoan cấy/],['Bê tông, xi măng',/bê tông|betong|bê-tông|bơm|xi măng/],['Thép, kết cấu thép',/thép|sắt|cơ khí/],['Cốp pha, giàn giáo',/cốp pha|coppha|cop pha|giàn giáo|dàn giáo|ván khuôn/],['Đất, cát, đá, san lấp',/đất|cát|đá|san lấp|đào|vận chuyển|bom mìn/],['Điện, nước, MEP, PCCC',/điện|nước|mep|pccc|điều hòa|điều hoà|thông gió|cấp thoát|chiếu sáng|camera|cống|nắp gang/],['Hoàn thiện, cảnh quan',/xây|trát|sơn|chống thấm|ốp|lát|trần|thạch cao|cửa|nhôm|kính|hoàn thiện|gạch|nội thất|lan can|vách ngăn|panel|mái|cảnh quan|cây xanh/],['Thiết bị, máy, cẩu',/cẩu|thiết bị|máy|xe |vận thăng|vận hành|container|cont\b|racking/],['Tư vấn, thiết kế, khối lượng',/tư vấn|thí nghiệm|thẩm tra|kiểm định|khảo sát|quan trắc|trắc đạc|thiết kế|giám sát|shop ?drawing|outsour|khối lượng|khôi lượng|cubicost|vẽ/],['Kết cấu, thi công chung',/kết cấu|thi công|btct|nhân công|công nhật/],['Vật tư phụ, BHLĐ',/vật tư phụ|bảo hộ|vải địa|nilong|vật liệu|vlxd/],['Dịch vụ, bảo hiểm, hành chính',/bảo hiểm|an ninh|bảo vệ|rác|văn phòng|thuê nhà|in ấn|sự kiện|đồ cúng|xà bần/]];
