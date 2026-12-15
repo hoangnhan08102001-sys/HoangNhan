@@ -43,6 +43,12 @@ th{color:var(--ink2);font-weight:600;font-size:12px;position:sticky;top:0;backgr
 th.l,td.l{text-align:left}tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .wk td.n0{color:var(--ink3)}.wk tr.g td{background:#EEF2F7;font-weight:700;color:#17324D}.wk tr.t td{color:var(--ink2)}.wk th.sel,.wk td.sel{background:#FFF4E5}
 .wk td.nil{color:#C3CAD2}
+.cc{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:18px 32px;align-items:center}
+.cc h3{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin:0 0 10px;font-weight:700}
+.dn2{position:relative;width:200px;height:200px;margin:0 auto 12px}.dn2 svg{display:block}.dn2 .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.dn2 .c b{font-size:40px;font-weight:800;color:var(--navy);line-height:1}.dn2 .c span{font-size:13px;color:var(--ink2);margin-top:4px}
+.cl{display:grid;grid-template-columns:auto 1fr auto 48px;gap:8px 10px;align-items:center;font-size:15px}.cl i{width:13px;height:13px;border-radius:50%;display:block}.cl b{text-align:right}.cl em{font-style:normal;color:var(--ink3);text-align:right;font-size:13.5px}
+.cb{display:grid;grid-template-columns:minmax(90px,140px) 1fr 40px;gap:10px 14px;align-items:center;font-size:14.5px}.cb .tr{height:16px;background:var(--line2);border-radius:999px;overflow:hidden}.cb .tr i{display:block;height:100%;border-radius:999px}.cb b{text-align:right}
+@media (max-width:640px){.cc{grid-template-columns:1fr}.cb{grid-template-columns:minmax(70px,38%) 1fr 34px;gap:10px}}
 .mx{display:grid;grid-template-columns:minmax(90px,130px) 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:13px}.mx .t{height:16px;background:var(--line2);border-radius:3px;display:flex;overflow:hidden}.mx .t i{display:block;height:100%}
 .spq{display:grid;gap:8px;margin-top:6px;padding:12px;border:1px dashed var(--line);border-radius:8px}.spq label{display:grid;gap:4px;font-size:13px;color:var(--ink2)}.spq.off input,.spq.off button{opacity:.55;pointer-events:none}
 .iomsg{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#EEF4FB;border:1px solid #C9DAEE;font-size:13.5px}.iomsg.bad{background:var(--badbg);border-color:#F2C4BF;color:var(--bad)}
@@ -69,6 +75,7 @@ th.l,td.l{text-align:left}tfoot td{font-weight:700;border-top:2px solid var(--in
   <div class="lg" id="lg"></div>
   <div id="chart" class="chart"></div>
  </section>
+ <section class="card"><div class="cc"><div><h3 id="ccH">Cơ cấu theo tổ đội</h3><div class="dn2" id="ccD"></div><div class="cl" id="ccL"></div></div><div><h3 id="cbH">Theo nhà thầu</h3><div class="cb" id="ccB"></div><p class="note" id="ccN" style="margin-top:12px"></p></div></div></section>
  <section class="grid2">
   <div class="card"><h2 id="tNtpH">Theo nhà thầu phụ</h2><p class="note">Giờ hành chính (HC) và tăng ca (TC) trong ngày đang chọn; cột “TB 7 ngày” là trung bình quân số HC 7 ngày gần nhất có số liệu.</p><div class="scroll"><table id="tNtp"></table></div></div>
   <div class="card"><h2>Tỷ trọng công việc trong 7 ngày</h2><p class="note" id="mixNote"></p><div id="mix"></div></div>
@@ -170,7 +177,17 @@ function week(){const d=new Date(D.dates[DAY]+'T00:00:00Z');const off=(d.getUTCD
  $('#tWeek').innerHTML=h+'</tbody>'}
 
 function src(){$('#src').innerHTML=`File <b>${esc(META.file||'')}</b>, sheet <b>${esc(META.sheet||'')}</b> · số liệu từ ${dmy(D.dates[0])} đến ${dmy(D.dates[lastIdx()])}`+(META.seed?' · <i>bản lưu sẵn (07/12/2026)</i> – sẽ tự thay khi nhập file mới hoặc cập nhật từ SharePoint.':META.ts?` · cập nhật ${new Date(META.ts).toLocaleString('vi-VN')}${META.by?' bởi '+esc(META.by):''}.`:'')}
-function render(){if(DAY<0||DAY>=D.dates.length)DAY=lastIdx();tiles();chart();ntpTable();mix();week();src()}
+function comp(){const i=DAY,d=dmy(D.dates[i]),T=tot(hc,i)||0;
+ $('#ccH').textContent='Cơ cấu theo tổ đội ngày '+d;$('#cbH').textContent='Theo nhà thầu ngày '+d;
+ const parts=JOB.map(([k,l,c])=>[l,c,jobTot(k,i)||0]),S=parts.reduce((a,p)=>a+p[2],0);
+ const R=80,C=2*Math.PI*R;let off=0,arc='';
+ if(S)parts.forEach(([l,c,v])=>{if(!v)return;const L=v/S*C;arc+=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${c}" stroke-width="26" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"><title>${l}: ${v} (${Math.round(v/S*100)}%)</title></circle>`;off+=L});
+ $('#ccD').innerHTML=`<svg width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Cơ cấu quân số theo tổ đội"><circle r="${R}" cx="100" cy="100" fill="none" stroke="#EBEFF3" stroke-width="26"/>${arc}</svg><div class="c"><b>${nf(T)}</b><span>người</span></div>`;
+ $('#ccL').innerHTML=parts.map(([l,c,v])=>`<i style="background:${c}"></i><span>${l}</span><b>${nf(v)}</b><em>${S?Math.round(v/S*100):0}%</em>`).join('');
+ const L=D.ntp.map((n,j)=>[n.name,color(n,j),hc(n,i)||0]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2]),mx=Math.max(1,...L.map(x=>x[2]));
+ $('#ccB').innerHTML=L.length?L.map(([nm,c,v])=>`<span>${esc(nm)}</span><div class="tr"><i style="width:${v/mx*100}%;background:${c}"></i></div><b>${nf(v)}</b>`).join(''):'<span style="grid-column:1/-1;color:var(--ink3)">Chưa có số liệu ngày này.</span>';
+ const t=tot(tc,i);$('#ccN').textContent=`Quân số giờ hành chính${t?' · tăng ca thêm '+nf(t)+' lượt (không tính vào biểu đồ)':''}.`}
+function render(){if(DAY<0||DAY>=D.dates.length)DAY=lastIdx();tiles();chart();comp();ntpTable();mix();week();src()}
 function setDay(i){if(i<0||i>=D.dates.length)return;DAY=i;WK=null;render()}
 function msg(t,bad){const m=$('#msg');m.hidden=!t;m.className='iomsg'+(bad?' bad':'');m.innerHTML=t||''}
 
