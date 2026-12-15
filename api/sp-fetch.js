@@ -83,7 +83,8 @@ async function viaGraph(url, ms) {
    POST /api/sp-fetch?k=…  body {name, sheets}    → lưu bản nhập tay từ file Excel (quyền sửa 'hst') */
 const HST = {
   ll: { drive: 'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3', item: '0127D37LBPCVZXXY2VNZG2OJNJPNGSXPJW', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQovFXN741VuTaclqXtNK702EgUDYlFYvqDeCwWW5d3E6htQYg' },
-  dt: { drive: 'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3', item: '0127D37LE7MTLPLD2RM5DYJAQCBCHC5XOX', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqfZNb1j1FnR4SCAgiOLt3XEgUDjMa3JjKGWQSsmpb5aFzh_w' },
+  // Kế hoạch doanh thu: file “SUN GROUP - CTX & BLANCA - TỔNG HỢP SẢN LƯỢNG VÀ CÔNG NỢ.xlsx” (OneDrive Minh Nguyễn)
+  dt: { drive: 'b!TICRyeg2IkCPCGSDoVPJvgGIVPVMyixLsMNbHvuVD_olhAB-TjrmRoujqJGPYdVa', item: '01FFIB63C2OF46RSLGA5GLOLDFXS56A6Y4', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/minh_nguyen_solenc_vn/cQpacXnoyWYHTLcsZby74HscEgUDnTfMk08ssbpv1qWw977s8g' },
   dtac: { drive: 'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3', item: '0127D37LEO7GLRW6PYCND3FTN4UXMIRQN6', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqO-ZcbefgTR7LNvKXYiMG-EgUD-sK5j42SI7GsGpqnc5DimA' },
   ns: { drive: 'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3', item: '0127D37LERRKIWDSGTDVDLVL2OWVQOY6V4', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqRipFhyNMdRrqvTrVg7Hq8EgUDP-8Ot0ovfZWa7tUzQEngJQ' }
 };
@@ -130,7 +131,7 @@ async function hstHandler(req, res, k) {
   const redis = A.makeRedis();
   let ctx = { can: () => true, ms: {}, email: '' };
   if (redis) { ctx = await A.context(req, redis); if (!ctx.ok || !ctx.can('hst')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx); }
-  const KEY = 'hst:' + k;
+  const KEY = 'hst:' + k + ':' + f.item.slice(-8); // đổi file nguồn → không dùng bản lưu của file cũ
   if (req.method === 'POST') {
     if (!ctx.can('hst', 'e')) return A.deny(res, { status: 403, error: 'forbidden' });
     let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
