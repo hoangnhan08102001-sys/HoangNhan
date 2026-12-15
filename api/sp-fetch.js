@@ -2,6 +2,8 @@
 // Giữ cookie khách qua các bước chuyển hướng của SharePoint; thử thêm đường download.aspx?share=.
 const crypto = require('crypto');
 const A = require('./_auth');
+const zlib = require('zlib');
+const X = require('./_xlsx');
 const MAX = 4 * 1024 * 1024;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 
@@ -75,8 +77,87 @@ async function viaGraph(url, ms) {
   return { buf: Buffer.from(await r.arrayBuffer()) };
 }
 
+
+/* ===== Báo cáo HST: 4 file Excel trên OneDrive của GĐDA – đọc giá trị ô, lưu bản mới nhất vào Redis =====
+   GET  /api/sp-fetch?k=ll|dt|dtac|ns[&fresh=1]  → {at, src, mod, name, sheets}  (quyền xem 'hst')
+   POST /api/sp-fetch?k=…  body {name, sheets}    → lưu bản nhập tay từ file Excel (quyền sửa 'hst') */
+const HST = {
+  ll: { drive: 'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3', item: '0127D37LBPCVZXXY2VNZG2OJNJPNGSXPJW', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQovFXN741VuTaclqXtNK702EgUDYlFYvqDeCwWW5d3E6htQYg' },
+  dt: { drive: 'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3', item: '0127D37LE7MTLPLD2RM5DYJAQCBCHC5XOX', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqfZNb1j1FnR4SCAgiOLt3XEgUDjMa3JjKGWQSsmpb5aFzh_w' },
+  dtac: { drive: 'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3', item: '0127D37LEO7GLRW6PYCND3FTN4UXMIRQN6', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqO-ZcbefgTR7LNvKXYiMG-EgUD-sK5j42SI7GsGpqnc5DimA' },
+  ns: { drive: 'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3', item: '0127D37LERRKIWDSGTDVDLVL2OWVQOY6V4', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqRipFhyNMdRrqvTrVg7Hq8EgUDP-8Ot0ovfZWa7tUzQEngJQ' }
+};
+const HMAX = 80 * 1024 * 1024, STALE = 20 * 60e3;
+async function graphToken(ms) {
+  const e = process.env, secret = e.GRAPH_CLIENT_SECRET || e.MAIL_CLIENT_SECRET, tenant = e.MAIL_TENANT_ID || ms.tenant, client = e.MAIL_CLIENT_ID || ms.client;
+  if (!secret || !tenant || !client) return { err: 'chưa có biến GRAPH_CLIENT_SECRET/MAIL_CLIENT_SECRET trên Vercel' };
+  const tr = await fetch('https://login.microsoftonline.com/' + encodeURIComponent(tenant) + '/oauth2/v2.0/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'client_credentials', client_id: client, client_secret: secret, scope: 'https://graph.microsoft.com/.default' }) });
+  const tj = await tr.json().catch(() => ({}));
+  if (!tr.ok || !tj.access_token) return { err: 'Graph token: ' + String(tj.error_description || tj.error || tr.status).split('\r')[0].slice(0, 160) };
+  return { tok: tj.access_token };
+}
+async function hstDownload(f, ms) {
+  const notes = [];
+  let t; try { t = await graphToken(ms); } catch (e) { t = { err: 'Graph token: ' + String(e.message || e).slice(0, 120) }; }
+  if (t.tok) {
+    const H = { Authorization: 'Bearer ' + t.tok };
+    const sid = 'u!' + Buffer.from(f.url).toString('base64').replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
+    for (const base of ['https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(f.drive) + '/items/' + f.item, 'https://graph.microsoft.com/v1.0/shares/' + sid + '/driveItem']) {
+      try {
+        const mr = await fetch(base + '?$select=name,size,lastModifiedDateTime', { headers: H });
+        if (!mr.ok) { let m = ''; try { m = (await mr.json()).error.message } catch (_) {} notes.push('Graph ' + mr.status + (m ? ' – ' + m.slice(0, 120) : '')); continue; }
+        const meta = await mr.json();
+        if (meta.size > HMAX) return { err: 'File lớn hơn 80 MB' };
+        const r = await fetch(base + '/content', { headers: H });
+        if (!r.ok) { notes.push('Graph tải file ' + r.status); continue; }
+        return { buf: Buffer.from(await r.arrayBuffer()), src: 'graph', name: meta.name, mod: meta.lastModifiedDateTime };
+      } catch (e) { notes.push('Graph: ' + String(e.message || e).slice(0, 120)); }
+    }
+  } else notes.push(t.err);
+  for (const c of candidates(new URL(f.url))) {
+    let g; try { g = await getWithCookies(c); } catch (e) { notes.push('link chia sẻ: ' + String(e.message || e).slice(0, 80)); continue; }
+    if (g.status === 200 && g.buf[0] === 0x50 && g.buf[1] === 0x4b) return { buf: g.buf, src: 'share' };
+    notes.push(g.status === 'login' ? 'link cần đăng nhập' : g.status === 200 ? 'trang HTML' : 'lỗi ' + g.status);
+  }
+  return { err: notes.join('; ') };
+}
+const pack = (o) => JSON.stringify({ at: o.at, src: o.src, mod: o.mod || '', name: o.name || '', by: o.by || '', gz: zlib.deflateRawSync(Buffer.from(JSON.stringify(o.sheets))).toString('base64') });
+const unpack = (s) => { try { const o = JSON.parse(s); o.sheets = JSON.parse(zlib.inflateRawSync(Buffer.from(o.gz, 'base64')).toString('utf8')); delete o.gz; return o; } catch (e) { return null; } };
+const clean = (sheets) => (Array.isArray(sheets) ? sheets : []).slice(0, 40).map((s) => ({ name: String(s && s.name || '').slice(0, 80), state: s && s.state === 'hidden' ? 'hidden' : 'visible', merges: (Array.isArray(s && s.merges) ? s.merges : []).slice(0, 2000).map(String), rows: (Array.isArray(s && s.rows) ? s.rows : []).slice(0, 5000).map((r) => (Array.isArray(r) ? r : []).slice(0, 80).map((v) => v == null ? null : typeof v === 'number' || typeof v === 'boolean' ? v : String(v).slice(0, 4000))) }));
+
+async function hstHandler(req, res, k) {
+  const f = HST[k]; if (!f) return res.status(400).json({ error: 'Mục không hợp lệ' });
+  const redis = A.makeRedis();
+  let ctx = { can: () => true, ms: {}, email: '' };
+  if (redis) { ctx = await A.context(req, redis); if (!ctx.ok || !ctx.can('hst')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx); }
+  const KEY = 'hst:' + k;
+  if (req.method === 'POST') {
+    if (!ctx.can('hst', 'e')) return A.deny(res, { status: 403, error: 'forbidden' });
+    let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+    const sheets = clean(b && b.sheets); if (!sheets.length) return res.status(400).json({ error: 'File không có sheet nào' });
+    const o = { at: Date.now(), src: 'upload', name: String(b.name || '').slice(0, 120), mod: '', by: ctx.email || '', sheets };
+    if (redis) await redis([['SET', KEY, pack(o)]]);
+    return res.status(200).json(o);
+  }
+  let cached = null;
+  if (redis) { const [s] = await redis([['GET', KEY]]); if (s) cached = unpack(s); }
+  const fresh = String(req.query.fresh || '') === '1';
+  if (cached && !fresh && Date.now() - cached.at < STALE) return res.status(200).json(cached);
+  let d; try { d = await hstDownload(f, ctx.ms || {}); } catch (e) { d = { err: String(e && e.message || e) }; }
+  if (d.buf) {
+    try {
+      const o = { at: Date.now(), src: d.src, name: d.name || '', mod: d.mod || '', sheets: X.parse(d.buf) };
+      if (redis) await redis([['SET', KEY, pack(o)]]);
+      return res.status(200).json(o);
+    } catch (e) { d.err = 'Không đọc được file: ' + String(e.message || e); }
+  }
+  if (cached) return res.status(200).json(Object.assign(cached, { warn: 'Chưa lấy được bản mới từ SharePoint (' + d.err + '). Đang hiện bản lưu gần nhất.' }));
+  return res.status(502).json({ error: 'Chưa lấy được dữ liệu từ SharePoint: ' + d.err, hint: 'graph' });
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.query && req.query.k) { try { return await hstHandler(req, res, String(req.query.k)); } catch (e) { return res.status(502).json({ error: String(e && e.message || e) }); } }
   const redis = A.makeRedis();
   let MS = {};
   if (redis) { const ctx = await A.context(req, redis); if (!ctx.ok || !ctx.can('*', 'e')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx); MS = ctx.ms || {}; }
@@ -110,3 +191,5 @@ module.exports = async (req, res) => {
     return res.status(502).json({ error: 'Không tải được từ SharePoint: ' + String(e && e.message || e) });
   }
 };
+
+module.exports.config = { maxDuration: 60, api: { bodyParser: { sizeLimit: '4mb' } } };
