@@ -116,11 +116,11 @@ a.tel,a.mail{color:#0a4a8f;text-decoration:none}a.tel:hover,a.mail:hover{text-de
 <script>
 (()=>{
 const FILES={
-  ll:{t:'Lesson Learn',f:'Lesson Learn.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQovFXN741VuTaclqXtNK702EgUDYlFYvqDeCwWW5d3E6htQYg'},
-  dt:{t:'Kế hoạch doanh thu',f:'SUN GROUP - CTX & BLANCA - TỔNG HỢP SẢN LƯỢNG VÀ CÔNG NỢ.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/minh_nguyen_solenc_vn/cQpacXnoyWYHTLcsZby74HscEgUDnTfMk08ssbpv1qWw977s8g'},
-  dtac:{t:'Quản lý đối tác',f:'Quan ly doi tac.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqO-ZcbefgTR7LNvKXYiMG-EgUD-sK5j42SI7GsGpqnc5DimA'},
-  dn:{t:'Đội nhóm thi công',f:'SOL-SUNBLANCA-DANH SACH DOI NHOM THI CONG.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/r/personal/sunvt_solenc_vn/_layouts/15/Doc.aspx?sourcedoc=%7BCA3E63D1-0D9A-4AAF-B0B4-8922EEB8F7CE%7D&file=SOL-SUNBLANCA-DANH%20SACH%20DOI%20NHOM%20THI%20CONG.xlsx&action=default&mobileredirect=true&wdwpf=c&share=cQrRYz7Kmg2vSrC0iSLuuPfOEgUDz1_PRAJYCQHFho3TIr1WgQ'},
-  ns:{t:'Kế hoạch nhân sự',f:'Ke hoach nhan su.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqRipFhyNMdRrqvTrVg7Hq8EgUDP-8Ot0ovfZWa7tUzQEngJQ'}};
+  ll:{t:'Lesson Learn',f:'Lesson Learn.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQovFXN741VuTaclqXtNK702EgUDYlFYvqDeCwWW5d3E6htQYg',drive:'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3',item:'0127D37LBPCVZXXY2VNZG2OJNJPNGSXPJW'},
+  dt:{t:'Kế hoạch doanh thu',f:'SUN GROUP - CTX & BLANCA - TỔNG HỢP SẢN LƯỢNG VÀ CÔNG NỢ.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/minh_nguyen_solenc_vn/cQpacXnoyWYHTLcsZby74HscEgUDnTfMk08ssbpv1qWw977s8g',drive:'b!TICRyeg2IkCPCGSDoVPJvgGIVPVMyixLsMNbHvuVD_olhAB-TjrmRoujqJGPYdVa',item:'01FFIB63C2OF46RSLGA5GLOLDFXS56A6Y4'},
+  dtac:{t:'Quản lý đối tác',f:'Quan ly doi tac.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqO-ZcbefgTR7LNvKXYiMG-EgUD-sK5j42SI7GsGpqnc5DimA',drive:'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3',item:'0127D37LEO7GLRW6PYCND3FTN4UXMIRQN6'},
+  dn:{t:'Đội nhóm thi công',f:'SOL-SUNBLANCA-DANH SACH DOI NHOM THI CONG.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/sunvt_solenc_vn/cQrRYz7Kmg2vSrC0iSLuuPfOEgUDz1_PRAJYCQHFho3TIr1WgQ',drive:'b!DEF9EXa0d0mg6Q-X_F7BPkWYp1TXX4lBpxweCuUjlzT80O5rGtRkQZcTMofLhiry',item:'012SQGEDGRMM7MVGQNV5FLBNEJELXLR56O'},
+  ns:{t:'Kế hoạch nhân sự',f:'Ke hoach nhan su.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqRipFhyNMdRrqvTrVg7Hq8EgUDP-8Ot0ovfZWa7tUzQEngJQ',drive:'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3',item:'0127D37LERRKIWDSGTDVDLVL2OWVQOY6V4'}};
 const PAL=['#17324D','#1E88F0','#12A594','#E8A33D','#D9534F','#7A5AF8','#98A2B3','#0E7490','#B45309'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -149,11 +149,37 @@ async function fetchK(k,fresh){
   return j;
 }
 const busy=new Set();
+/* Đọc file trực tiếp bằng tài khoản Microsoft đang đăng nhập app (quyền Delegated Files.Read.All – không cần quyền ứng dụng trên Azure) */
+const MSC=['User.Read','Files.Read.All'];let msA=null;
+const canMe=()=>!!(window.appAuth&&appAuth.enabled&&appAuth.cfg&&appAuth.cfg.client);
+async function msApp(){if(msA)return msA;if(!window.msal)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='msal-browser.min.js';s.onload=ok;s.onerror=()=>no(new Error('Không tải được thư viện đăng nhập Microsoft'));document.head.appendChild(s)});
+  const c=appAuth.cfg,a=new msal.PublicClientApplication({auth:{clientId:c.client,authority:'https://login.microsoftonline.com/'+(c.tenant||'organizations'),redirectUri:location.origin+'/auth.html'},cache:{cacheLocation:'localStorage'}});await a.initialize();return msA=a}
+const clrIx=()=>{for(const st of [sessionStorage,localStorage]){try{for(const k of Object.keys(st))if(/interaction\.status/.test(k))st.removeItem(k)}catch(e){}}};
+async function msTok(interactive){const a=await msApp(),acc=a.getAllAccounts()[0];
+  if(acc){try{return{t:(await a.acquireTokenSilent({scopes:MSC,account:acc})).accessToken,u:acc.username}}catch(e){if(!interactive)throw e}}
+  if(!interactive)throw new Error('cần bấm “Cập nhật từ SharePoint” để xác nhận quyền đọc file');
+  clrIx();const r=await a.acquireTokenPopup({scopes:MSC,account:acc||undefined});return{t:r.accessToken,u:r.account&&r.account.username}}
+const msErr=e=>{const c=e&&e.errorCode||'',m=String(e&&e.message||e);return c==='popup_window_error'||c==='empty_window_error'?'trình duyệt chặn cửa sổ đăng nhập – cho phép popup rồi bấm lại':c==='user_cancelled'?'bạn đã đóng cửa sổ xác nhận':/AADSTS65001|AADSTS90094|consent/i.test(m)?'tổ chức chưa cho phép app đọc file (cần admin đồng ý quyền Files.Read.All)':m.slice(0,200)};
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-');
+async function gGet(tok,path,raw){const r=await fetch('https://graph.microsoft.com/v1.0'+path,{headers:{Authorization:'Bearer '+tok}});
+  if(!r.ok){let m='Graph '+r.status;try{const j=await r.json();m=(j.error&&j.error.message)||m}catch(e){}if(r.status===403||r.status===401)m='tài khoản của bạn không có quyền mở file này ('+m+')';if(r.status===404)m='không tìm thấy file (link sai hoặc file đã đổi tên/di chuyển)';throw new Error(m)}
+  return raw?r:r.json()}
+async function viaMe(k,interactive){const f=FILES[k],{t,u}=await msTok(interactive);const sel='?$select=id,name,lastModifiedDateTime,parentReference';
+  let it;try{if(!f.drive)throw 0;it=await gGet(t,'/drives/'+encodeURIComponent(f.drive)+'/items/'+f.item+sel)}catch(e){it=await gGet(t,'/shares/u!'+b64u(f.url)+'/driveItem'+sel)}
+  const r=await gGet(t,'/drives/'+encodeURIComponent(it.parentReference.driveId)+'/items/'+it.id+'/content',true);
+  const sheets=await readXlsx(await r.blob());let o={at:Date.now(),src:'me',name:it.name,mod:it.lastModifiedDateTime||'',by:u||'',sheets};
+  try{const p=await fetch('/api/sp-fetch?k='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:it.name,mod:it.lastModifiedDateTime,src:'me',sheets})});if(p.ok&&/json/.test(p.headers.get('content-type')||''))o=Object.assign(await p.json(),{shared:true})}catch(e){}
+  return o}
 async function load(k,fresh){
   if(busy.has(k))return;busy.add(k);
   if(k===K){$('#bUp').disabled=true;$('#bUp').textContent='⟳ Đang cập nhật…'}
-  try{const j=await fetchK(k,fresh);D[k]=j;saveLocal(k,j);if(k===K)note(j.warn?['warn',j.warn]:fresh?['ok','Đã cập nhật dữ liệu mới nhất từ SharePoint.']:null)}
-  catch(e){if(!D[k])D[k]=loadLocal(k);if(k===K)note(['bad',e.message+(e.hint==='graph'?' — Cần biến GRAPH_CLIENT_SECRET (hoặc MAIL_CLIENT_SECRET) và quyền ứng dụng Files.Read.All trên Azure. Trong lúc chờ, dùng “Nhập file Excel”.':'')])}
+  const okMe=o=>{D[k]=o;saveLocal(k,o);if(k===K)note(['ok','Đã lấy dữ liệu mới nhất từ SharePoint bằng tài khoản Microsoft của bạn'+(o.shared?' – mọi người có quyền đều thấy bản này.':' (chỉ lưu trên máy này vì bạn chỉ có quyền xem).')])};
+  try{const j=await fetchK(k,fresh);
+    if(j.warn&&canMe()){try{okMe(await viaMe(k,fresh))}catch(e2){D[k]=j;saveLocal(k,j);if(k===K)note(['warn',j.warn+' Đọc bằng tài khoản của bạn cũng chưa được: '+msErr(e2)+'.'])}}
+    else{D[k]=j;saveLocal(k,j);if(k===K)note(j.warn?['warn',j.warn]:fresh?['ok','Đã cập nhật dữ liệu mới nhất từ SharePoint.']:null)}}
+  catch(e){let done=false,e2m='';
+    if(canMe()){try{okMe(await viaMe(k,fresh));done=true}catch(e2){e2m=msErr(e2)}}
+    if(!done){if(!D[k])D[k]=loadLocal(k);if(k===K)note(['bad',e.message+(e2m?' · Đọc bằng tài khoản Microsoft của bạn: '+e2m+'.':'')+(e.hint==='graph'&&!canMe()?' — Cần quyền ứng dụng Files.Read.All trên Azure. Trong lúc chờ, dùng “Nhập file Excel”.':'')])}}
   finally{busy.delete(k);if(k===K){$('#bUp').disabled=false;$('#bUp').textContent='⟳ Cập nhật từ SharePoint';render()}}
 }
 function note(m){$('#note').innerHTML=m?'<div class="msg '+m[0]+'">'+esc(m[1])+'</div>':''}
@@ -527,7 +553,7 @@ function render(){
   document.querySelectorAll('.qtabs3 a').forEach(a=>a.classList.toggle('sel',a.dataset.k===K));
   $('#bOpen').href=f.url;$('#bImp').hidden=!canEdit();
   document.title=f.t+' – Báo cáo HST';
-  $('#src').innerHTML=o?'<b>'+esc(o.name||f.f)+'</b> · cập nhật lúc '+esc(timeTxt(o.at))+(o.mod?' · file sửa lần cuối '+esc(timeTxt(o.mod)):'')+' · '+({graph:'tự động từ SharePoint',share:'tự động từ link chia sẻ',upload:'nhập tay từ file Excel'+(o.by?' ('+esc(o.by)+')':'')}[o.src]||esc(o.src||'')):(busy.has(K)?'Đang lấy dữ liệu từ SharePoint…':'Chưa có dữ liệu');
+  $('#src').innerHTML=o?'<b>'+esc(o.name||f.f)+'</b> · cập nhật lúc '+esc(timeTxt(o.at))+(o.mod?' · file sửa lần cuối '+esc(timeTxt(o.mod)):'')+' · '+({graph:'tự động từ SharePoint',share:'tự động từ link chia sẻ',upload:'nhập tay từ file Excel'+(o.by?' ('+esc(o.by)+')':''),me:'đọc từ SharePoint bằng tài khoản '+esc(o.by||'Microsoft')}[o.src]||esc(o.src||'')):(busy.has(K)?'Đang lấy dữ liệu từ SharePoint…':'Chưa có dữ liệu');
   if(!o){$('#view').innerHTML=busy.has(K)?'<div class="empty">Đang lấy dữ liệu từ file <b>'+esc(f.f)+'</b>…</div>':'<div class="empty"><b>Chưa có dữ liệu “'+esc(f.t)+'”</b>Bấm “Cập nhật từ SharePoint”.'+(canEdit()?' Nếu máy chủ chưa được cấp quyền đọc SharePoint: mở file gốc → Tải xuống → bấm “Nhập file Excel”.':'')+'</div>';return}
   try{$('#view').innerHTML=VIEW[K][0](o);VIEW[K][1]()}catch(e){console.error(e);$('#view').innerHTML=(K==='dt'?subTabs('dt',DTSUB):'')+'<div class="msg bad">Không dựng được báo cáo từ file này ('+esc(e.message)+'). Cấu trúc file có thể đã đổi – xem dữ liệu gốc bên dưới.</div>'+rawView(o,K);bindRaw(K);if(K==='dt')bindSub('dt')}
 }
