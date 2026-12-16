@@ -204,7 +204,7 @@
     if (f === 'phan-quyen.html') return ['Admin', 'Phân quyền & lịch sử'];
     if (f === 'nhac-viec.html') return ['Admin', 'Nhắc việc qua mail'];
     if (f === 'cai-app.html') return ['Admin', 'Đăng nhập & cài app'];
-    if (f === 'bao-cao-hst.html') return ['Báo cáo HST', { dt: 'Kế hoạch doanh thu', dtac: 'Quản lý đối tác', ns: 'Kế hoạch nhân sự' }[location.hash.slice(1)] || 'Lesson Learn'];
+    if (f === 'bao-cao-hst.html') return ['Báo cáo HST', { dt: 'Kế hoạch doanh thu', dtac: 'Quản lý đối tác', ns: 'Kế hoạch nhân sự', dn: 'Đội nhóm thi công' }[location.hash.slice(1)] || 'Lesson Learn'];
     if (f === 'ipc.html' && /^#hd/.test(location.hash)) return ['QS', 'Hỏi đáp hợp đồng'];
     const sel = document.querySelector('.appnav .navsel.on');
     if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) { const a = t.split('›').map((x) => x.trim()); if (f === 'be-tong.html') { const hh = location.hash.slice(1, 3); if (hh === 'hs') a.push('Hồ sơ công việc'); else if (hh === 'vl') a.push('Hồ sơ vật liệu đầu vào'); } if (f === 'ho-so-ipc.html') a.push('Theo dõi hồ sơ IPC'); if (f === 'sl-3d.html') a.push('Theo dõi cấu kiện 3D'); if (f === 'bc-nhanh.html') a.push('Báo cáo nhanh hiện trường'); return a; } }
@@ -312,12 +312,13 @@ mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="curre
     });
     /* Hỏi đáp hợp đồng: nằm trong nhóm QS (mở tab hỏi đáp trong trang Theo dõi IPC) */
     { const k = groups.findIndex((g) => g.items.some((i) => /(^|\/)ipc\.html($|#)/i.test(i.href))); if (k >= 0 && (!window.appAuth || !appAuth.canView || appAuth.canView('hd')) && !groups[k].items.some((i) => /#hd/.test(i.href))) groups[k].items.push({ href: 'ipc.html#hd-qa', txt: 'Hỏi đáp hợp đồng' }); }
-    /* Báo cáo HST: bảng + dashboard đọc từ 4 file Excel trên SharePoint (quyền riêng 'hst') */
+    /* Báo cáo HST: bảng + dashboard đọc từ 5 file Excel trên SharePoint (quyền riêng 'hst') */
     if (!window.appAuth || !appAuth.canView || appAuth.canView('hst')) groups.push({ t: 'Báo cáo HST', items: [
       { href: 'bao-cao-hst.html#ll', txt: 'Lesson Learn' },
       { href: 'bao-cao-hst.html#dt', txt: 'Kế hoạch doanh thu' },
       { href: 'bao-cao-hst.html#dtac', txt: 'Quản lý đối tác' },
-      { href: 'bao-cao-hst.html#ns', txt: 'Kế hoạch nhân sự' }] });
+      { href: 'bao-cao-hst.html#ns', txt: 'Kế hoạch nhân sự' },
+      { href: 'bao-cao-hst.html#dn', txt: 'Đội nhóm thi công' }] });
     const nv = nav.querySelector('a[href*="nhac-viec"]'), pq = nav.querySelector('a[href*="phan-quyen"]'), adm = [];
     if (nv) adm.push({ href: nv.getAttribute('href'), txt: 'Nhắc việc qua mail' }); if (pq) adm.push({ href: pq.getAttribute('href'), txt: 'Phân quyền & lịch sử' }); adm.push({ href: 'cai-app.html', txt: 'Đăng nhập & cài app' });
     if (adm.length) groups.push({ t: 'Admin', items: adm });

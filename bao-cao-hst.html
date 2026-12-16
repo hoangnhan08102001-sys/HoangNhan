@@ -101,6 +101,7 @@ a.tel,a.mail{color:#0a4a8f;text-decoration:none}a.tel:hover,a.mail:hover{text-de
     <a href="#dt" data-k="dt">Kế hoạch doanh thu</a>
     <a href="#dtac" data-k="dtac">Quản lý đối tác</a>
     <a href="#ns" data-k="ns">Kế hoạch nhân sự</a>
+    <a href="#dn" data-k="dn">Đội nhóm thi công</a>
   </div>
   <div class="bar">
     <div class="src" id="src">Đang tải…</div>
@@ -118,6 +119,7 @@ const FILES={
   ll:{t:'Lesson Learn',f:'Lesson Learn.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQovFXN741VuTaclqXtNK702EgUDYlFYvqDeCwWW5d3E6htQYg'},
   dt:{t:'Kế hoạch doanh thu',f:'SUN GROUP - CTX & BLANCA - TỔNG HỢP SẢN LƯỢNG VÀ CÔNG NỢ.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/minh_nguyen_solenc_vn/cQpacXnoyWYHTLcsZby74HscEgUDnTfMk08ssbpv1qWw977s8g'},
   dtac:{t:'Quản lý đối tác',f:'Quan ly doi tac.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqO-ZcbefgTR7LNvKXYiMG-EgUD-sK5j42SI7GsGpqnc5DimA'},
+  dn:{t:'Đội nhóm thi công',f:'SOL-SUNBLANCA-DANH SACH DOI NHOM THI CONG.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/r/personal/sunvt_solenc_vn/_layouts/15/Doc.aspx?sourcedoc=%7BCA3E63D1-0D9A-4AAF-B0B4-8922EEB8F7CE%7D&file=SOL-SUNBLANCA-DANH%20SACH%20DOI%20NHOM%20THI%20CONG.xlsx&action=default&mobileredirect=true&wdwpf=c&share=cQrRYz7Kmg2vSrC0iSLuuPfOEgUDz1_PRAJYCQHFho3TIr1WgQ'},
   ns:{t:'Kế hoạch nhân sự',f:'Ke hoach nhan su.xlsx',url:'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqRipFhyNMdRrqvTrVg7Hq8EgUDP-8Ot0ovfZWa7tUzQEngJQ'}};
 const PAL=['#17324D','#1E88F0','#12A594','#E8A33D','#D9534F','#7A5AF8','#98A2B3','#0E7490','#B45309'];
 const $=s=>document.querySelector(s);
@@ -131,7 +133,7 @@ const dmy=v=>{if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)){const[y,m,d]
 const cell=v=>v==null?'':isNum(v)?(Math.abs(v)>=1000||Number.isInteger(v)?nf(v):nf(v,3)):typeof v==='boolean'?(v?'TRUE':'FALSE'):dmy(v);
 const timeTxt=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})};
 const LS='hst.v2.';
-const D={},UI={ll:{},dt:{sub:'th'},dtac:{n:100},ns:{}};
+const D={},UI={ll:{},dt:{sub:'th'},dtac:{n:100},ns:{},dn:{}};
 let K='ll';
 const canEdit=()=>!window.appAuth||!appAuth.canEdit||appAuth.canEdit('hst');
 
@@ -480,8 +482,46 @@ function viewNS(o){
 }
 function bindNS(){const u=UI.ns;const g=$('#nsG'),a=$('#nsA');if(g)g.onchange=()=>{u.g=g.value;render()};if(a)a.onchange=()=>{u.all=a.checked;render()}}
 
+/* ---------- 5. Đội nhóm thi công ---------- */
+function parseDN(o){
+  for(const s of o.sheets||[]){if(s.state==='hidden')continue;const R=s.rows,h=findRow(R,r=>r.some(v=>/^tên đội/.test(v)));if(h<0)continue;
+    const H=R[h].map(norm),ix=re=>H.findIndex(x=>re.test(x));
+    const c={stt:ix(/^stt/),ten:ix(/^tên đội/),cm:ix(/chuyên môn/),sdt:ix(/sđt|điện thoại/),qs:ix(/quân số/),ntp:ix(/^ntp|nhà thầu/),kv:ix(/khu vực/),gc:ix(/ghi chú/)};
+    const g=(r,k)=>c[k]>=0&&r[c[k]]!=null?String(r[c[k]]).trim():'';
+    const L=[];for(let i=h+1;i<R.length;i++){const r=R[i]||[];const t=g(r,'ten');if(!t)continue;
+      const ntp=g(r,'ntp'),kv=g(r,'kv');L.push({stt:r[c.stt],ten:t,cm:g(r,'cm')||'(chưa ghi)',sdt:g(r,'sdt'),qs:isNum(r[c.qs])?r[c.qs]:parseFloat(g(r,'qs'))||0,ntp:!ntp||ntp==='-'?'Chưa có NTP':ntp,kv:!kv||kv==='-'?'Chưa phân khu vực':kv,gc:g(r,'gc')})}
+    return{s,L,title:String((R[0]||[])[0]||'Danh sách đội nhóm thi công')}}
+  return null;
+}
+function viewDN(o){
+  const P=parseDN(o),u=UI.dn;if(!P)return'<div class="empty"><b>Không tìm thấy bảng đội nhóm</b>Cần cột “Tên đội nhóm”.</div>'+rawView(o,'dn');
+  const L=P.L,sum=a=>a.reduce((s,x)=>s+(x.qs||0),0),uniq=k=>[...new Set(L.map(x=>x[k]))];
+  const free=L.filter(x=>x.kv==='Chưa phân khu vực'),noTel=L.filter(x=>!x.sdt);
+  const kp='<div class="kpis"><div class="kpi"><div class="l">Số đội nhóm</div><div class="v">'+L.length+'</div><div class="s">'+uniq('ntp').filter(x=>x!=='Chưa có NTP').length+' NTP · '+uniq('cm').length+' chuyên môn</div></div>'+
+    '<div class="kpi"><div class="l">Quân số trung bình</div><div class="v">'+nf(sum(L))+'<small> người</small></div><div class="s">bình quân '+nf(L.length?sum(L)/L.length:0,1)+' người/đội</div></div>'+
+    ['Thép','Cốp pha'].map(k=>{const a=L.filter(x=>norm(x.cm).startsWith(norm(k)));return'<div class="kpi"><div class="l">'+k+'</div><div class="v">'+a.length+'<small> đội</small></div><div class="s">'+nf(sum(a))+' người</div></div>'}).join('')+
+    '<div class="kpi'+(free.length?' ok':'')+'"><div class="l">Chưa phân khu vực (sẵn sàng)</div><div class="v">'+free.length+'<small> đội</small></div><div class="s">'+nf(sum(free))+' người</div></div>'+
+    '<div class="kpi'+(noTel.length?' bad':'')+'"><div class="l">Thiếu số điện thoại</div><div class="v">'+noTel.length+'</div><div class="s">đội chưa có SĐT liên hệ</div></div></div>';
+  const CMs=uniq('cm').sort((a,b)=>sum(L.filter(x=>x.cm===b))-sum(L.filter(x=>x.cm===a))),col=c=>PAL[CMs.indexOf(c)%PAL.length];
+  const by=k=>uniq(k).map(v=>({l:v,v:CMs.map(c=>sum(L.filter(x=>x[k]===v&&x.cm===c)))})).sort((a,b)=>b.v.reduce((s,x)=>s+x,0)-a.v.reduce((s,x)=>s+x,0));
+  const ser=CMs.map(c=>({n:c,c:col(c)}));
+  const ch='<div class="grid2"><div class="card"><h3>Quân số theo nhà thầu phụ (người)</h3>'+hbars(by('ntp'),ser,v=>nf(v),{stack:true})+'</div><div class="card"><h3>Quân số theo khu vực đang thi công (người)</h3>'+hbars(by('kv'),ser,v=>nf(v),{stack:true})+'</div></div>';
+  let F=L;if(u.ntp)F=F.filter(x=>x.ntp===u.ntp);if(u.cm)F=F.filter(x=>x.cm===u.cm);if(u.kv)F=F.filter(x=>x.kv===u.kv);
+  if(u.q){const q=norm(u.q);F=F.filter(x=>norm([x.ten,x.cm,x.sdt,x.ntp,x.kv,x.gc].join(' ')).includes(q))}
+  const sel=(id,v,opts,all)=>'<select id="'+id+'"><option value="">'+all+'</option>'+opts.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+  const tel=s=>s.split(/[\/;,]| - /).map(p=>p.trim()).filter(Boolean).map(p=>'<a class="tel" href="tel:'+esc(p.replace(/[^\d+]/g,''))+'">'+esc(p)+'</a>').join('<br>');
+  const tb='<h2 class="sec">'+esc(P.title)+' <small>sheet “'+esc(P.s.name)+'”</small></h2><div class="filt">'+sel('dnN',u.ntp,uniq('ntp').sort(),'Mọi nhà thầu phụ')+sel('dnC',u.cm,CMs,'Mọi chuyên môn')+sel('dnK',u.kv,uniq('kv').sort(),'Mọi khu vực')+
+    '<input id="dnQ" type="search" placeholder="Tìm tên đội, SĐT…" value="'+esc(u.q||'')+'"><span class="cnt">'+F.length+' đội · '+nf(sum(F))+' người</span></div>'+
+    '<div class="tw"><table class="t"><thead><tr><th class="n">STT</th><th>Tên đội nhóm</th><th>Chuyên môn</th><th>SĐT</th><th class="n">Quân số TB</th><th>Nhà thầu phụ</th><th>Khu vực đang thi công</th>'+(L.some(x=>x.gc)?'<th>Ghi chú</th>':'')+'</tr></thead><tbody>'+
+    (F.length?F.map(x=>'<tr><td class="n">'+esc(cell(x.stt))+'</td><td><b>'+esc(x.ten)+'</b></td><td><span class="chip" style="background:'+col(x.cm)+'22;color:'+col(x.cm)+'">'+esc(x.cm)+'</span></td><td style="white-space:nowrap">'+(x.sdt?tel(x.sdt):'<span class="chip c-no">thiếu</span>')+'</td><td class="n">'+nf(x.qs)+'</td><td>'+(x.ntp==='Chưa có NTP'?'<span style="color:var(--ink3)">—</span>':esc(x.ntp))+'</td><td>'+(x.kv==='Chưa phân khu vực'?'<span class="chip c-cl">Chưa phân khu vực</span>':esc(x.kv))+'</td>'+(L.some(y=>y.gc)?'<td>'+esc(x.gc)+'</td>':'')+'</tr>').join('')+
+    '<tr class="tot"><td colspan="4">Tổng</td><td class="n">'+nf(sum(F))+'</td><td colspan="'+(L.some(x=>x.gc)?3:2)+'"></td></tr>':'<tr><td colspan="8" style="text-align:center;color:var(--ink3);padding:20px">Không có đội phù hợp</td></tr>')+'</tbody></table></div>';
+  return kp+ch+tb;
+}
+function bindDN(){const u=UI.dn;const b=(id,k)=>{const e=$(id);if(e)e.onchange=()=>{u[k]=e.value;render()}};b('#dnN','ntp');b('#dnC','cm');b('#dnK','kv');
+  const Q=$('#dnQ');if(Q){let t;Q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{u.q=Q.value;render();const q=$('#dnQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}}}
+
 /* ---------- khung trang ---------- */
-const VIEW={ll:[viewLL,bindLL],dt:[viewDT,bindDT],dtac:[viewDTAC,bindDTAC],ns:[viewNS,bindNS]};
+const VIEW={ll:[viewLL,bindLL],dt:[viewDT,bindDT],dtac:[viewDTAC,bindDTAC],ns:[viewNS,bindNS],dn:[viewDN,bindDN]};
 function render(){
   const f=FILES[K],o=D[K];
   document.querySelectorAll('.qtabs3 a').forEach(a=>a.classList.toggle('sel',a.dataset.k===K));
