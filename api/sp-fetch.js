@@ -86,6 +86,8 @@ const HST = {
   // Kế hoạch doanh thu: file “SUN GROUP - CTX & BLANCA - TỔNG HỢP SẢN LƯỢNG VÀ CÔNG NỢ.xlsx” (OneDrive Minh Nguyễn)
   dt: { drive: 'b!TICRyeg2IkCPCGSDoVPJvgGIVPVMyixLsMNbHvuVD_olhAB-TjrmRoujqJGPYdVa', item: '01FFIB63C2OF46RSLGA5GLOLDFXS56A6Y4', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/minh_nguyen_solenc_vn/cQpacXnoyWYHTLcsZby74HscEgUDnTfMk08ssbpv1qWw977s8g' },
   dtac: { drive: 'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3', item: '0127D37LEO7GLRW6PYCND3FTN4UXMIRQN6', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqO-ZcbefgTR7LNvKXYiMG-EgUD-sK5j42SI7GsGpqnc5DimA' },
+  // Danh sách đội nhóm thi công (OneDrive BCH Sun Blanca – sunvt)
+  dn: { drive: 'b!DEF9EXa0d0mg6Q-X_F7BPkWYp1TXX4lBpxweCuUjlzT80O5rGtRkQZcTMofLhiry', item: '012SQGEDGRMM7MVGQNV5FLBNEJELXLR56O', url: 'https://smartvietnam-my.sharepoint.com/:x:/r/personal/sunvt_solenc_vn/_layouts/15/Doc.aspx?sourcedoc=%7BCA3E63D1-0D9A-4AAF-B0B4-8922EEB8F7CE%7D&file=SOL-SUNBLANCA-DANH%20SACH%20DOI%20NHOM%20THI%20CONG.xlsx&action=default&mobileredirect=true&wdwpf=c&share=cQrRYz7Kmg2vSrC0iSLuuPfOEgUDz1_PRAJYCQHFho3TIr1WgQ' },
   ns: { drive: 'b!f8JraFxvfUmzfrgsZgC_Vt1c-KJHSVdJg0o8ZC2NBkHFbJukIYbzTIGE8ap7x0z3', item: '0127D37LERRKIWDSGTDVDLVL2OWVQOY6V4', url: 'https://smartvietnam-my.sharepoint.com/:x:/g/personal/buu_hoang_solenc_vn/cQqRipFhyNMdRrqvTrVg7Hq8EgUDP-8Ot0ovfZWa7tUzQEngJQ' }
 };
 const HMAX = 80 * 1024 * 1024, STALE = 20 * 60e3;
