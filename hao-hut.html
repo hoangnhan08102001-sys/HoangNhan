@@ -171,7 +171,7 @@ function head(){const R=inZone(),T=tot(R);$('#fZn').value=ZONE;
  $('#take').innerHTML=R.length?`Tổng hao hụt ${zl} là <b>${pc(T.p)}</b> (<b>${num(T.l)} m³</b> trên ${num(T.t,0)} m³ lý thuyết), ${T.p>NORM?'vượt':'nằm trong'} định mức 2%. Có <b>${T.o}</b> trên <b>${T.n}</b> đợt đổ vượt định mức${h&&h.loss>0?`; hạng mục hao hụt nhiều nhất là <b>${esc(h.name)}</b> (${num(h.loss)} m³, ${pc(h.pct)})`:''}.`:'Chưa có đợt đổ nào.';
  $('#tiles').innerHTML=[['KL lý thuyết',num(T.t)+' m³',''],['KL thực tế',num(T.a)+' m³',''],['KL hao hụt',num(T.l)+' m³',T.l>0?'bad':'ok'],['% hao hụt (định mức 2%)',pc(T.p),T.p>NORM?'bad':'ok'],['Đợt đổ vượt định mức',T.o+' / '+T.n,T.o?'bad':'']]
   .map(([l,v,c])=>`<div class="card"><p class="lb">${l}</p><p class="big ${c}">${v}</p></div>`).join('');
- $('#srcTxt').innerHTML=SRC.kind==='goc'?`Số liệu gốc từ file “${esc(ORIG.meta.file)}” ngày ${dt(ORIG.meta.date)} (mục V – chi tiết từng đợt đổ, 84 đợt khu DV02.3). Khu OCC1 và DV02.1 chưa có số liệu – bấm “Nhập Excel” để cập nhật.`:`Số liệu nhập từ file “${esc(SRC.file||'')}”${SRC.by?' bởi '+esc(SRC.by):''}${SRC.at?' lúc '+esc(new Date(SRC.at).toLocaleString('vi-VN')):''}.`;
+ $('#srcTxt').innerHTML=SRC.kind==='goc'?`Số liệu gốc từ file “${esc(ORIG.meta.file)}” ngày ${dt(ORIG.meta.date)} – ${ZONES.map(z=>z+' '+ORIG.pours.filter(r=>r.zone===z).length+' đợt').join(', ')}. Trên app thật, số liệu tự cập nhật theo link SharePoint.`:`Số liệu nhập từ file “${esc(SRC.file||'')}”${SRC.by?' bởi '+esc(SRC.by):''}${SRC.at?' lúc '+esc(new Date(SRC.at).toLocaleString('vi-VN')):''}.`;
  $('#foot').textContent=`Nguồn: ${SRC.kind==='goc'?'file “'+ORIG.meta.file+'”':'file “'+(SRC.file||'')+'” nhập trên app'}. % hao hụt từng đợt và tổng = hao hụt / KL lý thuyết (sheet TỔNG HỢP của file gốc chia theo KL thực tế nên lệch rất nhỏ).`}
 
 /* Biểu đồ thanh ngang */
@@ -243,7 +243,7 @@ function renderAll(){head();charts();opts();draw()}
 
 /* ===== Nhập / xuất Excel ===== */
 const COLS=[['id','STT'],['date','Ngày đổ'],['zone','Khu vực'],['tang','Tầng'],['h1','Hạng mục'],['group','Cấu kiện'],['item','Vị trí / ghi chú'],['grade','Mác'],['r','R7/R28'],['supplier','Nhà cung cấp bê tông'],['supervisor','Nhân sự phụ trách'],['theory','KL lý thuyết (m3)'],['actual','KL thực tế (m3)'],['loss','KL hao hụt (m3)'],['pct','% hao hụt'],['status','Đánh giá'],['dot','Thanh toán'],['note','Khấu trừ / ghi chú thêm'],['n7s','Nén mẫu R7'],['k7s','Xuất KQTN R7'],['n28s','Nén mẫu R28'],['k28s','Xuất KQTN R28'],['hs','Tình trạng hồ sơ'],['cl','Tình trạng hồ sơ chất lượng bê tông']];
-const ALIAS={id:['stt'],date:['ngày đổ bê tông','ngày đổ','ngày'],zone:['khu vực','khu'],tang:['tầng'],h1:['hạng mục'],group:['cấu kiện','nhóm cấu kiện'],item:['vị trí / ghi chú','ghi chú','vị trí','cấu kiện / vị trí'],grade:['mác','mác bê tông'],r:['r7/r28','r7/r28…'],supplier:['nhà cung cấp bê tông','nhà cung cấp','ncc'],supervisor:['nhân sự phụ trách','giám sát','cán bộ giám sát'],theory:['kl lý thuyết (m3)','kl lý thuyết','kl lt','kl lt (m3)'],actual:['kl thực tế (m3)','kl thực tế','kl tt','kl tt (m3)'],dot:['thanh toán'],note:['khấu trừ / ghi chú thêm','khấu trừ'],nen:['tình trạng nén mẫu','nén mẫu','tình trạng nén','đã nén mẫu'],kq:['tình trạng xuất kqtn','xuất kqtn','kqtn','đã xuất kqtn','tình trạng kqtn'],n7:['nén mẫu r7','đã nén r7','nén r7','tình trạng nén mẫu r7'],k7:['xuất kqtn r7','kqtn r7','đã xuất kqtn r7'],n28:['nén mẫu r28','đã nén r28','nén r28','tình trạng nén mẫu r28'],k28:['xuất kqtn r28','kqtn r28','đã xuất kqtn r28'],hs:['tình trạng hồ sơ','hồ sơ'],cl:['tình trạng hồ sơ chất lượng bê tông','hồ sơ chất lượng bê tông','hồ sơ chất lượng']};
+const ALIAS={id:['stt'],date:['ngày đổ bê tông','ngày đổ','ngày'],zone:['khu vực','khu'],tang:['tầng'],h1:['hạng mục'],group:['cấu kiện','nhóm cấu kiện'],item:['vị trí / ghi chú','ghi chú','vị trí','cấu kiện / vị trí'],grade:['mác','mác bê tông'],r:['r7/r28','r7/r28…'],supplier:['nhà cung cấp bê tông','nhà cung cấp','ncc'],supervisor:['nhân sự phụ trách','giám sát','cán bộ giám sát'],theory:['kl lý thuyết (m3)','kl lý thuyết','kl lt','kl lt (m3)','kl báo cáo ngoài site','kl báo cáo'],actual:['kl thực tế (m3)','kl thực tế','kl tt','kl tt (m3)'],dot:['thanh toán'],note:['khấu trừ / ghi chú thêm','khấu trừ'],nen:['tình trạng nén mẫu','nén mẫu','tình trạng nén','đã nén mẫu'],kq:['tình trạng xuất kqtn','xuất kqtn','kqtn','đã xuất kqtn','tình trạng kqtn'],n7:['nén mẫu r7','đã nén r7','nén r7','tình trạng nén mẫu r7'],k7:['xuất kqtn r7','kqtn r7','đã xuất kqtn r7'],n28:['nén mẫu r28','đã nén r28','nén r28','tình trạng nén mẫu r28'],k28:['xuất kqtn r28','kqtn r28','đã xuất kqtn r28'],hs:['tình trạng hồ sơ','hồ sơ'],cl:['tình trạng hồ sơ chất lượng bê tông','hồ sơ chất lượng bê tông','hồ sơ chất lượng']};
 const nk=s=>String(s??'').toLowerCase().replace(/\s+/g,' ').replace(/³/g,'3').trim();
 const ZMAP=z=>{const k=nk(z).replace(/[^a-z0-9.]/g,'');return k==='occ1'?'OCC1':/^dv0?2\.?1$/.test(k)?'DV02.1':/^dv0?2\.?3$/.test(k)?'DV02.3':String(z||'').trim()};
 let xlsxP=null;const loadX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='xlsx-style.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{xlsxP=null;no(new Error('Không tải được thư viện Excel – kiểm tra mạng.'))};document.head.appendChild(s)}));
@@ -317,12 +317,28 @@ $('#ioF').addEventListener('change',e=>{const f=e.target.files[0];if(f)importX(f
 // ===== Tự cập nhật chi tiết từng đợt đổ từ link SharePoint =====
 let SPC={},spBusy=false,spDone=false,CANW=false;
 function spShow(){const el=$('#spL');if(document.activeElement!==el)el.value=SPC.sp||'';$('#spSt').textContent=SPC.at?`Kiểm tra lần cuối ${new Date(SPC.at).toLocaleString('vi-VN')}${SPC.msg?' – '+SPC.msg:''}`:(SPC.sp?'Chưa kiểm tra lần nào.':'Chưa có link.')}
+/* Đọc file SharePoint bằng tài khoản Microsoft đang đăng nhập app (khi máy chủ chưa có quyền đọc) */
+const MSC=['User.Read','Files.Read.All'];let msA=null;
+const canMe=()=>!!(window.appAuth&&appAuth.enabled&&appAuth.cfg&&appAuth.cfg.client);
+async function msTok(interactive){if(!msA){if(!window.msal)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='msal-browser.min.js';s.onload=ok;s.onerror=()=>no(new Error('Không tải được thư viện đăng nhập Microsoft'));document.head.appendChild(s)});
+  const c=appAuth.cfg,a=new msal.PublicClientApplication({auth:{clientId:c.client,authority:'https://login.microsoftonline.com/'+(c.tenant||'organizations'),redirectUri:location.origin+'/auth.html'},cache:{cacheLocation:'localStorage'}});await a.initialize();msA=a}
+  const acc=msA.getAllAccounts()[0];if(acc){try{return(await msA.acquireTokenSilent({scopes:MSC,account:acc})).accessToken}catch(e){if(!interactive)throw new Error('cần bấm “Cập nhật ngay” để xác nhận quyền đọc file')}}
+  if(!interactive)throw new Error('chưa đăng nhập Microsoft');for(const st of [sessionStorage,localStorage]){try{for(const k of Object.keys(st))if(/interaction\.status/.test(k))st.removeItem(k)}catch(e){}}
+  return(await msA.acquireTokenPopup({scopes:MSC,account:acc||undefined})).accessToken}
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-');
+async function spViaMe(url,interactive){const t=await msTok(interactive),H={headers:{Authorization:'Bearer '+t}};
+  const r=await fetch('https://graph.microsoft.com/v1.0/shares/u!'+b64u(url)+'/driveItem?$select=id,name,cTag,eTag,lastModifiedDateTime,parentReference',H);
+  if(!r.ok){let m='Graph '+r.status;try{m=(await r.json()).error.message||m}catch(e){}throw new Error(r.status===403?'tài khoản của bạn không có quyền mở file ('+m+')':m)}
+  const it=await r.json(),c=await fetch('https://graph.microsoft.com/v1.0/drives/'+encodeURIComponent(it.parentReference.driveId)+'/items/'+it.id+'/content',H);if(!c.ok)throw new Error('Graph tải file '+c.status);
+  return{blob:await c.blob(),hash:'g:'+(it.cTag||it.eTag||it.lastModifiedDateTime||'')}}
+async function spGet(url,interactive){let e1;
+  try{const r=await fetch('/api/sp-fetch?u='+encodeURIComponent(url),{cache:'no-store'});if(r.ok)return{blob:await r.blob(),hash:r.headers.get('X-File-Hash')||''};let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}e1=new Error(m)}catch(e){e1=e}
+  if(!canMe())throw e1;try{return await spViaMe(url,interactive)}catch(e2){throw new Error((e1&&e1.message||e1)+' · đọc bằng tài khoản Microsoft của bạn: '+(e2&&e2.message||e2))}}
 async function spRun(force){if(spBusy||!DB)return;if(!SPC.sp){if(force)msg('Chưa có link SharePoint – dán link rồi bấm Lưu link.',true);return}
  spBusy=true;$('#spSt').textContent='Đang tải file từ SharePoint…';const st={...SPC,at:Date.now()};
- try{const r=await fetch('/api/sp-fetch?u='+encodeURIComponent(SPC.sp),{cache:'no-store'});if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
-  const hash=r.headers.get('X-File-Hash')||'';
+ try{const{blob,hash}=await spGet(SPC.sp,force);
   if(!force&&hash&&hash===SPC.hash)st.msg='file không đổi';
-  else{await importX(new File([await r.blob()],'Hao hụt bê tông (SharePoint).xlsx'));
+  else{await importX(new File([blob],'Hao hụt bê tông (SharePoint).xlsx'));
    if(!PENDING)st.msg='không đọc được bảng đợt đổ trong file';
    else if(force)st.msg=`đọc được ${PENDING.pours.length} đợt – bấm “Lưu và cập nhật” để lưu`;
    else{const n=PENDING.pours.length;const b=$('#ioOk');if(b)b.click();st.msg=`đã tự cập nhật ${n} đợt đổ`}
