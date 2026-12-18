@@ -23,6 +23,7 @@
     if (f === 'ipc.html') return 'ipc';
     if (f === 'phat-sinh.html') return 'ps';
     if (f === 'ho-so-ipc.html') return 'hsipc';
+    if (f === 'ho-so-nt.html') return 'hs';
     if (f === 'bill-gs.html') return 'bill';
     if (f === 'phan-quyen.html') return 'perm';
     if (f === 'nhac-viec.html') return 'mail';
@@ -207,7 +208,7 @@
     if (f === 'bao-cao-hst.html') return ['Báo cáo HST', { dt: 'Kế hoạch doanh thu', dtac: 'Quản lý đối tác', ns: 'Kế hoạch nhân sự', dn: 'Đội nhóm thi công' }[location.hash.slice(1)] || 'Lesson Learn'];
     if (f === 'ipc.html' && /^#hd/.test(location.hash)) return ['QS', 'Hỏi đáp hợp đồng'];
     const sel = document.querySelector('.appnav .navsel.on');
-    if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) { const a = t.split('›').map((x) => x.trim()); if (f === 'be-tong.html') { const hh = location.hash.slice(1, 3); if (hh === 'hs') a.push('Hồ sơ công việc'); else if (hh === 'vl') a.push('Hồ sơ vật liệu đầu vào'); } if (f === 'ho-so-ipc.html') a.push('Theo dõi hồ sơ IPC'); if (f === 'sl-3d.html') a.push('Theo dõi cấu kiện 3D'); if (f === 'bc-nhanh.html') a.push('Báo cáo nhanh hiện trường'); return a; } }
+    if (sel && sel.selectedIndex >= 0) { const t = sel.options[sel.selectedIndex].text; if (t.includes('›')) { const a = t.split('›').map((x) => x.trim()); if (f === 'be-tong.html') { const hh = location.hash.slice(1, 3); if (hh === 'hs') a.push('Hồ sơ công việc'); else if (hh === 'vl') a.push('Hồ sơ vật liệu đầu vào'); } if (f === 'ho-so-ipc.html') a.push('Theo dõi hồ sơ IPC'); if (f === 'ho-so-nt.html') a.push('Hồ sơ nghiệm thu'); if (f === 'sl-3d.html') a.push('Theo dõi cấu kiện 3D'); if (f === 'bc-nhanh.html') a.push('Báo cáo nhanh hiện trường'); return a; } }
     const h = (location.hash || '#tong-quan').slice(1);
     if ((f === 'index.html' || f === '') && h === 'danh-sach') return ['QAQC', 'Register'];
     if ((f === 'index.html' || f === '') && h === 'tien-do') return ['Planning', 'Tiến độ thi công'];
@@ -240,6 +241,23 @@
     w.appendChild(pb);
     const c = document.createElement('div'); c.id = 'solCrumb'; c.className = 'sol-crumb'; nav.insertAdjacentElement('afterend', c);
     paint(); window.solCrumb = paint; addEventListener('hashchange', paint);
+    // Thanh chuyển nhanh giữa các trang trong mục QAQC
+    (function qaqcTabs() {
+      const T = [['./#danh-sach', 'Register'], ['be-tong.html#hs-all', 'Hồ sơ công việc'], ['be-tong.html#vl-all', 'Hồ sơ vật liệu đầu vào'], ['ho-so-nt.html', 'Hồ sơ nghiệm thu'], ['ho-so-ipc.html', 'Theo dõi hồ sơ IPC'], ['be-tong.html#kh-all', 'Kế hoạch thí nghiệm'], ['nghiem-thu.html', 'Kế hoạch nghiệm thu']];
+      const key = (h) => { const u = new URL(h, location.href); return (u.pathname.split('/').pop() || 'index.html').toLowerCase().replace(/^$/, 'index.html') + '#' + (u.hash || '').slice(1, 3); };
+      const here = () => { const f = (location.pathname.split('/').pop() || 'index.html').toLowerCase() || 'index.html', h = (location.hash || '').slice(1); if (f === 'index.html') return h.startsWith('danh-sach') ? 'index.html#da' : ''; if (f === 'be-tong.html') return 'be-tong.html#' + (/^vl/.test(h) ? 'vl' : /^(kh|log)/.test(h) ? 'kh' : 'hs'); return f + '#'; };
+      const isQ = () => T.some(([h]) => key(h) === here() || (key(h) === 'index.html#da' && here() === 'index.html#da'));
+      if (!document.getElementById('qqStyle')) document.head.insertAdjacentHTML('beforeend', '<style id="qqStyle">.qq-tabs{display:flex;gap:6px;padding:8px 24px 0;background:#fff;border-bottom:1px solid #D8DEE5;overflow-x:auto;position:relative;z-index:2}.qq-tabs[hidden]{display:none}.qq-tabs a{flex:none;padding:9px 16px;border-radius:8px 8px 0 0;color:#4A5A6C;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap;border:1px solid transparent;border-bottom:0;margin-bottom:-1px}.qq-tabs a:hover{background:#F0F5FE;color:#1E5FB8}.qq-tabs a.sel{background:#F5F7FB;color:#1B3A6B;border-color:#D8DEE5;box-shadow:inset 0 3px 0 #1e88f0}@media(max-width:700px){.qq-tabs{padding:6px 12px 0}}@media print{.qq-tabs{display:none}}.qq-on .qtabs[aria-label="Danh mục hồ sơ chất lượng"]{display:none!important}</style>');
+      const bar = document.createElement('div'); bar.className = 'qq-tabs'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Các trang mục QAQC');
+      c.insertAdjacentElement('afterend', bar);
+      const draw = () => {
+        const cur = here(); bar.hidden = !isQ(); document.documentElement.classList.toggle('qq-on', !bar.hidden);
+        if (bar.hidden) return;
+        bar.innerHTML = T.filter(([h]) => { try { return canView(ofHref(h)); } catch (e) { return true; } }).map(([h, l]) => '<a href="' + h + '" role="tab"' + (key(h) === cur ? ' class="sel" aria-selected="true"' : '') + '>' + esc(l) + '</a>').join('');
+      };
+      draw(); addEventListener('hashchange', draw); window.qqTabs = draw; [800, 2500, 6000].forEach((t) => setTimeout(draw, t));
+      bar.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; const u = new URL(a.href, location.href); if (u.pathname === location.pathname && u.hash !== location.hash) { e.preventDefault(); location.hash = u.hash; } });
+    })();
     addEventListener('hashchange', () => setTimeout(paint, 0));
     document.addEventListener('change', (e) => { if (e.target.classList && e.target.classList.contains('navsel')) setTimeout(paint, 0); });
     setTimeout(paint, 600);
@@ -267,13 +285,14 @@
     xls: '<rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9h16M4 15h16M10 3v18" stroke="currentColor" stroke-width="1.6"/>',
 app: '<rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/>',
+    apps: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 13v8M13 17h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
     col: '<path d="M14 6l-6 6 6 6M20 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   const icOf = (href) => { const h = href.toLowerCase(); if (h.includes('#hd-qa')) return 'qa'; if (h.includes('bao-cao-hst')) return 'xls';
     if (h.includes('danh-sach')) return 'reg'; if (h.includes('tien-do')) return 'td'; if (h.includes('tong-quan')) return 'gen';
     if (h.includes('#hs')) return 'hs'; if (h.includes('#vl')) return 'vl'; if (h.includes('#kh')) return 'kh'; if (h.includes('nghiem-thu')) return 'nt';
     if (h.includes('sl-mat-bang')) return 'sl'; if (h.includes('quan-so')) return 'qs'; if (h.includes('hao-hut')) return 'hh';
-    if (h.includes('phat-sinh')) return 'ps'; if (h.includes('ho-so-ipc')) return 'reg'; if (h.includes('bill-gs')) return 'qs'; if (h.includes('ipc')) return 'ipc'; if (h.includes('phan-quyen')) return 'perm'; if (h.includes('nhac-viec')) return 'mail'; if (h.includes('cai-app')) return 'app'; if (h.includes('sharepoint.com/:x:')) return 'xls'; return 'gen'; };
+    if (h.includes('phat-sinh')) return 'ps'; if (h.includes('ho-so-ipc') || h.includes('ho-so-nt')) return 'reg'; if (h.includes('bill-gs')) return 'qs'; if (h.includes('ipc')) return 'ipc'; if (h.includes('phan-quyen')) return 'perm'; if (h.includes('nhac-viec')) return 'mail'; if (h.includes('cai-app')) return 'app'; if (h.includes('sharepoint.com/:x:')) return 'xls'; if (/^https?:\/\//.test(h)) return 'apps'; return 'gen'; };
   const svg = (k) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">' + (IC[k] || IC.gen) + '</svg>';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KEY = 'dv02r.side';
@@ -281,7 +300,7 @@ mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="curre
     const u = new URL(href, location.href), f = (p) => (p.split('/').pop() || 'index.html').toLowerCase() || 'index.html';
     const fa = f(u.pathname), fb = f(location.pathname);
     const ha = u.hash.slice(1), hb = location.hash.slice(1);
-    if (fa === 'be-tong.html' && fb === 'ho-so-ipc.html' && (ha.slice(0, 2) || 'hs') === 'hs') return true;
+    if (fa === 'be-tong.html' && (fb === 'ho-so-ipc.html' || fb === 'ho-so-nt.html') && (ha.slice(0, 2) || 'hs') === 'hs') return true;
     if (fa === 'sl-mat-bang.html' && (fb === 'sl-3d.html' || fb === 'bc-nhanh.html')) return true;
     if (fa !== fb) return false;
     if (fa === 'index.html') return (ha || 'tong-quan') === (hb || 'tong-quan');
@@ -319,6 +338,9 @@ mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="curre
       { href: 'bao-cao-hst.html#dtac', txt: 'Quản lý đối tác' },
       { href: 'bao-cao-hst.html#ns', txt: 'Kế hoạch nhân sự' },
       { href: 'bao-cao-hst.html#dn', txt: 'Đội nhóm thi công' }] });
+    /* Ứng dụng khác của công ty: bấm là mở ứng dụng của từng phòng ban (tab mới). Thêm phòng ban mới vào danh sách OTHER_APPS. */
+    const OTHER_APPS = [{ href: 'https://qaqc-solenc.netlify.app/', txt: 'QAQC SOL E&C' }];
+    if (OTHER_APPS.length) groups.push({ t: 'Ứng dụng khác của cty', items: OTHER_APPS.map((x) => ({ href: x.href, txt: x.txt, ext: true })) });
     const nv = nav.querySelector('a[href*="nhac-viec"]'), pq = nav.querySelector('a[href*="phan-quyen"]'), adm = [];
     if (nv) adm.push({ href: nv.getAttribute('href'), txt: 'Nhắc việc qua mail' }); if (pq) adm.push({ href: pq.getAttribute('href'), txt: 'Phân quyền & lịch sử' }); adm.push({ href: 'cai-app.html', txt: 'Đăng nhập & cài app' });
     if (adm.length) groups.push({ t: 'Admin', items: adm });
