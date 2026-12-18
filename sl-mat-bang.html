@@ -212,7 +212,7 @@ body.pdf .card.pc{width:auto;margin-left:0}
     <label class="f" for="dateSel">Ngày báo cáo</label><div class="dpick"><button class="btn ic" id="dPrev" type="button" aria-label="Báo cáo trước" title="Báo cáo trước">‹</button><input type="date" id="dateSel" aria-label="Chọn ngày báo cáo"><button class="btn ic" id="dNext" type="button" aria-label="Báo cáo sau" title="Báo cáo sau">›</button><button class="btn" id="dToday" type="button">Hôm nay</button></div><span id="dNote" class="pill warn" hidden></span>
     <span class="sp"></span>
     <button class="btn pri" id="btnUpd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v12M7 9l5-5 5 5"/></svg>Cập nhật hằng ngày</button>
-    <button class="btn" id="btnJpg" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Xuất ảnh JPEG</button>
+    <button class="btn" id="btnSync" type="button" hidden title="Lấy các ngày báo cáo mới từ trang “Báo cáo sản lượng DV02.3” gốc">⟳ Đồng bộ báo cáo gốc</button><button class="btn" id="btnJpg" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Xuất ảnh JPEG</button>
     <button class="btn" id="btnPdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg>Xuất PDF</button>
     <button class="btn ic" id="btnTheme" type="button" aria-label="Chế độ sáng / tối" title="Chế độ sáng / tối"><svg id="thIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg></button>
   </div>
@@ -1181,7 +1181,22 @@ document.addEventListener('click',async e=>{const t=e.target;
  st.db.collection('cfg').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='slitems');const list=(d&&d.data().items)||[],ovr=(d&&d.data().ovr)||{};if(JSON.stringify(list)!==JSON.stringify(CUST)||JSON.stringify(ovr)!==JSON.stringify(OVR))applyItems(list,ovr)},()=>{})})();
 
 
+/* Đồng bộ báo cáo ngày từ bản gốc (sl/reports-sync.json): chỉ ghi ngày chưa có hoặc bản gốc mới hơn; giữ ảnh báo cáo đã có */
+(function(){const b=document.getElementById('btnSync');if(!b)return;
+ const show=()=>{b.hidden=!(st.db&&st.live&&st.canWrite!==false)};setInterval(show,1500);
+ b.addEventListener('click',async()=>{try{b.disabled=true;b.textContent='Đang đồng bộ…';
+  const f=await (await fetch('sl/reports-sync.json',{cache:'no-store'})).json();let n=0;const ds=[];
+  for(const r of (f.reports||[])){if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||''))continue;const cur=st.reports[r.date],raw=RAWR[r.date]||{};
+   if(cur&&cur.updatedAt&&cur.updatedAt>=(r.updatedAt||''))continue;
+   const doc={date:r.date,items:r.items||{},steps:r.steps||{},slabs:r.slabs||{},note:r.note||'',updatedAt:r.updatedAt||new Date().toISOString()};
+   if(typeof r.lv==='number')doc.lv=r.lv;
+   for(const k of ['imageId','imageAt','imageV','imageSig','imageAuto','cust','pdf'])if(raw[k]!=null)doc[k]=raw[k];
+   await st.db.doc('slreports/'+r.date).set(doc);n++;ds.push(r.date.split('-').reverse().slice(0,2).join('/'))}
+  b.textContent=n?('✓ Đã đồng bộ '+n+' ngày: '+ds.join(', ')):'✓ Đã đủ, không có ngày mới';
+ }catch(e){b.textContent='Lỗi đồng bộ: '+(e&&e.message||e)}finally{b.disabled=false;setTimeout(()=>{b.textContent='⟳ Đồng bộ báo cáo gốc'},6000)}});
+})();
 }
 </script>
+
 </body>
 </html>
