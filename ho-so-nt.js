@@ -1,86 +1,159 @@
-/* Hồ sơ nghiệm thu công việc (HS IN DV02.1) – danh sách biên bản cần in + theo dõi Đã xuất / Đã ký.
-   Bộ dữ liệu "hsnt": doc "data" {rows,at,by,src,chg}, doc "st" {m:{id:{x,k,n}}}, doc "cfg-sp" (link SharePoint). */
+/* Hồ sơ nghiệm thu công việc (HS IN DV02.1) – bảng giống file Excel (sheet LIST, LIST-2, Tracking HSNT), nhập/sửa trực tiếp.
+   Bộ dữ liệu "hsnt": doc "data" {sheets,rows,del,trk,at,src,chg}, doc "st" {m:{id:{x,k}}} (Đã xuất/Đã ký), doc "cfg-sp" (link SharePoint).
+   Ô sửa trên app được đánh dấu r.e[k]=1 → nhập lại file / SharePoint không ghi đè; dòng thêm trên app (r.app) và dòng đã xoá (del) được giữ. */
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SEED=JSON.parse(document.getElementById('ntseed').textContent);
-let DATA={rows:SEED.rows,src:SEED.src},STM={},DB=null,CAN=false,SPC={},seedMode=true,SH=null;
+let DATA=SEED,STM={},DB=null,CAN=false,SPC={},seedMode=true,SH=null,LASTF=null,dirty=false;
 try{const v=localStorage.getItem('hsnt.sh');if(v)SH=v}catch(e){}
 const today=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
-const dmy=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const dmy=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):(s??'');
 const dm=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
-/* Biểu mẫu theo “Ô tham chiếu” trong file: mã công tác → các sheet mẫu cần in */
-const FT={'1':'Phiếu yêu cầu nghiệm thu','2':'Biên bản nghiệm thu công việc xây dựng','3':'Lấy mẫu thí nghiệm','10':'BB kiểm tra lắp đặt cốt thép rọ cọc','11':'BB kiểm tra GCLD ván khuôn và đổ bê tông lót','12':'BB kiểm tra thi công màng chống thấm HDPE','13':'BB kiểm tra GCLD băng cản nước','14':'BB kiểm tra dán xốp PE bảo vệ chống thấm','15':'BB kiểm tra chống thấm vách','16':'BB kiểm tra công tác thép','17':'BB kiểm tra SX lắp dựng ván khuôn','18':'BB kiểm tra công tác tháo ván khuôn','19':'BB kiểm tra công tác đổ bê tông','20':'BB kiểm tra công tác sau khi đổ bê tông','24':'BB kiểm tra công tác thép (đài, dầm sàn hầm)','25':'BB kiểm tra SX lắp dựng ván khuôn (đài, dầm sàn hầm)','26':'BB kiểm tra công tác đục bê tông','X':'BB kiểm tra công tác đắp đất (cát)','Y':'BB kiểm tra công tác đào đất','Z':'BB kiểm tra công tác cắt đầu cọc','ÉP CỪ':'BB kiểm tra ép cừ','KP':'BB kiểm tra lắp dựng kingpost','HÀN':'BB kiểm tra hàn kết cấu thép'};
-const FM={THEP:['1','2','16'],VK:['1','2','17'],DBT:['1','2','3','19'],TVK:['1','2','18'],BT:['1','2','20'],BT1:['1','2','20'],BT2:['1','2','20'],BTLOT:['1','2','3','11'],TVKBTLOT:['1','2','18'],KTBTLOT:['1','2','20'],DUC:['1','2','26'],HDPE:['1','2','12'],DAPDAT:['1','2','X'],DAODAT:['1','2','Y'],CATCOC:['1','2','Z'],WTB:['13'],CTV:['1','2','15'],DX:['1','2','14'],THDC:['1','2','10'],EPCU:['1','2','ÉP CỪ'],HAKP:['1','2','KP'],GKCP:['1','2','HÀN']};
-const CN={THEP:'Cốt thép',VK:'Ván khuôn',DBT:'Đổ bê tông',TVK:'Tháo ván khuôn',BT:'KT chất lượng BT',BT1:'KT chất lượng BT',BT2:'KT chất lượng BT',BTLOT:'Bê tông lót',TVKBTLOT:'Tháo VK BT lót',KTBTLOT:'KT BT lót',DUC:'Đục moi thép chờ',HDPE:'Chống thấm HDPE',DAPDAT:'Đắp đất',DAODAT:'Đào đất',CATCOC:'Cắt đầu cọc',WTB:'Waterbar',CTV:'Chống thấm vách',DX:'Dán xốp PE',THDC:'Thép neo đầu cọc',EPCU:'Ép cừ Larsen',HAKP:'Lắp dựng kingpost',GKCP:'Hàn nối kingpost'};
-const forms=r=>FM[r.code]||(/^BT\d*$/.test(r.code)?FM.BT:[]);
-const stOf=r=>{const s=STM[r.id]||{};return s.k?2:s.x?1:0};
-const SHN=s=>s==='LIST'?'LIST – DV02.1 (2026)':s==='LIST-2'?'LIST-2 (giai đoạn 2025)':s;
+const nk=v=>String(v??'').replace(/\s+/g,' ').trim().toLowerCase();
+const FT={'1':'Phiếu yêu cầu nghiệm thu','2':'Biên bản nghiệm thu công việc xây dựng','3':'Lấy mẫu thí nghiệm','10':'BB kiểm tra lắp đặt cốt thép rọ cọc','11':'BB kiểm tra GCLD ván khuôn và đổ bê tông lót','12':'BB kiểm tra màng chống thấm HDPE','13':'BB kiểm tra GCLD băng cản nước','14':'BB kiểm tra dán xốp PE','15':'BB kiểm tra chống thấm vách','16':'BB kiểm tra công tác thép','17':'BB kiểm tra SX lắp dựng ván khuôn','18':'BB kiểm tra tháo ván khuôn','19':'BB kiểm tra đổ bê tông','20':'BB kiểm tra sau khi đổ bê tông','26':'BB kiểm tra đục bê tông','X':'BB kiểm tra đắp đất','Y':'BB kiểm tra đào đất','Z':'BB kiểm tra cắt đầu cọc'};
+const FM={THEP:['1','2','16'],VK:['1','2','17'],DBT:['1','2','3','19'],TVK:['1','2','18'],BT:['1','2','20'],BTLOT:['1','2','3','11'],TVKBTLOT:['1','2','18'],KTBTLOT:['1','2','20'],DUC:['1','2','26'],HDPE:['1','2','12'],DAPDAT:['1','2','X'],DAODAT:['1','2','Y'],CATCOC:['1','2','Z'],WTB:['13'],CTV:['1','2','15'],DX:['1','2','14'],THDC:['1','2','10'],EPCU:['1','2','ÉP CỪ'],HAKP:['1','2','LẮP ĐẶT KINGPOST'],GKCP:['1','2','HÀN KCT']};
+const CN={THEP:'Cốt thép',VK:'Ván khuôn',DBT:'Đổ bê tông',TVK:'Tháo ván khuôn',BT:'KT chất lượng BT',BTLOT:'Bê tông lót',TVKBTLOT:'Tháo VK BT lót',KTBTLOT:'KT BT lót',DUC:'Đục moi thép chờ',HDPE:'Chống thấm HDPE',DAPDAT:'Đắp đất',DAODAT:'Đào đất',CATCOC:'Cắt đầu cọc',WTB:'Waterbar',CTV:'Chống thấm vách',DX:'Dán xốp PE',THDC:'Thép neo đầu cọc',EPCU:'Ép cừ Larsen',HAKP:'Lắp dựng kingpost',GKCP:'Hàn nối kingpost'};
+/* vai trò cột theo tiêu đề trong file */
+function roleOf(l){l=nk(l).replace(/\(\s*\d+\s*\)/g,'').trim();
+ if(l.startsWith('stt'))return'stt';if(l.startsWith('vùng điều'))return'code';if(l.startsWith('tên lô'))return'khu';if(l.startsWith('mã số lô'))return'ma';if(l.startsWith('số biên bản'))return'bb';if(l.startsWith('hạng mục nghiệm thu'))return'name';
+ if(l.startsWith('ngày bắt đầu nghiệm thu')||l==='ngày nghiệm thu')return'd';if(l.startsWith('ngày'))return'date';if(l.startsWith('gs sol')||l.startsWith('nhà thầu chính')||l.startsWith('tv qlda')||l.startsWith('thí nghiệm viên'))return'ppl';
+ if(l.startsWith('đã xuất'))return'x';if(l.startsWith('đã ký'))return'k';if(l.startsWith('tcvn')||l.startsWith('bản vẽ'))return'long';if(l.startsWith('khối lượng')||l.startsWith('số tổ mẫu')||l.startsWith('số mẫu'))return'num';if(l.startsWith('ghi chú'))return'note';if(l.startsWith('vị trí'))return'vt';return''}
+const cols=sh=>(DATA.sheets&&DATA.sheets[sh]&&DATA.sheets[sh].cols)||[];
+const keyOf=(sh,role)=>{const c=cols(sh).find(c=>c.role===role);return c?c.k:null};
+const val=(r,role)=>{const k=keyOf(r.sh,role);return k?r.v[k]:null};
+const codeOf=r=>String(val(r,'code')||'').trim().toUpperCase(),bbOf=r=>String(val(r,'bb')??'').trim(),dOf=r=>String(val(r,'d')||'');
+const forms=r=>{const c=codeOf(r);return FM[c]||(/^BT\d*$/.test(c)?FM.BT:[])};
+const stOf=r=>{const s=STM[r.id]||{},kx=keyOf(r.sh,'x'),kk=keyOf(r.sh,'k');const x=s.x||(kx&&r.v[kx]),k=s.k||(kk&&r.v[kk]);return k?2:x?1:0};
+const SHN=s=>s==='LIST'?'LIST – DV02.1 (2026)':s==='LIST-2'?'LIST-2 (giai đoạn 2025)':s==='TRK'?'Tracking HSNT':s;
 function msg(t,bad){const m=$('#msg');m.hidden=!t;m.className='iomsg'+(bad?' bad':'');m.innerHTML=t||''}
-const sheets=()=>[...new Set(DATA.rows.map(r=>r.sh))];
+const sheets=()=>(DATA.trk?['TRK']:[]).concat(Object.keys(DATA.sheets||{}));
+const rowsOf=sh=>DATA.rows.filter(r=>r.sh===sh);
 function rowsF(){const q=$('#fQ').value.trim().toLowerCase(),c=$('#fCode').value,mo=$('#fMon').value,s=$('#fSt').value;
- return DATA.rows.filter(r=>r.sh===SH&&(!c||r.code===c)&&(!mo||(r.d||'').slice(0,7)===mo)&&(s===''||String(stOf(r))===s)&&(!q||[r.name,r.vt,r.bb,r.code,r.tang,r.mac,r.gs,r.tv].join(' ').toLowerCase().includes(q)))}
+ return rowsOf(SH).filter(r=>(!c||codeOf(r)===c)&&(!mo||dOf(r).slice(0,7)===mo)&&(s===''||String(stOf(r))===s)&&(!q||Object.values(r.v).join(' ').toLowerCase().includes(q)))}
 function opts(sel,list,all){const v=sel.value;sel.innerHTML=`<option value="">${all}</option>`+list.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}
+const can=()=>CAN||!DB;
+const W={stt:44,code:92,khu:76,ma:76,bb:66,name:330,vt:110,d:100,date:100,ppl:150,long:190,num:74,note:170,x:66,k:66};
+function shown(c,v){if(v==null||v==='')return'';if(c.role==='d'||c.role==='date')return dmy(v);return String(v)}
+function head(sh){const C=cols(sh),two=C.some(c=>c.g);let a='<tr>',b='<tr>';
+ C.forEach((c,i)=>{const lab=esc(c.l).replace(/\n/g,'<br>'),st=` style="min-width:${W[c.role]||90}px"`;if(!two){a+=`<th${st}>${lab}</th>`;return}
+  if(c.g){if(i===0||C[i-1].g!==c.g){let n=1;while(C[i+n]&&C[i+n].g===c.g)n++;a+=`<th colspan="${n}">${esc(c.g)}</th>`}b+=`<th${st}>${lab}</th>`}
+  else a+=`<th rowspan="2"${st}>${lab}</th>`});
+ a+=`<th${two?' rowspan="2"':''} class="act">Thao tác<br><span class="sm">BM in</span></th></tr>`;return two?a+b+'</tr>':a}
 function render(){
- const shs=sheets();if(!shs.includes(SH))SH=shs[0]||null;
- $('#shTabs').innerHTML=shs.map(s=>`<button type="button" data-sh="${esc(s)}" aria-pressed="${s===SH}">${esc(SHN(s))} · ${DATA.rows.filter(r=>r.sh===s).length}</button>`).join('');
- const all=DATA.rows.filter(r=>r.sh===SH);
- opts($('#fCode'),[...new Set(all.map(r=>r.code))].map(c=>[c,c+(CN[c]?' – '+CN[c]:'')]),'Mọi công tác');
- opts($('#fMon'),[...new Set(all.map(r=>(r.d||'').slice(0,7)).filter(Boolean))].sort().reverse().map(m=>[m,'Tháng '+m.slice(5)+'/'+m.slice(0,4)]),'Mọi tháng');
- const n=all.length,x=all.filter(r=>stOf(r)>=1).length,k=all.filter(r=>stOf(r)===2).length,t=today(),due=all.filter(r=>stOf(r)===0&&r.d&&r.d<=t).length;
- const lots=new Set(all.map(r=>r.bb||r.d)).size,pages=all.reduce((a,r)=>a+forms(r).length,0);
+ const shs=sheets();if(!shs.includes(SH))SH=Object.keys(DATA.sheets||{})[0]||shs[0]||null;
+ $('#shTabs').innerHTML=shs.map(s=>`<button type="button" data-sh="${esc(s)}" aria-pressed="${s===SH}">${esc(SHN(s))}${s==='TRK'?'':' · '+rowsOf(s).length}</button>`).join('');
+ const isT=SH==='TRK';$('#gridBox').hidden=isT;$('#trkBox').hidden=!isT;$('#tiles').style.display=isT?'none':'';$('#addRow').style.display=isT?'none':'';
+ if(isT){renderTrk();return}
+ const all=rowsOf(SH);
+ opts($('#fCode'),[...new Set(all.map(codeOf).filter(Boolean))].map(c=>[c,c+(CN[c]?' – '+CN[c]:'')]),'Mọi công tác');
+ opts($('#fMon'),[...new Set(all.map(r=>dOf(r).slice(0,7)).filter(m=>/^\d{4}-\d\d$/.test(m)))].sort().reverse().map(m=>[m,'Tháng '+m.slice(5)+'/'+m.slice(0,4)]),'Mọi tháng');
+ const n=all.length,x=all.filter(r=>stOf(r)>=1).length,k=all.filter(r=>stOf(r)===2).length,t=today(),due=all.filter(r=>stOf(r)===0&&dOf(r)&&dOf(r)<=t).length;
+ const lots=new Set(all.map(r=>bbOf(r)||dOf(r))).size,pages=all.reduce((a,r)=>a+forms(r).length,0),ed=all.filter(r=>r.app||r.e&&Object.keys(r.e).length).length;
  const T=[['Biên bản nghiệm thu',n,lots+' lô / đợt'],['Đã xuất hồ sơ',x+'/'+n,n?Math.round(x/n*100)+'%':''],['Đã ký',k+'/'+n,n?Math.round(k/n*100)+'%':''],['Chờ ký',x-k,'đã xuất, chưa ký'],['Chưa xuất',n-x,due?due+' biên bản đã qua ngày nghiệm thu':''],['Biểu mẫu cần in',pages,'theo ô tham chiếu của file']];
  $('#tiles').innerHTML=T.map(([l,v,s])=>`<div class="card"><p class="lb">${l}</p><p class="big">${v}</p><p class="sm">${s||'&nbsp;'}</p></div>`).join('');
- $('#take').innerHTML=`<b>${esc(SHN(SH)||'')}</b>: ${n} biên bản · ${x} đã xuất · ${k} đã ký · ${n-x} chưa xuất${DATA.at?` · dữ liệu file cập nhật ${esc(new Date(DATA.at).toLocaleString('vi-VN'))}`:' · dữ liệu mẫu từ file HS IN DV02.1'}.`;
+ $('#take').innerHTML=`<b>${esc(SHN(SH)||'')}</b>: ${n} biên bản · ${x} đã xuất · ${k} đã ký · ${n-x} chưa xuất${ed?` · ${ed} dòng sửa/thêm trên app`:''}${DATA.at?` · file nhập lúc ${esc(new Date(DATA.at).toLocaleString('vi-VN'))}`:' · dữ liệu từ file HS IN DV02.1'}.`;
  const CH=DATA.chg;$('#chg').hidden=!CH;$('#chg').textContent=CH||'';
- const can=CAN||!DB,R=rowsF();let h='',last=null,i=0;const NC=11;
- const grp=r=>r.bb?'bb'+r.bb:'d'+(r.d||'');
- for(const r of R){const g=grp(r);
-  if(g!==last){last=g;const G=R.filter(y=>grp(y)===g),dd=[...new Set(G.map(y=>y.d).filter(Boolean))].sort(),gk=G.filter(y=>stOf(y)===2).length,gx=G.filter(y=>stOf(y)>=1).length;
-   h+=`<tr class="g"><td colspan="${NC}">${r.bb?'Biên bản số '+esc(r.bb):'Ngày '+esc(dmy(r.d)||'—')}${r.khu?' · '+esc(r.khu):''}<span class="sm">${dd.length?(dd.length>1?dm(dd[0])+' – '+dm(dd[dd.length-1]):dmy(dd[0]))+' · ':''}${G.length} biên bản · xuất ${gx}/${G.length} · ký ${gk}/${G.length}</span></td></tr>`}
-  i++;const s=STM[r.id]||{},fm=forms(r);
-  const ck=(f,lbl)=>`<td class="ck"><label><input type="checkbox" data-r="${esc(r.id)}" data-f="${f}"${s[f]?' checked':''}${can?'':' disabled'} aria-label="${lbl} – ${esc(r.name)}">${s[f]?`<span class="dt">${esc(dm(s[f]))}</span>`:''}</label></td>`;
-  h+=`<tr class="${stOf(r)===2?'done':''}"><td>${i}</td><td><span class="code c-${esc(r.code)}" title="${esc(CN[r.code]||r.code)}">${esc(r.code)}</span></td><td class="nm">${esc(r.name)}${r.vt?`<div class="sm">${esc(r.vt)}</div>`:''}</td><td class="dd">${esc(dmy(r.d))}${r.g1?`<div class="sm">${esc(r.g1)}${r.g2?'–'+esc(r.g2):''}${r.d2&&r.d2!==r.d?' ('+esc(dm(r.d2))+')':''}</div>`:''}</td><td>${[r.kl,r.mau?r.mau+' mẫu':'',r.mac].filter(Boolean).map(esc).join(' · ')}</td><td><div class="fm">${fm.map(f=>`<span title="${esc(FT[f]||'Sheet '+f)}">${esc(f)}</span>`).join('')}</div></td><td class="pp">${esc(r.gs||'')}${r.tv?`<div class="sm">TV: ${esc(r.tv)}</div>`:''}</td>${ck('x','Đã xuất')}${ck('k','Đã ký')}<td class="l">${can?`<input class="nt" data-r="${esc(r.id)}" data-f="n" value="${esc(s.n??r.note??'')}" aria-label="Ghi chú – ${esc(r.name)}">`:esc(s.n??r.note??'')}</td></tr>`}
- $('#tb tbody').innerHTML=h||`<tr><td colspan="${NC}" class="sm">Không có biên bản nào khớp bộ lọc.</td></tr>`;
- $('#tblH').textContent=`Danh sách biên bản nghiệm thu (${R.length}/${n})`;
- $('#ioI').disabled=!can}
+ const C=cols(SH),E=can(),R=rowsF();$('#tb thead').innerHTML=head(SH);
+ let h='',last=null,i=0;const grp=r=>bbOf(r)?'b'+bbOf(r):'d'+dOf(r);
+ for(const r of R){const g=grp(r);if(g!==last){if(last!==null)h+=`<tr class="sep"><td colspan="${C.length+1}"></td></tr>`;last=g}
+  i++;const s=STM[r.id]||{};
+  h+=`<tr data-id="${esc(r.id)}" class="${stOf(r)===2?'done':''}${r.app?' app':''}">`+C.map(c=>{
+   if(c.role==='stt')return `<td class="n">${i}</td>`;
+   if(c.role==='x'||c.role==='k'){const f=c.role,on=s[f]||r.v[c.k];return `<td class="ck"><label><input type="checkbox" data-f="${f}"${on?' checked':''}${E?'':' disabled'} aria-label="${f==='x'?'Đã xuất':'Đã ký'} – dòng ${i}">${s[f]?`<span class="dt">${esc(dm(s[f]))}</span>`:''}</label></td>`}
+   const v=shown(c,r.v[c.k]),edc=r.e&&r.e[c.k]?'ed':'',L=['name','long','note','vt'].includes(c.role)?' l':'';
+   if(!E)return `<td class="${edc}${L}" title="${esc(v)}">${esc(v)}</td>`;
+   return `<td class="${edc}"><input class="ce${L}" data-k="${esc(c.k)}" value="${esc(v)}" title="${esc(v)}" aria-label="${esc(c.l.split('\n')[0])} – dòng ${i}"${c.role==='d'||c.role==='date'?' placeholder="dd/mm/yyyy"':''}></td>`}).join('')+
+   `<td class="act"><button type="button" class="mini pr" data-pr="${esc(r.id)}" title="In biểu mẫu của dòng này">🖨</button>${E?`<button type="button" class="mini" data-add="${esc(r.id)}" title="Chèn dòng bên dưới">＋</button><button type="button" class="mini del" data-del="${esc(r.id)}" title="Xoá dòng">✕</button>`:''}${forms(r).length?`<div class="fm" title="${esc(forms(r).map(f=>f+': '+(FT[f]||'sheet '+f)).join('\n'))}">${forms(r).map(esc).join(' · ')}</div>`:''}</td></tr>`}
+ $('#tb tbody').innerHTML=h||`<tr><td colspan="${C.length+1}" class="sm">Không có dòng nào khớp bộ lọc.</td></tr>`;
+ $('#tblH').textContent=`${SHN(SH)} (${R.length}/${n} dòng)`;{const r1=$('#tb thead tr');if(r1)$('#tb').style.setProperty('--h1',r1.offsetHeight+'px')}
+ $('#ioI').disabled=!E;$('#addRow').hidden=!E;$('#prBtn').style.display=SH==='TRK'?'none':'';$('#edHint').hidden=!E;
+ if(LASTF){const el=document.querySelector(`#tb tr[data-id="${CSS.escape(LASTF[0])}"] input[data-k="${CSS.escape(LASTF[1])}"]`);if(el&&document.activeElement!==el&&LASTF[2]){el.focus({preventScroll:false});try{el.select()}catch(e){}LASTF[2]=0}}}
+function renderTrk(){const T=DATA.trk,H=T.hdr;
+ const skip=new Set(),span={};(T.merges||[]).filter(m=>m.r1>=H).forEach(m=>{span[m.r1+','+m.c1]=m;for(let r=m.r1;r<=m.r2;r++)for(let c=m.c1;c<=m.c2;c++)if(r!==m.r1||c!==m.c1)skip.add(r+','+c)});
+ const pc=new Set();(T.aoa[H+1]||[]).forEach((v,c)=>{if(String(v||'').trim()==='%')pc.add(c)});
+ const title=T.aoa.slice(0,H).map(r=>r.filter(v=>v!=null).join(' ')).filter(Boolean).join(' · ');
+ let h=`<h3 class="trkT">${esc(title||'Tracking HSNT')}</h3><div class="scroll"><table class="trk"><tbody>`;
+ for(let r=H;r<T.aoa.length;r++){const row=T.aoa[r],hd=r===H||r===H+1,sec=/^[IVX]+$/.test(String(row[0]||''));h+=`<tr class="${hd?'th':''}${sec?' sec':''}">`;
+  for(let c=0;c<T.nc;c++){if(skip.has(r+','+c))continue;const m=span[r+','+c],at=m?` rowspan="${m.r2-m.r1+1}" colspan="${m.c2-m.c1+1}"`:'';let v=row[c];
+   if(!hd&&pc.has(c)&&typeof v==='number')v=Math.round(v*1000)/10+'%';
+   h+=`<${hd?'th':'td'}${at} class="${c===1||c===T.nc-1?'l':''}">${esc(v??'')}</${hd?'th':'td'}>`}h+='</tr>'}
+ $('#trkBox').innerHTML=h+'</tbody></table></div><p class="sm" style="margin:8px 0 0">Bảng lấy nguyên từ sheet “Tracking HSNT” của file; nhập lại file để cập nhật.</p>';
+ $('#tblH').textContent='Tracking HSNT';$('#take').innerHTML='<b>Tracking hồ sơ nghiệm thu công việc</b> – theo sheet Tracking HSNT của file.'}
+
+/* ---------- lưu ---------- */
+let svT=null;
+function saveData(){dirty=true;$('#sync').textContent='Đang lưu…';clearTimeout(svT);svT=setTimeout(async()=>{if(!DB){dirty=false;$('#sync').textContent='Bản xem trước – chưa kết nối máy chủ';return}
+ try{DATA.ed=new Date().toISOString();DATA.edBy=(window.appAuth&&appAuth.me&&appAuth.me.email)||null;await DB.doc('hsnt/data').set(JSON.parse(JSON.stringify(DATA)));seedMode=false;$('#sync').textContent='✓ Đã lưu'}catch(e){msg('Không lưu được: '+esc(e&&e.message||e),true)}dirty=false},600)}
 let stT=null;
-async function saveSt(){if(!DB)return;clearTimeout(stT);stT=setTimeout(async()=>{try{await DB.doc('hsnt/st').set({m:JSON.parse(JSON.stringify(STM)),at:new Date().toISOString(),by:(window.appAuth&&appAuth.me&&appAuth.me.email)||null})}catch(e){msg('Không lưu được: '+esc(e&&e.message||e),true)}},300)}
-$('#tb').addEventListener('change',e=>{const t=e.target,id=t.dataset.r,f=t.dataset.f;if(!id||!f)return;const s=STM[id]=Object.assign({},STM[id]);
- if(f==='n'){const r=DATA.rows.find(y=>y.id===id);const v=t.value.trim();if(v===(r&&r.note||''))delete s.n;else s.n=v}
- else if(t.checked){s[f]=today();if(f==='k'&&!s.x)s.x=s.k}else{delete s[f];if(f==='x')delete s.k}
- if(!Object.keys(s).length)delete STM[id];saveSt();render()});
-$('#shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;SH=b.dataset.sh;try{localStorage.setItem('hsnt.sh',SH)}catch(e){}['fCode','fMon'].forEach(i=>$('#'+i).value='');render()});
+function saveSt(){if(!DB)return;clearTimeout(stT);stT=setTimeout(async()=>{try{await DB.doc('hsnt/st').set({m:JSON.parse(JSON.stringify(STM)),at:new Date().toISOString(),by:(window.appAuth&&appAuth.me&&appAuth.me.email)||null})}catch(e){msg('Không lưu được: '+esc(e&&e.message||e),true)}},300)}
+const findR=id=>DATA.rows.find(r=>r.id===id);
+function parseIn(c,t){t=String(t??'').trim();if(t==='')return null;if(c.role==='d'||c.role==='date'){const m=t.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/);if(m){const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):String(new Date().getFullYear());return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return t}
+ if(c.role==='num'||c.role==='bb'){if(/^-?\d+([.,]\d+)?$/.test(t))return Number(t.replace(',','.'));return t}return t}
+function setCell(r,k,raw){const c=cols(r.sh).find(x=>x.k===k);if(!c)return false;const v=parseIn(c,raw);if((r.v[k]??null)===v)return false;if(v==null)delete r.v[k];else r.v[k]=v;if(!r.app){r.e=r.e||{};r.e[k]=1}return true}
+$('#tb').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr[data-id]');if(!tr)return;const r=findR(tr.dataset.id);if(!r)return;
+ if(t.type==='checkbox'){const f=t.dataset.f,s=STM[r.id]=Object.assign({},STM[r.id]);if(t.checked){s[f]=today();if(f==='k'&&!s.x)s.x=s.k}else{delete s[f];if(f==='x')delete s.k}if(!Object.keys(s).length)delete STM[r.id];saveSt();render();return}
+ if(t.classList.contains('ce')&&setCell(r,t.dataset.k,t.value)){saveData();const c=cols(r.sh).find(x=>x.k===t.dataset.k);if(!r.app)t.parentElement.classList.add('ed');if(c){t.value=shown(c,r.v[t.dataset.k]);t.title=t.value}}});
+$('#tb').addEventListener('focusin',e=>{const t=e.target;if(t.classList&&t.classList.contains('ce'))LASTF=[t.closest('tr').dataset.id,t.dataset.k,0]});
+function move(t,dr){const trs=[...document.querySelectorAll('#tb tbody tr[data-id]')],i=trs.indexOf(t.closest('tr'))+dr;if(i<0||i>=trs.length)return;const el=trs[i].querySelector(`input[data-k="${CSS.escape(t.dataset.k)}"]`);if(el){el.focus();el.select()}}
+$('#tb').addEventListener('keydown',e=>{const t=e.target;if(!t.classList||!t.classList.contains('ce'))return;
+ if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();t.dispatchEvent(new Event('change',{bubbles:true}));move(t,e.key==='ArrowUp'||(e.key==='Enter'&&e.shiftKey)?-1:1)}
+ else if(e.key==='Escape'){const r=findR(t.closest('tr').dataset.id),c=r&&cols(r.sh).find(x=>x.k===t.dataset.k);if(c)t.value=shown(c,r.v[t.dataset.k]);t.blur()}});
+/* dán vùng ô copy từ Excel (Ctrl+V): điền từ ô đang chọn sang phải và xuống dưới; thiếu dòng thì thêm dòng mới */
+$('#tb').addEventListener('paste',e=>{const t=e.target;if(!t.classList||!t.classList.contains('ce'))return;const txt=(e.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(txt.replace(/\r?\n$/,'')))return;e.preventDefault();
+ const grid=txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(l=>l.split('\t'));const C=cols(SH).filter(c=>!['stt','x','k'].includes(c.role)),ci=C.findIndex(c=>c.k===t.dataset.k);
+ const trs=[...document.querySelectorAll('#tb tbody tr[data-id]')].map(x=>findR(x.dataset.id));const ri=trs.findIndex(r=>r&&r.id===t.closest('tr').dataset.id);let n=0;
+ grid.forEach((line,j)=>{let r=trs[ri+j];if(!r){r=newRow(trs[trs.length-1]);trs.push(r)}line.forEach((v,q)=>{const c=C[ci+q];if(c&&setCell(r,c.k,v))n++})});
+ saveData();render();msg(`Đã dán ${grid.length} dòng × ${grid[0].length} cột (${n} ô thay đổi).`)});
+function newRow(after){const sh=SH,r={id:'app|'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sh,app:1,v:{}};
+ if(after){['khu','ma','bb','code'].forEach(role=>{const k=keyOf(sh,role);if(k&&after.v[k]!=null)r.v[k]=after.v[k]});r.after=after.id}
+ const i=after?DATA.rows.indexOf(after):-1;if(i>=0)DATA.rows.splice(i+1,0,r);else DATA.rows.push(r);return r}
+const firstK=()=>keyOf(SH,'name')||(cols(SH)[1]||{}).k;
+$('#tb').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]');
+ const pb=e.target.closest('[data-pr]');if(pb){printRows([findR(pb.dataset.pr)],'Dòng '+(rowsF().indexOf(findR(pb.dataset.pr))+1));return}
+ if(a){const r=newRow(findR(a.dataset.add));saveData();LASTF=[r.id,firstK(),1];render();return}
+ if(d){if(d.dataset.ok!=='1'){d.dataset.ok='1';d.textContent='Xoá?';d.classList.add('cf');setTimeout(()=>{d.dataset.ok='';d.textContent='✕';d.classList.remove('cf')},3000);return}
+  const r=findR(d.dataset.del);if(!r)return;DATA.rows=DATA.rows.filter(x=>x!==r);if(!r.app){DATA.del=DATA.del||[];DATA.del.push(r.id)}if(STM[r.id]){delete STM[r.id];saveSt()}saveData();LASTF=null;render();msg('Đã xoá 1 dòng.')}});
+$('#addRow').addEventListener('click',()=>{const cur=LASTF&&findR(LASTF[0]),R=rowsOf(SH),r=newRow(cur&&cur.sh===SH?cur:R[R.length-1]);saveData();LASTF=[r.id,firstK(),1];['fQ','fCode','fMon','fSt'].forEach(i=>$('#'+i).value='');render()});
+$('#shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;SH=b.dataset.sh;LASTF=null;try{localStorage.setItem('hsnt.sh',SH)}catch(e){}['fCode','fMon'].forEach(i=>$('#'+i).value='');render()});
 ['fCode','fMon','fSt'].forEach(id=>$('#'+id).addEventListener('change',render));let qT;$('#fQ').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(render,200)});
 
 /* ---------- Excel ---------- */
 let XL=null;const loadX=()=>XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='xlsx-style.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('Không tải được thư viện Excel'))};document.head.appendChild(s)}));
-const nk=v=>String(v??'').replace(/\s+/g,' ').trim().toLowerCase();
-const toIso=v=>{if(v==null||v==='')return null;if(v instanceof Date)return new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())).toISOString().slice(0,10);if(typeof v==='number'&&v>30000&&v<80000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);const m=String(v).trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null};
-const sv=v=>{if(v==null)return'';if(typeof v==='number')return String(Math.round(v*1000)/1000);return String(v).replace(/\s+/g,' ').trim()};
-function parse(wb,X){const rows=[];
- for(const sn of wb.SheetNames){const a=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let hi=-1;
-  for(let r=0;r<Math.min(a.length,20);r++)if((a[r]||[]).some(c=>nk(c).startsWith('hạng mục nghiệm thu'))){hi=r;break}
-  if(hi<0)continue;const H=a[hi].map(nk),ci=(...k)=>H.findIndex(h=>k.some(x=>h.startsWith(x))),key=sn.trim();
-  const C={code:ci('vùng điều'),khu:ci('tên lô'),bb:ci('số biên bản'),name:ci('hạng mục nghiệm thu'),vt:ci('vị trí'),tang:ci('tầng'),d:ci('ngày bắt đầu nghiệm thu','ngày nghiệm thu'),d2:ci('ngày kết thúc nghiệm thu'),kl:ci('khối lượng'),mau:ci('số tổ mẫu','số mẫu'),mac:ci('mác'),g1:ci('giờ bắt đầu'),g2:ci('giờ kết thúc'),gs:ci('gs sol'),ntc:ci('nhà thầu chính'),tv:ci('tv qlda'),tnv:ci('thí nghiệm viên'),note:ci('ghi chú')};
-  if(C.code<0||C.name<0)continue;const seen={};
-  for(const line of a.slice(hi+1)){const g=k=>C[k]>=0?line[C[k]]:null,code=sv(g('code')),name=sv(g('name'));if(!code||!name||/^#/.test(name))continue;
-   const bb=sv(g('bb')),kk=bb+'|'+code;seen[kk]=(seen[kk]||0)+1;
-   const o={sh:key,code,bb,khu:sv(g('khu')),name,vt:sv(g('vt')),tang:sv(g('tang')),d:toIso(g('d')),d2:toIso(g('d2')),kl:sv(g('kl')),mau:sv(g('mau')),mac:sv(g('mac')),g1:sv(g('g1')),g2:sv(g('g2')),gs:sv(g('gs')),ntc:sv(g('ntc')),tv:sv(g('tv')),tnv:sv(g('tnv')),note:sv(g('note')),id:key+'|'+(bb||'-')+'|'+code+'|'+seen[kk]};
-   for(const k in o)if(o[k]===''||o[k]==null)delete o[k];rows.push(o)}}
- if(!rows.length)throw new Error('Không thấy sheet có cột “Hạng mục nghiệm thu cấu kiện” và “Vùng điều kiện” (như sheet LIST).');return rows}
-async function importBuf(buf,src){const X=await loadX(),rows=parse(X.read(buf,{type:'array',cellDates:true}),X);
- const old=seedMode?null:DATA.rows,oId=new Set((old||[]).map(r=>r.id)),add=rows.filter(r=>!oId.has(r.id)).length,nId=new Set(rows.map(r=>r.id)),rem=(old||[]).filter(r=>!nId.has(r.id)).length;
- const at=new Date().toISOString(),chg=old?`Lần cập nhật ${new Date(at).toLocaleString('vi-VN')}: ${old.length} → ${rows.length} biên bản${add?' · thêm '+add:''}${rem?' · bớt '+rem:''}.`:`Lần cập nhật ${new Date(at).toLocaleString('vi-VN')}: nhập ${rows.length} biên bản.`;
- DATA={rows,at,src,chg,by:(window.appAuth&&appAuth.me&&appAuth.me.email)||null};seedMode=false;
- if(DB){try{await DB.doc('hsnt/data').set(JSON.parse(JSON.stringify(DATA)))}catch(e){msg('Không lưu được: '+esc(e&&e.message||e),true)}}
- render();return rows.length+' biên bản'+(add&&old?' (thêm '+add+')':'')}
+const toIso=v=>v instanceof Date&&!isNaN(v)?new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())+43200000).toISOString().slice(0,10):null;
+const cv=v=>{if(v==null)return null;const d=toIso(v);if(d)return d;if(typeof v==='number')return Math.round(v*1000)/1000;const s=String(v).replace(/[ \t]+/g,' ').trim();return s===''||/^#(N\/A|REF!|VALUE!|DIV\/0!)/.test(s)?null:s};
+function parse(wb,X){const out={sheets:{},rows:[],trk:null},HID=new Set(((wb.Workbook&&wb.Workbook.Sheets)||[]).filter(s=>s.Hidden).map(s=>s.name));
+ for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];if(!ws||!ws['!ref']||HID.has(sn))continue;const a=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  if(/tracking/i.test(sn)){const hr=a.findIndex(r=>r&&nk(r[0])==='stt');if(hr<0)continue;let end=a.length;while(end>hr&&!(a[end-1]||[]).some(v=>v!=null&&v!==''))end--;
+   let nc=0;a.slice(0,end).forEach(r=>{(r||[]).forEach((v,c)=>{if(v!=null&&v!=='')nc=Math.max(nc,c+1)})});
+   out.trk={name:sn.trim(),aoa:a.slice(0,end).map(r=>Array.from({length:nc},(_,c)=>cv(r?r[c]:null))),merges:(ws['!merges']||[]).filter(m=>m.s.r<end&&m.s.c<nc).map(m=>({r1:m.s.r,c1:m.s.c,r2:Math.min(m.e.r,end-1),c2:Math.min(m.e.c,nc-1)})),hdr:hr,nc};continue}
+  let hi=-1;for(let r=0;r<Math.min(a.length,20);r++)if((a[r]||[]).some(c=>nk(c).startsWith('hạng mục nghiệm thu'))){hi=r;break}if(hi<0)continue;
+  const H=a[hi]||[],S=a[hi+1]||[],lab=v=>String(v??'').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n').trim();
+  const subUsed=S.some((v,c)=>lab(v)&&!lab(H[c])||lab(v)&&lab(H[c])&&lab(v)!==lab(H[c]));const C=[];let g=null;
+  for(let c=0;c<Math.max(H.length,S.length);c++){const h=lab(H[c]),s=subUsed?lab(S[c]):'';let l,gg=null;
+   if(h&&s){gg=h;l=s;g=h}else if(!h&&s&&g){gg=g;l=s}else if(!h&&s){l=s}else if(h){l=h;g=null}else{g=null;continue}
+   C.push({k:'c'+c,i:c,l,g:gg,role:roleOf(l)})}
+  const key=sn.trim(),kc=C.find(c=>c.role==='code'),kn=C.find(c=>c.role==='name'),kb=C.find(c=>c.role==='bb');if(!kc||!kn)continue;
+  out.sheets[key]={cols:C.map(({k,l,g,role})=>g?{k,l,g,role}:{k,l,role})};const seen={};
+  for(const line of a.slice(hi+(subUsed?2:1))){const code=cv(line[kc.i]),name=cv(line[kn.i]);if(!code||!name)continue;const bb=kb?String(cv(line[kb.i])??''):'',kk=bb+'|'+code;seen[kk]=(seen[kk]||0)+1;
+   const v={};for(const c of C){if(c.role==='stt')continue;const x=cv(line[c.i]);if(x!=null)v[c.k]=x}out.rows.push({id:key+'|'+(bb||'-')+'|'+code+'|'+seen[kk],sh:key,v})}}
+ if(!out.rows.length)throw new Error('Không thấy sheet có cột “Hạng mục nghiệm thu cấu kiện” và “Vùng điều kiện” (như sheet LIST).');return out}
+async function importBuf(buf,src){const X=await loadX(),got=parse(X.read(buf,{type:'array',cellDates:true}),X);
+ const old=seedMode?{rows:[],del:[]}:DATA,om=new Map(old.rows.map(r=>[r.id,r])),del=new Set(old.del||[]);
+ const rows=got.rows.filter(r=>!del.has(r.id)).map(r=>{const o=om.get(r.id);if(o&&o.e){for(const k in o.e){if(o.v[k]==null)delete r.v[k];else r.v[k]=o.v[k]}r.e=o.e}return r});
+ for(const a of old.rows.filter(r=>r.app)){let i=rows.findIndex(r=>r.id===a.after);if(i<0){rows.push(a);continue}while(i+1<rows.length&&rows[i+1].app)i++;rows.splice(i+1,0,a)}
+ const oId=new Set(old.rows.map(r=>r.id)),add=seedMode?0:got.rows.filter(r=>!oId.has(r.id)).length,at=new Date().toISOString(),keep=old.rows.filter(r=>r.app||r.e).length;
+ DATA={sheets:got.sheets,rows,del:[...del],trk:got.trk||DATA.trk||null,at,src,chg:`Lần nhập file ${new Date(at).toLocaleString('vi-VN')}: ${got.rows.length} dòng từ file${add?' · '+add+' dòng mới':''}${keep?' · giữ '+keep+' dòng đã sửa/thêm trên app':''}.`};seedMode=false;
+ saveData();render();return got.rows.length+' dòng'}
 $('#ioI').addEventListener('click',()=>$('#ioF').click());
 $('#ioF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('Đang đọc file…');try{msg('Đã nhập '+esc(await importBuf(await f.arrayBuffer(),f.name))+' từ '+esc(f.name)+(DB?' – đã lưu cho cả đội.':'.'))}catch(err){msg('Nhập file lỗi: '+esc(err.message||err),true)}});
-$('#ioX').addEventListener('click',async()=>{try{const X=await loadX(),ST=['Chưa xuất','Đã xuất','Đã ký'];
- const aoa=[['HỒ SƠ NGHIỆM THU CÔNG VIỆC – '+SHN(SH)],['Dự án: Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca)'],[],['STT','Số BB','Công tác','Hạng mục nghiệm thu','Vị trí','Ngày NT','Giờ','Khối lượng','Số mẫu','Mác','Biểu mẫu in','GS SOL E&C','TV QLDA & TVGS','Tình trạng','Ngày xuất','Ngày ký','Ghi chú']];
- rowsF().forEach((r,i)=>{const s=STM[r.id]||{};aoa.push([i+1,r.bb||'',r.code,r.name,r.vt||'',r.d?new Date(r.d+'T00:00:00'):'',(r.g1||'')+(r.g2?'–'+r.g2:''),r.kl?+r.kl||r.kl:'',r.mau||'',r.mac||'',forms(r).join(', '),r.gs||'',r.tv||'',ST[stOf(r)],s.x?new Date(s.x+'T00:00:00'):'',s.k?new Date(s.k+'T00:00:00'):'',s.n??r.note??''])});
- const ws=X.utils.aoa_to_sheet(aoa,{cellDates:true,dateNF:'dd/mm/yyyy'});ws['!cols']=[{wch:5},{wch:7},{wch:9},{wch:60},{wch:14},{wch:11},{wch:12},{wch:10},{wch:7},{wch:11},{wch:12},{wch:18},{wch:18},{wch:11},{wch:11},{wch:11},{wch:26}];
- const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'HSNT');const buf=X.write(wb,{type:'array',bookType:'xlsx'}),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn='Ho so nghiem thu '+SH+'.xlsx';
+$('#ioX').addEventListener('click',async()=>{try{const X=await loadX(),wb=X.utils.book_new();
+ if(DATA.trk){const ws=X.utils.aoa_to_sheet(DATA.trk.aoa);ws['!merges']=(DATA.trk.merges||[]).map(m=>({s:{r:m.r1,c:m.c1},e:{r:m.r2,c:m.c2}}));X.utils.book_append_sheet(wb,ws,'Tracking HSNT')}
+ for(const sh of Object.keys(DATA.sheets||{})){const C=cols(sh),two=C.some(c=>c.g),aoa=[],merges=[];
+  aoa.push(C.map((c,i)=>c.g?(i===0||C[i-1].g!==c.g?c.g:''):c.l));if(two){aoa.push(C.map(c=>c.g?c.l:''));C.forEach((c,i)=>{if(!c.g)merges.push({s:{r:0,c:i},e:{r:1,c:i}});else if(i===0||C[i-1].g!==c.g){let j=i;while(j+1<C.length&&C[j+1].g===c.g)j++;merges.push({s:{r:0,c:i},e:{r:0,c:j}})}})}
+  let i=0,last=null;for(const r of rowsOf(sh)){const g=bbOf(r)||dOf(r);if(last!==null&&g!==last)aoa.push([]);last=g;i++;const s=STM[r.id]||{};
+   aoa.push(C.map(c=>{if(c.role==='stt')return i;if(c.role==='x'||c.role==='k'){const d=s[c.role];return d?new Date(d+'T00:00:00'):(r.v[c.k]??'')}const v=r.v[c.k];if((c.role==='d'||c.role==='date')&&/^\d{4}-\d\d-\d\d$/.test(v||''))return new Date(v+'T00:00:00');return v??''}))}
+  const ws=X.utils.aoa_to_sheet(aoa,{cellDates:true,dateNF:'dd/mm/yyyy'});ws['!merges']=merges;ws['!cols']=C.map(c=>({wch:Math.round((W[c.role]||90)/7)}));X.utils.book_append_sheet(wb,ws,sh.slice(0,31))}
+ const buf=X.write(wb,{type:'array',bookType:'xlsx'}),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn='HS IN DV02.1 (app).xlsx';
  const dl=window.claude&&await window.claude.use('downloads');if(dl)await dl.save({filename:fn,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click()}}catch(e){msg('Xuất Excel lỗi: '+esc(e.message||e),true)}});
 
 /* ---------- SharePoint ---------- */
@@ -95,13 +168,22 @@ $('#spSave').addEventListener('click',async()=>{if(!DB||!CAN)return msg('Cần k
  SPC=Object.assign({},SPC,{sp:u,hash:''});try{await DB.doc('hsnt/cfg-sp').set(SPC);spShow();if(u)spRun(true)}catch(e){msg('Không lưu được link: '+esc(e.message||e),true)}});
 $('#spRun').addEventListener('click',()=>spRun(true));
 
-window.__hsnt={parse:(...x)=>parse(...x),importBuf};
+/* ---------- in biểu mẫu (hsnt-print.js + hsnt-forms.json, tải khi cần) ---------- */
+let PRL=null;const loadPr=()=>PRL||(PRL=new Promise((ok,no)=>{if(window.HSNTPrint)return ok(window.HSNTPrint);const s=document.createElement('script');s.src='hsnt-print.js';s.onload=()=>ok(window.HSNTPrint);s.onerror=()=>{PRL=null;no(new Error('Không tải được chức năng in'))};document.head.appendChild(s)}));
+const lab0=l=>nk(l).replace(/\(\s*\d+\s*\)/g,'').replace(/\u200a/g,'').trim();
+function valOf(r,n){const LC=cols('LIST');let k='c'+(n-1);if(r.sh!=='LIST'){const lc=LC.find(c=>c.k===k);if(!lc)return null;const RC=cols(r.sh);const m=RC.find(c=>lab0(c.l)===lab0(lc.l))||(['d','code','name','bb','khu','ma','vt'].includes(lc.role)?RC.find(c=>c.role===lc.role):null);if(!m)return null;k=m.k}
+ const v=r.v[k];if(typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v))return Math.round(Date.parse(v+'T00:00:00Z')/864e5)+25569;if(v==null){const s=STM[r.id]||{},c=cols(r.sh).find(x=>x.k===k);if(c&&(c.role==='x'||c.role==='k')&&s[c.role])return Math.round(Date.parse(s[c.role]+'T00:00:00Z')/864e5)+25569}return v??null}
+async function printRows(list,label){list=list.filter(Boolean);if(!list.length)return msg('Chưa chọn dòng để in.',true);msg('Đang tải biểu mẫu…');
+ try{const P=await loadPr();const items=list.map(r=>{const rows=rowsOf(r.sh);return{forms:forms(r).length?forms(r):['1','2'],ctx:{cur:rows.indexOf(r)+1,rows,valOf}}});
+  await P.open({items,title:'In hồ sơ nghiệm thu – '+label,file:'HSNT '+label});msg('')}catch(e){msg('Không mở được chức năng in: '+esc(e.message||e),true)}}
+$('#prBtn').addEventListener('click',()=>{const cur=LASTF&&findR(LASTF[0]);if(cur&&cur.sh===SH){const b=bbOf(cur);const L=b?rowsOf(SH).filter(r=>bbOf(r)===b):[cur];printRows(L,b?'Biên bản số '+b:'1 dòng')}else{const R=rowsF();if(R.length>60)return msg('Đang chọn '+R.length+' dòng – hãy bấm vào 1 ô của biên bản cần in (hoặc lọc bớt) rồi bấm In lại.',true);printRows(R,R.length+' dòng đang lọc')}});
+window.__hsnt={printRows,parse:(...x)=>parse(...x),importBuf,loadX,get data(){return DATA}};
 render();spShow();
 (async()=>{try{DB=window.claude&&await window.claude.use('db')}catch(e){DB=null}
  $('#sync').textContent=DB?'Đồng bộ trực tuyến':'Bản xem trước – chưa kết nối máy chủ';$('#sync').className='sync'+(DB?' on':'');
  if(!DB){$('#spq').classList.add('off');$('#spSt').textContent='Ô link chỉ dùng được trên app thật (sunblanca-rgdv023.vercel.app).';render();return}
  try{if(window.appAuth)await Promise.race([appAuth.ready,new Promise(r=>setTimeout(r,4000))]);CAN=window.appAuth?appAuth.canEdit('hs'):false;if(!window.appAuth||!appAuth.enabled){const u=await window.claude.use('user');CAN=!!(u&&await u.can('data.write'))}}catch(e){CAN=false}if(!CAN)$('#spq').classList.add('off');
- let first=true;DB.collection('hsnt').onSnapshot(s=>{let cfg={};s.docs.forEach(x=>{const v=x.data();if(x.id==='cfg-sp')cfg=v||{};else if(x.id==='st')STM=(v&&v.m)||{};else if(x.id==='data'&&v&&Array.isArray(v.rows)&&v.rows.length){DATA=v;seedMode=false}});
-  SPC=cfg;spShow();if(!document.activeElement||!document.activeElement.closest('#tb'))render();
+ let first=true;DB.collection('hsnt').onSnapshot(s=>{let cfg={};s.docs.forEach(x=>{const v=x.data();if(x.id==='cfg-sp')cfg=v||{};else if(x.id==='st')STM=(v&&v.m)||{};else if(x.id==='data'&&v&&v.sheets&&Array.isArray(v.rows)&&!dirty){DATA=v;seedMode=false}});
+  SPC=cfg;spShow();if(!dirty&&(!document.activeElement||!document.activeElement.closest('#tb')))render();
   if(first){first=false;if(CAN&&SPC.sp&&(!SPC.at||Date.now()-SPC.at>15*60*1000))setTimeout(()=>spRun(false),1200)}},()=>{})})();
 }
