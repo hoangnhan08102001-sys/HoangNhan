@@ -1318,22 +1318,32 @@ document.addEventListener('click',async e=>{const t=e.target;
 (async()=>{for(let i=0;i<80&&!st.db;i++)await new Promise(r=>setTimeout(r,250));custRender();if(!st.db)return;
  st.db.collection('cfg').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='slcomps');const list=(d&&d.data().items)||[];if(JSON.stringify(list)!==JSON.stringify(CCOMP)){CCOMP=list;custRender()}},()=>{})})();
 
-/* Đồng bộ báo cáo ngày từ bản gốc (sl/reports-sync.json): chỉ ghi ngày chưa có hoặc bản gốc mới hơn; giữ ảnh báo cáo đã có */
+/* Đồng bộ báo cáo ngày từ bản gốc (sl/reports-sync.json): ghi các ngày còn thiếu hoặc khác số liệu bản gốc (hỏi trước khi ghi đè); ảnh báo cáo tự xuất lại */
 (function(){const b=document.getElementById('btnSync');if(!b)return;
  const show=()=>{b.hidden=!(st.db&&st.live&&st.canWrite!==false)};setInterval(show,1500);
- b.addEventListener('click',async()=>{try{b.disabled=true;b.textContent='Đang đồng bộ…';
-  const f=await (await fetch('sl/reports-sync.json',{cache:'no-store'})).json();let n=0;const ds=[];
-  for(const r of (f.reports||[])){if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||''))continue;const cur=st.reports[r.date],raw=RAWR[r.date]||{};
-   if(cur&&cur.updatedAt&&cur.updatedAt>=(r.updatedAt||''))continue;
-   const doc={date:r.date,items:r.items||{},steps:r.steps||{},slabs:r.slabs||{},note:r.note||'',updatedAt:r.updatedAt||new Date().toISOString()};
+ const J=o=>JSON.stringify(o&&typeof o==='object'?Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{}):{});
+ const same=(raw,r)=>J(raw.items)===J(r.items)&&J(raw.steps||raw.statuses)===J(r.steps)&&J(raw.slabs)===J(r.slabs)&&(+raw.lv||0)===(+r.lv||0);
+ const dm=d=>d.split('-').reverse().slice(0,2).join('/');
+ b.addEventListener('click',async()=>{let msg='';try{b.disabled=true;b.textContent='Đang đồng bộ…';
+  const f=await (await fetch('sl/reports-sync.json',{cache:'no-store'})).json();
+  const todo=[],over=[];
+  for(const r of (f.reports||[])){if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||''))continue;const raw=RAWR[r.date];
+   if(!raw){todo.push(r);continue}if(same(raw,r))continue;todo.push(r);over.push(r.date)}
+  if(over.length&&!confirm('Các ngày sau trên app đang khác số liệu bản gốc: '+over.map(dm).join(', ')+'.\nGhi đè theo bản gốc? (ảnh báo cáo các ngày này sẽ tự xuất lại)')){
+   for(let k=todo.length-1;k>=0;k--)if(over.includes(todo[k].date))todo.splice(k,1)}
+  let n=0;const ds=[];
+  for(const r of todo){const raw=RAWR[r.date]||{};
+   const doc={date:r.date,items:r.items||{},steps:r.steps||{},slabs:r.slabs||{},note:r.note||'',updatedAt:new Date().toISOString()};
    if(typeof r.lv==='number')doc.lv=r.lv;
-   for(const k of ['imageId','imageAt','imageV','imageSig','imageAuto','cust','pdf'])if(raw[k]!=null)doc[k]=raw[k];
-   await st.db.doc('slreports/'+r.date).set(doc);n++;ds.push(r.date.split('-').reverse().slice(0,2).join('/'))}
+   for(const k of ['imageId','imageAt','imageV','imageAuto','cust','pdf'])if(raw[k]!=null)doc[k]=raw[k];
+   doc.imageSig='';
+   await st.db.doc('slreports/'+r.date).set(doc);n++;ds.push(dm(r.date))}
   let ex=0;
   if(f.xsteps&&!(XSTEPS.slab.length||XSTEPS.col.length)){const x=Object.assign({},f.xsteps);delete x.updatedAt;await st.db.doc('cfg/slxsteps').set(x);ex++}
-  for(const p of (f.plans||[])){const o=RAWP[p.start];if(o&&(o.updatedAt||'')>=(p.updatedAt||''))continue;await st.db.doc('slplans/'+p.start).set(Object.assign({},p));ex++}
-  b.textContent=(n?('✓ Đã đồng bộ '+n+' ngày: '+ds.join(', ')):'✓ Số liệu ngày đã đủ')+(ex?' · '+ex+' mục cấu hình/kế hoạch':'');
- }catch(e){b.textContent='Lỗi đồng bộ: '+(e&&e.message||e)}finally{b.disabled=false;setTimeout(()=>{b.textContent='⟳ Đồng bộ báo cáo gốc'},6000)}});
+  for(const p of (f.plans||[])){const o=RAWP[p.start];if(o&&J(o.items)===J(p.items)&&o.end===p.end)continue;const q=Object.assign({},p);delete q.updatedAt;await st.db.doc('slplans/'+p.start).set(q);ex++}
+  msg=(n?('✓ Đã đồng bộ '+n+' ngày: '+ds.join(', ')):'✓ Số liệu ngày đã khớp bản gốc')+(ex?' · '+ex+' mục cấu hình/kế hoạch':'');
+  if(n)setTimeout(()=>{try{backfillImages()}catch(e){}},2500);
+ }catch(e){msg='Lỗi đồng bộ: '+(e&&e.message||e)}finally{b.disabled=false;b.textContent=msg;setTimeout(()=>{b.textContent='⟳ Đồng bộ báo cáo gốc'},15000)}});
 })();
 }
 </script>
