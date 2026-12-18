@@ -93,7 +93,7 @@
   const css = document.createElement('style');
   css.textContent = '#auGate{position:fixed;inset:0;z-index:2147483000;background:#F4F6F8;display:grid;place-items:center;padding:20px;font-family:"Times New Roman",Times,serif}' +
     '#auGate .bx{background:#fff;border:1px solid #D8DEE5;border-radius:12px;max-width:440px;width:100%;padding:28px 26px;text-align:center;box-shadow:0 6px 30px #0001;color:#16263A}' +
-    '#auGate img{height:52px}#auGate h2{font-size:14pt;margin:14px 0 6px}#auGate p{font-size:12pt;color:#4A5A6C;margin:6px 0 14px}' +
+    '#auGate img{height:76px}#auGate h2{font-size:14pt;margin:14px 0 6px}#auGate p{font-size:12pt;color:#4A5A6C;margin:6px 0 14px}' +
     '#auGate button{font:inherit;font-size:12pt;padding:9px 16px;border-radius:7px;border:1px solid #17324D;background:#17324D;color:#fff;cursor:pointer;margin:4px}#auGate button.s{background:#fff;color:#17324D}' +
     '#auGate .er{color:#b3261e;font-size:11pt;min-height:1em}' +
     '#auRo{background:#FFF1CC;color:#7A4F00;font-size:11pt;padding:5px 14px;text-align:center;border-bottom:1px solid #f0d36b}' +
@@ -104,7 +104,7 @@
   function gate(title, msg, btns) {
     const go = () => {
       let g = document.getElementById('auGate'); if (!g) { g = document.createElement('div'); g.id = 'auGate'; document.body.appendChild(g); }
-      g.innerHTML = '<div class="bx"><img src="img/logo-sol.png" alt="SOL E&amp;C"><h2></h2><p></p><div class="bt"></div><div class="er"></div></div>';
+      g.innerHTML = '<div class="bx"><img src="img/logo-sol-doc.png" alt="SOL E&amp;C"><h2></h2><p></p><div class="bt"></div><div class="er"></div></div>';
       g.querySelector('h2').textContent = title; g.querySelector('p').textContent = msg;
       for (const [t, f, s] of btns) { const b = document.createElement('button'); b.textContent = t; if (s) b.className = 's'; b.onclick = async () => { g.querySelector('.er').textContent = ''; try { await f(); } catch (e) { g.querySelector('.er').textContent = errMsg(e); } }; g.querySelector('.bt').appendChild(b); }
     };
@@ -196,8 +196,8 @@
 
 /* ===== Khung trang theo Format chuẩn SOL HRM: logo trên thanh menu + thanh breadcrumb xanh ===== */
 (function () {
-  const LOGO_RGB = 'img/SOL%20EnC%20-%20Logo%20ngang%20(RGB).png';      // nền sáng (file gốc, tải lên repo)
-  const LOGO_DARK = 'img/logo-sol.png';                                  // nền tối (âm bản) – dùng khi chưa có file RGB
+  const LOGO_RGB = 'img/logo-sol-ngang.png';      // logo ngang chuẩn (bản màu) – nền sáng
+  const LOGO_DARK = 'img/logo-sol-ngang-trang.png';                        // logo ngang âm bản – nền tối (dự phòng)
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function crumbParts() {
     const f = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
