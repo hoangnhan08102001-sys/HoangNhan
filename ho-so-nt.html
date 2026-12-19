@@ -80,6 +80,14 @@ table.xl td.act .fm{font-size:10.5px;color:var(--ink3);cursor:help;margin-top:1p
 .mini{font:inherit;font-size:13px;line-height:1;min-height:0;padding:3px 6px;margin:0 1px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer;color:var(--ink2)}.mini.del{color:var(--bad)}.mini.cf{background:var(--bad);color:#fff;border-color:var(--bad)}
 table.trk{border-collapse:collapse;font-size:13px;width:100%}table.trk th,table.trk td{border:1px solid #c9d3df;padding:6px 8px;text-align:center}table.trk tr.th th{background:#3A68AD!important;color:#fff!important;position:static!important;white-space:normal}.trkT{margin:4px 0 10px;font-size:16px;color:#1C3467;text-align:center}table.trk td.tt{font-weight:800;font-size:16px;color:#1C3467;border:0;padding:10px}table.trk tr.sec td{background:#E3EDF9;font-weight:700}table.trk .l{text-align:left}
 @media print{#tb input.ce{border:0!important}.mini,#edHint{display:none!important}.scroll.xl{max-height:none;overflow:visible}}
+
+table.xl td.rh{cursor:pointer;user-select:none}table.xl td.rh:hover{background:#dfe8f5}
+table.xl tr.sel td{background:#dbe8fb!important}table.xl tr.sel td.rh{background:#3A68AD!important;color:#fff}table.xl tr.sel td input.ce{background:transparent!important}
+.selBar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding:7px 10px;border:1px solid #b9cdea;border-radius:8px;background:#eef4fd;font-size:13px}
+.selBar[hidden]{display:none}.selBar button{font:inherit;font-weight:600;font-size:12.5px;padding:4px 10px;border:1px solid #c9d3df;border-radius:6px;background:#fff;cursor:pointer}.selBar button.dl{color:var(--bad);border-color:#f2c4bf}.selBar button:disabled{opacity:.5}.selBar .sm{margin-left:auto}
+#ctxM{position:fixed;z-index:10000;min-width:250px;background:#fff;border:1px solid #c9d3df;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:4px;font:13px system-ui,sans-serif}#ctxM[hidden]{display:none}
+#ctxM button{display:flex;justify-content:space-between;gap:16px;width:100%;text-align:left;font:inherit;padding:7px 10px;border:0;background:none;border-radius:5px;cursor:pointer;color:#16263A}#ctxM button:hover{background:#eef4fd}#ctxM button.dl{color:#B42318}#ctxM i{font-style:normal;color:#7B8794;font-size:12px}#ctxM hr{border:0;border-top:1px solid #e1e6ee;margin:3px 0}
+.prBox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:9px 12px;border:1px solid #bfe0cc;border-radius:8px;background:#effaf3}.prBox b{color:#1E7B4F}.prBox label{display:inline-flex;gap:6px;align-items:center;font-size:13px}.prBox input{width:80px;min-height:34px}.prBox select{min-height:34px}.prBox .btn.pri{background:#1E7B4F;border-color:#1E7B4F}.prBox .sm.bad{color:var(--bad)}.prBox input:disabled{opacity:.45}#prBtn.btn.pri{background:#1E7B4F!important;border-color:#1E7B4F!important;color:#fff!important}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -95,11 +103,14 @@ table.trk{border-collapse:collapse;font-size:13px;width:100%}table.trk th,table.
  <section class="tiles" id="tiles"></section>
  <section class="card">
   <div class="dh"><h2 id="tblH">Danh sách biên bản nghiệm thu</h2>
-   <div class="io"><button class="btn" id="prBtn" type="button" title="In bộ biểu mẫu của biên bản đang chọn (bấm vào 1 ô của biên bản trước)">🖨 In biên bản</button><button class="btn" id="addRow" type="button">+ Thêm dòng</button><button class="btn" id="ioI" type="button">Nhập file HS IN</button><button class="btn pri" id="ioX" type="button">Xuất Excel</button><input type="file" id="ioF" accept=".xlsx,.xlsm,.xls" hidden></div></div>
+   <div class="io"><button class="btn" id="addRow" type="button">+ Thêm dòng</button><button class="btn" id="ioI" type="button">Nhập file HS IN</button><button class="btn pri" id="ioX" type="button">Xuất Excel</button><input type="file" id="ioF" accept=".xlsx,.xlsm,.xls" hidden></div></div>
+  <div class="prBox" id="prBox"><b>🖨 In hồ sơ</b><select id="prMode" aria-label="In theo"><option value="stt">Theo STT dòng</option><option value="bb">Theo số biên bản</option><option value="sel" disabled>Dòng đang chọn</option></select>
+   <label>từ <input id="prFrom" inputmode="numeric" placeholder="1" aria-label="In từ"></label><label>đến <input id="prTo" inputmode="numeric" placeholder="5" aria-label="In đến"></label>
+   <button class="btn pri" id="prBtn" type="button">🖨 In</button><span class="sm" id="prInfo"></span></div>
   <div id="gridBox">
    <div class="flt"><input type="search" id="fQ" placeholder="Tìm trong bảng…" aria-label="Tìm kiếm"><select id="fCode" aria-label="Vùng điều kiện"></select><select id="fMon" aria-label="Tháng nghiệm thu"></select><select id="fSt" aria-label="Tình trạng hồ sơ"><option value="">Mọi tình trạng</option><option value="0">Chưa xuất</option><option value="1">Đã xuất, chờ ký</option><option value="2">Đã ký</option></select></div>
-   <p class="sm" id="edHint" style="margin:8px 0 0">Bấm vào ô để nhập như Excel: <b>Enter</b> / <b>↑ ↓</b> chuyển dòng, <b>Tab</b> sang cột kế, <b>Esc</b> huỷ. Dán (Ctrl+V) cả vùng ô copy từ Excel. 🖨 in bộ biểu mẫu của dòng (nút “In biên bản” in cả biên bản đang chọn). Ô nền vàng = đã sửa trên app (nhập lại file không ghi đè). ＋ chèn dòng, ✕ xoá dòng. Tự lưu cho cả đội.</p>
-   <div class="scroll xl" style="margin-top:8px"><table id="tb" class="xl"><thead></thead><tbody></tbody></table></div>
+   <p class="sm" id="edHint" style="margin:8px 0 0">Bấm vào ô để nhập như Excel: <b>Enter</b> / <b>↑ ↓</b> chuyển dòng, <b>Tab</b> sang cột kế, <b>Esc</b> huỷ. Dán (Ctrl+V) cả vùng ô copy từ Excel. 🖨 cuối dòng in bộ biểu mẫu của dòng đó; ô “In hồ sơ” in theo khoảng STT / số biên bản. Ô nền vàng = đã sửa trên app (nhập lại file không ghi đè). Bấm <b>số STT</b> để chọn dòng (Shift chọn liền, Ctrl chọn thêm), <b>chuột phải</b> để copy / chèn / nhân bản / xoá nhiều dòng; Ctrl+C, Ctrl+V, Delete, Ctrl+Z như Excel. Tự lưu cho cả đội.</p>
+   <div class="selBar" id="selBar" hidden></div><div class="scroll xl" style="margin-top:8px"><table id="tb" class="xl"><thead></thead><tbody></tbody></table></div>
   </div>
   <div id="trkBox" hidden></div>
   <div class="spq" id="spq"><b>🔗 Link SharePoint</b><input id="spL" placeholder="Dán link file HS IN DV02.1 trên SharePoint (loại “Anyone with the link”)"><button class="btn" id="spSave" type="button">Lưu link</button><button class="btn" id="spRun" type="button">Cập nhật ngay</button><span class="sm" id="spSt"></span></div>
