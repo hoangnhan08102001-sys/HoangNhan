@@ -54,11 +54,11 @@ function render(){
  $('#take').innerHTML=`<b>${esc(SHN(SH)||'')}</b>: ${n} biên bản · ${x} đã xuất · ${k} đã ký · ${n-x} chưa xuất${ed?` · ${ed} dòng sửa/thêm trên app`:''}${DATA.at?` · file nhập lúc ${esc(new Date(DATA.at).toLocaleString('vi-VN'))}`:' · dữ liệu từ file HS IN DV02.1'}.`;
  const CH=DATA.chg;$('#chg').hidden=!CH;$('#chg').textContent=CH||'';
  const C=cols(SH),E=can(),R=rowsF();$('#tb thead').innerHTML=head(SH);
- let h='',last=null,i=0;const grp=r=>bbOf(r)?'b'+bbOf(r):'d'+dOf(r);
+ let h='',last=null,i=0;const IDX=new Map(all.map((r,j)=>[r.id,j+1]));const grp=r=>bbOf(r)?'b'+bbOf(r):'d'+dOf(r);
  for(const r of R){const g=grp(r);if(g!==last){if(last!==null)h+=`<tr class="sep"><td colspan="${C.length+1}"></td></tr>`;last=g}
-  i++;const s=STM[r.id]||{};
-  h+=`<tr data-id="${esc(r.id)}" class="${stOf(r)===2?'done':''}${r.app?' app':''}">`+C.map(c=>{
-   if(c.role==='stt')return `<td class="n">${i}</td>`;
+  i=IDX.get(r.id);const s=STM[r.id]||{};
+  h+=`<tr data-id="${esc(r.id)}" class="${stOf(r)===2?'done':''}${r.app?' app':''}${SEL.has(r.id)?' sel':''}">`+C.map(c=>{
+   if(c.role==='stt')return `<td class="n rh" data-rh="${esc(r.id)}" title="Bấm chọn dòng (Shift = chọn liền nhiều dòng, Ctrl = chọn thêm) · chuột phải để copy / chèn / xoá">${i}</td>`;
    if(c.role==='x'||c.role==='k'){const f=c.role,on=s[f]||r.v[c.k];return `<td class="ck"><label><input type="checkbox" data-f="${f}"${on?' checked':''}${E?'':' disabled'} aria-label="${f==='x'?'Đã xuất':'Đã ký'} – dòng ${i}">${s[f]?`<span class="dt">${esc(dm(s[f]))}</span>`:''}</label></td>`}
    const v=shown(c,r.v[c.k]),edc=r.e&&r.e[c.k]?'ed':'',L=['name','long','note','vt'].includes(c.role)?' l':'';
    if(!E)return `<td class="${edc}${L}" title="${esc(v)}">${esc(v)}</td>`;
@@ -66,7 +66,7 @@ function render(){
    `<td class="act"><button type="button" class="mini pr" data-pr="${esc(r.id)}" title="In biểu mẫu của dòng này">🖨</button>${E?`<button type="button" class="mini" data-add="${esc(r.id)}" title="Chèn dòng bên dưới">＋</button><button type="button" class="mini del" data-del="${esc(r.id)}" title="Xoá dòng">✕</button>`:''}${forms(r).length?`<div class="fm" title="${esc(forms(r).map(f=>f+': '+(FT[f]||'sheet '+f)).join('\n'))}">${forms(r).map(esc).join(' · ')}</div>`:''}</td></tr>`}
  $('#tb tbody').innerHTML=h||`<tr><td colspan="${C.length+1}" class="sm">Không có dòng nào khớp bộ lọc.</td></tr>`;
  $('#tblH').textContent=`${SHN(SH)} (${R.length}/${n} dòng)`;{const r1=$('#tb thead tr');if(r1)$('#tb').style.setProperty('--h1',r1.offsetHeight+'px')}
- $('#ioI').disabled=!E;$('#addRow').hidden=!E;$('#prBtn').style.display=SH==='TRK'?'none':'';$('#edHint').hidden=!E;
+ selBar();$('#ioI').disabled=!E;$('#addRow').hidden=!E;$('#prBox').style.display=SH==='TRK'?'none':'';prInfo();$('#edHint').hidden=!E;
  if(LASTF){const el=document.querySelector(`#tb tr[data-id="${CSS.escape(LASTF[0])}"] input[data-k="${CSS.escape(LASTF[1])}"]`);if(el&&document.activeElement!==el&&LASTF[2]){el.focus({preventScroll:false});try{el.select()}catch(e){}LASTF[2]=0}}}
 function renderTrk(){const T=DATA.trk,H=T.hdr;
  const skip=new Set(),span={};(T.merges||[]).filter(m=>m.r1>=H).forEach(m=>{span[m.r1+','+m.c1]=m;for(let r=m.r1;r<=m.r2;r++)for(let c=m.c1;c<=m.c2;c++)if(r!==m.r1||c!==m.c1)skip.add(r+','+c)});
@@ -110,12 +110,54 @@ function newRow(after){const sh=SH,r={id:'app|'+Date.now().toString(36)+Math.ran
 const firstK=()=>keyOf(SH,'name')||(cols(SH)[1]||{}).k;
 $('#tb').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]');
  const pb=e.target.closest('[data-pr]');if(pb){printRows([findR(pb.dataset.pr)],'Dòng '+(rowsF().indexOf(findR(pb.dataset.pr))+1));return}
- if(a){const r=newRow(findR(a.dataset.add));saveData();LASTF=[r.id,firstK(),1];render();return}
- if(d){if(d.dataset.ok!=='1'){d.dataset.ok='1';d.textContent='Xoá?';d.classList.add('cf');setTimeout(()=>{d.dataset.ok='';d.textContent='✕';d.classList.remove('cf')},3000);return}
-  const r=findR(d.dataset.del);if(!r)return;DATA.rows=DATA.rows.filter(x=>x!==r);if(!r.app){DATA.del=DATA.del||[];DATA.del.push(r.id)}if(STM[r.id]){delete STM[r.id];saveSt()}saveData();LASTF=null;render();msg('Đã xoá 1 dòng.')}});
-$('#addRow').addEventListener('click',()=>{const cur=LASTF&&findR(LASTF[0]),R=rowsOf(SH),r=newRow(cur&&cur.sh===SH?cur:R[R.length-1]);saveData();LASTF=[r.id,firstK(),1];['fQ','fCode','fMon','fSt'].forEach(i=>$('#'+i).value='');render()});
-$('#shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;SH=b.dataset.sh;LASTF=null;try{localStorage.setItem('hsnt.sh',SH)}catch(e){}['fCode','fMon'].forEach(i=>$('#'+i).value='');render()});
+ if(a){insBlank(findR(a.dataset.add),'below',1);return}
+ if(d){const id=d.dataset.del;delRows(SEL.has(id)?[...SEL]:[id]);return}
+ const rh=e.target.closest('[data-rh]');if(rh){selClick(rh.dataset.rh,e);return}});
+$('#addRow').addEventListener('click',()=>{const rs=selRows(),cur=rs[rs.length-1]||(LASTF&&findR(LASTF[0])),R=rowsOf(SH);['fQ','fCode','fMon','fSt'].forEach(i=>$('#'+i).value='');insBlank(cur&&cur.sh===SH?cur:R[R.length-1],'below',1)});
+$('#shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;SH=b.dataset.sh;LASTF=null;SEL.clear();try{localStorage.setItem('hsnt.sh',SH)}catch(e){}['fCode','fMon'].forEach(i=>$('#'+i).value='');render()});
 ['fCode','fMon','fSt'].forEach(id=>$('#'+id).addEventListener('change',render));let qT;$('#fQ').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(render,200)});
+
+/* ---------- thao tác dòng như Excel: chọn nhiều dòng, copy / dán chèn, chèn dòng trống, nhân bản, xoá, hoàn tác ---------- */
+const SEL=new Set();let ANCH=null,CLIP=[],UNDO=null;
+const visIds=()=>[...document.querySelectorAll('#tb tbody tr[data-id]')].map(t=>t.dataset.id);
+function selClick(id,e){const ids=visIds();if(e.shiftKey&&ANCH&&ids.includes(ANCH)){const a=ids.indexOf(ANCH),b=ids.indexOf(id);if(!(e.ctrlKey||e.metaKey))SEL.clear();ids.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>SEL.add(x))}
+ else if(e.ctrlKey||e.metaKey){SEL.has(id)?SEL.delete(id):SEL.add(id);ANCH=id}else{const only=SEL.size===1&&SEL.has(id);SEL.clear();if(!only)SEL.add(id);ANCH=id}
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();paintSel()}
+function paintSel(){document.querySelectorAll('#tb tbody tr[data-id]').forEach(t=>t.classList.toggle('sel',SEL.has(t.dataset.id)));selBar()}
+const selRows=()=>{const ids=new Set(SEL);return DATA.rows.filter(r=>r.sh===SH&&ids.has(r.id))};
+function selBar(){try{prInfo()}catch(e){}const b=$('#selBar');if(!b)return;const n=selRows().length,E=can();b.hidden=!n&&!CLIP.length||SH==='TRK';if(b.hidden)return;
+ b.innerHTML=`<b>${n?n+' dòng đang chọn':'Chưa chọn dòng'}</b>${n?`<button type="button" data-op="print">🖨 In ${n} dòng</button><button type="button" data-op="copy">⧉ Copy</button>`:''}${E&&CLIP.length?`<button type="button" data-op="paste"${n?'':' disabled'}>📋 Chèn ${CLIP.length} dòng đã copy</button>`:''}${E&&n?`<button type="button" data-op="above">⤒ Chèn dòng trống phía trên</button><button type="button" data-op="below">⤓ Chèn dòng trống phía dưới</button><button type="button" data-op="dup">⧉ Nhân bản</button><button type="button" data-op="del" class="dl">✕ Xoá ${n} dòng</button>`:''}${n?`<button type="button" data-op="none">Bỏ chọn</button>`:''}<span class="sm">Ctrl+C copy · Ctrl+V chèn · Delete xoá · Ctrl+Z hoàn tác</span>`}
+function snap(){UNDO={rows:JSON.parse(JSON.stringify(DATA.rows)),del:[...(DATA.del||[])],stm:JSON.parse(JSON.stringify(STM))}}
+function undo(){if(!UNDO)return msg('Không có thao tác để hoàn tác.');DATA.rows=UNDO.rows;DATA.del=UNDO.del;STM=UNDO.stm;UNDO=null;SEL.clear();saveData();saveSt();render();msg('Đã hoàn tác.')}
+function okMsg(t){msg(esc(t)+' <button type="button" class="mini" id="undoBtn">↶ Hoàn tác</button>');const u=$('#undoBtn');if(u)u.onclick=undo}
+function delRows(ids){if(!can())return;const set=new Set(ids),rs=DATA.rows.filter(r=>set.has(r.id));if(!rs.length)return;snap();
+ DATA.rows=DATA.rows.filter(r=>!set.has(r.id));DATA.del=DATA.del||[];rs.forEach(r=>{if(!r.app)DATA.del.push(r.id);if(STM[r.id]){delete STM[r.id]}});
+ SEL.clear();LASTF=null;saveData();saveSt();render();okMsg(`Đã xoá ${rs.length} dòng.`)}
+const newId=()=>'app|'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function insertAt(anchor,pos,list){/* chèn list dòng (đã có v) trước/sau anchor, giữ thứ tự */
+ const sh=anchor?anchor.sh:SH,rowsSh=DATA.rows.filter(r=>r.sh===sh);let prev=pos==='above'?rowsSh[rowsSh.indexOf(anchor)-1]||null:anchor;
+ let idx=prev?DATA.rows.indexOf(prev)+1:(anchor?DATA.rows.indexOf(anchor):DATA.rows.length);const made=[];
+ for(const v of list){const r={id:newId(),sh,app:1,v:JSON.parse(JSON.stringify(v))};if(prev)r.after=prev.id;DATA.rows.splice(idx++,0,r);made.push(r);prev=r}return made}
+function insBlank(anchor,pos,n){if(!can()||!anchor)return;snap();const base={};['khu','ma','bb'].forEach(role=>{const k=keyOf(anchor.sh,role);if(k&&anchor.v[k]!=null)base[k]=anchor.v[k]});
+ const made=insertAt(anchor,pos,Array.from({length:n},()=>base));SEL.clear();made.forEach(r=>SEL.add(r.id));saveData();LASTF=[made[0].id,firstK(),1];render();okMsg(`Đã chèn ${n} dòng trống ${pos==='above'?'phía trên':'phía dưới'}.`)}
+const tsv=rs=>{const C=cols(SH).filter(c=>!['x','k'].includes(c.role));return rs.map(r=>C.map(c=>c.role==='stt'?'':shown(c,r.v[c.k]).replace(/[\t\n]/g,' ')).join('\t')).join('\n')};
+function copyRows(){const rs=selRows();if(!rs.length)return;CLIP=rs.map(r=>r.v);try{navigator.clipboard&&navigator.clipboard.writeText(tsv(rs)).catch(()=>{})}catch(e){}selBar();msg(`Đã copy ${rs.length} dòng – chọn dòng rồi bấm “Chèn ${rs.length} dòng đã copy” (hoặc Ctrl+V) để chèn bên dưới. Có thể dán sang Excel.`)}
+function pasteRows(){if(!can()||!CLIP.length)return;const rs=selRows(),anchor=rs[rs.length-1]||rowsOf(SH).slice(-1)[0];if(!anchor)return;snap();const made=insertAt(anchor,'below',CLIP);SEL.clear();made.forEach(r=>SEL.add(r.id));saveData();render();okMsg(`Đã chèn ${made.length} dòng đã copy.`)}
+function dupRows(){const rs=selRows();if(!can()||!rs.length)return;snap();const made=insertAt(rs[rs.length-1],'below',rs.map(r=>r.v));SEL.clear();made.forEach(r=>SEL.add(r.id));saveData();render();okMsg(`Đã nhân bản ${made.length} dòng.`)}
+function op(k){const rs=selRows();if(k==='print'){printRows(rs,rs.length+' dòng đã chọn');hideCtx();return}if(k==='copy')copyRows();else if(k==='paste')pasteRows();else if(k==='dup')dupRows();else if(k==='del')delRows(rs.map(r=>r.id));
+ else if(k==='above')insBlank(rs[0],'above',rs.length);else if(k==='below')insBlank(rs[rs.length-1],'below',rs.length);else if(k==='none'){SEL.clear();paintSel()}hideCtx()}
+document.addEventListener('click',e=>{const b=e.target.closest('#selBar [data-op],#ctxM [data-op]');if(b){op(b.dataset.op);return}if(!e.target.closest('#ctxM'))hideCtx()});
+function hideCtx(){const m=$('#ctxM');if(m)m.hidden=true}
+$('#tb').addEventListener('contextmenu',e=>{const tr=e.target.closest('tbody tr[data-id]');if(!tr||e.target.closest('input.ce:focus'))return;e.preventDefault();const id=tr.dataset.id;if(!SEL.has(id)){SEL.clear();SEL.add(id);ANCH=id;paintSel()}
+ const n=selRows().length,E=can();let m=$('#ctxM');if(!m){m=document.createElement('div');m.id='ctxM';m.setAttribute('role','menu');document.body.appendChild(m)}
+ m.innerHTML=`<button data-op="print">🖨 In ${n} dòng<i>Ctrl+P</i></button><button data-op="copy">⧉ Copy ${n} dòng<i>Ctrl+C</i></button>`+(E?`${CLIP.length?`<button data-op="paste">📋 Chèn ${CLIP.length} dòng đã copy (bên dưới)<i>Ctrl+V</i></button>`:''}<hr><button data-op="above">⤒ Chèn ${n} dòng trống phía trên</button><button data-op="below">⤓ Chèn ${n} dòng trống phía dưới</button><button data-op="dup">⧉ Nhân bản ${n} dòng</button><hr><button data-op="del" class="dl">✕ Xoá ${n} dòng<i>Delete</i></button>`:'');
+ m.hidden=false;const W=m.offsetWidth,H=m.offsetHeight;m.style.left=Math.min(e.clientX,innerWidth-W-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-H-8)+'px'});
+document.addEventListener('keydown',e=>{if(SH==='TRK'||$('#pvDlg'))return;const a=document.activeElement,typing=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable);
+ if(e.key==='Escape'){hideCtx();if(!typing&&SEL.size){SEL.clear();paintSel()}return}
+ if(typing)return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&k==='z'){e.preventDefault();undo();return}if(!selRows().length)return;
+ if(mod&&k==='p'){e.preventDefault();op('print')}else if(mod&&k==='c'){e.preventDefault();copyRows()}else if(mod&&k==='v'){e.preventDefault();pasteRows()}else if(mod&&k==='d'){e.preventDefault();dupRows()}
+ else if(e.key==='Delete'||(mod&&(k==='-'||k==='backspace'))){e.preventDefault();op('del')}else if(mod&&(k==='+'||k==='='||(e.shiftKey&&k==='='))){e.preventDefault();op('above')}});
 
 /* ---------- Excel ---------- */
 let XL=null;const loadX=()=>XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='xlsx-style.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('Không tải được thư viện Excel'))};document.head.appendChild(s)}));
@@ -164,7 +206,7 @@ async function spRun(force){if(spBusy||!DB||!SPC.sp)return;spBusy=true;const st=
   const hash=r.headers.get('X-File-Hash')||'';if(!force&&hash&&hash===SPC.hash)st.msg='file không đổi';else{st.msg='đã nhập '+await importBuf(await r.arrayBuffer(),'SharePoint');st.hash=hash}}
  catch(e){st.msg='lỗi: '+(e&&e.message||e);if(force)msg('Không cập nhật được từ SharePoint: '+esc(e&&e.message||e),true)}
  SPC=st;try{await DB.doc('hsnt/cfg-sp').set(SPC)}catch(e){}spShow();spBusy=false}
-$('#spSave').addEventListener('click',async()=>{if(!DB||!CAN)return msg('Cần kết nối máy chủ và quyền sửa mục Hồ sơ công việc.',true);const u=$('#spL').value.trim();if(u&&!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(u))return msg('Link phải là link SharePoint dạng https://….sharepoint.com/…',true);
+$('#spSave').addEventListener('click',async()=>{if(!DB||!CAN)return msg('Cần kết nối máy chủ và quyền sửa mục Hồ sơ nghiệm thu công việc.',true);const u=$('#spL').value.trim();if(u&&!/^https:\/\/[^/]+\.sharepoint\.com\//i.test(u))return msg('Link phải là link SharePoint dạng https://….sharepoint.com/…',true);
  SPC=Object.assign({},SPC,{sp:u,hash:''});try{await DB.doc('hsnt/cfg-sp').set(SPC);spShow();if(u)spRun(true)}catch(e){msg('Không lưu được link: '+esc(e.message||e),true)}});
 $('#spRun').addEventListener('click',()=>spRun(true));
 
@@ -176,13 +218,27 @@ function valOf(r,n){const LC=cols('LIST');let k='c'+(n-1);if(r.sh!=='LIST'){cons
 async function printRows(list,label){list=list.filter(Boolean);if(!list.length)return msg('Chưa chọn dòng để in.',true);msg('Đang tải biểu mẫu…');
  try{const P=await loadPr();const items=list.map(r=>{const rows=rowsOf(r.sh);return{forms:forms(r).length?forms(r):['1','2'],ctx:{cur:rows.indexOf(r)+1,rows,valOf}}});
   await P.open({items,title:'In hồ sơ nghiệm thu – '+label,file:'HSNT '+label});msg('')}catch(e){msg('Không mở được chức năng in: '+esc(e.message||e),true)}}
-$('#prBtn').addEventListener('click',()=>{const cur=LASTF&&findR(LASTF[0]);if(cur&&cur.sh===SH){const b=bbOf(cur);const L=b?rowsOf(SH).filter(r=>bbOf(r)===b):[cur];printRows(L,b?'Biên bản số '+b:'1 dòng')}else{const R=rowsF();if(R.length>60)return msg('Đang chọn '+R.length+' dòng – hãy bấm vào 1 ô của biên bản cần in (hoặc lọc bớt) rồi bấm In lại.',true);printRows(R,R.length+' dòng đang lọc')}});
+/* In theo khoảng: từ STT … đến STT … (STT cột đầu bảng, theo thứ tự trong sheet) hoặc từ số biên bản … đến …; có dòng đang chọn thì in các dòng đó */
+function prList(){const mode=$('#prMode').value,a=$('#prFrom').value.trim(),b=$('#prTo').value.trim(),all=rowsOf(SH);
+ if(mode==='sel'){const r=selRows();return[r,r.length+' dòng đã chọn']}
+ if(!a&&!b)return[[],''];const A=a||b,B=b||a;
+ if(mode==='stt'){let x=parseInt(A,10),y=parseInt(B,10);if(!(x>0&&y>0))return[null,'Nhập số STT hợp lệ'];if(x>y)[x,y]=[y,x];return[all.slice(x-1,y),'STT '+x+(y>x?'–'+y:'')]}
+ const n=v=>parseFloat(String(v).replace(',','.'));let x=n(A),y=n(B);if(!isFinite(x)||!isFinite(y))return[null,'Nhập số biên bản hợp lệ'];if(x>y)[x,y]=[y,x];
+ return[all.filter(r=>{const v=n(bbOf(r));return isFinite(v)&&v>=x&&v<=y}),'Biên bản số '+x+(y>x?'–'+y:'')]}
+function prInfo(){const el=$('#prInfo');if(!el)return;const m=$('#prMode');const hasSel=selRows().length;const o=m.querySelector('option[value=sel]');o.disabled=!hasSel;o.textContent=hasSel?'Dòng đang chọn ('+hasSel+')':'Dòng đang chọn';if(m.value==='sel'&&!hasSel)m.value='stt';
+ const isSel=m.value==='sel';$('#prFrom').disabled=$('#prTo').disabled=isSel;const[L,lab]=prList();if(L===null){el.textContent=lab;el.className='sm bad';return}
+ const pages=(L||[]).reduce((t,r)=>t+(forms(r).length||2),0);el.className='sm';el.textContent=L&&L.length?`${L.length} dòng · ${pages} trang`:(m.value==='stt'?`Có ${rowsOf(SH).length} dòng (STT 1–${rowsOf(SH).length})`:'')}
+['prMode','prFrom','prTo'].forEach(id=>$('#'+id).addEventListener('input',prInfo));$('#prMode').addEventListener('change',prInfo);
+$('#prFrom').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#prTo').focus()}});$('#prTo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#prBtn').click()}});
+$('#prBtn').addEventListener('click',()=>{const[L,lab]=prList();if(L===null)return msg(lab,true);
+ if(!L.length){const cur=LASTF&&findR(LASTF[0]);if(cur&&cur.sh===SH){const b=bbOf(cur);return printRows(b?rowsOf(SH).filter(r=>bbOf(r)===b):[cur],b?'Biên bản số '+b:'1 dòng')}return msg('Nhập khoảng cần in (từ … đến …), hoặc chọn dòng bằng cách bấm số STT.',true)}
+ if(L.length>300)return msg('Khoảng in có '+L.length+' dòng – hãy in tối đa 300 dòng mỗi lần.',true);printRows(L,lab)});
 window.__hsnt={printRows,parse:(...x)=>parse(...x),importBuf,loadX,get data(){return DATA}};
 render();spShow();
 (async()=>{try{DB=window.claude&&await window.claude.use('db')}catch(e){DB=null}
  $('#sync').textContent=DB?'Đồng bộ trực tuyến':'Bản xem trước – chưa kết nối máy chủ';$('#sync').className='sync'+(DB?' on':'');
  if(!DB){$('#spq').classList.add('off');$('#spSt').textContent='Ô link chỉ dùng được trên app thật (sunblanca-rgdv023.vercel.app).';render();return}
- try{if(window.appAuth)await Promise.race([appAuth.ready,new Promise(r=>setTimeout(r,4000))]);CAN=window.appAuth?appAuth.canEdit('hs'):false;if(!window.appAuth||!appAuth.enabled){const u=await window.claude.use('user');CAN=!!(u&&await u.can('data.write'))}}catch(e){CAN=false}if(!CAN)$('#spq').classList.add('off');
+ try{if(window.appAuth)await Promise.race([appAuth.ready,new Promise(r=>setTimeout(r,4000))]);CAN=window.appAuth?appAuth.canEdit('hsnt'):false;if(!window.appAuth||!appAuth.enabled){const u=await window.claude.use('user');CAN=!!(u&&await u.can('data.write'))}}catch(e){CAN=false}if(!CAN)$('#spq').classList.add('off');
  let first=true;DB.collection('hsnt').onSnapshot(s=>{let cfg={};s.docs.forEach(x=>{const v=x.data();if(x.id==='cfg-sp')cfg=v||{};else if(x.id==='st')STM=(v&&v.m)||{};else if(x.id==='data'&&v&&v.sheets&&Array.isArray(v.rows)&&!dirty){DATA=v;seedMode=false}});
   SPC=cfg;spShow();if(!dirty&&(!document.activeElement||!document.activeElement.closest('#tb')))render();
   if(first){first=false;if(CAN&&SPC.sp&&(!SPC.at||Date.now()-SPC.at>15*60*1000))setTimeout(()=>spRun(false),1200)}},()=>{})})();
