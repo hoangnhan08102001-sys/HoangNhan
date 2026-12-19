@@ -42,7 +42,7 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line2);text-align:right;whit
 th{color:var(--ink2);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--sheet);z-index:1}
 th.l,td.l{text-align:left}tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .wk td.n0{color:var(--ink3)}.wk tr.g td{background:#EEF2F7;font-weight:700;color:#17324D}.wk tr.t td{color:var(--ink2)}.wk th.sel,.wk td.sel{background:#FFF4E5}
-.wk td.nil{color:#C3CAD2}
+.mxr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:13px}.mxr label{display:inline-flex;gap:5px;align-items:center}.mxr input{padding:3px 6px;border:1px solid #C9D3DE;border-radius:6px;font:inherit;font-size:13px;background:#fff;color:#16263A}.mxr button.qa{font:inherit;font-size:12px;padding:3px 8px;border:1px solid #C9D3DE;border-radius:14px;background:#fff;cursor:pointer;color:#4A5A6C}.wk td.nil{color:#C3CAD2}.wk input.qn,.wk input.qj{font:inherit;padding:3px 6px;border:1px solid #C9D3DE;border-radius:6px;background:#fff;color:#16263A}.wk input.qn{font-weight:700;width:170px}.wk input.qj{width:120px}.wk td.act,.wk th.act{white-space:nowrap;text-align:center;width:92px}.wk button.qa{font:inherit;font-size:12px;padding:2px 7px;border:1px solid #C9D3DE;border-radius:5px;background:#fff;cursor:pointer;color:#4A5A6C}.wk button.qa.dl{color:#B42318;border-color:#F2C4BF}.wk tr.addn td{background:#F5F9FF;padding:8px 10px}.wk tr.addn input{min-width:220px;padding:5px 8px;border:1px solid #C9D3DE;border-radius:6px;font:inherit}.wk td.ed{background:#FFF8D6!important;box-shadow:inset 0 -2px 0 #E0A800}.wk td.ed.sel{background:#FFEFB0!important}.wk input.qe{width:54px;font:inherit;font-size:13px;text-align:right;padding:3px 5px;border:1px solid #C9D3DE;border-radius:6px;background:#fff;color:inherit}.wk input.qe:focus{outline:2px solid #2E6FAE;border-color:#2E6FAE}.wk td.ed input.qe{background:#FFF8D6;border-color:#E0A800}.qeBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;padding:8px 12px;border-radius:8px;background:#EEF5FD;font-size:13.5px;color:#23415F}.qeBar[hidden]{display:none}.qeBar .sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:#FFF8D6;border:1px solid #E0A800;vertical-align:-1px}
 .cc{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:18px 32px;align-items:center}
 .cc h3{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin:0 0 10px;font-weight:700}
 .dn2{position:relative;width:200px;height:200px;margin:0 auto 12px}.dn2 svg{display:block}.dn2 .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.dn2 .c b{font-size:40px;font-weight:800;color:var(--navy);line-height:1}.dn2 .c span{font-size:13px;color:var(--ink2);margin-top:4px}
@@ -78,11 +78,12 @@ th.l,td.l{text-align:left}tfoot td{font-weight:700;border-top:2px solid var(--in
  <section class="card"><div class="cc"><div><h3 id="ccH">Cơ cấu theo tổ đội</h3><div class="dn2" id="ccD"></div><div class="cl" id="ccL"></div></div><div><h3 id="cbH">Theo nhà thầu</h3><div class="cb" id="ccB"></div><p class="note" id="ccN" style="margin-top:12px"></p></div></div></section>
  <section class="grid2">
   <div class="card"><h2 id="tNtpH">Theo nhà thầu phụ</h2><p class="note">Giờ hành chính (HC) và tăng ca (TC) trong ngày đang chọn; cột “TB 7 ngày” là trung bình quân số HC 7 ngày gần nhất có số liệu.</p><div class="scroll"><table id="tNtp"></table></div></div>
-  <div class="card"><h2>Tỷ trọng công việc trong 7 ngày</h2><p class="note" id="mixNote"></p><div id="mix"></div></div>
+  <div class="card"><h2 id="mixH">Tỷ trọng công việc trong 7 ngày</h2><div class="mxr"><label>Từ <input type="date" id="mxF" aria-label="Từ ngày"></label><label>đến <input type="date" id="mxT" aria-label="Đến ngày"></label><button type="button" class="qa" id="mx7">7 ngày gần nhất</button><button type="button" class="qa" id="mxM">Tháng này</button><button type="button" class="qa" id="mxA">Toàn bộ</button></div><p class="note" id="mixNote"></p><div id="mix"></div></div>
  </section>
  <section class="card">
   <div class="dh"><div><h2>Bảng chi tiết theo tuần</h2><p class="note">Giống bảng gốc trong file Excel – mỗi nhà thầu phụ: Thép, Cốp pha, Công nhật, Tăng ca.</p></div>
-   <div class="io"><button class="btn" id="wPrev" type="button">◀ Tuần trước</button><b id="wLab"></b><button class="btn" id="wNext" type="button">Tuần sau ▶</button></div></div>
+   <div class="io"><button class="btn" id="wPrev" type="button">◀ Tuần trước</button><b id="wLab"></b><button class="btn" id="wNext" type="button">Tuần sau ▶</button><button class="btn" id="wEdit" type="button" title="Sửa số liệu ngay trên bảng – báo cáo, biểu đồ tự tính lại">✎ Sửa trực tiếp</button></div></div>
+  <div class="qeBar" id="qeBar" hidden><span>Đang sửa trực tiếp như Excel: gõ số rồi <b>Enter</b> / <b>Tab</b> / phím mũi tên để chuyển ô, <b>Ctrl+V</b> dán cả vùng ô copy từ Excel – lưu ngay cho cả nhóm, các bảng và biểu đồ tự cập nhật. <b>⌫</b> xoá số liệu dòng trong tuần, <b>✕ Xoá NTP</b> bỏ nhà thầu phụ, ô cuối bảng để thêm nhà thầu phụ mới. Để trống = chưa báo cáo, 0 = không có người. Ô <span class="sw"></span> là ô đã chỉnh tay (giữ nguyên kể cả khi file SharePoint cập nhật).</span><span style="flex:1"></span><button class="btn" id="qeClr" type="button">Bỏ chỉnh tay tuần này</button><button class="btn" id="qeDone" type="button">Xong</button><span id="qeSt" style="color:#5A6B82"></span></div>
   <div class="scroll"><table id="tWeek" class="wk"></table></div>
  </section>
  <section class="card">
@@ -104,9 +105,21 @@ th.l,td.l{text-align:left}tfoot td{font-weight:700;border-top:2px solid var(--in
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SEED=JSON.parse(document.getElementById('qsseed').textContent);
-let D=SEED,META={file:SEED.file,sheet:SEED.sheet,ts:null,seed:true},DB=null,CAN=false,CFG={},DAY=-1,G='ntp',RANGE=30,WK=null;
+let D=SEED,BASE=SEED,EDITS={},NX={add:[],del:[]},EDIT=false,LASTF=null,META={file:SEED.file,sheet:SEED.sheet,ts:null,seed:true},DB=null,CAN=false,CFG={},DAY=-1,G='ntp',RANGE=30,WK=null;
+const EK=['thep','cp','cn','tc_thep','tc_cp','tc_cn'];
+/* số liệu hiển thị = số liệu file (BASE) + các ô chỉnh tay (EDITS: {ngày:{tên NTP:{mã:số|null}}}) */
+function merge(){const ds=new Set(BASE.dates);for(const d in EDITS)ds.add(d);const dates=[...ds].sort();const ix=new Map(BASE.dates.map((d,i)=>[d,i]));
+ const ntp=BASE.ntp.map(n=>({name:n.name,v:Object.fromEntries(Object.entries(n.v||{}).map(([k,a])=>[k,dates.map(d=>ix.has(d)?(a[ix.get(d)]??null):null)]))}));
+ for(const d in EDITS){const j=dates.indexOf(d);for(const nm in EDITS[d]){let n=ntp.find(x=>x.name===nm);if(!n){n={name:nm,v:{}};ntp.push(n)}for(const k in EDITS[d][nm]){if(!n.v[k])n.v[k]=dates.map(()=>null);n.v[k][j]=EDITS[d][nm][k]}}}
+ for(const n of ntp)for(const k of ['hc','tc'])if(n.v[k]){const parts=k==='hc'?['thep','cp','cn']:['tc_thep','tc_cp','tc_cn'];dates.forEach((d,j)=>{if(EDITS[d]&&EDITS[d][n.name]&&parts.some(p=>p in EDITS[d][n.name]))n.v[k][j]=null})}
+ for(const nm of NX.add||[])if(!ntp.some(n=>n.name===nm))ntp.push({name:nm,v:{}});
+ const RN=NX.ren||{},JL=NX.jl||{};JOB.forEach(j=>{j[1]=JL[j[0]]||JDEF[j[0]]});
+ D={dates,ntp:ntp.filter(n=>!(NX.del||[]).includes(n.name)).map(n=>({name:RN[n.name]||n.name,key:n.name,v:n.v}))}}
+const isEd=(nm,k,d)=>!!(EDITS[d]&&EDITS[d][nm]&&k in EDITS[d][nm]);
+const baseAt=(nm,k,d)=>{const i=BASE.dates.indexOf(d),n=BASE.ntp.find(x=>x.name===nm);return i<0||!n||!n.v||!n.v[k]?null:(n.v[k][i]??null)};
+
 const PAL=['#2E6FAE','#E08A2E','#2A8A57','#7A5BB5','#C8961E','#3C9AA6','#B05A7A'];
-const JOB=[['thep','Thép','#2E6FAE'],['cp','Cốp pha','#C8961E'],['cn','Công nhật','#8A96A3']];
+const JOB=[['thep','Thép','#2E6FAE'],['cp','Cốp pha','#C8961E'],['cn','Công nhật','#8A96A3']],JDEF={thep:'Thép',cp:'Cốp pha',cn:'Công nhật'};
 const TCC='#B42318';
 const WD=['CN','Th2','Th3','Th4','Th5','Th6','Th7'];
 const dmy=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'',dm=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
@@ -158,8 +171,12 @@ function ntpTable(){const i=DAY;$('#tNtpH').textContent='Theo nhà thầu phụ 
  const f=row('Tổng cộng',k=>k==='hc'?tot(hc,i):k==='tc'?tot(tc,i):k==='a7'?avg7(j=>tot(hc,j),i):jobTot(k,i));
  $('#tNtp').innerHTML=h+`<tbody>${b}</tbody><tfoot>${f.replace('<tr>','<tr>')}</tfoot>`}
 
-function mix(){const i=DAY,days=[];for(let j=i;j>=0&&days.length<7;j--)if(tot(hc,j)!=null)days.push(j);
- $('#mixNote').textContent=days.length?`Cộng dồn công nhân giờ hành chính ${days.length} ngày có số liệu: ${dmy(D.dates[days[days.length-1]])} – ${dmy(D.dates[days[0]])}.`:'Chưa có số liệu.';
+let MXR=null;/* khoảng ngày của biểu đồ tỷ trọng: null = 7 ngày có số liệu tính đến ngày đang xem */
+function mix(){const i=DAY;let days=[];
+ if(MXR){D.dates.forEach((d,j)=>{if(d>=MXR[0]&&d<=MXR[1]&&tot(hc,j)!=null)days.push(j)});days.reverse()}else for(let j=i;j>=0&&days.length<7;j--)if(tot(hc,j)!=null)days.push(j);
+ const F=$('#mxF'),T=$('#mxT');F.min=T.min=D.dates[0];F.max=T.max=D.dates[D.dates.length-1];if(document.activeElement!==F)F.value=MXR?MXR[0]:(days.length?D.dates[days[days.length-1]]:'');if(document.activeElement!==T)T.value=MXR?MXR[1]:(days.length?D.dates[days[0]]:'');
+ $('#mixH').textContent=MXR?`Tỷ trọng công việc ${dmy(MXR[0])} – ${dmy(MXR[1])}`:'Tỷ trọng công việc trong 7 ngày';
+ $('#mixNote').textContent=days.length?`Cộng dồn công nhân giờ hành chính ${days.length} ngày có số liệu: ${dmy(D.dates[days[days.length-1]])} – ${dmy(D.dates[days[0]])}.`:'Không có số liệu trong khoảng ngày này.';
  const line=(nm,vals)=>{const t=vals.reduce((a,b)=>a+b,0);return`<div class="mx"><b>${esc(nm)}</b><div class="t">${t?JOB.map(([,l,c],k)=>vals[k]?`<i style="width:${vals[k]/t*100}%;background:${c}" title="${l}: ${vals[k]} (${Math.round(vals[k]/t*100)}%)"></i>`:'').join(''):''}</div><span>${nf(t)} công</span></div>`};
  const by=n=>JOB.map(([k])=>days.reduce((a,j)=>a+(at(n,k,j)||0),0));
  const all=JOB.map((_,k)=>D.ntp.reduce((a,n)=>a+by(n)[k],0));
@@ -168,15 +185,19 @@ function mix(){const i=DAY,days=[];for(let j=i;j>=0&&days.length<7;j--)if(tot(hc
 function week(){const d=new Date(D.dates[DAY]+'T00:00:00Z');const off=(d.getUTCDay()+6)%7;const m=new Date(d-off*864e5);if(WK==null)WK=m.toISOString().slice(0,10);
  const days=[];for(let k=0;k<7;k++){const s=new Date(Date.parse(WK+'T00:00:00Z')+k*864e5).toISOString().slice(0,10);days.push([s,D.dates.indexOf(s)])}
  $('#wLab').textContent=`${dmy(days[0][0])} – ${dmy(days[6][0])}`;
- const cell=(v,sel)=>`<td class="${v==null?'nil':''}${sel?' sel':''}">${v==null?'·':v===0?'-':nf(v)}</td>`;
+ const cell=(v,sel)=>`<td class="${v==null?'nil':''}${sel?' sel':''}">${v==null?'·':v===0?'-':nf(v)}</td>`;const ACT=EDIT?'<td class="act"></td>':'';
  const wsum=f=>sumN(days.map(([,i])=>i<0?null:f(i)));
- const rowF=(lab,f,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="l">${lab}</td>${days.map(([,i])=>cell(i<0?null:f(i),i===DAY)).join('')}${cell(wsum(f))}</tr>`;
- let h=`<thead><tr><th class="l">Nhà thầu phụ / công việc</th>${days.map(([s,i])=>`<th class="${i===DAY?'sel':''}">${wd(s)}<br>${dm(s)}</th>`).join('')}<th>Cộng tuần</th></tr></thead><tbody>`;
+ const rowF=(lab,f,cls,act)=>`<tr${cls?` class="${cls}"`:''}><td class="l">${lab}</td>${days.map(([,i])=>cell(i<0?null:f(i),i===DAY)).join('')}${cell(wsum(f))}${EDIT?(act||ACT):''}</tr>`;
+ const rowE=(lab,n,k,cls)=>{const f=i=>at(n,k,i);return`<tr${cls?` class="${cls}"`:''}><td class="l">${lab}</td>${days.map(([s,i])=>{const v=i<0?null:f(i),ed=isEd(n.key||n.name,k,s),sel=i===DAY;
+  if(!EDIT)return`<td class="${v==null?'nil':''}${sel?' sel':''}${ed?' ed':''}"${ed?` title="Chỉnh tay – số liệu file: ${baseAt(n.key||n.name,k,s)??'trống'}"`:''}>${v==null?'·':v===0?'-':nf(v)}</td>`;
+  return`<td class="${sel?'sel':''}${ed?' ed':''}"><input class="qe" id="qe|${esc(n.key||n.name)}|${k}|${s}" data-n="${esc(n.key||n.name)}" data-k="${k}" data-d="${s}" inputmode="decimal" value="${v==null?'':v}" aria-label="${esc(n.name)} ${k} ${dm(s)}"></td>`}).join('')}${cell(wsum(f))}${EDIT?`<td class="act"><button type="button" class="qa" data-clr="${esc(n.name)}|${k}" title="Xoá số liệu dòng này trong tuần">⌫</button></td>`:''}</tr>`};
+ let h=`<thead><tr><th class="l">Nhà thầu phụ / công việc</th>${days.map(([s,i])=>`<th class="${i===DAY?'sel':''}">${wd(s)}<br>${dm(s)}</th>`).join('')}<th>Cộng tuần</th>${EDIT?'<th class="act">Thao tác</th>':''}</tr></thead><tbody>`;
  h+=rowF('<b>TỔNG CỘNG (giờ hành chính)</b>',i=>tot(hc,i),'g')+JOB.map(([k,l])=>rowF('&nbsp;&nbsp;'+l,i=>jobTot(k,i),'t')).join('')+rowF('&nbsp;&nbsp;Tăng ca',i=>tot(tc,i),'t');
- for(const n of D.ntp){if(!days.some(([,i])=>i>=0&&(hc(n,i)!=null||tc(n,i)!=null)))continue;h+=rowF(`<b>${esc(n.name)}</b> – giờ hành chính`,i=>hc(n,i),'g');for(const [k,l] of JOB)h+=rowF('&nbsp;&nbsp;'+l,i=>at(n,k,i));h+=rowF('&nbsp;&nbsp;Tăng ca',i=>tc(n,i));for(const [k,l] of JOB)h+=rowF('&nbsp;&nbsp;&nbsp;&nbsp;Tăng ca – '+l,i=>at(n,'tc_'+k,i),'t')}
+ for(const n of D.ntp){if(!EDIT&&!days.some(([,i])=>i>=0&&(hc(n,i)!=null||tc(n,i)!=null)))continue;h+=rowF(EDIT?`<input class="qn" data-ren="${esc(n.key||n.name)}" value="${esc(n.name)}" aria-label="Tên nhà thầu phụ" title="Sửa tên nhà thầu phụ"> – giờ hành chính`:`<b>${esc(n.name)}</b> – giờ hành chính`,i=>hc(n,i),'g',`<td class="act"><button type="button" class="qa dl" data-deln="${esc(n.key||n.name)}" title="Xoá nhà thầu phụ này khỏi bảng và báo cáo">✕ Xoá NTP</button></td>`);for(const [k,l] of JOB)h+=rowE(EDIT?`&nbsp;&nbsp;<input class="qj" data-jk="${k}" value="${esc(l)}" aria-label="Tên công việc" title="Sửa tên công việc (đổi cho mọi nhà thầu phụ)">`:'&nbsp;&nbsp;'+l,n,k);h+=rowF('&nbsp;&nbsp;Tăng ca',i=>tc(n,i));for(const [k,l] of JOB)h+=rowE('&nbsp;&nbsp;&nbsp;&nbsp;Tăng ca – '+l,n,'tc_'+k,'t')}
+ if(EDIT)h+=`<tr class="addn"><td class="l" colspan="${days.length+2}"><input id="qeNewN" placeholder="Tên nhà thầu phụ mới…" aria-label="Tên nhà thầu phụ mới"> <button type="button" class="btn" id="qeAddN">+ Thêm nhà thầu phụ</button>${(NX.del||[]).length?` <span class="note">Đã xoá: ${(NX.del||[]).map(x=>`${esc(x)} <button type="button" class="qa" data-resn="${esc(x)}" title="Khôi phục">↶</button>`).join(' · ')}</span>`:''}</td><td class="act"></td></tr>`;
  $('#tWeek').innerHTML=h+'</tbody>'}
 
-function src(){$('#src').innerHTML=`File <b>${esc(META.file||'')}</b>, sheet <b>${esc(META.sheet||'')}</b> · số liệu từ ${dmy(D.dates[0])} đến ${dmy(D.dates[lastIdx()])}`+(META.seed?' · <i>bản lưu sẵn (07/12/2026)</i> – sẽ tự thay khi nhập file mới hoặc cập nhật từ SharePoint.':META.ts?` · cập nhật ${new Date(META.ts).toLocaleString('vi-VN')}${META.by?' bởi '+esc(META.by):''}.`:'')}
+function src(){const ne=Object.values(EDITS).reduce((a,o)=>a+Object.values(o).reduce((b,x)=>b+Object.keys(x).length,0),0);$('#src').innerHTML=(ne?`<b>${ne}</b> ô chỉnh tay trên app · `:'')+`File <b>${esc(META.file||'')}</b>, sheet <b>${esc(META.sheet||'')}</b> · số liệu từ ${dmy(D.dates[0])} đến ${dmy(D.dates[lastIdx()])}`+(META.seed?' · <i>bản lưu sẵn (07/12/2026)</i> – sẽ tự thay khi nhập file mới hoặc cập nhật từ SharePoint.':META.ts?` · cập nhật ${new Date(META.ts).toLocaleString('vi-VN')}${META.by?' bởi '+esc(META.by):''}.`:'')}
 function comp(){const i=DAY,d=dmy(D.dates[i]),T=tot(hc,i)||0;
  $('#ccH').textContent='Cơ cấu theo tổ đội ngày '+d;$('#cbH').textContent='Theo nhà thầu ngày '+d;
  const parts=JOB.map(([k,l,c])=>[l,c,jobTot(k,i)||0]),S=parts.reduce((a,p)=>a+p[2],0);
@@ -217,7 +238,7 @@ function parseQS(wb,X){
 async function readFile(buf,fname){const X=await loadX();const wb=X.read(buf,{type:'array'});const r=parseQS(wb,X);return{...r,file:fname}}
 async function save(r,via){const doc={dates:r.dates,ntp:r.ntp,file:r.file,sheet:r.sheet,ts:Date.now(),by:(window.appAuth&&appAuth.me&&appAuth.me.email)||null,via};
  if(DB){await DB.doc('quanso/main').set(doc)}apply(doc)}
-function apply(doc){if(doc&&Array.isArray(doc.dates)&&Array.isArray(doc.ntp)&&doc.dates.length){D={dates:doc.dates,ntp:doc.ntp};META={file:doc.file,sheet:doc.sheet,ts:doc.ts,by:doc.by}}else{D=SEED;META={file:SEED.file,sheet:SEED.sheet,seed:true}}DAY=-1;WK=null;render()}
+function apply(doc){if(doc&&Array.isArray(doc.dates)&&Array.isArray(doc.ntp)&&doc.dates.length){BASE={dates:doc.dates,ntp:doc.ntp};META={file:doc.file,sheet:doc.sheet,ts:doc.ts,by:doc.by}}else{BASE=SEED;META={file:SEED.file,sheet:SEED.sheet,seed:true}}merge();if(!EDIT){DAY=-1;WK=null}render()}
 
 /* ---------- SharePoint ---------- */
 function spShow(){if(document.activeElement!==$('#spL'))$('#spL').value=CFG.sp||'';$('#spSt').textContent=CFG.at?`Kiểm tra lần cuối ${new Date(CFG.at).toLocaleString('vi-VN')}${CFG.msg?' – '+CFG.msg:''}`:(CFG.sp?'Chưa kiểm tra lần nào.':'Chưa có link.')}
@@ -244,7 +265,53 @@ $('#ioX').onclick=async()=>{try{const X=await loadX(),aoa=[['BẢNG THEO DÕI QU
 $('#ioI').onclick=()=>{if(DB&&!CAN)return msg('Bạn chỉ có quyền xem',true);$('#ioF').click()};
 $('#ioF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('Đang đọc '+esc(f.name)+'…');try{const x=await readFile(await f.arrayBuffer(),f.name);await save(x,'file');msg(`Đã nhập ${x.ntp.length} nhà thầu phụ (${x.ntp.map(n=>esc(n.name)).join(', ')}) từ sheet “${esc(x.sheet)}”, số liệu đến ${dmy(D.dates[lastIdx()])}`+(DB?' – đã lưu cho cả nhóm.':' – chỉ áp dụng trên máy này.'))}catch(err){msg('Nhập file lỗi: '+esc(err.message||err),true)}};
 
+/* ---------- sửa trực tiếp trên bảng theo tuần ---------- */
+let qeT=null;
+async function saveEdits(){$('#qeSt').textContent='Đang lưu…';try{if(DB)await DB.doc('quanso/edit').set({e:EDITS,add:NX.add||[],del:NX.del||[],ren:NX.ren||{},jl:NX.jl||{},ts:Date.now(),by:(window.appAuth&&appAuth.me&&appAuth.me.email)||null});$('#qeSt').textContent=DB?'✓ Đã lưu':'Bản xem trước – chưa lưu lên máy chủ'}catch(e){$('#qeSt').textContent='Không lưu được: '+(e&&e.message||e)}}
+function setEdit(on){if(on&&DB&&!CAN)return msg('Bạn chỉ có quyền xem',true);EDIT=on;$('#qeBar').hidden=!on;$('#wEdit').textContent=on?'👁 Chỉ xem':'✎ Sửa trực tiếp';week();if(on){const f=document.querySelector('#tWeek input.qe');f&&f.focus()}}
+$('#wEdit').onclick=()=>setEdit(!EDIT);$('#qeDone').onclick=()=>setEdit(false);
+$('#tWeek').addEventListener('focusin',e=>{if(e.target.classList.contains('qe')){LASTF=e.target.id;e.target.select()}});
+function qeNext(t,dr,dc){const c=t.closest('td').cellIndex;let tr=t.closest('tr');if(dc){let td=t.closest('td');for(;;){td=dc>0?td.nextElementSibling:td.previousElementSibling;if(!td)return null;const x=td.querySelector('input.qe');if(x)return x}}
+ let r=dr>0?tr.nextElementSibling:tr.previousElementSibling;while(r){const td=r.cells[c],x=td&&td.querySelector('input.qe');if(x)return x;r=dr>0?r.nextElementSibling:r.previousElementSibling}return null}
+$('#tWeek').addEventListener('keydown',e=>{const t=e.target;if(!t.classList.contains('qe'))return;let nx=null;
+ if(e.key==='Enter'){e.preventDefault();nx=qeNext(t,e.shiftKey?-1:1,0)||t}
+ else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();nx=qeNext(t,e.key==='ArrowDown'?1:-1,0)}
+ else if((e.key==='ArrowRight'&&t.selectionStart===t.value.length)||(e.key==='ArrowLeft'&&t.selectionEnd===0)){nx=qeNext(t,0,e.key==='ArrowRight'?1:-1);if(nx)e.preventDefault()}
+ else if(e.key==='Escape'){t.blur();return}else return;
+ if(!nx)return;const changed=t.value!==t.defaultValue;LASTF=nx.id;if(changed)t.blur();else{nx.focus()}});
+/* dán vùng ô copy từ Excel vào bảng (Ctrl+V) */
+$('#tWeek').addEventListener('paste',e=>{const t=e.target;if(!t.classList.contains('qe'))return;const txt=(e.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(txt.replace(/\r?\n$/,'')))return;e.preventDefault();
+ const grid=txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(l=>l.split('\t'));let n=0,row=t;
+ for(const line of grid){if(!row)break;let cellIn=row;for(const raw of line){if(!cellIn)break;const r=raw.trim();let v=r===''?null:/^-+$/.test(r)?0:+r.replace(',','.');if(v==null||(isFinite(v)&&v>=0)){if(v!=null)v=Math.round(v*10)/10;setQ(cellIn.dataset.n,cellIn.dataset.k,cellIn.dataset.d,v);n++}cellIn=qeNext(cellIn,0,1)}row=qeNext(row,1,0)}
+ merge();clearTimeout(qeT);qeT=setTimeout(saveEdits,400);render();msg('Đã dán '+n+' ô')});
+function setQ(nm,k,d,v){const b=baseAt(nm,k,d);if(v===b&&!(BASE.dates.indexOf(d)<0&&v!=null)){if(EDITS[d]&&EDITS[d][nm]){delete EDITS[d][nm][k];if(!Object.keys(EDITS[d][nm]).length)delete EDITS[d][nm];if(!Object.keys(EDITS[d]).length)delete EDITS[d]}}else{((EDITS[d]=EDITS[d]||{})[nm]=EDITS[d][nm]||{})[k]=v}}
+const wkDays=()=>{const a=[];for(let k=0;k<7;k++)a.push(new Date(Date.parse(WK+'T00:00:00Z')+k*864e5).toISOString().slice(0,10));return a};
+let UNQ=null;
+$('#tWeek').addEventListener('click',async e=>{const c=e.target.closest('[data-clr]'),dn=e.target.closest('[data-deln]'),rs=e.target.closest('[data-resn]'),ad=e.target.closest('#qeAddN');
+ if(c){const[nm,k]=c.dataset.clr.split('|');UNQ=JSON.stringify({e:EDITS,nx:NX});wkDays().forEach(d=>{if(D.dates.includes(d)||baseAt(nm,k,d)!=null)setQ(nm,k,d,null)});merge();render();saveEdits();msg('Đã xoá số liệu dòng trong tuần này. <button type="button" class="qa" id="qeUndo">↶ Hoàn tác</button>');return}
+ if(dn){const nm=dn.dataset.deln;UNQ=JSON.stringify({e:EDITS,nx:NX});NX={...NX,add:(NX.add||[]).filter(x=>x!==nm),del:[...new Set([...(NX.del||[]),nm])]};if(!BASE.ntp.some(n=>n.name===nm))NX.del=NX.del.filter(x=>x!==nm);merge();render();saveEdits();msg('Đã xoá nhà thầu phụ “'+esc(nm)+'” khỏi bảng và báo cáo. <button type="button" class="qa" id="qeUndo">↶ Hoàn tác</button>');return}
+ if(rs){const nm=rs.dataset.resn;NX={...NX,del:(NX.del||[]).filter(x=>x!==nm)};merge();render();saveEdits();msg('Đã khôi phục “'+esc(nm)+'”');return}
+ if(ad){const i=$('#qeNewN'),nm=i.value.trim().replace(/\s+/g,' ').toUpperCase();if(!nm)return i.focus();if(D.ntp.some(n=>n.name.toUpperCase()===nm))return msg('Đã có nhà thầu phụ “'+esc(nm)+'”',true);
+  UNQ=JSON.stringify({e:EDITS,nx:NX});NX={...NX,add:[...(NX.add||[]),nm],del:(NX.del||[]).filter(x=>x.toUpperCase()!==nm)};merge();render();saveEdits();msg('Đã thêm nhà thầu phụ “'+esc(nm)+'” – nhập số liệu vào các ô của dòng mới.');const f=[...document.querySelectorAll('#tWeek input.qe')].find(x=>x.dataset.n===nm);f&&f.focus()}});
+$('#tWeek').addEventListener('keydown',e=>{if(e.target.id==='qeNewN'&&e.key==='Enter'){e.preventDefault();$('#qeAddN').click()}if((e.target.classList.contains('qn')||e.target.classList.contains('qj'))&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('#tWeek').addEventListener('change',e=>{const t=e.target;
+ if(t.classList.contains('qn')){const key=t.dataset.ren,v=t.value.trim().replace(/\s+/g,' ');if(!v){t.value=D.ntp.find(n=>n.key===key)?.name||key;return msg('Tên nhà thầu phụ không được để trống',true)}
+  if(D.ntp.some(n=>n.key!==key&&n.name.toUpperCase()===v.toUpperCase()))return msg('Đã có nhà thầu phụ “'+esc(v)+'”',true);
+  UNQ=JSON.stringify({e:EDITS,nx:NX});const ren={...(NX.ren||{})};if(v===key)delete ren[key];else ren[key]=v;NX={...NX,ren};merge();render();saveEdits();msg('Đã đổi tên thành “'+esc(v)+'”. <button type="button" class="qa" id="qeUndo">↶ Hoàn tác</button>');return}
+ if(t.classList.contains('qj')){const k=t.dataset.jk,v=t.value.trim().replace(/\s+/g,' ');const jl={...(NX.jl||{})};if(!v||v===JDEF[k])delete jl[k];else jl[k]=v;UNQ=JSON.stringify({e:EDITS,nx:NX});NX={...NX,jl};merge();render();saveEdits();msg('Đã đổi tên công việc thành “'+esc(v||JDEF[k])+'” (áp dụng cho mọi nhà thầu phụ, biểu đồ và báo cáo). <button type="button" class="qa" id="qeUndo">↶ Hoàn tác</button>')}});
+document.addEventListener('click',e=>{if(e.target.id==='qeUndo'&&UNQ){const u=JSON.parse(UNQ);EDITS=u.e;NX=u.nx;UNQ=null;merge();render();saveEdits();msg('Đã hoàn tác')}});
+$('#tWeek').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('qe'))return;const raw=t.value.trim();let v=raw===''?null:/^-+$/.test(raw)?0:+raw.replace(',','.');if(v!=null&&(!isFinite(v)||v<0)){t.value='';return msg('Chỉ nhập số ≥ 0 (để trống = chưa báo cáo)',true)}if(v!=null)v=Math.round(v*10)/10;
+ const nm=t.dataset.n,k=t.dataset.k,d=t.dataset.d;setQ(nm,k,d,v);
+ merge();const di=D.dates.indexOf(d);if(di>=0)DAY=di;clearTimeout(qeT);qeT=setTimeout(saveEdits,400);
+ setTimeout(()=>{render();const f=LASTF&&document.getElementById(LASTF);if(f)f.focus()},0)});
+$('#qeClr').onclick=async()=>{const ws=[];for(let k=0;k<7;k++)ws.push(new Date(Date.parse(WK+'T00:00:00Z')+k*864e5).toISOString().slice(0,10));const n=ws.reduce((a,d)=>a+(EDITS[d]?Object.values(EDITS[d]).reduce((b,x)=>b+Object.keys(x).length,0):0),0);
+ if(!n)return msg('Tuần này không có ô chỉnh tay');if(!confirm('Bỏ '+n+' ô chỉnh tay của tuần này và quay về số liệu file?'))return;ws.forEach(d=>delete EDITS[d]);merge();render();await saveEdits();msg('Đã bỏ '+n+' ô chỉnh tay')};
+
 /* ---------- điều khiển ---------- */
+function mxSet(){let a=$('#mxF').value,b=$('#mxT').value;if(!a&&!b){MXR=null;return mix()}a=a||b;b=b||a;if(a>b)[a,b]=[b,a];MXR=[a,b];mix()}
+$('#mxF').addEventListener('change',mxSet);$('#mxT').addEventListener('change',mxSet);
+$('#mx7').onclick=()=>{MXR=null;mix()};$('#mxA').onclick=()=>{MXR=[D.dates[0],D.dates[D.dates.length-1]];mix()};
+$('#mxM').onclick=()=>{const d=D.dates[DAY]||D.dates[D.dates.length-1],m=d.slice(0,7);const ld=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate();MXR=[m+'-01',m+'-'+String(ld).padStart(2,'0')];mix()};
 $('#dPrev').onclick=()=>setDay(DAY-1);$('#dNext').onclick=()=>setDay(DAY+1);$('#dLast').onclick=()=>setDay(lastIdx());
 $('#dDay').addEventListener('change',e=>{const i=D.dates.indexOf(e.target.value);if(i>=0)setDay(i);else msg('Ngày '+dmy(e.target.value)+' không có trong bảng quân số ('+dmy(D.dates[0])+' – '+dmy(D.dates[D.dates.length-1])+').',true)});
 $('#wPrev').onclick=()=>{WK=new Date(Date.parse(WK+'T00:00:00Z')-7*864e5).toISOString().slice(0,10);week()};$('#wNext').onclick=()=>{WK=new Date(Date.parse(WK+'T00:00:00Z')+7*864e5).toISOString().slice(0,10);week()};
@@ -252,14 +319,15 @@ $('#chart').addEventListener('click',e=>{const g=e.target.closest('g.b');if(g)se
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{const p=b.parentElement;p.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.dataset.g)G=b.dataset.g;if(b.dataset.r!=null)RANGE=+b.dataset.r;chart()}));
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(chart,150)});
 
-render();
+merge();render();
 (async()=>{try{DB=window.claude&&await window.claude.use('db')}catch(e){DB=null}
  $('#sync').textContent=DB?'Đồng bộ trực tuyến':'Bản xem trước – chưa kết nối máy chủ';$('#sync').className='sync'+(DB?' on':'');
- if(!DB){$('#spq').classList.add('off');$('#spSt').innerHTML='Ô link SharePoint chỉ dùng được trên app thật <a href="https://sunblanca-rgdv023.vercel.app/quan-so.html" target="_blank" rel="noopener">sunblanca-rgdv023.vercel.app</a>.';return}
- try{const u=await window.claude.use('user');CAN=!!(u&&await u.can('data.write'))}catch(e){CAN=false}
- if(!CAN){$('#spq').classList.add('off');$('#ioI').disabled=true}
+ if(!DB){if(!EDIT)setEdit(true);$('#spq').classList.add('off');$('#spSt').innerHTML='Ô link SharePoint chỉ dùng được trên app thật <a href="https://sunblanca-rgdv023.vercel.app/quan-so.html" target="_blank" rel="noopener">sunblanca-rgdv023.vercel.app</a>.';return}
+ try{if(window.appAuth&&appAuth.enabled){await Promise.race([appAuth.ready,new Promise(r=>setTimeout(r,4000))]);CAN=appAuth.canEdit('qs')}else{const u=await window.claude.use('user');CAN=!!(u&&await u.can('data.write'))}}catch(e){CAN=false}
+ if(!CAN){$('#spq').classList.add('off');$('#ioI').disabled=true;$('#wEdit').hidden=true}else if(!EDIT)setEdit(true);
  let first=true;
- DB.collection('quanso').onSnapshot(s=>{const m=s.docs.find(d=>d.id==='main'),c=s.docs.find(d=>d.id==='cfg');CFG=c?c.data()||{}:{};spShow();
+ DB.collection('quanso').onSnapshot(s=>{const m=s.docs.find(d=>d.id==='main'),c=s.docs.find(d=>d.id==='cfg'),ed=s.docs.find(d=>d.id==='edit');CFG=c?c.data()||{}:{};spShow();
+  {const dd=(ed&&ed.data())||{},ne=dd.e||{},nx={add:dd.add||[],del:dd.del||[],ren:dd.ren||{},jl:dd.jl||{}};if((JSON.stringify(ne)!==JSON.stringify(EDITS)||JSON.stringify(nx)!==JSON.stringify(NX))&&!['qe','qn','qj'].some(c=>document.activeElement?.classList?.contains(c))){EDITS=ne;NX=nx;merge();render()}}
   const md=m?m.data():null;if(!md){if(!META.seed)apply(null)}else if(md.ts!==META.ts)apply(md);
   if(first){first=false;if(CAN&&CFG.sp&&(!CFG.at||Date.now()-CFG.at>15*60*1000))setTimeout(()=>spRun(false),1200)}})})();
 }
