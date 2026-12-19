@@ -11,7 +11,7 @@ const today=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
 const dmy=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):(s??'');
 const dm=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
 const nk=v=>String(v??'').replace(/\s+/g,' ').trim().toLowerCase();
-const FT={};
+const FT={'01.YCCV Bulong':'Phiếu yêu cầu nghiệm thu','02.BBNT Bulong':'Biên bản nghiệm thu'};
 const FM={VLCT:['01.YCCV Bulong','02.BBNT Bulong','BBLM-VLCT-1'],THEP:['01.YCCV Bulong','02.BBNT Bulong','BBLM-THEP THANH'],BULONG:['01.YCCV Bulong','02.BBNT Bulong','BBLM-BULONG-1'],KP:['01.YCCV Bulong','02.BBNT Bulong','BBLM-KP-1'],VLCP:['01.YCCV Bulong','02.BBNT Bulong','BBLM-CP-1'],CU:['01.YCCV Bulong','02.BBNT Bulong','BBLM-CU-1'],SHORING:['01.YCCV Bulong','02.BBNT Bulong','BBLM-SHORING']};
 const CN={VLCT:'Vật liệu chống thấm',THEP:'Thép',BULONG:'Bulong',KP:'Kingpost',VLCP:'Coupler',CU:'Cừ Larsen',SHORING:'Shoring'};
 /* vai trò cột theo tiêu đề trong file */
@@ -67,7 +67,7 @@ function render(){for(const k in ITEMK)delete ITEMK[k];
    if(c.role==='stt')return `<td${rsA} class="n rh" data-rh="${esc(r.id)}" title="Bấm chọn hồ sơ (Shift = chọn liền, Ctrl = chọn thêm) · chuột phải để copy / chèn / xoá">${i}</td>`;
    if(c.role==='x'||c.role==='k'||c.role==='kq'){const f=c.role,on=s[f]||r.v[c.k];return `<td${rsA} class="ck"><label><input type="checkbox" data-f="${f}"${on?' checked':''}${E?'':' disabled'} aria-label="${f==='x'?'Đã xuất hồ sơ':f==='k'?'Đã ký':'Đã xuất kết quả'} – dòng ${i}">${s[f]?`<span class="dt">${esc(dm(s[f]))}</span>`:''}</label></td>`}
    return cellOf(c,r,0)}).join('')+
-   `<td class="act"><button type="button" class="mini pr" data-pr="${esc(r.id)}" title="In biểu mẫu của hồ sơ này">🖨</button>${E?`<button type="button" class="mini" data-addsub="${esc(r.id)}" title="Thêm dòng vật liệu trong hồ sơ này">＋VL</button><button type="button" class="mini" data-add="${esc(r.id)}" title="Chèn hồ sơ mới bên dưới">＋</button><button type="button" class="mini del" data-del="${esc(r.id)}" title="Xoá hồ sơ">✕</button>`:''}${forms(r).length?`<div class="fm" title="${esc(forms(r).map(f=>f+': '+(FT[f]||'sheet '+f)).join('\n'))}">${forms(r).map(esc).join(' · ')}</div>`:''}</td></tr>`;
+   `<td class="act"><button type="button" class="mini pr" data-pr="${esc(r.id)}" title="In biểu mẫu của hồ sơ này">🖨</button>${E?`<button type="button" class="mini" data-addsub="${esc(r.id)}" title="Thêm dòng vật liệu trong hồ sơ này">＋VL</button><button type="button" class="mini" data-add="${esc(r.id)}" title="Chèn hồ sơ mới bên dưới">＋</button><button type="button" class="mini del" data-del="${esc(r.id)}" title="Xoá hồ sơ">✕</button>`:''}${forms(r).length?`<div class="fm" title="${esc(forms(r).map(f=>f+': '+(FT[f]||'Biên bản lấy mẫu ('+f+')')).join('\n'))}">${forms(r).map(f=>/^01\./.test(f)?'Phiếu YC':/^02\./.test(f)?'BB nghiệm thu':'BB lấy mẫu').join(' · ')}</div>`:''}</td></tr>`;
   subs.forEach((ln,j)=>{h+=`<tr data-id="${esc(r.id)}" data-s="${j+1}" class="subl ${cls}">`+C.filter(c=>!(MG.has(c.k)||['stt','x','k','kq'].includes(c.role))).map(c=>cellOf(c,ln,j+1)).join('')+`<td class="act">${E?`<button type="button" class="mini del" data-delsub="${esc(r.id)}|${j}" title="Xoá dòng vật liệu này">✕ VL</button>`:''}</td></tr>`})}
  $('#tb tbody').innerHTML=h||`<tr><td colspan="${C.length+1}" class="sm">Không có dòng nào khớp bộ lọc.</td></tr>`;
  $('#tblH').textContent=`${SHN(SH)} (${R.length}/${n} dòng)`;{const r1=$('#tb thead tr');if(r1)$('#tb').style.setProperty('--h1',r1.offsetHeight+'px')}fitAll();
