@@ -2,8 +2,8 @@
    giống cách file dùng “Ô tham chiếu” + VLOOKUP sang sheet LIST. In bằng trình duyệt (chọn máy in hoặc “Lưu thành PDF” / pdfFactory). */
 (function(){
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let FORMS=null;
-async function load(){if(FORMS)return FORMS;const r=await fetch('hsnt-forms.json',{cache:'force-cache'});if(!r.ok)throw new Error('Không tải được biểu mẫu (HTTP '+r.status+')');FORMS=await r.json();return FORMS}
+let FORMS=null;const FC={};
+async function load(url){url=url||'hsnt-forms.json';if(!FC[url]){const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error('Không tải được biểu mẫu (HTTP '+r.status+')');FC[url]=await r.json()}FORMS=FC[url];return FORMS}
 const colNum=L=>{let n=0;for(const ch of L.replace(/\$/g,''))n=n*26+(ch.charCodeAt(0)-64);return n};
 const isoToSerial=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5)+25569;
 const ERR=e=>typeof e==='string'&&/^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?)/.test(e);
@@ -35,13 +35,13 @@ function Ctx(ctx){/* ctx: {cur, rows (dòng cùng sheet theo thứ tự), valOf(
  const memo={};
  const num=v=>{if(v==null||v==='')return 0;if(typeof v==='number')return v;if(typeof v==='boolean')return v?1:0;const n=Number(String(v).replace(',','.'));if(isFinite(n))return n;throw new Error('#VALUE!')};
  const str=v=>v==null?'':typeof v==='boolean'?(v?'TRUE':'FALSE'):typeof v==='number'?String(Math.round(v*1e10)/1e10):String(v);
- function cellVal(sh,ref){if(sh==='LIST '&&ref==='E1')return ctx.cur;const S=FORMS.sheets[sh];if(!S)throw new Error('sheet');
+ const RF=FORMS.ref||{cell:'E1',keyCol:1};function cellVal(sh,ref){if(sh==='LIST '&&ref===RF.cell)return ctx.cur;const S=FORMS.sheets[sh];if(!S)throw new Error('sheet');
   const m=ref.match(/^([A-Z]{1,3})(\d+)$/);if(!m)throw new Error('ref');const key=m[2]+','+colNum(m[1]),mk=sh+'!'+key;if(mk in memo)return memo[mk];memo[mk]=null;
   const e=S.cells[key];let v=null;if(e){if(e.f!=null){try{v=ev(parsed(e.f),sh)}catch(x){v=e.cv!=null?e.cv:(ERR(x.message)?x.message:'')}}else if(e.d)v=isoToSerial(e.d);else if(e.v!=null)v=e.v}
   return memo[mk]=v}
  function vlookup(a,sh){const key=num(ev(a[0],sh)),rg=a[1];if(!rg||!rg.ref)throw new Error('vl');if(rg.sh!=='LIST ')throw new Error('vl sheet');
   const c0=colNum(rg.ref.split(':')[0].replace(/\d/g,'')),n=num(ev(a[2],sh));const r=ctx.rows[Math.round(key)-1];if(!r)return '#N/A';
-  const col=c0+n-1;return col===1?Math.round(key):ctx.valOf(r,col)}
+  const col=c0+n-1;return col===RF.keyCol?Math.round(key):ctx.valOf(r,col)}
  function ev(e,sh){if('v'in e)return e.v;if(e.err)throw new Error(e.err);
   if(e.ref!=null){const s=e.sh!=null?e.sh:sh;if(/^\[\d+\]/.test(s)||!(s in FORMS.sheets||s==='LIST '))throw new Error('ext');return cellVal(s,e.ref)}
   if(e.fn){const a=e.args;switch(e.fn){case'VLOOKUP':return vlookup(a,sh);case'ABS':return Math.abs(num(ev(a[0],sh)));case'TIME':return(num(ev(a[0],sh))*3600+num(ev(a[1],sh))*60+num(ev(a[2],sh)))/86400;
@@ -126,7 +126,7 @@ table.xf td{padding:0 2px;overflow:hidden;line-height:1.15;border:0}table.xf td.
  #pvDlg table.xf{font-size:11pt!important}#pvDlg table.xf td{padding:0 2px!important;position:static!important}#pvDlg table.xf tr{break-inside:auto}}
 @page fp{size:A4 portrait;margin:0}@page fl{size:A4 landscape;margin:0}`;
 async function open(o){/* o: {items:[{row,rows,valOf,forms,label}], title} */
- const F=await load();if(!document.getElementById('pvCss')){const s=document.createElement('style');s.id='pvCss';s.textContent=CSS;document.head.appendChild(s)}
+ const F=await load(o.forms);if(!document.getElementById('pvCss')){const s=document.createElement('style');s.id='pvCss';s.textContent=CSS;document.head.appendChild(s)}
  let d=document.getElementById('pvDlg');if(d)d.remove();d=document.createElement('div');d.id='pvDlg';d.setAttribute('role','dialog');d.setAttribute('aria-label','In biểu mẫu nghiệm thu');document.body.appendChild(d);
  const all=[...new Set(o.items.flatMap(it=>it.forms))].filter(f=>F.sheets[f]),pick=new Set(all);
  const others=Object.keys(F.sheets).filter(k=>!all.includes(k));

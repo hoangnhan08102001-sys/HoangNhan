@@ -104,10 +104,10 @@ tr.noacc td{background:#FFF4E5}
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PG=[['reg','Register'],['hs','DM hồ sơ công việc'],['vl','DM hồ sơ vật liệu'],['hsnt','Hồ sơ nghiệm thu CV'],['hsipc','Theo dõi hồ sơ IPC'],['kh','KH thí nghiệm'],['nt','KH nghiệm thu'],['td','Tiến độ thi công'],['sl','Sản lượng 3D'],['qs','Quân số NTP'],['hh','Hao hụt BT'],['hht','Hao hụt thép'],['ipc','Theo dõi IPC'],['ps','Phát sinh & PL'],['bill','Bill GS'],['hd','Hỏi đáp HĐ'],['hst','Báo cáo HST']];
-const PARENT3={hsnt:'hs'};
+const PG=[['reg','Register'],['hs','DM hồ sơ công việc'],['vl','DM hồ sơ vật liệu'],['hsnt','Hồ sơ nghiệm thu CV'],['hsvl','Hồ sơ nghiệm thu VL'],['hsipc','Theo dõi hồ sơ IPC'],['kh','KH thí nghiệm'],['nt','KH nghiệm thu'],['td','Tiến độ thi công'],['sl','Sản lượng 3D'],['qs','Quân số NTP'],['hh','Hao hụt BT'],['hht','Hao hụt thép'],['ipc','Theo dõi IPC'],['ps','Phát sinh & PL'],['bill','Bill GS'],['hd','Hỏi đáp HĐ'],['hst','Báo cáo HST']];
+const PARENT3={hsnt:'hs',hsvl:'vl'};
 const PARENT={hsipc:'ipc',qs:'sl',hht:'hh',ps:'ipc',bill:'ipc'};
-const GRP=[['QAQC',7],['Planning',3],['QS',6],['HST',1]];
+const GRP=[['QAQC',8],['Planning',3],['QS',6],['HST',1]];
 let R=[],J=null,dirty=false;
 const pin=()=>{try{return JSON.parse(localStorage.getItem('dv02r.pin')||'null')}catch(e){return null}};
 async function api(method,body){const t=await appAuth.token().catch(()=>null),h={'Content-Type':'application/json'};if(t)h.Authorization='Bearer '+t;const p=pin();if(p)h['X-App-Pin']=String(p);
@@ -196,7 +196,7 @@ $('#hXl').onclick=async()=>{try{const x=await X(),aoa=[['Thời gian','Người 
  const ws=x.utils.aoa_to_sheet(aoa);ws['!cols']=[18,22,26,20,34,24,9,18,30,30].map(w=>({wch:w}));const wb=x.utils.book_new();x.utils.book_append_sheet(wb,ws,'Lich su chinh sua');x.writeFile(wb,'LICH SU CHINH SUA APP DV02.3.xlsx')}catch(e){$('#hN').textContent=e.message}};
 
 // ---- Bản lưu theo ngày ----
-const KN={'qc:pours':'Đợt đổ / KH thí nghiệm','qc:hscl':'Hồ sơ công việc','qc:hsnt':'Hồ sơ nghiệm thu','qc:vl':'Hồ sơ vật liệu','qc:ipc':'Theo dõi IPC','qc:haohut':'Hao hụt bê tông','qc:slreports':'Sản lượng theo mặt bằng','qc:slplans':'Kế hoạch tuần sản lượng','qc:quanso':'Quân số nhà thầu phụ','qc:hsipc':'Theo dõi hồ sơ IPC','qc:billgs':'Thống kê bill theo giám sát','qc:cfg':'Cài đặt','qc:log':'Nhật ký','qc:users':'Người dùng','qc:plans':'Mặt bằng (cũ)','qc:mbrep':'Mặt bằng (cũ)','qc:sanluong':'Sản lượng (cũ)','c:regedits':'Register','c:regsets':'Register (file)','c:ncredits':'NCR','c:ncrset':'NCR (file)','c:tiendo':'Tiến độ thi công','sol-nt:items':'Kế hoạch nghiệm thu','c:bvset':'Bản vẽ thiết kế'};
+const KN={'qc:pours':'Đợt đổ / KH thí nghiệm','qc:hscl':'Hồ sơ công việc','qc:hsnt':'Hồ sơ nghiệm thu','qc:hsvl':'Hồ sơ nghiệm thu vật liệu','qc:vl':'Hồ sơ vật liệu','qc:ipc':'Theo dõi IPC','qc:haohut':'Hao hụt bê tông','qc:slreports':'Sản lượng theo mặt bằng','qc:slplans':'Kế hoạch tuần sản lượng','qc:quanso':'Quân số nhà thầu phụ','qc:hsipc':'Theo dõi hồ sơ IPC','qc:billgs':'Thống kê bill theo giám sát','qc:cfg':'Cài đặt','qc:log':'Nhật ký','qc:users':'Người dùng','qc:plans':'Mặt bằng (cũ)','qc:mbrep':'Mặt bằng (cũ)','qc:sanluong':'Sản lượng (cũ)','c:regedits':'Register','c:regsets':'Register (file)','c:ncredits':'NCR','c:ncrset':'NCR (file)','c:tiendo':'Tiến độ thi công','sol-nt:items':'Kế hoạch nghiệm thu','c:bvset':'Bản vẽ thiết kế'};
 async function hdr(){const t=await appAuth.token().catch(()=>null),h={};if(t)h.Authorization='Bearer '+t;const p=pin();if(p)h['X-App-Pin']=String(p);return h}
 async function loadB(){const box=$('#ban-luu');try{const r=await fetch('/api/snap',{headers:await hdr(),cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j.detail)return;box.hidden=false;
   const ds=Object.keys(j.detail).sort().reverse(),cnt={};for(const x of H)cnt[vnD(x.t)]=(cnt[vnD(x.t)]||0)+1;
