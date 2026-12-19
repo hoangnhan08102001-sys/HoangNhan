@@ -62,8 +62,8 @@ function render(){
    if(c.role==='x'||c.role==='k'){const f=c.role,on=s[f]||r.v[c.k];return `<td class="ck"><label><input type="checkbox" data-f="${f}"${on?' checked':''}${E?'':' disabled'} aria-label="${f==='x'?'Đã xuất':'Đã ký'} – dòng ${i}">${s[f]?`<span class="dt">${esc(dm(s[f]))}</span>`:''}</label></td>`}
    const v=shown(c,r.v[c.k]),edc=r.e&&r.e[c.k]?'ed':'',L=['name','long','note','vt'].includes(c.role)?' l':'';
    if(!E)return `<td class="${edc}${L}" title="${esc(v)}">${esc(v)}</td>`;
-   return `<td class="${edc}"><input class="ce${L}" data-k="${esc(c.k)}" value="${esc(v)}" title="${esc(v)}" aria-label="${esc(c.l.split('\n')[0])} – dòng ${i}"${c.role==='d'||c.role==='date'?' placeholder="dd/mm/yyyy"':''}></td>`}).join('')+
-   `<td class="act"><button type="button" class="mini pr" data-pr="${esc(r.id)}" title="In biểu mẫu của dòng này">🖨</button>${E?`<button type="button" class="mini" data-add="${esc(r.id)}" title="Chèn dòng bên dưới">＋</button><button type="button" class="mini del" data-del="${esc(r.id)}" title="Xoá dòng">✕</button>`:''}${forms(r).length?`<div class="fm" title="${esc(forms(r).map(f=>f+': '+(FT[f]||'sheet '+f)).join('\n'))}">${forms(r).map(esc).join(' · ')}</div>`:''}</td></tr>`}
+   const se=SPE.has(r.id+'|'+c.k)?' sperr':'';return `<td class="${edc}${se}"${se?` title="${esc(SPE.get(r.id+'|'+c.k))}"`:''}><input class="ce${L}"${L?' spellcheck="true" lang="vi"':' spellcheck="false"'} data-k="${esc(c.k)}" value="${esc(v)}" title="${esc(v)}" aria-label="${esc(c.l.split('\n')[0])} – dòng ${i}"${c.role==='d'||c.role==='date'?' placeholder="dd/mm/yyyy"':''}></td>`}).join('')+
+   `<td class="act"><button type="button" class="mini pr" data-pr="${esc(r.id)}" title="In biểu mẫu của dòng này">🖨</button>${E?`<button type="button" class="mini" data-add="${esc(r.id)}" title="Chèn dòng bên dưới">＋</button><button type="button" class="mini del" data-del="${esc(r.id)}" title="Xoá dòng">✕</button>`:''}${pourBadge(r)}${forms(r).length?`<div class="fm" title="${esc(forms(r).map(f=>f+': '+(FT[f]||'sheet '+f)).join('\n'))}">${forms(r).map(esc).join(' · ')}</div>`:''}</td></tr>`}
  $('#tb tbody').innerHTML=h||`<tr><td colspan="${C.length+1}" class="sm">Không có dòng nào khớp bộ lọc.</td></tr>`;
  $('#tblH').textContent=`${SHN(SH)} (${R.length}/${n} dòng)`;{const r1=$('#tb thead tr');if(r1)$('#tb').style.setProperty('--h1',r1.offsetHeight+'px')}
  selBar();$('#ioI').disabled=!E;$('#addRow').hidden=!E;$('#prBox').style.display=SH==='TRK'?'none':'';prInfo();$('#edHint').hidden=!E;
@@ -92,7 +92,7 @@ function parseIn(c,t){t=String(t??'').trim();if(t==='')return null;if(c.role==='
 function setCell(r,k,raw){const c=cols(r.sh).find(x=>x.k===k);if(!c)return false;const v=parseIn(c,raw);if((r.v[k]??null)===v)return false;if(v==null)delete r.v[k];else r.v[k]=v;if(!r.app){r.e=r.e||{};r.e[k]=1}return true}
 $('#tb').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr[data-id]');if(!tr)return;const r=findR(tr.dataset.id);if(!r)return;
  if(t.type==='checkbox'){const f=t.dataset.f,s=STM[r.id]=Object.assign({},STM[r.id]);if(t.checked){s[f]=today();if(f==='k'&&!s.x)s.x=s.k}else{delete s[f];if(f==='x')delete s.k}if(!Object.keys(s).length)delete STM[r.id];saveSt();render();return}
- if(t.classList.contains('ce')&&setCell(r,t.dataset.k,t.value)){saveData();const c=cols(r.sh).find(x=>x.k===t.dataset.k);if(!r.app)t.parentElement.classList.add('ed');if(c){t.value=shown(c,r.v[t.dataset.k]);t.title=t.value}}});
+ if(t.classList.contains('ce')&&setCell(r,t.dataset.k,t.value)){saveData();if(window.viSpell&&SPE.size){const v=r.v[t.dataset.k],er=typeof v==='string'?viSpell.check(v):[];const kk=r.id+'|'+t.dataset.k;if(er.length)SPE.set(kk,er.map(x=>x.why).join('; '));else SPE.delete(kk);t.parentElement.classList.toggle('sperr',!!er.length)}const c=cols(r.sh).find(x=>x.k===t.dataset.k);if(!r.app)t.parentElement.classList.add('ed');if(c){t.value=shown(c,r.v[t.dataset.k]);t.title=t.value}}});
 $('#tb').addEventListener('focusin',e=>{const t=e.target;if(t.classList&&t.classList.contains('ce'))LASTF=[t.closest('tr').dataset.id,t.dataset.k,0]});
 function move(t,dr){const trs=[...document.querySelectorAll('#tb tbody tr[data-id]')],i=trs.indexOf(t.closest('tr'))+dr;if(i<0||i>=trs.length)return;const el=trs[i].querySelector(`input[data-k="${CSS.escape(t.dataset.k)}"]`);if(el){el.focus();el.select()}}
 $('#tb').addEventListener('keydown',e=>{const t=e.target;if(!t.classList||!t.classList.contains('ce'))return;
@@ -158,6 +158,43 @@ document.addEventListener('keydown',e=>{if(SH==='TRK'||$('#pvDlg'))return;const 
  if(mod&&k==='z'){e.preventDefault();undo();return}if(!selRows().length)return;
  if(mod&&k==='p'){e.preventDefault();op('print')}else if(mod&&k==='c'){e.preventDefault();copyRows()}else if(mod&&k==='v'){e.preventDefault();pasteRows()}else if(mod&&k==='d'){e.preventDefault();dupRows()}
  else if(e.key==='Delete'||(mod&&(k==='-'||k==='backspace'))){e.preventDefault();op('del')}else if(mod&&(k==='+'||k==='='||(e.shiftKey&&k==='='))){e.preventDefault();op('above')}});
+
+/* ---------- liên kết mẻ đổ bê tông (Báo cáo hao hụt bê tông) ---------- */
+let POURS=null,POURSRC='';const ZN=s=>String(s||'').replace(/\s/g,'').toUpperCase();
+async function loadPours(){if(POURS)return POURS;try{const r=await fetch('hao-hut-data.json',{cache:'no-cache'});const j=await r.json();if(!POURS){POURS=j.pours||[];POURSRC='file hao hụt gốc '+((j.meta&&j.meta.date)||'')}}catch(e){POURS=POURS||[]}render();return POURS}
+const isPourRow=r=>/^(DBT|BTLOT)$/.test(codeOf(r))||/đổ bê tông/i.test(String(val(r,'name')||''));
+function zoneOf(r){return ZN(val(r,'khu')||val(r,'ma')||(r.sh==='LIST'?'DV02.1':''))||'DV02.1'}
+function grpOf(t){t=String(t||'').toLowerCase();return /dầm|sàn/.test(t)?'ds':/vách|cột/.test(t)?'cv':/móng|đài|giằng/.test(t)?'m':/lót/.test(t)?'l':''}
+function pourGrp(p){const g=String(p.group||'').toLowerCase();return /dầm|sàn/.test(g)?'ds':/vách|cột/.test(g)?'cv':/móng|đài/.test(g)?'m':/lót/.test(g)?'l':''}
+function poursOf(r){if(!POURS||!isPourRow(r))return[];const d=dOf(r);if(!/^\d{4}-\d\d-\d\d$/.test(d))return[];const z=zoneOf(r),g=grpOf(val(r,'name')),t=Date.parse(d+'T00:00:00Z');
+ let L=POURS.filter(p=>ZN(p.zone)===z&&p.date===d);if(!L.length)L=POURS.filter(p=>ZN(p.zone)===z&&p.date&&Math.abs(Date.parse(p.date+'T00:00:00Z')-t)<=864e5);
+ if(g&&L.some(p=>pourGrp(p)===g))L=L.filter(p=>pourGrp(p)===g||!pourGrp(p));return L}
+const nf1=v=>v==null||v===''?'':Number(v).toLocaleString('vi-VN',{maximumFractionDigits:2});
+function pourBadge(r){if(!isPourRow(r))return'';if(!POURS)return'';const L=poursOf(r);if(!L.length)return`<div class="pb none" title="Không tìm thấy đợt đổ cùng ngày trong Báo cáo hao hụt bê tông">🚚 chưa có đợt đổ</div>`;
+ const a=L.reduce((s,p)=>s+(+p.actual||0),0);return`<button type="button" class="pb" data-pour="${esc(r.id)}" title="Xem chi tiết đợt đổ trong Báo cáo hao hụt bê tông">🚚 ${L.length} đợt · ${nf1(a)} m³</button>`}
+function showPours(r){const L=poursOf(r),kl=keyOf(r.sh,'num');const klK=cols(r.sh).find(c=>/^khối lượng/i.test(c.l));let m=$('#pourDlg');if(!m){m=document.createElement('div');m.id='pourDlg';m.setAttribute('role','dialog');document.body.appendChild(m)}
+ const a=L.reduce((s,p)=>s+(+p.actual||0),0),t=L.reduce((s,p)=>s+(+p.theory||0),0);
+ m.innerHTML=`<div class="pdBox"><div class="pdH"><b>🚚 Chi tiết đợt đổ bê tông – ${esc(dmy(dOf(r)))}</b><button type="button" class="mini" data-pd="x" aria-label="Đóng">✕</button></div>
+  <p class="sm">${esc(String(val(r,'name')||''))}<br>Theo dữ liệu <a href="hao-hut.html" target="_blank" rel="noopener">Báo cáo hao hụt bê tông</a> (${esc(POURSRC)}) – khu ${esc(zoneOf(r))}, cùng ngày nghiệm thu${L.some(p=>p.date!==dOf(r))?' (±1 ngày)':''}.</p>
+  ${L.length?`<div class="pdT"><table><thead><tr><th>Ngày đổ</th><th>Tầng</th><th>Cấu kiện</th><th>Mác</th><th>R</th><th>Nhà cung cấp</th><th>KL lý thuyết (m³)</th><th>KL thực tế (m³)</th><th>Hao hụt</th><th>Giám sát</th><th class="l">Ghi chú</th></tr></thead><tbody>${L.map(p=>`<tr><td>${esc(dmy(p.date))}</td><td>${esc(p.tang||'')}</td><td>${esc(p.group||'')}</td><td>${esc(p.grade||'')}</td><td>${esc(p.r||'')}</td><td>${esc(p.supplier||'')}</td><td>${nf1(p.theory)}</td><td><b>${nf1(p.actual)}</b></td><td class="${p.theory&&(p.actual-p.theory)/p.theory>0.02?'bad':''}">${p.theory?nf1((p.actual-p.theory)/p.theory*100)+'%':''}</td><td>${esc(p.supervisor||'')}</td><td class="l">${esc(p.item||p.note||'')}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td colspan="6">Cộng ${L.length} đợt</td><td>${nf1(t)}</td><td><b>${nf1(a)}</b></td><td>${t?nf1((a-t)/t*100)+'%':''}</td><td colspan="2"></td></tr></tfoot></table></div>
+  ${can()&&klK?`<div class="pdA">Khối lượng trên biên bản: <b>${esc(r.v[klK.k]??'(trống)')}</b> <button type="button" class="btn" data-pd="kl" data-v="${a}">Điền KL thực tế ${nf1(a)} m³ vào biên bản</button>${t?` <button type="button" class="btn" data-pd="kl" data-v="${t}">Điền KL lý thuyết ${nf1(t)} m³</button>`:''}</div>`:''}`:'<p>Không tìm thấy đợt đổ cùng ngày (±1 ngày) trong Báo cáo hao hụt bê tông. Kiểm tra lại ngày nghiệm thu hoặc cập nhật báo cáo hao hụt.</p>'}</div>`;
+ m.hidden=false;m.dataset.id=r.id;m.dataset.k=klK?klK.k:''}
+document.addEventListener('click',e=>{const pb=e.target.closest('[data-pour]');if(pb){showPours(findR(pb.dataset.pour));return}
+ const b=e.target.closest('#pourDlg [data-pd]');if(!b&&e.target.id==='pourDlg'){e.target.hidden=true;return}if(!b)return;const m=$('#pourDlg');
+ if(b.dataset.pd==='x'){m.hidden=true;return}
+ if(b.dataset.pd==='kl'){const r=findR(m.dataset.id);if(!r||!m.dataset.k)return;snap();if(setCell(r,m.dataset.k,String(Math.round(+b.dataset.v*100)/100))){saveData();render();okMsg('Đã điền khối lượng từ Báo cáo hao hụt bê tông.')}m.hidden=true}});
+
+/* ---------- kiểm tra chính tả (vi-spell.js) ---------- */
+const SPE=new Map();const TXT=['name','vt','note','long','khu',''];
+function spellRun(){if(!window.viSpell)return msg('Chưa tải được bộ kiểm tra chính tả.',true);SPE.clear();const C=cols(SH).filter(c=>TXT.includes(c.role)),all=rowsOf(SH),out=[];
+ all.forEach((r,j)=>{for(const c of C){const v=r.v[c.k];if(typeof v!=='string')continue;const errs=viSpell.check(v);if(errs.length){SPE.set(r.id+'|'+c.k,errs.map(x=>x.why+(x.w[0]==='('?'':': '+x.w)).join('; '));errs.forEach(x=>out.push({r,j:j+1,c,x}))}}});
+ render();const p=$('#spPanel');p.hidden=false;
+ p.innerHTML=`<div class="spH"><b>🔤 Kiểm tra chính tả – ${esc(SHN(SH))}</b>: ${out.length?out.length+' chỗ cần xem':'không thấy lỗi ✓'} <button type="button" class="mini" data-sp="close">Đóng</button></div>`+(out.length?`<ol>${out.slice(0,300).map(o=>`<li><a href="#" data-spgo="${esc(o.r.id)}|${esc(o.c.k)}">STT ${o.j} · ${esc(o.c.l.split('\n')[0])}</a>: <b class="spw">${esc(o.x.w)}</b> <span class="sm">${esc(o.x.why)}</span>${o.x.w[0]!=='('&&!/^Lặp/.test(o.x.why)?` <button type="button" class="mini" data-spign="${esc(o.x.w)}" title="Đây là từ đúng (tên riêng, thuật ngữ) – không báo nữa">Bỏ qua từ này</button>`:''}</li>`).join('')}</ol>`:'')+'<p class="sm">Kiểm tra theo quy tắc ghép vần tiếng Việt (phụ âm đầu, vần, dấu thanh với vần c/ch/p/t), từ lặp và dấu cách thừa. Mã hiệu viết hoa, số, trục… được bỏ qua.</p>'}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-spgo]'),ig=e.target.closest('[data-spign]'),cl=e.target.closest('[data-sp="close"]');
+ if(g){e.preventDefault();const[id,k]=g.dataset.spgo.split('|');['fQ','fCode','fMon','fSt'].forEach(i=>$('#'+i).value='');render();const el=document.querySelector(`#tb tr[data-id="${CSS.escape(id)}"] input[data-k="${CSS.escape(k)}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.focus()}}
+ if(ig){viSpell.ignore(ig.dataset.spign);spellRun()}if(cl){$('#spPanel').hidden=true;SPE.clear();render()}});
+$('#spBtn').addEventListener('click',spellRun);
 
 /* ---------- Excel ---------- */
 let XL=null;const loadX=()=>XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='xlsx-style.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('Không tải được thư viện Excel'))};document.head.appendChild(s)}));
@@ -234,12 +271,12 @@ $('#prBtn').addEventListener('click',()=>{const[L,lab]=prList();if(L===null)retu
  if(!L.length){const cur=LASTF&&findR(LASTF[0]);if(cur&&cur.sh===SH){const b=bbOf(cur);return printRows(b?rowsOf(SH).filter(r=>bbOf(r)===b):[cur],b?'Biên bản số '+b:'1 dòng')}return msg('Nhập khoảng cần in (từ … đến …), hoặc chọn dòng bằng cách bấm số STT.',true)}
  if(L.length>300)return msg('Khoảng in có '+L.length+' dòng – hãy in tối đa 300 dòng mỗi lần.',true);printRows(L,lab)});
 window.__hsnt={printRows,parse:(...x)=>parse(...x),importBuf,loadX,get data(){return DATA}};
-render();spShow();
+render();spShow();loadPours();
 (async()=>{try{DB=window.claude&&await window.claude.use('db')}catch(e){DB=null}
  $('#sync').textContent=DB?'Đồng bộ trực tuyến':'Bản xem trước – chưa kết nối máy chủ';$('#sync').className='sync'+(DB?' on':'');
  if(!DB){$('#spq').classList.add('off');$('#spSt').textContent='Ô link chỉ dùng được trên app thật (sunblanca-rgdv023.vercel.app).';render();return}
  try{if(window.appAuth)await Promise.race([appAuth.ready,new Promise(r=>setTimeout(r,4000))]);CAN=window.appAuth?appAuth.canEdit('hsnt'):false;if(!window.appAuth||!appAuth.enabled){const u=await window.claude.use('user');CAN=!!(u&&await u.can('data.write'))}}catch(e){CAN=false}if(!CAN)$('#spq').classList.add('off');
  let first=true;DB.collection('hsnt').onSnapshot(s=>{let cfg={};s.docs.forEach(x=>{const v=x.data();if(x.id==='cfg-sp')cfg=v||{};else if(x.id==='st')STM=(v&&v.m)||{};else if(x.id==='data'&&v&&v.sheets&&Array.isArray(v.rows)&&!dirty){DATA=v;seedMode=false}});
   SPC=cfg;spShow();if(!dirty&&(!document.activeElement||!document.activeElement.closest('#tb')))render();
-  if(first){first=false;if(CAN&&SPC.sp&&(!SPC.at||Date.now()-SPC.at>15*60*1000))setTimeout(()=>spRun(false),1200)}},()=>{})})();
+  if(first){first=false;try{DB.collection('haohut').onSnapshot(hs=>{const m=hs.docs.find(x=>x.id==='main'),v=m&&m.data();if(v&&v.v===2&&Array.isArray(v.pours)&&v.pours.length){POURS=v.pours;POURSRC='bản cập nhật '+(v.at?new Date(v.at).toLocaleDateString('vi-VN'):'');render()}},()=>{})}catch(e){}if(CAN&&SPC.sp&&(!SPC.at||Date.now()-SPC.at>15*60*1000))setTimeout(()=>spRun(false),1200)}},()=>{})})();
 }

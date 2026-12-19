@@ -109,21 +109,22 @@ function renderSheet(sh,ctx){const S=FORMS.sheets[sh],[r1,c1,r2,c2]=S.area,E=Ctx
  return{html:`<div class="xw" style="width:${W}px;height:${H}px">${h}${imgs}</div>`,W,H,S}}
 function page(sh,ctx){const R=renderSheet(sh,ctx),S=R.S,pw=(S.land?11.69:8.27)*96,ph=(S.land?8.27:11.69)*96,[ml,mr,mt,mb]=S.m.map(x=>(x||0.5)*96);
  const aw=pw-ml-mr,ah=ph-mt-mb;let z=Math.min(1,aw/R.W);if(S.fit)z=Math.min(z,ah/R.H);else z=Math.min(z,(S.scale||100)/100*1.0,ah/R.H);
- return `<div class="xp${S.land?' land':''}" style="padding:${mt}px ${mr}px ${mb}px ${ml}px"><div style="zoom:${z.toFixed(4)}">${R.html}</div></div>`}
+ return `<div class="xp${S.land?' land':''}" contenteditable="true" spellcheck="true" lang="vi" style="padding:${mt}px ${mr}px ${mb}px ${ml}px"><div style="zoom:${z.toFixed(4)}">${R.html}</div></div>`}
 
 /* ---------- hộp thoại in ---------- */
 const CSS=`#pvDlg{position:fixed;inset:0;z-index:9999;background:rgba(20,30,45,.55);display:flex;flex-direction:column}
 #pvDlg .pvBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid #d8dee5;font:14px system-ui,sans-serif}
 #pvDlg .pvBar b{font-size:15px}#pvDlg .pvBar label{display:inline-flex;gap:4px;align-items:center;font-size:13px;padding:3px 8px;border:1px solid #d8dee5;border-radius:14px;cursor:pointer;background:#f7f9fb}
-#pvDlg .pvBar .sp1{flex:1}#pvDlg .pvBar button{font:inherit;font-weight:600;padding:6px 14px;border-radius:7px;border:1px solid #d8dee5;background:#fff;cursor:pointer}#pvDlg .pvBar button.pri{background:#1E7B4F;border-color:#1E7B4F;color:#fff}
+#pvDlg .pvBar .sp1{flex:1}#pvDlg .pvTip{font-size:12px;color:#7B8794}mark.spm{background:#FFD8D6;color:inherit;border-bottom:2px solid #E5484D}.xp[contenteditable]:focus{outline:2px solid #9CC3EA}#pvDlg .pvBar button{font:inherit;font-weight:600;padding:6px 14px;border-radius:7px;border:1px solid #d8dee5;background:#fff;cursor:pointer}#pvDlg .pvBar button.pri{background:#1E7B4F;border-color:#1E7B4F;color:#fff}
 #pvDlg .pvBody{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;align-items:center;gap:18px}
-.xp{width:210mm;height:297mm;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);box-sizing:border-box;overflow:hidden;color:#000}.xp.land{width:297mm;height:210mm}
+.xp{flex:none;width:210mm;height:297mm;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);box-sizing:border-box;overflow:hidden;color:#000}.xp.land{width:297mm;height:210mm}
 .xw{position:relative}table.xf{border-collapse:collapse;table-layout:fixed;font-family:'Times New Roman',serif;font-size:11pt;color:#000;background:transparent}
 table.xf td{padding:0 2px;overflow:hidden;line-height:1.15;border:0}table.xf td.sp{overflow:visible}
 @media print{body.hsnt-printing>*:not(#pvDlg){display:none!important}body.hsnt-printing{background:#fff!important;margin:0!important;padding:0!important}
  #pvDlg{position:static!important;background:none!important;display:block!important}#pvDlg .pvBar{display:none!important}#pvDlg .pvBody{display:block!important;padding:0!important;overflow:visible!important}
- .xp{box-shadow:none!important;page-break-after:always;break-after:page}.xp:last-child{page-break-after:auto;break-after:auto}}
-@page{size:A4;margin:0}`;
+ mark.spm{background:none!important;border:0!important} .xp{box-shadow:none!important;page-break-after:always;break-after:page;page:fp;height:296.5mm!important}.xp.land{page:fl;height:209.5mm!important}.xp:last-child{page-break-after:auto;break-after:auto}
+ #pvDlg table.xf{font-size:11pt!important}#pvDlg table.xf td{padding:0 2px!important;position:static!important}#pvDlg table.xf tr{break-inside:auto}}
+@page fp{size:A4 portrait;margin:0}@page fl{size:A4 landscape;margin:0}`;
 async function open(o){/* o: {items:[{row,rows,valOf,forms,label}], title} */
  const F=await load();if(!document.getElementById('pvCss')){const s=document.createElement('style');s.id='pvCss';s.textContent=CSS;document.head.appendChild(s)}
  let d=document.getElementById('pvDlg');if(d)d.remove();d=document.createElement('div');d.id='pvDlg';d.setAttribute('role','dialog');d.setAttribute('aria-label','In biểu mẫu nghiệm thu');document.body.appendChild(d);
@@ -131,10 +132,18 @@ async function open(o){/* o: {items:[{row,rows,valOf,forms,label}], title} */
  const others=Object.keys(F.sheets).filter(k=>!all.includes(k));
  d.innerHTML=`<div class="pvBar"><b>🖨 ${esc(o.title)}</b><span id="pvF">${all.map(f=>`<label title="${esc(F.sheets[f].title)}"><input type="checkbox" value="${esc(f)}" checked> ${esc(f)} – ${esc(F.sheets[f].title.replace(/^BIÊN BẢN KIỂM TRA /,'BBKT '))}</label>`).join(' ')}</span>
   <select id="pvAdd" aria-label="Thêm biểu mẫu"><option value="">+ Thêm biểu mẫu khác…</option>${others.map(f=>`<option value="${esc(f)}">${esc(f)} – ${esc(F.sheets[f].title)}</option>`).join('')}</select>
-  <span class="sp1"></span><span id="pvN" style="font-size:13px;color:#4A5A6C"></span><button type="button" class="pri" id="pvGo">In / Lưu PDF</button><button type="button" id="pvX">Đóng</button></div><div class="pvBody" id="pvB"></div>`;
+  <button type="button" id="pvSp" title="Đánh dấu chữ sai chính tả trên các trang">🔤 Kiểm tra chính tả</button><span class="sp1"></span><span class="pvTip">Bấm vào trang để sửa chữ trước khi in</span><span id="pvN" style="font-size:13px;color:#4A5A6C"></span><button type="button" class="pri" id="pvGo">In / Lưu PDF</button><button type="button" id="pvX">Đóng</button></div><div class="pvBody" id="pvB"></div>`;
  const draw=()=>{let h='',n=0;for(const it of o.items)for(const f of it.forms.concat([...pick].filter(x=>!all.includes(x))))if(pick.has(f)&&F.sheets[f]){try{h+=page(f,it.ctx)}catch(e){h+=`<div class="xp" style="padding:40px">Không dựng được mẫu ${esc(f)}: ${esc(e.message)}</div>`}n++}
   d.querySelector('#pvB').innerHTML=h||'<p style="color:#fff">Chưa chọn biểu mẫu nào.</p>';d.querySelector('#pvN').textContent=n+' trang · '+o.items.length+' dòng'};
- d.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'){t.checked?pick.add(t.value):pick.delete(t.value);draw()}else if(t.id==='pvAdd'&&t.value){const f=t.value;pick.add(f);all.push(f);t.querySelector(`option[value="${CSS.escape?CSS.escape(f):f}"]`)?.remove();
+ let EDITED=false;d.querySelector('#pvB').addEventListener('input',()=>{EDITED=true});
+ const okRedraw=()=>!EDITED||confirm('Đổi biểu mẫu sẽ dựng lại các trang và mất phần chữ vừa sửa trên bản xem trước. Tiếp tục?');
+ d.querySelector('#pvSp').onclick=()=>{if(!window.viSpell)return alert('Chưa tải được bộ kiểm tra chính tả');d.querySelectorAll('#pvB mark.spm').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));let n=0;
+  d.querySelectorAll('#pvB td').forEach(td=>{const w=document.createTreeWalker(td,NodeFilter.SHOW_TEXT);const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+   for(const tn of nodes){const errs=viSpell.check(tn.textContent).filter(x=>x.w[0]!=='(');if(!errs.length)continue;const f=document.createDocumentFragment();let p=0;const t=tn.textContent;
+    for(const x of errs){f.appendChild(document.createTextNode(t.slice(p,x.i)));const m=document.createElement('mark');m.className='spm';m.title=x.why;m.textContent=x.w;f.appendChild(m);p=x.i+x.w.length;n++}
+    f.appendChild(document.createTextNode(t.slice(p)));tn.replaceWith(f)}});
+  d.querySelector('#pvN').textContent=(n?n+' chữ cần xem (tô đỏ) · ':'Không thấy lỗi chính tả · ')+d.querySelectorAll('.xp').length+' trang';const fm=d.querySelector('#pvB mark.spm');if(fm)fm.scrollIntoView({block:'center'})};
+ d.addEventListener('change',e=>{const t=e.target;if((t.type==='checkbox'||t.id==='pvAdd')&&t.closest('.pvBar')&&!okRedraw()){if(t.type==='checkbox')t.checked=!t.checked;else t.value='';return}if(t.type==='checkbox'){t.checked?pick.add(t.value):pick.delete(t.value);draw()}else if(t.id==='pvAdd'&&t.value){const f=t.value;pick.add(f);all.push(f);t.querySelector(`option[value="${CSS.escape?CSS.escape(f):f}"]`)?.remove();
   d.querySelector('#pvF').insertAdjacentHTML('beforeend',` <label><input type="checkbox" value="${esc(f)}" checked> ${esc(f)} – ${esc(F.sheets[f].title)}</label>`);t.value='';draw()}});
  const close=()=>{d.remove();document.body.classList.remove('hsnt-printing');removeEventListener('keydown',kd)};const kd=e=>{if(e.key==='Escape')close()};addEventListener('keydown',kd);
  d.querySelector('#pvX').onclick=close;
