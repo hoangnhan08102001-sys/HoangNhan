@@ -41,7 +41,7 @@ function head(sh){const C=cols(sh),two=C.some(c=>c.g);let a='<tr>',b='<tr>';
   if(c.g){if(i===0||C[i-1].g!==c.g){let n=1;while(C[i+n]&&C[i+n].g===c.g)n++;a+=`<th colspan="${n}">${esc(c.g)}</th>`}b+=`<th${st}>${lab}</th>`}
   else a+=`<th rowspan="2"${st}>${lab}</th>`});
  a+=`<th${two?' rowspan="2"':''} class="act">Thao tác<br><span class="sm">BM in</span></th></tr>`;return two?a+b+'</tr>':a}
-function render(){
+function render(){for(const k in ITEMK)delete ITEMK[k];
  const shs=sheets();if(!shs.includes(SH))SH=Object.keys(DATA.sheets||{})[0]||shs[0]||null;
  $('#shTabs').innerHTML=shs.map(s=>`<button type="button" data-sh="${esc(s)}" aria-pressed="${s===SH}">${esc(SHN(s))}${s==='TRK'?'':' · '+rowsOf(s).length}</button>`).join('');
  const isT=SH==='TRK';$('#gridBox').hidden=isT;$('#trkBox').hidden=!isT;$('#tiles').style.display=isT?'none':'';$('#addRow').style.display=isT?'none':'';
@@ -53,23 +53,26 @@ function render(){
  const lots=new Set(all.map(r=>r.sec||codeOf(r))).size,pages=all.reduce((a,r)=>a+forms(r).length,0),ed=all.filter(r=>r.app||r.e&&Object.keys(r.e).length).length;
  const T=[['Hồ sơ vật liệu',n,lots+' nhóm vật liệu'],['Đã xuất hồ sơ',x+'/'+n,n?Math.round(x/n*100)+'%':''],['Đã ký',k+'/'+n,n?Math.round(k/n*100)+'%':''],['Chờ ký',x-k,'đã xuất, chưa ký'],['Chưa xuất',n-x,due?due+' biên bản đã qua ngày nghiệm thu':''],['Biểu mẫu cần in',pages,'theo ô tham chiếu của file']];
  $('#tiles').innerHTML=T.map(([l,v,s])=>`<div class="card"><p class="lb">${l}</p><p class="big">${v}</p><p class="sm">${s||'&nbsp;'}</p></div>`).join('');
- $('#take').innerHTML=`<b>${esc(SHN(SH)||'')}</b>: ${n} biên bản · ${x} đã xuất · ${k} đã ký · ${n-x} chưa xuất${ed?` · ${ed} dòng sửa/thêm trên app`:''}${DATA.at?` · file nhập lúc ${esc(new Date(DATA.at).toLocaleString('vi-VN'))}`:' · dữ liệu từ file HS in VLĐV'}.`;
+ $('#take').innerHTML=`<b>${esc(SHN(SH)||'')}</b>: ${n} hồ sơ · ${x} đã xuất · ${k} đã ký · ${n-x} chưa xuất${ed?` · ${ed} dòng sửa/thêm trên app`:''}${DATA.at?` · file nhập lúc ${esc(new Date(DATA.at).toLocaleString('vi-VN'))}`:' · dữ liệu từ file HS in VLĐV'}.`;
  const CH=DATA.chg;$('#chg').hidden=!CH;$('#chg').textContent=CH||'';
  const C=cols(SH),E=can(),R=rowsF();$('#tb thead').innerHTML=head(SH);
  let h='',last=null,i=0;const IDX=new Map(all.map((r,j)=>[r.id,j+1]));const grp=r=>r.sec||codeOf(r);
  for(const r of R){const g=grp(r);if(g!==last){h+=`<tr class="sep sec"><td colspan="${C.length+1}">${esc(r.sec||CN[codeOf(r)]||codeOf(r)||'')}</td></tr>`;last=g}
-  i=IDX.get(r.id);const s=STM[r.id]||{};
-  h+=`<tr data-id="${esc(r.id)}" class="${stOf(r)===2?'done':''}${r.app?' app':''}${SEL.has(r.id)?' sel':''}">`+C.map(c=>{
-   if(c.role==='stt')return `<td class="n rh" data-rh="${esc(r.id)}" title="Bấm chọn dòng (Shift = chọn liền nhiều dòng, Ctrl = chọn thêm) · chuột phải để copy / chèn / xoá">${i}</td>`;
-   if(c.role==='x'||c.role==='k'||c.role==='kq'){const f=c.role,on=s[f]||r.v[c.k];return `<td class="ck"><label><input type="checkbox" data-f="${f}"${on?' checked':''}${E?'':' disabled'} aria-label="${f==='x'?'Đã xuất hồ sơ':f==='k'?'Đã ký':'Đã xuất kết quả'} – dòng ${i}">${s[f]?`<span class="dt">${esc(dm(s[f]))}</span>`:''}</label></td>`}
-   const v=shown(c,r.v[c.k]),edc=r.e&&r.e[c.k]?'ed':'',L=['name','long','note','vt'].includes(c.role)?' l':'';
-   if(!E)return `<td class="${edc}${L}" title="${esc(v)}">${esc(v)}</td>`;
-   const se=SPE.has(r.id+'|'+c.k)?' sperr':'';return `<td class="${edc}${se}"${se?` title="${esc(SPE.get(r.id+'|'+c.k))}"`:''}><input class="ce${L}"${L?' spellcheck="true" lang="vi"':' spellcheck="false"'} data-k="${esc(c.k)}" value="${esc(v)}" title="${esc(v)}" aria-label="${esc(c.l.split('\n')[0])} – dòng ${i}"${c.role==='d'||c.role==='date'?' placeholder="dd/mm/yyyy"':''}></td>`}).join('')+
-   `<td class="act"><button type="button" class="mini pr" data-pr="${esc(r.id)}" title="In biểu mẫu của dòng này">🖨</button>${E?`<button type="button" class="mini" data-add="${esc(r.id)}" title="Chèn dòng bên dưới">＋</button><button type="button" class="mini del" data-del="${esc(r.id)}" title="Xoá dòng">✕</button>`:''}${pourBadge(r)}${forms(r).length?`<div class="fm" title="${esc(forms(r).map(f=>f+': '+(FT[f]||'sheet '+f)).join('\n'))}">${forms(r).map(esc).join(' · ')}</div>`:''}</td></tr>`}
+  i=IDX.get(r.id);const s=STM[r.id]||{};const subs=r.sub||[],NL=1+subs.length,MG=mgOf(r);
+  const cellOf=(c,ln,li)=>{const v=shown(c,ln.v[c.k]),edc=ln.e&&ln.e[c.k]?'ed':'',L=['name','long','note','vt'].includes(c.role)?' l':'',sk=r.id+'|'+li+'|'+c.k,rs=li===0&&NL>1&&MG.has(c.k)?` rowspan="${NL}"`:'';
+   if(!E)return `<td${rs} class="${edc}${L}" title="${esc(v)}">${esc(v)}</td>`;
+   const se=SPE.has(sk)?' sperr':'';return `<td${rs} class="${edc}${se}"${se?` title="${esc(SPE.get(sk))}"`:''}>${L?`<textarea class="ce${L}" rows="1" spellcheck="true" lang="vi" data-k="${esc(c.k)}" aria-label="${esc(c.l.split('\n')[0])} – dòng ${i}">${esc(v)}</textarea>`:`<input class="ce" spellcheck="false" data-k="${esc(c.k)}" value="${esc(v)}" title="${esc(v)}" aria-label="${esc(c.l.split('\n')[0])} – dòng ${i}"${c.role==='d'||c.role==='date'?' placeholder="dd/mm/yyyy"':''}>`}</td>`};
+  const rsA=NL>1?` rowspan="${NL}"`:'',cls=`${stOf(r)===2?'done':''}${r.app?' app':''}${SEL.has(r.id)?' sel':''}`;
+  h+=`<tr data-id="${esc(r.id)}" data-s="0" class="${cls}">`+C.map(c=>{
+   if(c.role==='stt')return `<td${rsA} class="n rh" data-rh="${esc(r.id)}" title="Bấm chọn hồ sơ (Shift = chọn liền, Ctrl = chọn thêm) · chuột phải để copy / chèn / xoá">${i}</td>`;
+   if(c.role==='x'||c.role==='k'||c.role==='kq'){const f=c.role,on=s[f]||r.v[c.k];return `<td${rsA} class="ck"><label><input type="checkbox" data-f="${f}"${on?' checked':''}${E?'':' disabled'} aria-label="${f==='x'?'Đã xuất hồ sơ':f==='k'?'Đã ký':'Đã xuất kết quả'} – dòng ${i}">${s[f]?`<span class="dt">${esc(dm(s[f]))}</span>`:''}</label></td>`}
+   return cellOf(c,r,0)}).join('')+
+   `<td class="act"><button type="button" class="mini pr" data-pr="${esc(r.id)}" title="In biểu mẫu của hồ sơ này">🖨</button>${E?`<button type="button" class="mini" data-addsub="${esc(r.id)}" title="Thêm dòng vật liệu trong hồ sơ này">＋VL</button><button type="button" class="mini" data-add="${esc(r.id)}" title="Chèn hồ sơ mới bên dưới">＋</button><button type="button" class="mini del" data-del="${esc(r.id)}" title="Xoá hồ sơ">✕</button>`:''}${forms(r).length?`<div class="fm" title="${esc(forms(r).map(f=>f+': '+(FT[f]||'sheet '+f)).join('\n'))}">${forms(r).map(esc).join(' · ')}</div>`:''}</td></tr>`;
+  subs.forEach((ln,j)=>{h+=`<tr data-id="${esc(r.id)}" data-s="${j+1}" class="subl ${cls}">`+C.filter(c=>!(MG.has(c.k)||['stt','x','k','kq'].includes(c.role))).map(c=>cellOf(c,ln,j+1)).join('')+`<td class="act">${E?`<button type="button" class="mini del" data-delsub="${esc(r.id)}|${j}" title="Xoá dòng vật liệu này">✕ VL</button>`:''}</td></tr>`})}
  $('#tb tbody').innerHTML=h||`<tr><td colspan="${C.length+1}" class="sm">Không có dòng nào khớp bộ lọc.</td></tr>`;
- $('#tblH').textContent=`${SHN(SH)} (${R.length}/${n} dòng)`;{const r1=$('#tb thead tr');if(r1)$('#tb').style.setProperty('--h1',r1.offsetHeight+'px')}
+ $('#tblH').textContent=`${SHN(SH)} (${R.length}/${n} dòng)`;{const r1=$('#tb thead tr');if(r1)$('#tb').style.setProperty('--h1',r1.offsetHeight+'px')}fitAll();
  selBar();$('#ioI').disabled=!E;$('#addRow').hidden=!E;$('#prBox').style.display=SH==='TRK'?'none':'';prInfo();$('#edHint').hidden=!E;
- if(LASTF){const el=document.querySelector(`#tb tr[data-id="${CSS.escape(LASTF[0])}"] input[data-k="${CSS.escape(LASTF[1])}"]`);if(el&&document.activeElement!==el&&LASTF[2]){el.focus({preventScroll:false});try{el.select()}catch(e){}LASTF[2]=0}}}
+ if(LASTF){const el=document.querySelector(`#tb tr[data-id="${CSS.escape(LASTF[0])}"] .ce[data-k="${CSS.escape(LASTF[1])}"]`);if(el&&document.activeElement!==el&&LASTF[2]){el.focus({preventScroll:false});try{el.select()}catch(e){}LASTF[2]=0}}}
 function renderTrk(){const T=DATA.trk,H=T.hdr;
  const skip=new Set(),span={};(T.merges||[]).filter(m=>m.r1>=H).forEach(m=>{span[m.r1+','+m.c1]=m;for(let r=m.r1;r<=m.r2;r++)for(let c=m.c1;c<=m.c2;c++)if(r!==m.r1||c!==m.c1)skip.add(r+','+c)});
  const pc=new Set();(T.aoa[H+1]||[]).forEach((v,c)=>{if(String(v||'').trim()==='%')pc.add(c)});
@@ -89,22 +92,29 @@ function saveData(){dirty=true;$('#sync').textContent='Đang lưu…';clearTimeo
 let stT=null;
 function saveSt(){if(!DB)return;clearTimeout(stT);stT=setTimeout(async()=>{try{await DB.doc('hsvl/st').set({m:JSON.parse(JSON.stringify(STM)),at:new Date().toISOString(),by:(window.appAuth&&appAuth.me&&appAuth.me.email)||null})}catch(e){msg('Không lưu được: '+esc(e&&e.message||e),true)}},300)}
 const findR=id=>DATA.rows.find(r=>r.id===id);
+/* cột gộp (rowspan) của 1 hồ sơ: theo ô gộp trong file; hồ sơ thêm trên app: cột chưa từng có giá trị ở dòng vật liệu con */
+const ITEMK={};const itemKeys=sh=>{if(ITEMK[sh])return ITEMK[sh];const set=new Set();DATA.rows.filter(r=>r.sh===sh).forEach(r=>(r.sub||[]).forEach(l=>Object.keys(l.v).forEach(k=>set.add(k))));['long','num',''].forEach(role=>cols(sh).filter(c=>c.role===role&&!/hồ sơ đính kèm|tcvn/i.test(c.l)).forEach(c=>set.add(c.k)));return ITEMK[sh]=set};
+function mgOf(r){if(r.mg)return new Set(r.mg);const it=itemKeys(r.sh);return new Set(cols(r.sh).filter(c=>!it.has(c.k)&&!['stt','x','k','kq'].includes(c.role)).map(c=>c.k))}
+const lineOf=(r,li)=>li>0?(r.sub||[])[li-1]:r;
+const fitTA=t=>{t.style.height='auto';t.style.height=Math.max(30,t.scrollHeight+2)+'px'};const fitAll=()=>requestAnimationFrame(()=>document.querySelectorAll('#tb textarea.ce').forEach(fitTA));
+$('#tb').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fitTA(e.target)});addEventListener('resize',()=>{clearTimeout(window.__fitT);window.__fitT=setTimeout(fitAll,200)});
 function parseIn(c,t){t=String(t??'').trim();if(t==='')return null;if(c.role==='d'||c.role==='date'){const m=t.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/);if(m){const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):String(new Date().getFullYear());return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return t}
  if(c.role==='num'||c.role==='bb'){if(/^-?\d+([.,]\d+)?$/.test(t))return Number(t.replace(',','.'));return t}return t}
-function setCell(r,k,raw){const c=cols(r.sh).find(x=>x.k===k);if(!c)return false;const v=parseIn(c,raw);if((r.v[k]??null)===v)return false;if(v==null)delete r.v[k];else r.v[k]=v;if(!r.app){r.e=r.e||{};r.e[k]=1}return true}
+function setCell(r,k,raw,li){li=li||0;const ln=lineOf(r,li);if(!ln)return false;if(li>0&&mgOf(r).has(k))return false;const c=cols(r.sh).find(x=>x.k===k);if(!c)return false;const v=parseIn(c,raw);if((ln.v[k]??null)===v)return false;if(v==null)delete ln.v[k];else ln.v[k]=v;if(!r.app&&!ln.app){ln.e=ln.e||{};ln.e[k]=1}return true}
 $('#tb').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr[data-id]');if(!tr)return;const r=findR(tr.dataset.id);if(!r)return;
  if(t.type==='checkbox'){const f=t.dataset.f,s=STM[r.id]=Object.assign({},STM[r.id]);if(t.checked){s[f]=today();if(f==='k'&&!s.x)s.x=s.k}else{delete s[f];if(f==='x')delete s.k}if(!Object.keys(s).length)delete STM[r.id];saveSt();render();return}
- if(t.classList.contains('ce')&&setCell(r,t.dataset.k,t.value)){saveData();if(window.viSpell&&SPE.size){const v=r.v[t.dataset.k],er=typeof v==='string'?viSpell.check(v):[];const kk=r.id+'|'+t.dataset.k;if(er.length)SPE.set(kk,er.map(x=>x.why).join('; '));else SPE.delete(kk);t.parentElement.classList.toggle('sperr',!!er.length)}const c=cols(r.sh).find(x=>x.k===t.dataset.k);if(!r.app)t.parentElement.classList.add('ed');if(c){t.value=shown(c,r.v[t.dataset.k]);t.title=t.value}}});
+ const li=+(tr.dataset.s||0);if(t.classList.contains('ce')&&setCell(r,t.dataset.k,t.value,li)){saveData();if(window.viSpell&&SPE.size){const v=lineOf(r,li).v[t.dataset.k],er=typeof v==='string'?viSpell.check(v):[];const kk=r.id+'|'+li+'|'+t.dataset.k;if(er.length)SPE.set(kk,er.map(x=>x.why).join('; '));else SPE.delete(kk);t.parentElement.classList.toggle('sperr',!!er.length)}const c=cols(r.sh).find(x=>x.k===t.dataset.k);if(!r.app)t.parentElement.classList.add('ed');if(c){t.value=shown(c,lineOf(r,li).v[t.dataset.k]);t.title=t.value}}});
 $('#tb').addEventListener('focusin',e=>{const t=e.target;if(t.classList&&t.classList.contains('ce'))LASTF=[t.closest('tr').dataset.id,t.dataset.k,0]});
-function move(t,dr){const trs=[...document.querySelectorAll('#tb tbody tr[data-id]')],i=trs.indexOf(t.closest('tr'))+dr;if(i<0||i>=trs.length)return;const el=trs[i].querySelector(`input[data-k="${CSS.escape(t.dataset.k)}"]`);if(el){el.focus();el.select()}}
+function move(t,dr){const trs=[...document.querySelectorAll('#tb tbody tr[data-id]')];for(let i=trs.indexOf(t.closest('tr'))+dr;i>=0&&i<trs.length;i+=dr){const el=trs[i].querySelector(`.ce[data-k="${CSS.escape(t.dataset.k)}"]`);if(el){el.focus();el.select();return}}}
 $('#tb').addEventListener('keydown',e=>{const t=e.target;if(!t.classList||!t.classList.contains('ce'))return;
+ if(e.key==='Enter'&&e.altKey&&t.tagName==='TEXTAREA'){e.preventDefault();const p=t.selectionStart;t.value=t.value.slice(0,p)+'\n'+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=p+1;fitTA(t);return}
  if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();t.dispatchEvent(new Event('change',{bubbles:true}));move(t,e.key==='ArrowUp'||(e.key==='Enter'&&e.shiftKey)?-1:1)}
- else if(e.key==='Escape'){const r=findR(t.closest('tr').dataset.id),c=r&&cols(r.sh).find(x=>x.k===t.dataset.k);if(c)t.value=shown(c,r.v[t.dataset.k]);t.blur()}});
+ else if(e.key==='Escape'){const tr=t.closest('tr'),r=findR(tr.dataset.id),c=r&&cols(r.sh).find(x=>x.k===t.dataset.k);if(c)t.value=shown(c,lineOf(r,+(tr.dataset.s||0)).v[t.dataset.k]);t.blur()}});
 /* dán vùng ô copy từ Excel (Ctrl+V): điền từ ô đang chọn sang phải và xuống dưới; thiếu dòng thì thêm dòng mới */
 $('#tb').addEventListener('paste',e=>{const t=e.target;if(!t.classList||!t.classList.contains('ce'))return;const txt=(e.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(txt.replace(/\r?\n$/,'')))return;e.preventDefault();
  const grid=txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(l=>l.split('\t'));const C=cols(SH).filter(c=>!['stt','x','k'].includes(c.role)),ci=C.findIndex(c=>c.k===t.dataset.k);
- const trs=[...document.querySelectorAll('#tb tbody tr[data-id]')].map(x=>findR(x.dataset.id));const ri=trs.findIndex(r=>r&&r.id===t.closest('tr').dataset.id);let n=0;
- grid.forEach((line,j)=>{let r=trs[ri+j];if(!r){r=newRow(trs[trs.length-1]);trs.push(r)}line.forEach((v,q)=>{const c=C[ci+q];if(c&&setCell(r,c.k,v))n++})});
+ const trs=[...document.querySelectorAll('#tb tbody tr[data-id]')].map(x=>[findR(x.dataset.id),+(x.dataset.s||0)]);const me=t.closest('tr');const ri=trs.findIndex(([r,li])=>r&&r.id===me.dataset.id&&li===+(me.dataset.s||0));let n=0;
+ grid.forEach((line,j)=>{let p=trs[ri+j];if(!p){const r=newRow(trs[trs.length-1][0]);p=[r,0];trs.push(p)}line.forEach((v,q)=>{const c=C[ci+q];if(c&&setCell(p[0],c.k,v,p[1]))n++})});
  saveData();render();msg(`Đã dán ${grid.length} dòng × ${grid[0].length} cột (${n} ô thay đổi).`)});
 function newRow(after){const sh=SH,r={id:'app|'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sh,app:1,v:{}};
  if(after){['khu','ma','bb','code'].forEach(role=>{const k=keyOf(sh,role);if(k&&after.v[k]!=null)r.v[k]=after.v[k]});r.after=after.id}
@@ -114,14 +124,16 @@ $('#tb').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),d=e
  const pb=e.target.closest('[data-pr]');if(pb){printRows([findR(pb.dataset.pr)],'Dòng '+(rowsF().indexOf(findR(pb.dataset.pr))+1));return}
  if(a){insBlank(findR(a.dataset.add),'below',1);return}
  if(d){const id=d.dataset.del;delRows(SEL.has(id)?[...SEL]:[id]);return}
- const rh=e.target.closest('[data-rh]');if(rh){selClick(rh.dataset.rh,e);return}});
+ const rh=e.target.closest('[data-rh]');if(rh){selClick(rh.dataset.rh,e);return}
+ const as=e.target.closest('[data-addsub]');if(as){const r=findR(as.dataset.addsub);if(!r)return;snap();(r.sub=r.sub||[]).push({v:{},app:1});saveData();LASTF=[r.id,(cols(r.sh).find(c=>c.role==='long')||{}).k,1];render();const trs=document.querySelectorAll(`#tb tr[data-id="${CSS.escape(r.id)}"]`),last=trs[trs.length-1],f=last&&last.querySelector('.ce');f&&f.focus();okMsg('Đã thêm 1 dòng vật liệu vào hồ sơ.');return}
+ const ds=e.target.closest('[data-delsub]');if(ds){const[id,j]=ds.dataset.delsub.split('|');const r=findR(id);if(!r||!r.sub)return;snap();const ln=r.sub[+j];r.sub.splice(+j,1);if(!ln.app){r.subDel=r.subDel||[];}if(!r.sub.length)delete r.sub;saveData();render();okMsg('Đã xoá 1 dòng vật liệu.');return}});
 $('#addRow').addEventListener('click',()=>{const rs=selRows(),cur=rs[rs.length-1]||(LASTF&&findR(LASTF[0])),R=rowsOf(SH);['fQ','fCode','fMon','fSt'].forEach(i=>$('#'+i).value='');insBlank(cur&&cur.sh===SH?cur:R[R.length-1],'below',1)});
 $('#shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;SH=b.dataset.sh;LASTF=null;SEL.clear();try{localStorage.setItem('hsvl.sh',SH)}catch(e){}['fCode','fMon'].forEach(i=>$('#'+i).value='');render()});
 ['fCode','fMon','fSt'].forEach(id=>$('#'+id).addEventListener('change',render));let qT;$('#fQ').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(render,200)});
 
 /* ---------- thao tác dòng như Excel: chọn nhiều dòng, copy / dán chèn, chèn dòng trống, nhân bản, xoá, hoàn tác ---------- */
 const SEL=new Set();let ANCH=null,CLIP=[],UNDO=null;
-const visIds=()=>[...document.querySelectorAll('#tb tbody tr[data-id]')].map(t=>t.dataset.id);
+const visIds=()=>[...new Set([...document.querySelectorAll('#tb tbody tr[data-id]')].map(t=>t.dataset.id))];
 function selClick(id,e){const ids=visIds();if(e.shiftKey&&ANCH&&ids.includes(ANCH)){const a=ids.indexOf(ANCH),b=ids.indexOf(id);if(!(e.ctrlKey||e.metaKey))SEL.clear();ids.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>SEL.add(x))}
  else if(e.ctrlKey||e.metaKey){SEL.has(id)?SEL.delete(id):SEL.add(id);ANCH=id}else{const only=SEL.size===1&&SEL.has(id);SEL.clear();if(!only)SEL.add(id);ANCH=id}
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();paintSel()}
@@ -139,13 +151,13 @@ const newId=()=>'app|'+Date.now().toString(36)+Math.random().toString(36).slice(
 function insertAt(anchor,pos,list){/* chèn list dòng (đã có v) trước/sau anchor, giữ thứ tự */
  const sh=anchor?anchor.sh:SH,rowsSh=DATA.rows.filter(r=>r.sh===sh);let prev=pos==='above'?rowsSh[rowsSh.indexOf(anchor)-1]||null:anchor;
  let idx=prev?DATA.rows.indexOf(prev)+1:(anchor?DATA.rows.indexOf(anchor):DATA.rows.length);const made=[];
- for(const v of list){const r={id:newId(),sh,app:1,v:JSON.parse(JSON.stringify(v))};if(prev){r.after=prev.id;if(prev.sec)r.sec=prev.sec}else if(anchor&&anchor.sec)r.sec=anchor.sec;DATA.rows.splice(idx++,0,r);made.push(r);prev=r}return made}
+ for(const it of list){const w=it&&it.v&&typeof it.v==='object'&&!Array.isArray(it.v)&&('sub'in it||'sec'in it||Object.keys(it).length<=3&&'v'in it)?it:{v:it};const r={id:newId(),sh,app:1,v:JSON.parse(JSON.stringify(w.v))};if(w.sub&&w.sub.length)r.sub=JSON.parse(JSON.stringify(w.sub));if(prev){r.after=prev.id;if(prev.sec)r.sec=prev.sec}else if(anchor&&anchor.sec)r.sec=anchor.sec;DATA.rows.splice(idx++,0,r);made.push(r);prev=r}return made}
 function insBlank(anchor,pos,n){if(!can()||!anchor)return;snap();const base={};['khu','ma','bb'].forEach(role=>{const k=keyOf(anchor.sh,role);if(k&&anchor.v[k]!=null)base[k]=anchor.v[k]});
  const made=insertAt(anchor,pos,Array.from({length:n},()=>base));SEL.clear();made.forEach(r=>SEL.add(r.id));saveData();LASTF=[made[0].id,firstK(),1];render();okMsg(`Đã chèn ${n} dòng trống ${pos==='above'?'phía trên':'phía dưới'}.`)}
 const tsv=rs=>{const C=cols(SH).filter(c=>!['x','k'].includes(c.role));return rs.map(r=>C.map(c=>c.role==='stt'?'':shown(c,r.v[c.k]).replace(/[\t\n]/g,' ')).join('\t')).join('\n')};
-function copyRows(){const rs=selRows();if(!rs.length)return;CLIP=rs.map(r=>r.v);try{navigator.clipboard&&navigator.clipboard.writeText(tsv(rs)).catch(()=>{})}catch(e){}selBar();msg(`Đã copy ${rs.length} dòng – chọn dòng rồi bấm “Chèn ${rs.length} dòng đã copy” (hoặc Ctrl+V) để chèn bên dưới. Có thể dán sang Excel.`)}
+function copyRows(){const rs=selRows();if(!rs.length)return;CLIP=rs.map(r=>({v:r.v,sub:(r.sub||[]).map(l=>({v:l.v})),sec:r.sec}));try{navigator.clipboard&&navigator.clipboard.writeText(tsv(rs)).catch(()=>{})}catch(e){}selBar();msg(`Đã copy ${rs.length} dòng – chọn dòng rồi bấm “Chèn ${rs.length} dòng đã copy” (hoặc Ctrl+V) để chèn bên dưới. Có thể dán sang Excel.`)}
 function pasteRows(){if(!can()||!CLIP.length)return;const rs=selRows(),anchor=rs[rs.length-1]||rowsOf(SH).slice(-1)[0];if(!anchor)return;snap();const made=insertAt(anchor,'below',CLIP);SEL.clear();made.forEach(r=>SEL.add(r.id));saveData();render();okMsg(`Đã chèn ${made.length} dòng đã copy.`)}
-function dupRows(){const rs=selRows();if(!can()||!rs.length)return;snap();const made=insertAt(rs[rs.length-1],'below',rs.map(r=>r.v));SEL.clear();made.forEach(r=>SEL.add(r.id));saveData();render();okMsg(`Đã nhân bản ${made.length} dòng.`)}
+function dupRows(){const rs=selRows();if(!can()||!rs.length)return;snap();const made=insertAt(rs[rs.length-1],'below',rs.map(r=>({v:r.v,sub:(r.sub||[]).map(l=>({v:l.v}))})));SEL.clear();made.forEach(r=>SEL.add(r.id));saveData();render();okMsg(`Đã nhân bản ${made.length} dòng.`)}
 function op(k){const rs=selRows();if(k==='print'){printRows(rs,rs.length+' dòng đã chọn');hideCtx();return}if(k==='copy')copyRows();else if(k==='paste')pasteRows();else if(k==='dup')dupRows();else if(k==='del')delRows(rs.map(r=>r.id));
  else if(k==='above')insBlank(rs[0],'above',rs.length);else if(k==='below')insBlank(rs[rs.length-1],'below',rs.length);else if(k==='none'){SEL.clear();paintSel()}hideCtx()}
 document.addEventListener('click',e=>{const b=e.target.closest('#selBar [data-op],#ctxM [data-op]');if(b){op(b.dataset.op);return}if(!e.target.closest('#ctxM'))hideCtx()});
@@ -190,11 +202,11 @@ document.addEventListener('click',e=>{const pb=e.target.closest('[data-pour]');i
 /* ---------- kiểm tra chính tả (vi-spell.js) ---------- */
 const SPE=new Map();const TXT=['name','vt','note','long','khu',''];
 function spellRun(){if(!window.viSpell)return msg('Chưa tải được bộ kiểm tra chính tả.',true);SPE.clear();const C=cols(SH).filter(c=>TXT.includes(c.role)),all=rowsOf(SH),out=[];
- all.forEach((r,j)=>{for(const c of C){const v=r.v[c.k];if(typeof v!=='string')continue;const errs=viSpell.check(v);if(errs.length){SPE.set(r.id+'|'+c.k,errs.map(x=>x.why+(x.w[0]==='('?'':': '+x.w)).join('; '));errs.forEach(x=>out.push({r,j:j+1,c,x}))}}});
+ all.forEach((r,j)=>{[r,...(r.sub||[])].forEach((ln,li)=>{for(const c of C){const v=ln.v[c.k];if(typeof v!=='string')continue;const errs=viSpell.check(v);if(errs.length){SPE.set(r.id+'|'+li+'|'+c.k,errs.map(x=>x.why+(x.w[0]==='('?'':': '+x.w)).join('; '));errs.forEach(x=>out.push({r,li,j:j+1,c,x}))}}})});
  render();const p=$('#spPanel');p.hidden=false;
- p.innerHTML=`<div class="spH"><b>🔤 Kiểm tra chính tả – ${esc(SHN(SH))}</b>: ${out.length?out.length+' chỗ cần xem':'không thấy lỗi ✓'} <button type="button" class="mini" data-sp="close">Đóng</button></div>`+(out.length?`<ol>${out.slice(0,300).map(o=>`<li><a href="#" data-spgo="${esc(o.r.id)}|${esc(o.c.k)}">STT ${o.j} · ${esc(o.c.l.split('\n')[0])}</a>: <b class="spw">${esc(o.x.w)}</b> <span class="sm">${esc(o.x.why)}</span>${o.x.w[0]!=='('&&!/^Lặp/.test(o.x.why)?` <button type="button" class="mini" data-spign="${esc(o.x.w)}" title="Đây là từ đúng (tên riêng, thuật ngữ) – không báo nữa">Bỏ qua từ này</button>`:''}</li>`).join('')}</ol>`:'')+'<p class="sm">Kiểm tra theo quy tắc ghép vần tiếng Việt (phụ âm đầu, vần, dấu thanh với vần c/ch/p/t), từ lặp và dấu cách thừa. Mã hiệu viết hoa, số, trục… được bỏ qua.</p>'}
+ p.innerHTML=`<div class="spH"><b>🔤 Kiểm tra chính tả – ${esc(SHN(SH))}</b>: ${out.length?out.length+' chỗ cần xem':'không thấy lỗi ✓'} <button type="button" class="mini" data-sp="close">Đóng</button></div>`+(out.length?`<ol>${out.slice(0,300).map(o=>`<li><a href="#" data-spgo="${esc(o.r.id)}|${esc(o.c.k)}|${o.li}">STT ${o.j} · ${esc(o.c.l.split('\n')[0])}</a>: <b class="spw">${esc(o.x.w)}</b> <span class="sm">${esc(o.x.why)}</span>${o.x.w[0]!=='('&&!/^Lặp/.test(o.x.why)?` <button type="button" class="mini" data-spign="${esc(o.x.w)}" title="Đây là từ đúng (tên riêng, thuật ngữ) – không báo nữa">Bỏ qua từ này</button>`:''}</li>`).join('')}</ol>`:'')+'<p class="sm">Kiểm tra theo quy tắc ghép vần tiếng Việt (phụ âm đầu, vần, dấu thanh với vần c/ch/p/t), từ lặp và dấu cách thừa. Mã hiệu viết hoa, số, trục… được bỏ qua.</p>'}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-spgo]'),ig=e.target.closest('[data-spign]'),cl=e.target.closest('[data-sp="close"]');
- if(g){e.preventDefault();const[id,k]=g.dataset.spgo.split('|');['fQ','fCode','fMon','fSt'].forEach(i=>$('#'+i).value='');render();const el=document.querySelector(`#tb tr[data-id="${CSS.escape(id)}"] input[data-k="${CSS.escape(k)}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.focus()}}
+ if(g){e.preventDefault();const[id,k,li]=g.dataset.spgo.split('|');['fQ','fCode','fMon','fSt'].forEach(i=>$('#'+i).value='');render();const el=document.querySelector(`#tb tr[data-id="${CSS.escape(id)}"][data-s="${li||0}"] .ce[data-k="${CSS.escape(k)}"]`);if(el){el.scrollIntoView({block:'center',inline:'center'});el.focus()}}
  if(ig){viSpell.ignore(ig.dataset.spign);spellRun()}if(cl){$('#spPanel').hidden=true;SPE.clear();render()}});
 $('#spBtn').addEventListener('click',spellRun);
 
@@ -215,12 +227,18 @@ function parse(wb,X){const out={sheets:{},rows:[],trk:null},HID=new Set(((wb.Wor
    C.push({k:'c'+c,i:c,l,g:gg,role:roleOf(l),h:HC.has(c)?1:0})}
   const key=sn.trim(),kc=C.find(c=>c.role==='code'),kn=C.find(c=>c.role==='name'),kb=C.find(c=>c.role==='bb');if(!kc||!kn)continue;
   out.sheets[key]={cols:C.map(({k,l,g,role,h})=>Object.assign({k,l,role},g?{g}:{},h?{h}:{}))};const seen={};let sec='';const kst=C.find(c=>c.role==='stt');
-  for(const line of a.slice(hi+(subUsed?2:1))){const code=cv(line[kc.i]),name=cv(line[kn.i]);if(!name){const t=kst?cv(line[kst.i]):null;if(typeof t==='string'&&/[A-Za-zÀ-ỹ]/.test(t))sec=t;continue}if(!code)continue;const bb=kb?String(cv(line[kb.i])??''):'',kk=bb+'|'+code;seen[kk]=(seen[kk]||0)+1;
-   const v={};for(const c of C){if(c.role==='stt')continue;const x=cv(line[c.i]);if(x!=null)v[c.k]=x}out.rows.push(Object.assign({id:key+'|'+(bb||'-')+'|'+code+'|'+seen[kk],sh:key,v},sec?{sec}:{}))}}
+  const MGS=ws['!merges']||[];let cur=null;const vals=line=>{const v={};for(const c of C){if(c.role==='stt')continue;const x=cv(line[c.i]);if(x!=null)v[c.k]=x}return v};
+  for(let ri=hi+(subUsed?2:1);ri<a.length;ri++){const line=a[ri]||[];const code=cv(line[kc.i]),name=cv(line[kn.i]);
+   if(!name){const t=kst?cv(line[kst.i]):null;if(typeof t==='string'&&/[A-Za-zÀ-ỹ]/.test(t)){sec=t;cur=null;continue}
+    const v=vals(line);if(cur&&Object.keys(v).length)(cur.sub=cur.sub||[]).push({v});else cur=null;continue}
+   if(!code){cur=null;continue}const bb=kb?String(cv(line[kb.i])??''):'',kk=bb+'|'+code;seen[kk]=(seen[kk]||0)+1;
+   const mg=C.filter(c=>MGS.some(m=>m.s.r===ri&&m.s.c===c.i&&m.e.r>ri)).map(c=>c.k);
+   cur=Object.assign({id:key+'|'+(bb||'-')+'|'+code+'|'+seen[kk],sh:key,v:vals(line)},sec?{sec}:{},mg.length?{mg}:{});out.rows.push(cur)}}
  if(!out.rows.length)throw new Error('Không thấy sheet có cột “STT”, “Mã hồ sơ”, “Vật liệu” (như sheet LIST của file HS in VLĐV).');return out}
 async function importBuf(buf,src){const X=await loadX(),got=parse(X.read(buf,{type:'array',cellDates:true,cellStyles:true}),X);
  const old=seedMode?{rows:[],del:[]}:DATA,om=new Map(old.rows.map(r=>[r.id,r])),del=new Set(old.del||[]);
- const rows=got.rows.filter(r=>!del.has(r.id)).map(r=>{const o=om.get(r.id);if(o&&o.e){for(const k in o.e){if(o.v[k]==null)delete r.v[k];else r.v[k]=o.v[k]}r.e=o.e}return r});
+ const rows=got.rows.filter(r=>!del.has(r.id)).map(r=>{const o=om.get(r.id);if(o&&o.e){for(const k in o.e){if(o.v[k]==null)delete r.v[k];else r.v[k]=o.v[k]}r.e=o.e}
+  if(o&&o.sub){const ns=r.sub||[];o.sub.forEach((ol,j)=>{if(ol.app){ns.push(ol);return}if(ol.e&&ns[j]){for(const k in ol.e){if(ol.v[k]==null)delete ns[j].v[k];else ns[j].v[k]=ol.v[k]}ns[j].e=ol.e}});if(o.subDel)r.sub=ns.filter((x,j)=>!o.subDel.includes(j));else r.sub=ns;if(!r.sub.length)delete r.sub;if(o.subDel)r.subDel=o.subDel}return r});
  for(const a of old.rows.filter(r=>r.app)){let i=rows.findIndex(r=>r.id===a.after);if(i<0){rows.push(a);continue}while(i+1<rows.length&&rows[i+1].app)i++;rows.splice(i+1,0,a)}
  const oId=new Set(old.rows.map(r=>r.id)),add=seedMode?0:got.rows.filter(r=>!oId.has(r.id)).length,at=new Date().toISOString(),keep=old.rows.filter(r=>r.app||r.e).length;
  DATA={sheets:got.sheets,rows,del:[...del],trk:got.trk||DATA.trk||null,at,src,chg:`Lần nhập file ${new Date(at).toLocaleString('vi-VN')}: ${got.rows.length} dòng từ file${add?' · '+add+' dòng mới':''}${keep?' · giữ '+keep+' dòng đã sửa/thêm trên app':''}.`};seedMode=false;
@@ -231,7 +249,10 @@ $('#ioX').addEventListener('click',async()=>{try{const X=await loadX(),wb=X.util
  if(DATA.trk){const ws=X.utils.aoa_to_sheet(DATA.trk.aoa);ws['!merges']=(DATA.trk.merges||[]).map(m=>({s:{r:m.r1,c:m.c1},e:{r:m.r2,c:m.c2}}));X.utils.book_append_sheet(wb,ws,'Tracking HSNT')}
  for(const sh of Object.keys(DATA.sheets||{})){const C=cols(sh),two=C.some(c=>c.g),aoa=[],merges=[];
   aoa.push(C.map((c,i)=>c.g?(i===0||C[i-1].g!==c.g?c.g:''):c.l));if(two){aoa.push(C.map(c=>c.g?c.l:''));C.forEach((c,i)=>{if(!c.g)merges.push({s:{r:0,c:i},e:{r:1,c:i}});else if(i===0||C[i-1].g!==c.g){let j=i;while(j+1<C.length&&C[j+1].g===c.g)j++;merges.push({s:{r:0,c:i},e:{r:0,c:j}})}})}
-  let i=0,last=null;for(const r of rowsOf(sh)){const g=bbOf(r)||dOf(r);if(last!==null&&g!==last)aoa.push([]);last=g;i++;const s=STM[r.id]||{};
+  let i=0,last=null;for(const r of rowsOf(sh)){const g=r.sec||codeOf(r);if(g!==last){aoa.push([r.sec||'']);last=g}i++;const s=STM[r.id]||{};const MG=mgOf(r),n0=aoa.length,NL=1+(r.sub||[]).length;
+   if(NL>1)C.forEach((c,ci)=>{if(MG.has(c.k)||['stt','x','k','kq'].includes(c.role))merges.push({s:{r:n0,c:ci},e:{r:n0+NL-1,c:ci}})});
+   (r.sub||[]).forEach(()=>{});const one=(ln,li)=>C.map(c=>{if(li>0&&(MG.has(c.k)||['stt','x','k','kq'].includes(c.role)))return'';const v0=ln.v[c.k];if(c.role==='stt')return i;if(c.role==='x'||c.role==='k'||c.role==='kq'){const d=s[c.role];return d?new Date(d+'T00:00:00'):(v0??'')}if((c.role==='d'||c.role==='date')&&/^\d{4}-\d\d-\d\d$/.test(v0||''))return new Date(v0+'T00:00:00');return v0??''});
+   aoa.push(one(r,0));(r.sub||[]).forEach((ln,j)=>aoa.push(one(ln,j+1)));continue;
    aoa.push(C.map(c=>{if(c.role==='stt')return i;if(c.role==='x'||c.role==='k'){const d=s[c.role];return d?new Date(d+'T00:00:00'):(r.v[c.k]??'')}const v=r.v[c.k];if((c.role==='d'||c.role==='date')&&/^\d{4}-\d\d-\d\d$/.test(v||''))return new Date(v+'T00:00:00');return v??''}))}
   const ws=X.utils.aoa_to_sheet(aoa,{cellDates:true,dateNF:'dd/mm/yyyy'});ws['!merges']=merges;ws['!cols']=C.map(c=>({wch:Math.round((W[c.role]||90)/7)}));X.utils.book_append_sheet(wb,ws,sh.slice(0,31))}
  const buf=X.write(wb,{type:'array',bookType:'xlsx'}),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn='HS in VLDV (app).xlsx';

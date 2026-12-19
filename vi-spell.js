@@ -23,7 +23,7 @@ function syl(w){/* true nếu là âm tiết tiếng Việt hợp lệ */
  return false}
 const WL=new Set(('coupler kingpost king post shopdrawing shop drawing waterbar larsen bentonite mastic hdpe pe pvc bptc tcvn itp tvgs tvqlda qlda kcs bql bqlda ntp ntc gs '+
  'pit block layout check list checklist test slump stop site office camera zone level cos mm cm m m2 m3 kg tấn ok via sika epoxy grout lift top bottom core wall '+
- 'shoring bulong bu-lông home catalogue coppha cofa latex taluy sl kt md bd sol e&c solenc texo olympia sun group dic negen ptc fax email www hotline vs ii iii iv vi vii viii ix xi xii').split(' '));
+ 'linestop waterstop grout latex sika swellable bitum bitumen membrane primer shoring bulong bu-lông home catalogue coppha cofa latex taluy sl kt md bd sol e&c solenc texo olympia sun group dic negen ptc fax email www hotline vs ii iii iv vi vii viii ix xi xii').split(' '));
 let IGN=new Set();try{IGN=new Set(JSON.parse(localStorage.getItem('viSpell.ign')||'[]'))}catch(e){}
 const saveIgn=()=>{try{localStorage.setItem('viSpell.ign',JSON.stringify([...IGN]))}catch(e){}};
 const TOK=/[A-Za-zÀ-ỹĐđ0-9&]+(?:[-'][A-Za-zÀ-ỹĐđ0-9]+)*/g;
