@@ -374,6 +374,23 @@ a.adm-t{color:var(--ink);text-decoration:none}
 .dwb{font:inherit;font-size:11.5px;font-weight:600;margin-left:6px;padding:1px 7px;border:1px solid #9CC3EA;border-radius:10px;background:#EEF5FD;color:#1E5FB8;cursor:pointer;white-space:nowrap}.dwb.ok{border-color:#9fd3b4;background:#ecf8f1;color:#1E7B4F}.dwb.bad{border-color:#f2c4bf;background:#fff4f3;color:#B42318}
 .dwno{font-size:11px;color:#9aa5b1;margin-left:6px;white-space:nowrap}
 #dwPop{position:fixed;z-index:9999;max-width:560px;background:#fff;border:1px solid #c9d3df;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px;font-size:13px}#dwPop[hidden]{display:none}#dwPop ul{margin:6px 0 0;padding:0;list-style:none;max-height:320px;overflow:auto}#dwPop li{padding:5px 0;border-top:1px solid #eef1f5}#dwPop li a{display:block;color:#1E5FB8;text-decoration:none;font-weight:600;word-break:break-word}#dwPop .note{font-size:11.5px}
+
+/* v193 thu gọn đầu mục tổng quan */
+#v-tong-quan .adm-card{position:relative}
+#v-tong-quan .adm-card>.adm-t{padding-right:40px}
+.adm-fd{position:absolute;top:13px;right:12px;width:30px;height:30px;border:1px solid var(--k-line,#d8dee6);border-radius:8px;background:#fff;color:#5a6b80;display:grid;place-items:center;cursor:pointer;padding:0;font-size:14px;line-height:1}
+.adm-fd:hover{background:#f1f4f8;color:#17324D}
+.adm-fd::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.adm-card.fold .adm-fd::before{transform:translateY(2px) rotate(-135deg)}
+.adm-card.fold>.adm-c,.adm-card.fold>.adm-n{display:none!important}
+.adm-card.fold{align-self:start}.adm-card.fold>.adm-t{border-bottom:0!important;padding-bottom:0!important}
+#v-tong-quan .adm-band h3{cursor:pointer;user-select:none}
+#v-tong-quan .adm-band h3 b.fdi{order:9;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 6px 0 4px;transition:transform .15s}
+#v-tong-quan .adm-band.fold h3 b.fdi{transform:rotate(-45deg)}
+#v-tong-quan .adm-band.fold>.adm-grid{display:none}
+#v-tong-quan .adm-band h3 em{order:8;font-style:normal;font-weight:500;letter-spacing:0;text-transform:none;font-size:12px;color:#8a97a8}
+.adm-all{border:1px solid var(--k-line,#d8dee6);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:#17324D}
+@media print{.adm-fd,.adm-all,#v-tong-quan .adm-band h3 b.fdi{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme.css">
@@ -409,7 +426,7 @@ a.adm-t{color:var(--ink);text-decoration:none}
 
   <section id="v-tong-quan">
     <div class="adm" id="adm">
-      <div class="adm-h"><h2>Tổng hợp dự án DV02.3</h2><span class="adm-st" id="admSt">Đang tải số liệu…</span></div>
+      <div class="adm-h"><h2>Tổng hợp dự án DV02.3</h2><span style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><button type="button" class="adm-all" id="admAll">Thu gọn tất cả</button><span class="adm-st" id="admSt">Đang tải số liệu…</span></span></div>
       <section class="adm-band"><h3><span>1</span>Planning</h3>
         <div class="adm-grid g2">
           <div class="adm-card ch"><a class="adm-t" href="tien-do.html">Tiến độ thi công<i>Mở →</i></a><div class="adm-c" id="admTd"></div><p class="adm-n" id="admTdN"></p></div>
@@ -2243,5 +2260,27 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(location
 }
 </script>
 <script src="tap-close.js" defer></script>
+<script>
+/* v193: thu gọn / mở từng đầu mục trang Tổng quan (lưu theo máy) */
+(function(){const K='adm.fold';let F={};try{F=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const root=document.getElementById('adm');if(!root)return;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(F))}catch(e){}};
+const bands=[...root.querySelectorAll('.adm-band')],cards=[...root.querySelectorAll('.adm-card')];
+const keyC=c=>'c:'+(c.querySelector('.adm-t')||{}).getAttribute?.('href');
+const keyB=b=>'b:'+((b.querySelector('h3')||{}).textContent||'').replace(/\d/g,'').trim();
+const kick=()=>setTimeout(()=>dispatchEvent(new Event('resize')),30);
+const allBtn=document.getElementById('admAll');
+const upAll=()=>{const any=bands.some(b=>!b.classList.contains('fold'))&&cards.some(c=>!c.classList.contains('fold')&&c.offsetParent);allBtn.textContent=any?'Thu gọn tất cả':'Mở tất cả'};
+cards.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='adm-fd';b.title='Thu gọn / mở';b.setAttribute('aria-label','Thu gọn hoặc mở mục này');c.appendChild(b);
+  const k=keyC(c);if(F[k])c.classList.add('fold');
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const f=c.classList.toggle('fold');if(f)F[k]=1;else delete F[k];save();upAll();if(!f)kick()})});
+bands.forEach(bd=>{const h=bd.querySelector('h3');if(!h)return;const i=document.createElement('b');i.className='fdi';h.appendChild(i);const n=document.createElement('em');h.appendChild(n);
+  const k=keyB(bd);const lab=()=>{n.textContent=bd.classList.contains('fold')?'đã thu gọn – bấm để mở':''};if(F[k])bd.classList.add('fold');lab();
+  h.title='Bấm để thu gọn / mở nhóm';h.addEventListener('click',()=>{const f=bd.classList.toggle('fold');if(f)F[k]=1;else delete F[k];save();lab();upAll();if(!f)kick()})});
+allBtn.addEventListener('click',()=>{const fold=allBtn.textContent==='Thu gọn tất cả';F={};
+  bands.forEach(b=>{b.classList.toggle('fold',fold);if(fold)F[keyB(b)]=1;const n=b.querySelector('h3 em');if(n)n.textContent=fold?'đã thu gọn – bấm để mở':''});
+  cards.forEach(c=>c.classList.remove('fold'));save();upAll();if(!fold)kick()});
+upAll()})();
+</script>
 </body>
 </html>
