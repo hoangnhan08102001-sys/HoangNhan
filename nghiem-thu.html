@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes"><script src="zoom.js"></script>
 <title>Kế hoạch nghiệm thu</title>
 <meta name="theme-color" content="#1f4e8c">
 <link rel="manifest" href="manifest.webmanifest">
@@ -160,7 +160,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
 <div id="mode">Đang tải dữ liệu…</div>
 
 <form class="flt" id="flt" onsubmit="return false" aria-label="Bộ lọc">
- <div class="fh"><b>Bộ lọc</b><span id="fSum"></span><span class="vt" role="group" aria-label="Kiểu xem"><button type="button" class="chip" data-view="list">Danh sách</button><button type="button" class="chip" data-view="xls">Mẫu Excel</button></span><button type="button" class="ghost" id="fReset">Xoá lọc</button><button type="button" class="ghost" id="fMin" aria-expanded="true">Thu gọn</button><button type="button" class="ghost" id="xlsBtn" hidden style="font-weight:700;border-color:#1d6f42;color:#1d6f42">Xuất file Excel</button><button type="button" class="act w-only" id="newDay">+ Ngày mới</button></div>
+ <div class="fh"><b>Bộ lọc</b><span id="fSum"></span><button type="button" class="ghost" id="fReset">Xoá lọc</button><button type="button" class="ghost" id="fMin" aria-expanded="true">Thu gọn</button><button type="button" class="ghost" id="xlsBtn" hidden style="font-weight:700;border-color:#1d6f42;color:#1d6f42">Xuất file Excel</button><button type="button" class="act w-only" id="newDay">+ Ngày mới</button></div>
  <div class="fg">
   <label>Ngày nghiệm thu<select id="fDay"></select></label>
   <label class="rg">Từ ngày<input id="fFrom" class="dt" inputmode="numeric" placeholder="dd/mm/yyyy" autocomplete="off"></label>
@@ -236,8 +236,9 @@ const newId=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2000)};
 
 let ITEMS=[],MODE='loading',CANW=true,col=null;
-const F={xsh:'OCC1',fmin:'',zoom:'fit',view:'list',day:null,loc:'all',bm:'all',sec:'all',st:'all',cb:'all',from:'',to:'',q:''};
+const F={xsh:'OCC1',fmin:'',zoom:'fit',view:'xls',day:null,loc:'all',bm:'all',sec:'all',st:'all',cb:'all',from:'',to:'',q:''};
 try{const v=JSON.parse(localStorage.getItem('ntSOL_f')||'null');if(v&&typeof v==='object')for(const k in F)if(typeof v[k]==='string')F[k]=v[k]}catch(e){}
+F.view='xls';
 const saveF=()=>{try{localStorage.setItem('ntSOL_f',JSON.stringify(F))}catch(e){}};
 
 /* ---------- storage ---------- */
@@ -654,4 +655,5 @@ render();
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script src="tap-close.js" defer></script>
 </body></html>

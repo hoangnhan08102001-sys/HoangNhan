@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes"><script src="zoom.js"></script>
 <title>Báo cáo hao hụt bê tông cao tầng</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -361,5 +361,6 @@ function spSnap(s){const d=s.docs.find(x=>x.id==='sp');SPC=d?(d.data()||{}):{};s
  if(DB)DB.collection('haohut').onSnapshot(s=>{spSnap(s);const n=s.docs.find(x=>x.id==='nen');const o={};if(n){const d=n.data();for(const k in d)if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))o[k]=d[k]}NEN=o;const d=s.docs.find(x=>x.id==='main');applySrc(d?d.data():null)})})();
 }
 </script>
+<script src="tap-close.js" defer></script>
 </body>
 </html>

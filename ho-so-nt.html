@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes"><script src="zoom.js"></script>
 <title>Hồ sơ nghiệm thu công việc – DV02.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -71,10 +71,10 @@ table.xl td.n{background:#f4f6f9;color:#556;font-size:11.5px;padding:0 4px}
 table.xl td.l{text-align:left;padding:3px 6px}
 table.xl tr.sep td{height:10px;background:#eef2f7;border-bottom:1px solid #d5dde8}
 table.xl tr.done td{background:#f1faf4}table.xl tr.app td{background:#f5f9ff}
-table.xl td.ed,table.xl td.ed input{background:#fff6cc!important}
-#tb td input.ce.ce{display:block;width:100%!important;min-width:0!important;height:30px;min-height:0!important;border:0!important;border-radius:0!important;padding:3px 6px!important;background:transparent;font:inherit;font-size:12.5px!important;text-align:center;color:var(--ink);text-overflow:ellipsis}
-#tb td input.ce.l{text-align:left}#tb td{padding:0!important}#tb td.l,#tb td.n{padding:3px 6px!important}#tb td.act{padding:2px 4px!important}
-#tb td input.ce:focus{outline:2px solid #1E7B4F;outline-offset:-2px;background:#fff!important;position:relative;z-index:1}
+table.xl td.ed,table.xl td.ed .ce{background:#fff6cc!important}
+#tb td .ce.ce{display:block;width:100%!important;min-width:0!important;height:30px;min-height:0!important;border:0!important;border-radius:0!important;padding:3px 6px!important;background:transparent;font:inherit;font-size:12.5px!important;text-align:center;color:var(--ink);text-overflow:ellipsis}
+#tb td .ce.l{text-align:left}#tb td{padding:0!important}#tb td.l,#tb td.n{padding:3px 6px!important}#tb td.act{padding:2px 4px!important}
+#tb td .ce:focus{outline:2px solid #1E7B4F;outline-offset:-2px;background:#fff!important;position:relative;z-index:1}
 table.xl td.act{white-space:nowrap;padding:2px 4px;background:#fafbfc;min-width:110px}
 table.xl td.act .fm{font-size:10.5px;color:var(--ink3);cursor:help;margin-top:1px;display:block}
 .mini{font:inherit;font-size:13px;line-height:1;min-height:0;padding:3px 6px;margin:0 1px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer;color:var(--ink2)}.mini.del{color:var(--bad)}.mini.cf{background:var(--bad);color:#fff;border-color:var(--bad)}
@@ -82,14 +82,14 @@ table.trk{border-collapse:collapse;font-size:13px;width:100%}table.trk th,table.
 @media print{#tb input.ce{border:0!important}.mini,#edHint{display:none!important}.scroll.xl{max-height:none;overflow:visible}}
 
 table.xl td.rh{cursor:pointer;user-select:none}table.xl td.rh:hover{background:#dfe8f5}
-table.xl tr.sel td{background:#dbe8fb!important}table.xl tr.sel td.rh{background:#3A68AD!important;color:#fff}table.xl tr.sel td input.ce{background:transparent!important}
+table.xl tr.sel td{background:#dbe8fb!important}table.xl tr.sel td.rh{background:#3A68AD!important;color:#fff}table.xl tr.sel td .ce{background:transparent!important}
 .selBar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding:7px 10px;border:1px solid #b9cdea;border-radius:8px;background:#eef4fd;font-size:13px}
 .selBar[hidden]{display:none}.selBar button{font:inherit;font-weight:600;font-size:12.5px;padding:4px 10px;border:1px solid #c9d3df;border-radius:6px;background:#fff;cursor:pointer}.selBar button.dl{color:var(--bad);border-color:#f2c4bf}.selBar button:disabled{opacity:.5}.selBar .sm{margin-left:auto}
 #ctxM{position:fixed;z-index:10000;min-width:250px;background:#fff;border:1px solid #c9d3df;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:4px;font:13px system-ui,sans-serif}#ctxM[hidden]{display:none}
 #ctxM button{display:flex;justify-content:space-between;gap:16px;width:100%;text-align:left;font:inherit;padding:7px 10px;border:0;background:none;border-radius:5px;cursor:pointer;color:#16263A}#ctxM button:hover{background:#eef4fd}#ctxM button.dl{color:#B42318}#ctxM i{font-style:normal;color:#7B8794;font-size:12px}#ctxM hr{border:0;border-top:1px solid #e1e6ee;margin:3px 0}
 .prBox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:9px 12px;border:1px solid #bfe0cc;border-radius:8px;background:#effaf3}.prBox b{color:#1E7B4F}.prBox label{display:inline-flex;gap:6px;align-items:center;font-size:13px}.prBox input{width:80px;min-height:34px}.prBox select{min-height:34px}.prBox .btn.pri{background:#1E7B4F;border-color:#1E7B4F}.prBox .sm.bad{color:var(--bad)}.prBox input:disabled{opacity:.45}#prBtn.btn.pri{background:#1E7B4F!important;border-color:#1E7B4F!important;color:#fff!important}
 
-table.xl td.sperr{box-shadow:inset 0 -3px 0 #E5484D;background:#FFF1F1!important}table.xl td.sperr input.ce{background:transparent!important}
+table.xl td.sperr{box-shadow:inset 0 -3px 0 #E5484D;background:#FFF1F1!important}table.xl td.sperr .ce{background:transparent!important}
 .spPanel{margin:8px 0 0;padding:10px 12px;border:1px solid #F2C4BF;border-radius:8px;background:#FFF8F7;font-size:13px;max-height:260px;overflow:auto}.spPanel[hidden]{display:none}.spPanel ol{margin:6px 0;padding-left:22px}.spPanel li{margin:2px 0}.spPanel .spw{color:#B42318}.spH{display:flex;gap:8px;align-items:center}.spH .mini{margin-left:auto}
 .pb{display:block;margin:2px auto 0;font:inherit;font-size:11px;padding:2px 6px;border:1px solid #9CC3EA;border-radius:5px;background:#EEF5FD;color:#1E5FB8;cursor:pointer;white-space:nowrap}.pb.none{border-color:#E1E6EE;background:#F6F7F9;color:#7B8794;cursor:default}
 #pourDlg{position:fixed;inset:0;z-index:9998;background:rgba(20,30,45,.45);display:flex;align-items:center;justify-content:center;padding:16px}#pourDlg[hidden]{display:none}
@@ -97,6 +97,7 @@ table.xl td.sperr{box-shadow:inset 0 -3px 0 #E5484D;background:#FFF1F1!important
 #pourDlg .pdH{display:flex;align-items:center;gap:8px;font-size:15px}#pourDlg .pdH .mini{margin-left:auto}
 #pourDlg table{border-collapse:collapse;width:100%;font-size:12.5px}#pourDlg th,#pourDlg td{border:1px solid #E1E6EE;padding:5px 7px;text-align:center}#pourDlg th{background:#3A68AD;color:#fff}#pourDlg td.l{text-align:left}#pourDlg td.bad{color:#B42318;font-weight:700}#pourDlg tfoot td{background:#F3F6FA;font-weight:700}
 #pourDlg .pdA{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tb td textarea.ce{resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;line-height:1.35!important;height:auto;min-height:30px!important;padding:6px 6px 5px!important;font-family:inherit}table.xl td{vertical-align:middle!important}table.xl td.l{white-space:normal;word-break:break-word;line-height:1.35}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -130,5 +131,6 @@ table.xl td.sperr{box-shadow:inset 0 -3px 0 #E5484D;background:#FFF1F1!important
 <script src="qc-runtime.js"></script>
 <script src="vi-spell.js"></script>
 <script src="ho-so-nt.js"></script>
+<script src="tap-close.js" defer></script>
 </body>
 </html>

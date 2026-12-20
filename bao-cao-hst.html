@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5,user-scalable=yes"><script src="zoom.js"></script>
 <title>Báo cáo HST – Sun Blanca</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -563,5 +563,6 @@ document.querySelectorAll('.qtabs3 a').forEach(a=>a.onclick=e=>{e.preventDefault
 Promise.race([window.appAuth&&appAuth.ready&&appAuth.ready.then?appAuth.ready:Promise.resolve(),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(go);
 })();
 </script>
+<script src="tap-close.js" defer></script>
 </body>
 </html>
