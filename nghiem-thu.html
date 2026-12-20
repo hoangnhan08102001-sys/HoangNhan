@@ -159,6 +159,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
 <main class="wrap" id="app">
 <div id="mode">Đang tải dữ liệu…</div>
 
+<div id="out"></div>
+
 <form class="flt" id="flt" onsubmit="return false" aria-label="Bộ lọc">
  <div class="fh"><b>Bộ lọc</b><span id="fSum"></span><button type="button" class="ghost" id="fReset">Xoá lọc</button><button type="button" class="ghost" id="fMin" aria-expanded="true">Thu gọn</button><button type="button" class="ghost" id="xlsBtn" hidden style="font-weight:700;border-color:#1d6f42;color:#1d6f42">Xuất file Excel</button><button type="button" class="act w-only" id="newDay">+ Ngày mới</button></div>
  <div class="fg">
@@ -180,7 +182,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10
 </section>
 
 
-<div id="out"></div>
 <section class="syncb"><h2>Đồng bộ dữ liệu</h2><p>Xuất toàn bộ dữ liệu ra file <b>.json</b> để chuyển sang bản ứng dụng trên Vercel (hoặc ngược lại), hoặc để lưu trữ. Khi nhập, các dòng được ghép theo mã dòng: dòng mới được thêm, dòng đã sửa được cập nhật.</p>
 <div class="grp"><button type="button" class="ghost" id="bakOut">Xuất bản sao lưu (.json)</button><button type="button" class="ghost w-only" id="bakIn">Nhập bản sao lưu…</button><input type="file" id="bakFile" accept=".json,application/json" hidden></div></section>
 <p class="foot">Dữ liệu ban đầu lấy từ file “Báo cáo kế hoạch nghiệm thu cao tầng SOL EC OCC1 DV02.1 DV02.3” (2 trang tính OCC1 và DV). Mỗi ngày là một bảng riêng, xếp theo giờ nghiệm thu.</p>

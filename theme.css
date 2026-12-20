@@ -177,3 +177,23 @@ nav.appnav.sol-dark .sol-pdf{color:#e4ebf7!important}
   a{text-decoration:none!important;color:inherit!important}
   input,select{border:0!important;background:none!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;padding:0!important}
 }
+/* v192: điện thoại – bấm » mở menu đầy đủ có tên, nổi đè lên nội dung */
+@media(max-width:700px){
+html.sol-side:not(.sol-mini) #solSide{width:min(280px,86vw);box-shadow:6px 0 28px rgba(0,0,0,.4);z-index:9980}
+html.sol-side:not(.sol-mini) #solSide span{display:inline!important}
+html.sol-side:not(.sol-mini) #solSide a,html.sol-side:not(.sol-mini) #solSide .sd-tg{padding:0 18px!important;justify-content:flex-start!important}
+html.sol-side:not(.sol-mini) #solSide .sd-tg svg{transform:none}
+html.sol-side:not(.sol-mini) #solSide .sd-g{height:auto!important;padding:14px 18px 6px!important;margin:0!important;border-top:1px solid rgba(255,255,255,.08)!important;pointer-events:auto}
+html.sol-side:not(.sol-mini) #solSide .sd-g i{display:inline-block}
+html.sol-side:not(.sol-mini) #solSide .sd-grp.shut .sd-items{display:none}
+}
+/* v194: điện thoại – thanh đầu trang & tab không chồng chữ */
+@media(max-width:700px){
+nav.appnav{position:static!important}
+nav.appnav.flat,nav.appnav>.w,nav.appnav .w{flex-wrap:wrap!important;height:auto!important;min-height:56px;row-gap:4px;padding-top:6px!important;padding-bottom:6px!important}
+nav.appnav .auMe{flex:1 1 100%!important;flex-wrap:wrap;white-space:normal;height:auto!important;margin-left:0!important;gap:6px 14px!important;justify-content:flex-start}
+nav.appnav .auMe>*{flex:none}
+nav.appnav .auDay{width:auto!important;min-width:0}
+.qtabs3,.qq-tabs,.qtabs,.tabs{overflow-x:auto!important;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.qtabs3>a,.qq-tabs>a,.qtabs>a,.tabs>.tab,.tabs>button{flex:none!important;white-space:nowrap!important;max-width:none!important;width:auto!important}
+}

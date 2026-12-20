@@ -317,8 +317,9 @@ mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="curre
       side = document.createElement('aside'); side.id = 'solSide'; side.setAttribute('aria-label', 'Menu');
       document.body.insertBefore(side, document.body.firstChild);
       document.documentElement.classList.add('sol-side');
-      try { if (localStorage.getItem(KEY) === 'mini' || (localStorage.getItem(KEY) == null && innerWidth < 900)) document.documentElement.classList.add('sol-mini'); } catch (e) {}
+      try { if (innerWidth <= 700 || localStorage.getItem(KEY) === 'mini' || (localStorage.getItem(KEY) == null && innerWidth < 900)) document.documentElement.classList.add('sol-mini'); } catch (e) {}
       side.addEventListener('click', (e) => { const g = e.target.closest('.sd-g'); if (g) { const k = g.dataset.g, c = JSON.parse(localStorage.getItem(KEY + '.g') || '{}'); c[k] = !g.parentElement.classList.contains('shut'); try { localStorage.setItem(KEY + '.g', JSON.stringify(c)); } catch (e3) {} g.parentElement.classList.toggle('shut', c[k]); g.setAttribute('aria-expanded', String(!c[k])); return; }
+        if (innerWidth <= 700 && e.target.closest('a')) document.documentElement.classList.add('sol-mini');
         if (e.target.closest('.sd-tg')) { const m = document.documentElement.classList.toggle('sol-mini'); try { localStorage.setItem(KEY, m ? 'mini' : 'open'); } catch (e2) {} } });
       addEventListener('hashchange', () => setTimeout(build, 0));
     }
