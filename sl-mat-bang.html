@@ -603,12 +603,12 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 /* ---------- Trạng thái ---------- */
 const st={fromPlan:null,pick:null,lvl:'B2',zedit:null,zdrag:null,reports:{},plans:[],sel:null,edit:false,pending:null,pendingS:null,ek:'col',selSlab:null,selSet:new Set(),selComp:null,zone:'b1',zoom:1,labels:false,item:'bt_cot',live:false,canWrite:false,db:null,assets:null,sample:null,downloads:null};
 const RAWR={},RAWP={};window.__syncHold=true;setTimeout(()=>{if(window.__syncHold){window.__syncHold=false;try{backfillImages()}catch(e){}}},20000);
-function cleanReport(d,id){if(!d||!isDate(d.date||id))return null;RAWR[d.date||id]=d;const r={date:d.date||id,items:{},statuses:{},slabs:{},imageId:typeof d.imageId==='string'?d.imageId:null,note:typeof d.note==='string'?d.note:'',updatedAt:typeof d.updatedAt==='string'?d.updatedAt:'',imageAt:typeof d.imageAt==='string'?d.imageAt:'',imageV:+d.imageV||0,lv:Number.isInteger(+d.lv)&&+d.lv>=0&&+d.lv<40?+d.lv:0,imageSig:typeof d.imageSig==='string'?d.imageSig:'',rawItems:d.items&&typeof d.items==='object'?d.items:{}};
+function cleanReport(d,id,seed){if(!d||!isDate(d.date||id))return null;if(!seed)RAWR[d.date||id]=d;const r={date:d.date||id,items:{},statuses:{},slabs:{},imageId:typeof d.imageId==='string'?d.imageId:null,note:typeof d.note==='string'?d.note:'',updatedAt:typeof d.updatedAt==='string'?d.updatedAt:'',imageAt:typeof d.imageAt==='string'?d.imageAt:'',imageV:+d.imageV||0,lv:Number.isInteger(+d.lv)&&+d.lv>=0&&+d.lv<40?+d.lv:0,imageSig:typeof d.imageSig==='string'?d.imageSig:'',rawItems:d.items&&typeof d.items==='object'?d.items:{}};
  for(const it of ITEMS){if(!(d.items||{})[it.k])(r.miss=r.miss||[]).push(it.k);const v=(d.items||{})[it.k]||{};r.items[it.k]={kl:Number.isFinite(+v.kl)?+v.kl:0,lk:Number.isFinite(+v.lk)?+v.lk:0}}
  if(d.steps&&typeof d.steps==='object'){for(const c of COMPS){const v=+d.steps[c.id];r.statuses[c.id]=Number.isInteger(v)&&v>=0&&v<4194304?v:0}}
  else{const s=d.statuses||{};for(const c of COMPS){const v=+s[c.id];r.statuses[c.id]=v===2?7:v===1?1:0}}
  r.raw=parseSlabs(d.slabs);r.slabs=mapSlabs(r.raw);return r}
-function cleanPlan(d){if(!d||!isDate(d.start)||!isDate(d.end))return null;RAWP[d.start]=d;const p={start:d.start,end:d.end,items:{}};for(const it of ITEMS){const v=(d.items||{})[it.k]||{};p.items[it.k]={base:+v.base||0,target:+v.target||0}}return p}
+function cleanPlan(d,seed){if(!d||!isDate(d.start)||!isDate(d.end))return null;if(seed!==1)RAWP[d.start]=d;const p={start:d.start,end:d.end,items:{}};for(const it of ITEMS){const v=(d.items||{})[it.k]||{};p.items[it.k]={base:+v.base||0,target:+v.target||0}}return p}
 const dates=()=>Object.keys(st.reports).sort();
 const cur=()=>st.reports[st.sel]||null;
 function prevReport(date){const ks=dates().filter(d=>d<date);return ks.length?st.reports[ks[ks.length-1]]:null}
@@ -1333,7 +1333,7 @@ const SEED_P=[{"end": "2026-12-07", "items": {"bt_cot": {"base": 33, "target": 6
 const SEED_NAMES={"col": ["Cốt thép cột", "Cốp pha cột", "Bê tông cột"], "slab": ["Cốp pha sàn", "Cốt thép sàn", "Đổ bê tông sàn"]};
 applyNames(SEED_NAMES);
 const imgSrc=id=>String(id).startsWith('seed:')?'img/'+String(id).slice(5):'/_blob/'+encodeURIComponent(id);
-const SEEDR=()=>{const o={};for(const k in SEED_R){const r=cleanReport(SEED_R[k],k);if(r)o[k]=r}return o};const SEEDP=()=>SEED_P.map(cleanPlan).filter(Boolean);
+const SEEDR=()=>{const o={};for(const k in SEED_R){const r=cleanReport(SEED_R[k],k,1);if(r)o[k]=r}return o};const SEEDP=()=>SEED_P.map(p=>cleanPlan(p,1)).filter(Boolean);
 st.reports=SEEDR();st.plans=SEEDP();st.sel=Object.keys(st.reports).sort().slice(-1)[0];renderAll();
 (async()=>{for(let i=0;i<50&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,100));if(!window.claude||!window.claude.use)return;
  const [db,user,assets,sample,downloads]=await Promise.all(['db','user','assets','sample','downloads'].map(n=>window.claude.use(n).catch(()=>null)));
@@ -1368,7 +1368,7 @@ st.reports=SEEDR();st.plans=SEEDP();st.sel=Object.keys(st.reports).sort().slice(
  const J=o=>JSON.stringify(o&&typeof o==='object'?Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{}):{});
  const same=(raw,r)=>J(raw.items)===J(r.items)&&J(raw.steps||raw.statuses)===J(r.steps)&&J(raw.slabs)===J(r.slabs)&&(+raw.lv||0)===(+r.lv||0)&&(raw.note||'')===(r.note||'');
  const dm=d=>d.split('-').reverse().slice(0,2).join('/');
- const run=async(all)=>{let msg='';try{b.disabled=true;b.textContent='Đang đồng bộ…';
+ const run=async(all)=>{window.__syncHold=true;let msg='';try{b.disabled=true;b.textContent='Đang đồng bộ…';
   const f=await (await fetch('sl/reports-sync.json',{cache:'no-store'})).json();
   const todo=[],over=[];
   for(const r of (f.reports||[])){if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||''))continue;const raw=RAWR[r.date];
@@ -1381,6 +1381,7 @@ st.reports=SEEDR();st.plans=SEEDP();st.sel=Object.keys(st.reports).sort().slice(
    for(const k of ['imageId','imageAt','imageV','imageAuto','cust','pdf'])if(raw[k]!=null)doc[k]=raw[k];
    doc.imageSig='';
    await st.db.doc('slreports/'+r.date).set(doc);n++;ds.push(dm(r.date))}
+
   /* ảnh báo cáo so sánh với ngày trước: ngày sau ngày đã sửa cũng phải xuất lại ảnh */
   {const first=all?'0000':(todo.map(r=>r.date).sort()[0]||'9999');const done=new Set(todo.map(r=>r.date));
    for(const d of Object.keys(RAWR).sort()){if(d<first||done.has(d))continue;const raw=Object.assign({},RAWR[d]);if(!raw.imageId)continue;raw.imageSig='';raw.updatedAt=new Date().toISOString();await st.db.doc('slreports/'+d).set(raw);n++}}
@@ -1390,11 +1391,11 @@ st.reports=SEEDR();st.plans=SEEDP();st.sel=Object.keys(st.reports).sort().slice(
   if(f.steps){await st.db.doc('cfg/slsteps').set({col:f.steps.col||[],slab:f.steps.slab||[]});ex++}
   for(const p of (f.plans||[])){const o=RAWP[p.start];if(o&&J(o.items)===J(p.items)&&o.end===p.end)continue;const q=Object.assign({},p);delete q.updatedAt;await st.db.doc('slplans/'+p.start).set(q);ex++}
   msg=(n?('✓ Đã đồng bộ '+n+' ngày: '+ds.join(', ')):'✓ Số liệu ngày đã khớp bản gốc')+(ex?' · '+ex+' mục cấu hình/kế hoạch':'');
-  if(n){window.__bfAll=true;window.__syncHold=false;setTimeout(()=>{try{backfillImages()}catch(e){}},2500)}
- }catch(e){msg='Lỗi đồng bộ: '+(e&&e.message||e)}finally{b.disabled=false;b.textContent=msg;setTimeout(()=>{b.textContent='⟳ Đồng bộ báo cáo gốc'},15000)}};
+  if(n)window.__bfAll=true;
+ }catch(e){msg='Lỗi đồng bộ: '+(e&&e.message||e)}finally{setTimeout(()=>{window.__syncHold=false;try{backfillImages()}catch(e){}},8000);b.disabled=false;b.textContent=msg;setTimeout(()=>{b.textContent='⟳ Đồng bộ báo cáo gốc'},15000)}};
  b.addEventListener('click',()=>run(false));
  /* v208: tự đồng bộ y chang bản gốc 1 lần cho mỗi bản dữ liệu gốc */
- const auto=setInterval(async()=>{if(!(st.db&&st.live&&st.canWrite!==false))return;clearInterval(auto);try{const f=await (await fetch('sl/reports-sync.json',{cache:'no-store'})).json();const k='dv023.slsync.'+(f.src||'')+(f.reports||[]).length;if(localStorage.getItem(k)){window.__syncHold=false;backfillImages();return}await run(true);localStorage.setItem(k,'1');window.__syncHold=false;toast('Đã đồng bộ số liệu y chang trang Báo cáo sản lượng DV02.3')}catch(e){}},2000);
+ const auto=setInterval(async()=>{if(!(st.db&&st.live&&st.canWrite!==false))return;clearInterval(auto);try{const f=await (await fetch('sl/reports-sync.json',{cache:'no-store'})).json();const k='dv023.slsync.'+(f.src||'')+(f.reports||[]).length;if(localStorage.getItem(k)){window.__syncHold=false;backfillImages();return}await run(true);localStorage.setItem(k,'1');toast('Đã đồng bộ số liệu y chang trang Báo cáo sản lượng DV02.3')}catch(e){}},2000);
 })();
 }
 </script>
