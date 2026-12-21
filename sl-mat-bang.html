@@ -196,8 +196,87 @@ body.pdf .card.pc{width:auto;margin-left:0}
 <script src="dmy-date.js"></script>
 <style>html.sol-side .card.pc:not(:fullscreen){width:auto;margin-left:0}</style>
 <style>#mAi{display:none!important}</style>
+<style>/* khung app: menu trên, menu trái, tab Planning */
+:root{
+  --k-bg:#e6e8f7;--k-card:#fff;--k-soft:#f6f8fc;--k-soft2:#eef3fb;--k-line:#dfe3ea;--k-line2:#e9ebf0;--k-cell:#e8edf5;--k-tbl:#d5ddec;--k-input:#c5d2e6;
+  --k-text:#233851;--k-ink:#1f2a44;--k-muted:#64748b;--k-label:#6b7590;--k-faint:#8a96a8;
+  --k-nav:#1b3a6b;--k-side:#1c3467;--k-primary:#1e88f0;--k-primary-dark:#1673d2;--k-label-blue:#3d6aa8;--k-num:#0f2a6b;--k-num-hi:#1a56db;
+  --k-th-a:#4a78bd;--k-th-b:#3a68ad;--k-green:#1e8e3e;--k-orange:#b25e00;--k-red:#d93025;
+  --k-fs-xs:11.5px;--k-fs-sm:12.5px;--k-fs-base:13.5px;--k-fs-title:15px;--k-fs-dash:16px;--k-fs-kpi:20px;
+  --k-shadow:0 1px 2px rgba(0,0,0,.04);
+  
+  --th-paper:var(--k-bg);--th-sheet:#fff;--th-ink:var(--k-text);--th-ink2:var(--k-muted);--th-line:var(--k-line);--th-navy:var(--k-nav);--th-blue:var(--k-primary);--th-acc:var(--k-primary)}
+html body nav.appnav{padding:0 24px!important}
+.appnav,nav.appnav{background:#fff!important;border:0!important;border-bottom:1px solid var(--k-line2)!important;padding:0 24px!important;margin:0!important;display:block;position:sticky;top:0;z-index:50}
+.appnav .w,.appnav .wrap,nav.appnav.flat{max-width:none!important;margin:0!important;display:flex!important;align-items:center;gap:2px;min-height:64px;overflow-x:auto;padding:0!important}
+.appnav .sol-logo{display:flex;align-items:center;flex:none;margin-right:30px;padding:0!important;border:0!important;background:none!important}
+.appnav .sol-logo img{display:block;height:40px;width:auto;max-width:none;object-fit:contain}
+.appnav a:not(.sol-logo){flex:none;display:flex;align-items:center;height:40px;padding:0 12px!important;border-radius:8px!important;border:0!important;color:var(--k-text)!important;font-weight:500!important;font-size:14.5px!important;text-decoration:none;background:none!important;white-space:nowrap}
+.appnav a:not(.sol-logo):hover{background:#f0f5fe!important}
+.appnav a.on:not(.sol-logo){background:var(--k-primary)!important;color:#fff!important}
+.appnav .navsel{flex:none;height:40px;min-height:0!important;padding:0 28px 0 12px!important;border:0!important;border-radius:8px!important;color:var(--k-text)!important;font-weight:500!important;font-size:14.5px!important;cursor:pointer;appearance:none;-webkit-appearance:none;background-color:transparent!important;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
+.appnav .navsel:hover{background-color:#f0f5fe!important}
+.appnav .navsel.on{background-color:var(--k-primary)!important;color:#fff!important}
+.appnav .navsel option{color:#233851;background:#fff}
+.appnav .auMe,.appnav .auMe *{color:var(--k-text)!important}
+.appnav .auMe a,.appnav .auMe button{font-size:13px!important}
+nav.appnav.sol-dark{background:var(--k-nav)!important;border-bottom-color:var(--k-nav)!important}
+nav.appnav.sol-dark a:not(.sol-logo),nav.appnav.sol-dark .navsel,nav.appnav.sol-dark .auMe,nav.appnav.sol-dark .auMe *{color:#e4ebf7!important}
+nav.appnav.sol-dark a:not(.sol-logo):hover,nav.appnav.sol-dark .navsel:hover{background-color:rgba(255,255,255,.1)!important}
+nav.appnav.sol-dark .navsel option{color:#233851}
+.sol-crumb{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 24px;background:var(--k-primary);color:#fff;font-size:14px;flex-wrap:wrap;position:relative;z-index:2}
+.sol-crumb span+span::before{content:"›";margin-right:8px;opacity:.8}
+.sol-crumb b{text-transform:uppercase;font-weight:700}
+@media print{.sol-crumb{display:none}}
+.appnav .navsel:focus{box-shadow:none!important}
+@media(max-width:700px){.appnav,nav.appnav{padding:0 12px!important}.appnav .sol-logo{margin-right:12px}.appnav .sol-logo img{height:32px}.sol-crumb{padding:0 12px}}
+@media print{.appnav{position:static}}
+html.sol-side{--sw:264px}
+html.sol-side.sol-mini{--sw:64px}
+html.sol-side body{padding-left:var(--sw)!important;transition:padding-left .18s}
+#solSide{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:#2c3e55;color:#cfd8e6;z-index:60;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;transition:width .18s;box-shadow:1px 0 0 rgba(0,0,0,.08)}
+#solSide .sd-tg{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:0 22px;border:0;border-radius:0!important;background:#24364c!important;color:#dbe3ee!important;font-size:15px!important;font-weight:500;cursor:pointer;text-align:left}
+#solSide .sd-tg:hover{background:#1f2f43!important}
+#solSide nav{display:flex;flex-direction:column;padding:6px 0 20px}
+#solSide .sd-g{padding:14px 22px 4px;font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#8ea0b8;white-space:nowrap}
+#solSide a{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 22px;color:#d5deea!important;text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap;border-left:3px solid transparent}
+#solSide a svg{flex:none;opacity:.9}
+#solSide a:hover{background:rgba(255,255,255,.06)}
+#solSide a.on{background:#3d5068;color:#fff!important;font-weight:700;border-left-color:var(--k-primary)}
+#solSide a.on svg{opacity:1}
+html.sol-mini #solSide span{display:none}
+html.sol-mini #solSide .sd-tg svg{transform:rotate(180deg)}
+html.sol-mini #solSide .sd-g{padding:8px 0 0;height:10px;border-top:1px solid rgba(255,255,255,.08);margin:6px 12px 0}
+html.sol-mini #solSide a,html.sol-mini #solSide .sd-tg{padding:0;justify-content:center}
+html.sol-side nav.appnav .navsel,html.sol-side nav.appnav a[href*="tong-quan"]:not(.sol-logo),html.sol-side nav.appnav a[href*="phan-quyen"]{display:none!important}
+@media(max-width:700px){html.sol-side{--sw:56px}html.sol-side #solSide span{display:none}html.sol-side #solSide a,html.sol-side #solSide .sd-tg{padding:0;justify-content:center}html.sol-side #solSide .sd-g{padding:8px 0 0;height:10px;margin:6px 10px 0;border-top:1px solid rgba(255,255,255,.08)}}
+@media print{#solSide{display:none}html.sol-side body{padding-left:0!important}}
+#solSide a{border-top:0!important;border-bottom:0!important;border-right:0!important;margin:0!important;border-radius:0!important;flex:none!important}
+#solSide span{overflow:hidden;text-overflow:ellipsis}
+#solSide nav{margin:0!important;overflow:visible!important;gap:0!important}
+#solSide .sd-g{display:flex;align-items:center;justify-content:space-between;width:100%;border:0!important;border-radius:0!important;background:none!important;min-height:0!important;padding:14px 22px 6px!important;cursor:pointer;color:#8ea0b8!important;font-size:11.5px!important}
+#solSide .sd-g:hover{color:#fff!important}
+#solSide .sd-g i{width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);transition:transform .15s;margin-right:4px}
+#solSide .sd-grp.shut .sd-g i{transform:rotate(-45deg)}
+#solSide .sd-grp.shut .sd-items{display:none}
+html.sol-mini #solSide .sd-g{padding:0!important;height:12px;margin:6px 12px 0;border-top:1px solid rgba(255,255,255,.1)!important;pointer-events:none}
+html.sol-mini #solSide .sd-g i{display:none}
+html.sol-mini #solSide .sd-grp.shut .sd-items{display:block}
+@media(max-width:700px){#solSide .sd-g{padding:0!important;height:12px;margin:6px 10px 0;border-top:1px solid rgba(255,255,255,.1)!important;pointer-events:none}#solSide .sd-g i{display:none}#solSide .sd-grp.shut .sd-items{display:block}}
+.appnav .sol-pdf{margin-left:auto;order:99;display:inline-flex;align-items:center;gap:6px;height:34px;min-height:0!important;padding:0 12px!important;border-radius:8px!important;border:1px solid rgba(255,255,255,.35)!important;background:transparent!important;color:inherit!important;font-weight:600!important;font-size:13.5px!important;cursor:pointer;flex:none}
+nav.appnav:not(.sol-dark) .sol-pdf{border-color:var(--k-line)!important;color:var(--k-text)!important}
+nav.appnav.sol-dark .sol-pdf{color:#e4ebf7!important}
+.appnav .sol-pdf:hover{background:rgba(30,136,240,.12)!important}
+.appnav .auMe{order:100}
+.appnav .sol-pdf~.auMe{margin-left:10px!important}
+@media print{html body nav.appnav,html body .appnav,#solSide,.sol-crumb,.sol-pdf{display:none!important}}
+@media(max-width:700px){html.sol-side:not(.sol-mini) #solSide{width:min(280px,86vw);box-shadow:6px 0 28px rgba(0,0,0,.4);z-index:9980}html.sol-side:not(.sol-mini) #solSide span{display:inline!important}html.sol-side:not(.sol-mini) #solSide a,html.sol-side:not(.sol-mini) #solSide .sd-tg{padding:0 18px!important;justify-content:flex-start!important}html.sol-side:not(.sol-mini) #solSide .sd-tg svg{transform:none}html.sol-side:not(.sol-mini) #solSide .sd-g{height:auto!important;padding:14px 18px 6px!important;margin:0!important;border-top:1px solid rgba(255,255,255,.08)!important;pointer-events:auto}html.sol-side:not(.sol-mini) #solSide .sd-g i{display:inline-block}html.sol-side:not(.sol-mini) #solSide .sd-grp.shut .sd-items{display:none}}
+@media(max-width:700px){nav.appnav{position:static!important}nav.appnav.flat,nav.appnav>.w,nav.appnav .w{flex-wrap:wrap!important;height:auto!important;min-height:56px;row-gap:4px;padding-top:6px!important;padding-bottom:6px!important}nav.appnav .auMe{flex:1 1 100%!important;flex-wrap:wrap;white-space:normal;height:auto!important;margin-left:0!important;gap:6px 14px!important;justify-content:flex-start}nav.appnav .auMe>*{flex:none}nav.appnav .auDay{width:auto!important;min-width:0}.qtabs3{overflow-x:auto!important;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}.qtabs3>a{flex:none!important;white-space:nowrap!important;max-width:none!important;width:auto!important}}
+.qtabs3{display:flex;gap:4px;max-width:1360px;margin:14px auto 0;background:#2d6ad8;border-radius:10px 10px 0 0;padding:6px 10px 0;overflow-x:auto}.qtabs3 a{flex:none;padding:9px 20px;color:#fff;font-weight:700;font-size:14px;text-decoration:none;border-radius:12px 12px 0 0;white-space:nowrap}.qtabs3 a:hover{background:rgba(255,255,255,.12)}.qtabs3 a.sel{background:#fff;color:#1b3a6b}@media(max-width:700px){.qtabs3{margin-top:0;border-radius:0}.qtabs3 a{padding:8px 12px;font-size:13px}}@media print{.qtabs3{display:none}}nav.appnav,nav.appnav *,#solSide,#solSide *,.qtabs3 a{font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif}</style>
 </head>
 <body>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all" data-alt="be-tong.html#vl-all" data-alt2="ho-so-ipc.html">QAQC › Danh mục hồ sơ chất lượng</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel on" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>Planning</option><option value="tien-do.html">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html" selected>Planning › Sản lượng thi công 3D</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="hao-hut-thep.html">QS › Báo cáo hao hụt thép</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
+<div class="qtabs3" role="tablist"><a href="sl-mat-bang.html" class="sel" role="tab" aria-selected="true">Sản lượng theo mặt bằng</a><a href="sl-3d.html" role="tab">Theo dõi cấu kiện 3D</a><a href="bc-nhanh.html" role="tab">Báo cáo nhanh hiện trường</a></div>
 
 
 <div id="capture">
