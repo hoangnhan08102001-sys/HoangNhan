@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head><script>(function(){var s=location.search,on=/[?&]solo=1/.test(s);try{if(on)sessionStorage.setItem('dv023.solo','1');if(/[?&]solo=0/.test(s))sessionStorage.removeItem('dv023.solo');on=on||!!sessionStorage.getItem('dv023.solo')}catch(e){}if(on)document.documentElement.classList.add('solo')})()</script><style>html.solo #solSide,html.solo .appnav{display:none!important}html.solo.sol-side body,html.solo body{padding-left:0!important}</style>
+<head><script>(function(){var s=location.search,on=/[?&]solo=1/.test(s);try{if(on)sessionStorage.setItem('dv023.solo','1');if(/[?&]solo=0/.test(s))sessionStorage.removeItem('dv023.solo');on=on||!!sessionStorage.getItem('dv023.solo')}catch(e){}if(on)document.documentElement.classList.add('solo')})()</script><style>html.solo #solSide,html.solo .appnav{display:none!important}html.solo.sol-side body,html.solo body{padding-left:0!important}#mTbl .totin{width:100px;min-width:80px}
+</style>
 <meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes"><script src="zoom.js"></script>
 <title>Báo cáo sản lượng DV02.3</title>
@@ -971,7 +972,7 @@ function openModal(){mDet=null;$('#mDet').hidden=true;const d=today();$('#mDate'
  fillItems(d);fillPlan(d);$('#modal').classList.add('on');$('#mDate').focus()}
 function fillItems(d){const ex=st.reports[d];const pv=prevReport(d);
  $('#mTbl').innerHTML='<thead><tr><th>Công tác</th><th>ĐV</th><th class="r">KL thi công</th><th class="r">Lũy kế</th><th class="r">Tổng</th></tr></thead><tbody>'+ITEMS.map(it=>{const v=ex?ex.items[it.k]:{kl:0,lk:pv?pv.items[it.k].lk:0};
-  return '<tr><td>'+esc(it.n)+'</td><td>'+esc(it.u)+'</td><td><input type="number" step="any" min="0" id="kl-'+it.k+'" value="'+v.kl+'" aria-label="KL thi công '+esc(it.n)+'"></td><td><input type="number" step="any" min="0" id="lk-'+it.k+'" value="'+v.lk+'" aria-label="Lũy kế '+esc(it.n)+'"></td><td class="r">'+nf(it.tot,1)+'</td></tr>'}).join('')+'</tbody>';
+  return '<tr><td>'+esc(it.n)+'</td><td>'+esc(it.u)+'</td><td><input type="number" step="any" min="0" id="kl-'+it.k+'" value="'+v.kl+'" aria-label="KL thi công '+esc(it.n)+'"></td><td><input type="number" step="any" min="0" id="lk-'+it.k+'" value="'+v.lk+'" aria-label="Lũy kế '+esc(it.n)+'"></td><td><input type="number" step="any" min="0" class="totin" id="tot-'+it.k+'" value="'+(+it.tot)+'" title="Khối lượng tổng của công tác – sửa được" aria-label="Tổng '+esc(it.n)+'"></td></tr>'}).join('')+'</tbody>';
  for(const it of ITEMS)if(it.auto){for(const id of ['kl-'+it.k,'lk-'+it.k]){const e=$('#'+id);e.readOnly=true;e.title='Tự tính từ mặt bằng'}}
  for(const id of ['kl-thep_san','lk-thep_san']){const e=$('#'+id);e.readOnly=true;e.title='Tự tính: % diện tích ô sàn đã lắp cốt thép × '+nf(THEP_TOT,2)+' t'}
  for(const it of ITEMS){$('#kl-'+it.k).addEventListener('input',e=>{const pv2=prevReport($('#mDate').value);if(pv2&&!st.reports[$('#mDate').value])$('#lk-'+it.k).value=+(pv2.items[it.k].lk+(+e.target.value||0)).toFixed(2)})}}
@@ -1045,6 +1046,8 @@ $('#mSave').addEventListener('click',async()=>{const d=$('#mDate').value;const s
  try{const ex=st.reports[d];let imageId=ex?ex.imageId:null;
   
   const items={};for(const it of ITEMS)items[it.k]={kl:+$('#kl-'+it.k).value||0,lk:+$('#lk-'+it.k).value||0};
+  {const nt=Object.assign({},TOTO);let ch=false;for(const it of ITEMS){const e=$('#tot-'+it.k);if(!e)continue;const v=+e.value;if(!(v>0))continue;if(Math.abs(v-it.tot)>1e-9){ch=true;if(Math.abs(v-(it.tot0!=null?it.tot0:it.tot))<1e-9)delete nt[it.k];else nt[it.k]=v}}
+   if(ch){await st.db.doc('cfg/sltot').set({tot:nt,updatedAt:new Date().toISOString()});applyTot(nt)}}
   const pv=prevReport(d);const statuses=st.fromPlan?Object.assign({},st.fromPlan.statuses):ex?ex.statuses:Object.assign({},(pv||cur()||FALLBACK_REPORT).statuses);if(mDet&&$('#mUseDet')&&$('#mUseDet').checked){for(const c of COMPS){const v=mDet.st[c.id];statuses[c.id]=(statuses[c.id]||0)|(v===2?7:v===1?1:0)|(mDet.b1[c.id]?8:0)}}
   const slabs=st.fromPlan?Object.assign({},st.fromPlan.slabs):ex?ex.slabs:Object.assign({},(pv||cur()||FALLBACK_REPORT).slabs||{});if(mDet&&$('#mUseDet')&&$('#mUseDet').checked){for(const p of SLABS)slabs[p.id]=(slabs[p.id]||0)|(mDet.sl[p.id]||0)}await st.db.doc('slreports/'+d).set({date:d,lv:(st.fromPlan?st.fromPlan.lv:ex?ex.lv:pv?pv.lv:0)||0,items,steps:statuses,slabs,imageId,updatedAt:new Date().toISOString()});
   const ps=$('#pStart').value,pe=$('#pEnd').value;
@@ -1134,10 +1137,14 @@ function cleanCustom(a){const out=[];if(!Array.isArray(a))return out;for(const x
   if(!n||!(tot>0))continue;out.push({k,n,u:u||'—',tot,c,bit,sbit})}return out.slice(0,20)}
 function syncItems(){for(const d in st.reports){const r=st.reports[d];for(const it of ITEMS)if(!r.items[it.k]){const v=(r.rawItems||{})[it.k];if(v&&typeof v==='object')r.items[it.k]={kl:+v.kl||0,lk:+v.lk||0};else{r.items[it.k]={kl:0,lk:0};(r.miss=r.miss||[]).push(it.k)}}}
  for(const p of st.plans)for(const it of ITEMS)if(!p.items[it.k])p.items[it.k]={base:0,target:0};deriveSteel()}
+/* v196: tổng khối lượng từng công tác sửa được (cfg/sltot) */
+let TOTO={};
+function applyTot(m,quiet){TOTO={};if(m&&typeof m==='object')for(const k in m){const v=+m[k];if(v>0&&v<1e9)TOTO[k]=v}
+ for(const it of ITEMS){if(it.tot0==null)it.tot0=it.tot;it.tot=TOTO[it.k]||it.tot0}if(!quiet)renderAll()}
 function applyCustom(list){CUSTOM=cleanCustom(list);ITEMS.splice(BUILTIN);for(const x of CUSTOM){const it={k:x.k,n:x.n,u:x.u,tot:x.tot,c:x.c,custom:true,auto:!!(x.bit||x.sbit)};if(x.bit)it.bit=x.bit;if(x.sbit)it.sbit=x.sbit;ITEMS.push(it)}
  for(const x of XSTEPS.col)ITEMS.push({k:'xc'+x.b,n:XN(x.n),u:'Cây',tot:COMPS.length,c:x.c,custom:true,auto:true,bit:x.b,xs:true});
  for(const x of XSTEPS.slab)ITEMS.push({k:'xs'+x.b,n:XN(x.n),u:'m²',tot:Math.round(SLAB_TOT),c:x.c,custom:true,auto:true,sbit:x.b,xs:true});
- if(!ITEMS.some(i=>i.k===st.item))st.item=ITEMS[0].k;syncItems();renderAll();if($('#itModal').classList.contains('on'))itRenderList()}
+ applyTot(TOTO,true);if(!ITEMS.some(i=>i.k===st.item))st.item=ITEMS[0].k;syncItems();renderAll();if($('#itModal').classList.contains('on'))itRenderList()}
 function itModes(){return '<option value="m">Nhập tay</option><optgroup label="Đếm cột/vách đã tick bước (Cây)">'+ST2().concat(STEPS1()).map(([b,t])=>'<option value="b:'+b+'">'+esc(t)+'</option>').join('')+'</optgroup><optgroup label="Diện tích ô sàn đã tick bước (m²)">'+SSTEPS.map(([b,t])=>'<option value="s:'+b+'">'+esc(t)+'</option>').join('')+'</optgroup>'}
 const itHow=x=>{if(x.bit){const s=ST2().concat(STEPS1()).find(q=>q[0]===x.bit);return 'đếm cột – '+(s?s[1]:'')}if(x.sbit){const s=SSTEPS.find(q=>q[0]===x.sbit);return 'diện tích sàn – '+(s?s[1]:'')}return 'nhập tay'};
 function itRenderList(){$('#itListBox').hidden=!CUSTOM.length;$('#itList').innerHTML=CUSTOM.map(x=>'<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><i class="zdot" style="background:'+x.c+'"></i><span style="flex:1">'+esc(x.n)+' <span class="sub">('+esc(x.u)+', tổng '+nf(x.tot,1)+' · '+esc(itHow(x))+')</span></span><button class="btn" type="button" data-del="'+x.k+'" style="height:40px">Xoá</button></div>').join('')}
@@ -1219,6 +1226,7 @@ st.reports=SEEDR();st.plans=SEEDP();st.sel=Object.keys(st.reports).sort().slice(
   {st.reports=Object.assign(SEEDR(),rs);deriveSteel();st.live=true;if(!st.sel||!st.reports[st.sel]||!gotR)st.sel=Object.keys(st.reports).sort().slice(-1)[0];gotR=true}
   if(!snap.metadata.fromCache){clearTimeout(timer);setTimeout(backfillImages,2500)}if(st.edit&&!cur())cancelEdit();renderAll()},()=>{clearTimeout(timer);renderAll()});
  db.doc('cfg/slxsteps').onSnapshot(s=>{applyXs(s.exists?s.data():null);if(st.live)setTimeout(backfillImages,1500)},()=>{});
+ db.doc('cfg/sltot').onSnapshot(s=>{applyTot(s.exists?(s.data()||{}).tot:null);if(st.live)setTimeout(backfillImages,1500)},()=>{});
  db.doc('cfg/slitems').onSnapshot(s=>{applyCustom(s.exists?((s.data()||{}).list||(s.data()||{}).items||[]):[]);if(st.live)setTimeout(backfillImages,1500)},()=>{});
  db.doc('cfg/slsteps').onSnapshot(s=>{if(s.exists){applyNames(s.data());renderAll();if(st.edit)renderEB();if(st.live)setTimeout(backfillImages,1500)}},()=>{});
  db.doc('cfg/slzones').onSnapshot(s=>{if(!s.exists)return;const b=(s.data()||{}).bounds;if(!Array.isArray(b)||b.length!==ZB_DEF.length||!b.every((x,i)=>Number.isFinite(+x)&&+x>LEFT&&+x<RIGHT&&(!i||+x>+b[i-1])))return;ZB_SAVED=b.map(Number);if(!st.zedit&&!st.zdrag){setZB(ZB_SAVED);renderAll()}},()=>{});
