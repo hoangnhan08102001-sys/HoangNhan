@@ -487,3 +487,8 @@ mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="curre
   const go = () => { scan(); setInterval(scan, 2500); addEventListener('resize', scan); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 800)); else setTimeout(go, 800);
 })();
+
+/* v207: Sản lượng thi công 3D → mở thẳng trang gốc "Báo cáo sản lượng DV02.3" ở tab mới */
+(function(){var L='https://claude.ai/artifact/GshK6ty5EyAFGT9g1TQU1w';
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';
+ if(/(^|\/)sl-mat-bang\.html(#.*)?$/.test(h)){e.preventDefault();e.stopPropagation();var w=window.open(L+(h.split('#')[1]?'#'+h.split('#')[1]:''),'_blank','noopener');if(!w)location.href=L}},true)})();
