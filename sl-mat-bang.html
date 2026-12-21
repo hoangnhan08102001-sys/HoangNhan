@@ -602,7 +602,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 
 /* ---------- Trạng thái ---------- */
 const st={fromPlan:null,pick:null,lvl:'B2',zedit:null,zdrag:null,reports:{},plans:[],sel:null,edit:false,pending:null,pendingS:null,ek:'col',selSlab:null,selSet:new Set(),selComp:null,zone:'b1',zoom:1,labels:false,item:'bt_cot',live:false,canWrite:false,db:null,assets:null,sample:null,downloads:null};
-const RAWR={},RAWP={};
+const RAWR={},RAWP={};window.__syncHold=true;setTimeout(()=>{if(window.__syncHold){window.__syncHold=false;try{backfillImages()}catch(e){}}},20000);
 function cleanReport(d,id){if(!d||!isDate(d.date||id))return null;RAWR[d.date||id]=d;const r={date:d.date||id,items:{},statuses:{},slabs:{},imageId:typeof d.imageId==='string'?d.imageId:null,note:typeof d.note==='string'?d.note:'',updatedAt:typeof d.updatedAt==='string'?d.updatedAt:'',imageAt:typeof d.imageAt==='string'?d.imageAt:'',imageV:+d.imageV||0,lv:Number.isInteger(+d.lv)&&+d.lv>=0&&+d.lv<40?+d.lv:0,imageSig:typeof d.imageSig==='string'?d.imageSig:'',rawItems:d.items&&typeof d.items==='object'?d.items:{}};
  for(const it of ITEMS){if(!(d.items||{})[it.k])(r.miss=r.miss||[]).push(it.k);const v=(d.items||{})[it.k]||{};r.items[it.k]={kl:Number.isFinite(+v.kl)?+v.kl:0,lk:Number.isFinite(+v.lk)?+v.lk:0}}
  if(d.steps&&typeof d.steps==='object'){for(const c of COMPS){const v=+d.steps[c.id];r.statuses[c.id]=Number.isInteger(v)&&v>=0&&v<4194304?v:0}}
@@ -1241,7 +1241,7 @@ function autoImage(d,quiet){imgPend.add(d);jpgQ=jpgQ.then(async()=>{try{for(let 
   await st.db.doc('slreports/'+d).set({date:d,lv:r2.lv||0,items:r2.items,steps:r2.statuses,slabs:r2.slabs||{},imageId:up.id,note:r2.note||'',updatedAt:ts,imageAt:ts,imageV:EXPV,imageSig:sig});imgFail.delete(d);if(!quiet)toast('Đã lưu ảnh mặt bằng ngày '+vn(d)+' vào nhật ký')}
  catch(e){imgFail.set(d,expSig());if(!quiet)toast(e&&e.code==='invalid_argument'?'Bạn không có quyền lưu ảnh':'Chưa lưu được ảnh mặt bằng ngày '+vn(d))}}finally{imgPend.delete(d)}});return jpgQ}
 let bfRun=false,bfAgain=false;
-async function backfillImages(){if(!st.live||!st.assets||!st.db||st.canWrite===false)return;if(bfRun){bfAgain=true;return}bfRun=true;
+async function backfillImages(){if(window.__syncHold)return;if(!st.live||!st.assets||!st.db||st.canWrite===false)return;if(bfRun){bfAgain=true;return}bfRun=true;
  try{do{bfAgain=false;const all=dates(),last=all[all.length-1],sig=expSig();
   const stale=d=>{const r=st.reports[d];if(!r||imgPend.has(d)||imgFail.get(d)===sig)return false;return !r.imageId||(!!r.imageAt&&(r.updatedAt>r.imageAt||r.imageSig!==sig))||(d===last&&r.imageV<4)};
   /* mỗi lần tải lại trang chỉ cập nhật / lưu ảnh nhật ký cho 3 ngày báo cáo gần nhất */const miss=(window.__bfAll?all:all.slice(-3)).filter(stale);window.__bfAll=false;if(!miss.length)continue;const isNew=miss.some(d=>{const r=st.reports[d];return r.imageId&&r.imageAt&&r.imageSig!==sig});
@@ -1366,9 +1366,9 @@ st.reports=SEEDR();st.plans=SEEDP();st.sel=Object.keys(st.reports).sort().slice(
 (function(){const b=document.getElementById('btnSync');if(!b)return;
  const show=()=>{b.hidden=!(st.db&&st.live&&st.canWrite!==false)};setInterval(show,1500);
  const J=o=>JSON.stringify(o&&typeof o==='object'?Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{}):{});
- const same=(raw,r)=>J(raw.items)===J(r.items)&&J(raw.steps||raw.statuses)===J(r.steps)&&J(raw.slabs)===J(r.slabs)&&(+raw.lv||0)===(+r.lv||0);
+ const same=(raw,r)=>J(raw.items)===J(r.items)&&J(raw.steps||raw.statuses)===J(r.steps)&&J(raw.slabs)===J(r.slabs)&&(+raw.lv||0)===(+r.lv||0)&&(raw.note||'')===(r.note||'');
  const dm=d=>d.split('-').reverse().slice(0,2).join('/');
- const run=async()=>{let msg='';try{b.disabled=true;b.textContent='Đang đồng bộ…';
+ const run=async(all)=>{let msg='';try{b.disabled=true;b.textContent='Đang đồng bộ…';
   const f=await (await fetch('sl/reports-sync.json',{cache:'no-store'})).json();
   const todo=[],over=[];
   for(const r of (f.reports||[])){if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||''))continue;const raw=RAWR[r.date];
@@ -1381,17 +1381,20 @@ st.reports=SEEDR();st.plans=SEEDP();st.sel=Object.keys(st.reports).sort().slice(
    for(const k of ['imageId','imageAt','imageV','imageAuto','cust','pdf'])if(raw[k]!=null)doc[k]=raw[k];
    doc.imageSig='';
    await st.db.doc('slreports/'+r.date).set(doc);n++;ds.push(dm(r.date))}
+  /* ảnh báo cáo so sánh với ngày trước: ngày sau ngày đã sửa cũng phải xuất lại ảnh */
+  {const first=all?'0000':(todo.map(r=>r.date).sort()[0]||'9999');const done=new Set(todo.map(r=>r.date));
+   for(const d of Object.keys(RAWR).sort()){if(d<first||done.has(d))continue;const raw=Object.assign({},RAWR[d]);if(!raw.imageId)continue;raw.imageSig='';raw.updatedAt=new Date().toISOString();await st.db.doc('slreports/'+d).set(raw);n++}}
   let ex=0;
   if(f.xsteps){const x=Object.assign({},f.xsteps);delete x.updatedAt;await st.db.doc('cfg/slxsteps').set(x);ex++}
   if(f.items){await st.db.doc('cfg/slitems').set({list:(f.items.list||[])});ex++}
   if(f.steps){await st.db.doc('cfg/slsteps').set({col:f.steps.col||[],slab:f.steps.slab||[]});ex++}
   for(const p of (f.plans||[])){const o=RAWP[p.start];if(o&&J(o.items)===J(p.items)&&o.end===p.end)continue;const q=Object.assign({},p);delete q.updatedAt;await st.db.doc('slplans/'+p.start).set(q);ex++}
   msg=(n?('✓ Đã đồng bộ '+n+' ngày: '+ds.join(', ')):'✓ Số liệu ngày đã khớp bản gốc')+(ex?' · '+ex+' mục cấu hình/kế hoạch':'');
-  if(n){window.__bfAll=true;setTimeout(()=>{try{backfillImages()}catch(e){}},2500)}
+  if(n){window.__bfAll=true;window.__syncHold=false;setTimeout(()=>{try{backfillImages()}catch(e){}},2500)}
  }catch(e){msg='Lỗi đồng bộ: '+(e&&e.message||e)}finally{b.disabled=false;b.textContent=msg;setTimeout(()=>{b.textContent='⟳ Đồng bộ báo cáo gốc'},15000)}};
- b.addEventListener('click',run);
+ b.addEventListener('click',()=>run(false));
  /* v208: tự đồng bộ y chang bản gốc 1 lần cho mỗi bản dữ liệu gốc */
- const auto=setInterval(async()=>{if(!(st.db&&st.live&&st.canWrite!==false))return;clearInterval(auto);try{const f=await (await fetch('sl/reports-sync.json',{cache:'no-store'})).json();const k='dv023.slsync.'+(f.src||'')+(f.reports||[]).length;if(localStorage.getItem(k))return;await run();localStorage.setItem(k,'1');toast('Đã đồng bộ số liệu y chang trang Báo cáo sản lượng DV02.3')}catch(e){}},2000);
+ const auto=setInterval(async()=>{if(!(st.db&&st.live&&st.canWrite!==false))return;clearInterval(auto);try{const f=await (await fetch('sl/reports-sync.json',{cache:'no-store'})).json();const k='dv023.slsync.'+(f.src||'')+(f.reports||[]).length;if(localStorage.getItem(k)){window.__syncHold=false;backfillImages();return}await run(true);localStorage.setItem(k,'1');window.__syncHold=false;toast('Đã đồng bộ số liệu y chang trang Báo cáo sản lượng DV02.3')}catch(e){}},2000);
 })();
 }
 </script>
