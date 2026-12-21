@@ -919,7 +919,7 @@ function build3D(){const box=$('#m3');$('#m3msg').remove();const T=THREE;const S
  const PROG_HIDE=new Set(['HẦM B2|col','HẦM B2|wall','HẦM B1|col','HẦM B1|wall','HẦM B1|slab','HẦM B1|beam']);
  function updIFC(){if(!IFC)return;const ALL=M3.mode==='all';const top=+$('#m3top').value;const maxE=IFC.storeys[top]?IFC.storeys[top].e:999;const cats=new Set([...document.querySelectorAll('#m3cats input:checked')].map(x=>x.dataset.c));
   for(const m of ifcMeshes){const d=m.userData;if(d.c==='vay'){m.visible=true;m.material.color.set(VAY_C);m.material.opacity=.16;m.material.transparent=true;m.material.depthWrite=false;m.renderOrder=2;m.material.needsUpdate=true;continue}let vis=d.e<=maxE+1e-6&&(cats.has(d.c)||(d.c==='other'&&cats.size===4));
-   if(!ALL&&(progHide(d)||d.e>(M3.eTop??7.8)+1e-6))vis=false;const BU=ALL&&M3.built;if(BU&&progHide(d))vis=false;m.visible=vis;const dn=(!ALL||BU)&&isDone(d);m.material.color.set(dn?DONE_C:(CATC[d.c]||CATC.other));
+   if(!ALL&&(progHide(d)||d.e>(M3.eTop??7.8)+1e-6))vis=false;const BU=ALL&&M3.built;if(BU&&progHide(d))vis=false;m.visible=vis;const dn=(!ALL||BU)&&isDone(d);m.material.color.set(dn?(!ALL?(d.c==='col'||d.c==='wall'?css('bt1'):css('sbt')):DONE_C):(CATC[d.c]||CATC.other)); /* v199: phần đã đổ bê tông các tầng dưới cùng màu chú thích */
    const op=BU?(dn?1:.06):ALL?(d.c==='slab'?.93:1):dn?(M3.hl==='done'||M3.hl==='snap'?1:.3):.05;m.material.opacity=op;m.material.transparent=op<1;m.material.depthWrite=op>=1;m.material.needsUpdate=true}}
  let slabMeshes=[],upMeshes=[];
  function buildSlabs(){for(const m of slabMeshes.concat(upMeshes)){g.remove(m);m.geometry.dispose();const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1)}slabMeshes=[];upMeshes=[];
@@ -1113,7 +1113,7 @@ async function planJpeg(d){const r=st.reports[d];if(!r)throw new Error('noreport
 const fname=d=>'San luong DV02.3 '+d.split('-').reverse().join('.')+'.jpg';
 /* tự xuất ảnh mặt bằng → lưu vào nhật ký (imageId) */
 /* chữ ký nội dung ảnh: danh sách công tác (tên, ĐV, tổng) + tên các bước – đổi/thêm công tác thì ảnh cũ được xuất lại */
-const EXPV=10;const expSig=()=>EXPV+'|'+ITEMS.map(i=>i.k+':'+(i.t||i.n)+':'+i.u+':'+i.tot).join(',')+'|'+STEPS.map(s=>s[1]).join(',')+'|'+SSTEPS.map(s=>s[1]).join(',')+'|'+JSON.stringify(XSTEPS);
+const EXPV=11;const expSig=()=>EXPV+'|'+ITEMS.map(i=>i.k+':'+(i.t||i.n)+':'+i.u+':'+i.tot).join(',')+'|'+STEPS.map(s=>s[1]).join(',')+'|'+SSTEPS.map(s=>s[1]).join(',')+'|'+JSON.stringify(XSTEPS);
 const imgPend=new Set(),imgFail=new Map();
 let jpgQ=Promise.resolve();
 function autoImage(d,quiet){imgPend.add(d);jpgQ=jpgQ.then(async()=>{try{for(let i=0;i<20&&!st.reports[d];i++)await new Promise(z=>setTimeout(z,300));const r=st.reports[d];if(!r||!st.assets||!st.db||st.canWrite===false)return;
