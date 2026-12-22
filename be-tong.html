@@ -318,7 +318,7 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
  <p class="note" id="linfo"></p><div id="logL"><div class="msg">Đang tải nhật ký…</div></div>
 </div></section>
 <section class="band" id="vlView" hidden><div class="wrap">
- <div class="qtabs" role="tablist" aria-label="Danh mục hồ sơ chất lượng"><a data-qt="hs" role="tab" href="#hs-all">Hồ sơ công việc</a><a data-qt="vl" role="tab" href="#vl-all">Hồ sơ vật liệu đầu vào</a><a data-qt="ipc" role="tab" href="ho-so-ipc.html">Theo dõi hồ sơ IPC</a></div>
+ <div class="qtabs" role="tablist" aria-label="Danh mục hồ sơ chất lượng"><a data-qt="hs" role="tab" href="#hs-all">Hồ sơ công việc</a><a data-qt="vl" role="tab" href="#vl-all">Hồ sơ vật liệu đầu vào</a><a data-qt="ipc" role="tab" href="ho-so-ipc.html">Theo dõi hồ sơ IPC</a><a data-qt="hs" role="tab" href="tu-kiem-hs.html">Tự kiểm tra trước khi gửi CĐT</a></div>
  <div class="dk" id="vlK"></div>
  <div class="bar"><input id="vlQ" type="search" placeholder="Tìm số NT, vật liệu, nhãn hiệu, mã lô, số KQTN…" aria-label="Tìm hồ sơ vật liệu" style="flex:1 1 240px"><select id="vlDot" aria-label="Lọc theo đợt"></select><select id="vlCat" aria-label="Lọc theo nhóm vật liệu"></select><select id="vlBr" aria-label="Lọc theo nhãn hiệu"></select><select id="vlSt" aria-label="Lọc theo tình trạng"></select></div>
  <div class="bar"><label class="hsDl">Ngày NT từ<span class="dp"><input type="text" id="vlD1" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Ngày NT từ"><input type="date" id="vlD1p" tabindex="-1" aria-hidden="true"><button type="button" class="dpb" data-dp="vlD1p" aria-label="Chọn ngày trên lịch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.5"/></svg></button></span></label><label class="hsDl">đến<span class="dp"><input type="text" id="vlD2" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="đến"><input type="date" id="vlD2p" tabindex="-1" aria-hidden="true"><button type="button" class="dpb" data-dp="vlD2p" aria-label="Chọn ngày trên lịch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.5"/></svg></button></span></label><button class="btn pri" type="button" id="vlClr" hidden>Bỏ lọc</button><span style="flex:1"></span><button class="btn" type="button" id="vlIn">Nhập Excel</button><input type="file" id="vlInF" accept=".xlsx,.xls,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden><button class="btn" type="button" id="vlXl">Xuất Excel</button><button class="btn pri" type="button" id="vlAdd">+ Thêm biên bản</button></div>
@@ -339,7 +339,7 @@ details.wn li button:hover,details.wn li button:focus-visible{background:var(--b
  <div class="khDoc" id="khDoc"></div>
 </div></section>
 <section class="band" id="hsView" hidden><div class="wrap">
- <div class="qtabs" role="tablist" aria-label="Danh mục hồ sơ chất lượng"><a data-qt="hs" role="tab" href="#hs-all">Hồ sơ công việc</a><a data-qt="vl" role="tab" href="#vl-all">Hồ sơ vật liệu đầu vào</a><a data-qt="ipc" role="tab" href="ho-so-ipc.html">Theo dõi hồ sơ IPC</a></div>
+ <div class="qtabs" role="tablist" aria-label="Danh mục hồ sơ chất lượng"><a data-qt="hs" role="tab" href="#hs-all">Hồ sơ công việc</a><a data-qt="vl" role="tab" href="#vl-all">Hồ sơ vật liệu đầu vào</a><a data-qt="ipc" role="tab" href="ho-so-ipc.html">Theo dõi hồ sơ IPC</a><a data-qt="hs" role="tab" href="tu-kiem-hs.html">Tự kiểm tra trước khi gửi CĐT</a></div>
  <div class="dk" id="hsK"></div>
  <div class="bar"><input id="hsQ" type="search" placeholder="Tìm đối tượng nghiệm thu, vị trí, mã hồ sơ…" aria-label="Tìm hồ sơ" style="flex:1 1 240px">
   <select id="hsToa" aria-label="Lọc theo tòa"></select><select id="hsIpc" aria-label="Lọc theo IPC"></select><select id="hsLo" aria-label="Lọc theo loại hồ sơ"></select><select id="hsSt" aria-label="Lọc theo tình trạng hồ sơ"></select>
@@ -2037,5 +2037,6 @@ $('#khTN').addEventListener('change',e=>{const D=e.target.value;if(/^\d{4}-\d{2}
 }
 </script>
 <script src="tap-close.js" defer></script>
+<script>/* mở từ trang Tự kiểm tra: điền sẵn ô tìm hồ sơ */(function(){let q=null;try{q=sessionStorage.getItem("hsQ");sessionStorage.removeItem("hsQ")}catch(e){}if(!q)return;let n=0;const t=setInterval(()=>{const i=document.getElementById("hsQ");if(i&&document.querySelector("#hsL table")||++n>60){clearInterval(t);if(i){i.value=q;i.dispatchEvent(new Event("input",{bubbles:true}));i.scrollIntoView({block:"center"})}}},500)})()</script>
 </body>
 </html>
