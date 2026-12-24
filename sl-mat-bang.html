@@ -1394,6 +1394,20 @@ st.reports=SEEDR();st.plans=SEEDP();st.sel=Object.keys(st.reports).sort().slice(
   if(n)window.__bfAll=true;
  }catch(e){msg='Lỗi đồng bộ: '+(e&&e.message||e)}finally{setTimeout(()=>{window.__syncHold=false;try{backfillImages()}catch(e){}},8000);b.disabled=false;b.textContent=msg;setTimeout(()=>{b.textContent='⟳ Đồng bộ báo cáo gốc'},15000)}};
  b.addEventListener('click',()=>run(false));
+ /* v218: công bố tiến độ theo sản lượng (cfg/slprog) để trang Tiến độ thi công tự cập nhật % và ngày thực tế */
+ const slProg=()=>{const ds=Object.keys(st.reports).sort(),M={};const nm=(k,li)=>ITT[k]?ITT[k].replace('{S}',lvS(li)).replace('{U}',lvU(li)).replace('{L}',lvL(li)):null;
+  let maxLv=0;for(const d of ds){const r=st.reports[d];if(!r)continue;maxLv=Math.max(maxLv,r.lv||0);
+   for(const it of ITEMS){const n=nm(it.k,r.lv||0);if(!n)continue;const v=r.items[it.k]||{lk:0,kl:0};const o=M[n]=M[n]||{n,k:it.k,u:it.u,tot:+it.tot||0,lv:r.lv||0,s:null,f:null,pts:[]};
+    o.tot=+it.tot||o.tot;o.last=d;o.lk=+v.lk||0;o.pts.push([d,o.lk]);if(!o.s&&(o.lk>0||(+v.kl||0)>0))o.s=d;if(!o.f&&o.tot>0&&o.lk>=o.tot-1e-6)o.f=d}}
+  const out=[];for(const n in M){const o=M[n];
+   /* tầng đã chuyển lên: sàn của tầng cũ coi như xong ở ngày báo cáo cuối của tầng đó */
+   if(!o.f&&/sàn/i.test(n)&&maxLv>o.lv){o.f=o.last;o.byLv=1}
+   const p=o.f?100:o.tot>0?Math.min(99.9,Math.round(o.lk/o.tot*1000)/10):0;
+   const L=o.pts,a=L[L.length-1],b=L.filter(x=>Date.parse(x[0])<=Date.parse(a[0])-7*864e5).pop()||L[0];const days=Math.max(1,(Date.parse(a[0])-Date.parse(b[0]))/864e5);
+   out.push({n,u:o.u,tot:o.tot,lk:o.lk,pct:p,s:o.s,f:o.f,last:o.last,rate:Math.max(0,Math.round((a[1]-b[1])/days*100)/100),byLv:o.byLv||0})}
+  return{v:1,first:ds[0]||'',upd:ds[ds.length-1]||'',lv:maxLv,items:out.sort((x,y)=>x.n.localeCompare(y.n,'vi'))}};
+ let progSig='';const pubProg=async()=>{if(!(st.db&&st.live&&st.canWrite!==false)||window.__syncHold)return;try{const P=slProg(),sig=JSON.stringify(P);if(sig===progSig)return;progSig=sig;await st.db.doc('cfg/slprog').set(Object.assign(P,{at:new Date().toISOString()}))}catch(e){progSig=''}};
+ setInterval(pubProg,30000);setTimeout(pubProg,9000);window.__slProg=slProg;
  /* v208: tự đồng bộ y chang bản gốc 1 lần cho mỗi bản dữ liệu gốc */
  const auto=setInterval(async()=>{if(!(st.db&&st.live&&st.canWrite!==false))return;clearInterval(auto);try{const f=await (await fetch('sl/reports-sync.json',{cache:'no-store'})).json();const k='dv023.slsync.'+(f.src||'')+(f.reports||[]).length;if(localStorage.getItem(k)){window.__syncHold=false;backfillImages();return}await run(true);localStorage.setItem(k,'1');toast('Đã đồng bộ số liệu y chang trang Báo cáo sản lượng DV02.3')}catch(e){}},2000);
 })();

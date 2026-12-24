@@ -166,6 +166,7 @@
     const refRe = /\b(THEP|VK|DBT)\s*\/\s*(\d+[A-Z]?)\b/gi;
     let nRef = 0;
     for (const sn of wb.SheetNames) {
+      if (opt && opt.skip && opt.skip.includes(sn)) continue;
       const ws = wb.Sheets[sn], t = TOA.exec(sn.replace(/DV2\.?0?1/i, 'DV02.1')); const toa = t ? 'DV02.' + t[1] : '';
       for (const a in ws) {
         if (a[0] === '!') continue; const c = ws[a];
