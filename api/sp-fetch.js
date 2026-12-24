@@ -178,7 +178,7 @@ module.exports = async (req, res) => {
       const g = await getWithCookies(c);
       if (g.status === 200) {
         if (g.buf.length > MAX) return res.status(413).json({ error: 'File lớn hơn 4 MB' });
-        if (g.buf[0] === 0x50 && g.buf[1] === 0x4b) {
+        if ((g.buf[0] === 0x50 && g.buf[1] === 0x4b) || (g.buf[0] === 0x25 && g.buf[1] === 0x50 && g.buf[2] === 0x44 && g.buf[3] === 0x46)) { /* Excel (zip) hoặc PDF */
           const hash = crypto.createHash('sha1').update(g.buf).digest('hex');
           res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
           res.setHeader('X-File-Hash', hash);

@@ -9,7 +9,7 @@ const COLS = ['pours', 'plans', 'log', 'hscl', 'vl', 'mbrep', 'cfg', 'users', 's
 // quyền xem (danh sách trang được đọc) và quyền sửa (trang) của từng bộ dữ liệu
 const RD = { pours: ['kh', 'hs', 'vl', 'sl'], plans: ['kh'], log: ['kh', 'hs', 'vl'], mbrep: ['kh'], hscl: ['hs'], vl: ['vl'], cfg: ['*'], users: ['*'], sanluong: ['sl'], ipc: ['ipc'], haohut: ['hh', 'sl'], slreports: ['sl'], slplans: ['sl'], quanso: ['qs'], hsipc: ['hsipc'], billgs: ['bill'], tdplan: ['td'], sl3d: ['sl'], slnhanh: ['sl'], hsnt: ['hsnt'], hsvl: ['hsvl'], ctk: ['ctk'] };
 const WR = { pours: 'kh', plans: 'kh', mbrep: 'kh', hscl: 'hs', vl: 'vl', sanluong: 'sl', ipc: 'ipc', haohut: 'hh', slreports: 'sl', slplans: 'sl', quanso: 'qs', hsipc: 'hsipc', billgs: 'bill', tdplan: 'td', sl3d: 'sl', slnhanh: 'sl', hsnt: 'hsnt', hsvl: 'hsvl', ctk: 'ctk' };
-const CFG = { ckhs: 'hs', mb: 'kh', slpours: 'sl', slitems: 'sl', sltot: 'sl', slcomps: 'sl', sphs: 'hs', spvl: 'vl' };
+const CFG = { slprog: 'sl', ckhs: 'hs', mb: 'kh', slpours: 'sl', slitems: 'sl', sltot: 'sl', slcomps: 'sl', sphs: 'hs', spvl: 'vl' };
 const ID = /^[A-Za-z0-9._~:@+-]{1,200}$/;
 function env() {
   const e = process.env, k = Object.keys(e);
