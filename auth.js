@@ -350,6 +350,7 @@ mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="curre
       { href: 'thiet-bi.html#tien-thue', txt: 'Lọc chi phí' },
       { href: 'thiet-bi.html#ke-hoach', txt: 'So với kế hoạch' },
       { href: 'thiet-bi.html#van-hanh', txt: 'Vận hành cẩu tháp' },
+      { href: 'thiet-bi.html#tien-do', txt: 'Trễ và phát sinh' },
       { href: 'thiet-bi.html#doi-chieu', txt: 'Đối chiếu bill' },
       { href: 'thiet-bi.html#nhap-xuat', txt: 'Phiếu nhập xuất' },
       { href: 'thiet-bi.html#can-xu-ly', txt: 'Cần xử lý' }] });
