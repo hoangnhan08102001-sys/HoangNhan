@@ -9,7 +9,7 @@ const isoToSerial=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5)+25569;
 const ERR=e=>typeof e==='string'&&/^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?)/.test(e);
 
 /* ---------- tách công thức ---------- */
-function lex(f){const T=[];let i=0;const re=/\s+|"(?:[^"]|"")*"|(?:'(?:[^']|'')+'|\[?\d*\]?[A-Za-zÀ-ỹ0-9_.]+)!\$?[A-Z]{1,3}\$?\d*(?::\$?[A-Z]{1,3}\$?\d*)?|#REF!|#N\/A|\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?|\$?[A-Z]{1,3}:\$?[A-Z]{1,3}|[A-Z][A-Z0-9.]*\(|\d+(?:\.\d+)?(?:E[+-]?\d+)?|TRUE|FALSE|<=|>=|<>|[-+*\/^&=<>(),%:]/gy;
+function lex(f){const T=[];let i=0;const re=/\s+|"(?:[^"]|"")*"|(?:'(?:[^']|'')+'|\[?\d*\]?[A-Za-zÀ-ỹ0-9_.]+)!\$?[A-Z]{1,3}\$?\d*(?::\$?[A-Z]{1,3}\$?\d*)?|#REF!|#N\/A|\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?|\$?[A-Z]{1,3}:\$?[A-Z]{1,3}|(?:_xlfn\.)?[A-Z][A-Z0-9.]*\(|_xlpm\.[A-Za-z0-9_]+|\d+(?:\.\d+)?(?:E[+-]?\d+)?|TRUE|FALSE|<=|>=|<>|[-+*\/^&=<>(),%:]/gy;
  while(i<f.length){re.lastIndex=i;const m=re.exec(f);if(!m)throw new Error('lex '+f.slice(i,i+12));i=re.lastIndex;const t=m[0];if(/^\s+$/.test(t))continue;T.push(t)}return T}
 function parse(f){const T=lex(f);let p=0;const peek=()=>T[p],next=()=>T[p++];
  const prim=()=>{const t=next();if(t==null)throw new Error('end');
@@ -18,7 +18,8 @@ function parse(f){const T=lex(f);let p=0;const peek=()=>T[p],next=()=>T[p++];
   if(t[0]==='"')return{v:t.slice(1,-1).replace(/""/g,'"')};
   if(/^\d/.test(t))return{v:+t};if(t==='TRUE'||t==='FALSE')return{v:t==='TRUE'};
   if(t==='#REF!'||t==='#N/A')return{err:t};
-  if(/\($/.test(t)){const name=t.slice(0,-1),args=[];if(peek()!==')'){for(;;){args.push(peek()===','||peek()===')'?{v:null}:cmp());if(peek()===','){next();continue}break}}if(next()!==')')throw new Error('fn )');return{fn:name,args}}
+  if(/^_xlpm\./.test(t))return{nm:t.slice(6)};
+  if(/\($/.test(t)){const name=t.slice(0,-1).replace(/^_xlfn\./,''),args=[];if(peek()!==')'){for(;;){args.push(peek()===','||peek()===')'?{v:null}:cmp());if(peek()===','){next();continue}break}}if(next()!==')')throw new Error('fn )');return{fn:name,args}}
   if(t.includes('!')){const k=t.lastIndexOf('!');let sh=t.slice(0,k);if(sh[0]==="'")sh=sh.slice(1,-1).replace(/''/g,"'");return{ref:t.slice(k+1).replace(/\$/g,''),sh}}
   return{ref:t.replace(/\$/g,'')}};
  const una=()=>{let e=prim();while(peek()==='%'){next();e={op:'*',a:e,b:{v:.01}}}return e};
@@ -42,9 +43,17 @@ function Ctx(ctx){/* ctx: {cur, rows (dòng cùng sheet theo thứ tự), valOf(
  function vlookup(a,sh){const key=num(ev(a[0],sh)),rg=a[1];if(!rg||!rg.ref)throw new Error('vl');if(rg.sh!=='LIST ')throw new Error('vl sheet');
   const c0=colNum(rg.ref.split(':')[0].replace(/\d/g,'')),n=num(ev(a[2],sh));const r=ctx.rows[Math.round(key)-1];if(!r)return '#N/A';
   const col=c0+n-1;return col===RF.keyCol?Math.round(key):ctx.valOf(r,col)}
- function ev(e,sh){if('v'in e)return e.v;if(e.err)throw new Error(e.err);
+ const ENV=[];function ev(e,sh){if('v'in e)return e.v;if(e.err)throw new Error(e.err);
+  if(e.nm!=null){for(let i=ENV.length-1;i>=0;i--)if(e.nm in ENV[i])return ENV[i][e.nm];throw new Error('#NAME?')}
   if(e.ref!=null){const s=e.sh!=null?e.sh:sh;if(/^\[\d+\]/.test(s)||!(s in FORMS.sheets||s==='LIST '))throw new Error('ext');return cellVal(s,e.ref)}
   if(e.fn){const a=e.args;switch(e.fn){case'VLOOKUP':return vlookup(a,sh);case'ABS':return Math.abs(num(ev(a[0],sh)));case'TIME':return(num(ev(a[0],sh))*3600+num(ev(a[1],sh))*60+num(ev(a[2],sh)))/86400;
+   case'LET':{const o={};ENV.push(o);try{for(let i=0;i+1<a.length;i+=2){if(a[i].nm==null)throw new Error('let');o[a[i].nm]=ev(a[i+1],sh)}return ev(a[a.length-1],sh)}finally{ENV.pop()}}
+   case'TRIM':return str(ev(a[0],sh)).replace(/ +/g,' ').trim();case'UPPER':return str(ev(a[0],sh)).toUpperCase();case'LOWER':return str(ev(a[0],sh)).toLowerCase();
+   case'LEN':return str(ev(a[0],sh)).length;case'LEFT':return str(ev(a[0],sh)).slice(0,a[1]?num(ev(a[1],sh)):1);case'RIGHT':{const x=str(ev(a[0],sh)),n=a[1]?num(ev(a[1],sh)):1;return n?x.slice(-n):''}
+   case'MID':{const x=str(ev(a[0],sh)),st=num(ev(a[1],sh));return x.substr(st-1,num(ev(a[2],sh)))}
+   case'SUBSTITUTE':{const x=str(ev(a[0],sh)),f=str(ev(a[1],sh)),t=str(ev(a[2],sh));return f?x.split(f).join(t):x}
+   case'CONCATENATE':return a.map(z=>str(ev(z,sh))).join('');case'TEXT':return fmt(num(ev(a[0],sh)),str(ev(a[1],sh)));
+   case'IFERROR':{try{const v=ev(a[0],sh);return ERR(v)?ev(a[1],sh):v}catch(x){return ev(a[1],sh)}}
    case'IF':return ev(a[0],sh)?ev(a[1],sh):(a[2]?ev(a[2],sh):false);case'ROUND':{const k=Math.pow(10,num(ev(a[1],sh)));return Math.round(num(ev(a[0],sh))*k)/k}
    case'DAY':case'MONTH':case'YEAR':{const d=new Date((num(ev(a[0],sh))-25569)*864e5);return e.fn==='DAY'?d.getUTCDate():e.fn==='MONTH'?d.getUTCMonth()+1:d.getUTCFullYear()}
    default:throw new Error('fn')}}

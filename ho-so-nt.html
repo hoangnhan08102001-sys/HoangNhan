@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes"><script src="zoom.js"></script>
-<title>Hồ sơ nghiệm thu công việc – DV02.1</title>
+<title>Hồ sơ nghiệm thu công việc</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#17324D">
@@ -98,6 +98,8 @@ table.xl td.sperr{box-shadow:inset 0 -3px 0 #E5484D;background:#FFF1F1!important
 #pourDlg table{border-collapse:collapse;width:100%;font-size:12.5px}#pourDlg th,#pourDlg td{border:1px solid #E1E6EE;padding:5px 7px;text-align:center}#pourDlg th{background:#3A68AD;color:#fff}#pourDlg td.l{text-align:left}#pourDlg td.bad{color:#B42318;font-weight:700}#pourDlg tfoot td{background:#F3F6FA;font-weight:700}
 #pourDlg .pdA{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #tb td textarea.ce{resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;line-height:1.35!important;height:auto;min-height:30px!important;padding:6px 6px 5px!important;font-family:inherit}table.xl td{vertical-align:middle!important}table.xl td.l{white-space:normal;word-break:break-word;line-height:1.35}
+.zTabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.zTabs .zt{padding:6px 14px;border:1px solid #c9d3de;border-radius:999px;text-decoration:none;color:inherit;font-weight:600;font-size:14px;background:#fff}.zTabs .zt[aria-current=page]{background:#0b5cad;border-color:#0b5cad;color:#fff}
+.prBox{margin-top:12px}.prBox label[hidden]{display:none!important}.moreBar{margin:8px 0 0;padding:7px 10px;border:1px dashed #c9d3de;border-radius:8px;background:#f7f9fb;font-size:13px}#prCode{max-width:260px}#prRng{width:170px}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -105,7 +107,8 @@ table.xl td.sperr{box-shadow:inset 0 -3px 0 #E5484D;background:#FFF1F1!important
 <nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel on" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all" data-alt="be-tong.html#vl-all" data-alt2="ho-so-ipc.html" data-alt3="ho-so-nt.html" selected>QAQC › Danh mục hồ sơ chất lượng</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="tien-do.html">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng thi công 3D</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="hao-hut-thep.html">QS › Báo cáo hao hụt thép</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
 <main>
 <header class="top intab"><div class="top-in">
- <div class="brand"><img src="img/logo-sol.png" alt="SOL E&amp;C"><div><h1>Hồ sơ nghiệm thu công việc – DV02.1</h1><p>Dự án: Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca) · theo file “HS IN DV02.1” (danh sách biên bản cần in)</p></div></div>
+ <div class="brand"><img src="img/logo-sol.png" alt="SOL E&amp;C"><div><h1>Hồ sơ nghiệm thu công việc</h1><p id="pgSub">Dự án: Khu đô thị đường 3 tháng 2, P.10, P.11, TP. Vũng Tàu (Sun Blanca)</p></div></div>
+ <nav class="zTabs" id="zTabs" aria-label="Chọn khu"></nav>
  <p class="take" id="take">Đang tải…</p><p class="chg" id="chg" hidden></p>
  <div class="dsel"><div class="tabs2" id="shTabs" role="group" aria-label="Chọn bảng"></div><span class="sync" id="sync">Đang kết nối…</span></div>
 </div></header>
@@ -114,14 +117,14 @@ table.xl td.sperr{box-shadow:inset 0 -3px 0 #E5484D;background:#FFF1F1!important
  <section class="card">
   <div class="dh"><h2 id="tblH">Danh sách biên bản nghiệm thu</h2>
    <div class="io"><button class="btn" id="spBtn" type="button" title="Kiểm tra chính tả các cột chữ của bảng">🔤 Kiểm tra chính tả</button><button class="btn" id="addRow" type="button">+ Thêm dòng</button><button class="btn" id="ioI" type="button">Nhập file HS IN</button><button class="btn pri" id="ioX" type="button">Xuất Excel</button><input type="file" id="ioF" accept=".xlsx,.xlsm,.xls" hidden></div></div>
-  <div class="prBox" id="prBox"><b>🖨 In hồ sơ</b><select id="prMode" aria-label="In theo"><option value="stt">Theo STT dòng</option><option value="bb">Theo số biên bản</option><option value="sel" disabled>Dòng đang chọn</option></select>
-   <label>từ <input id="prFrom" inputmode="numeric" placeholder="1" aria-label="In từ"></label><label>đến <input id="prTo" inputmode="numeric" placeholder="5" aria-label="In đến"></label>
-   <button class="btn pri" id="prBtn" type="button">🖨 In</button><span class="sm" id="prInfo"></span></div>
   <div id="gridBox">
    <div class="flt"><input type="search" id="fQ" placeholder="Tìm trong bảng…" aria-label="Tìm kiếm"><select id="fCode" aria-label="Vùng điều kiện"></select><select id="fMon" aria-label="Tháng nghiệm thu"></select><select id="fSt" aria-label="Tình trạng hồ sơ"><option value="">Mọi tình trạng</option><option value="0">Chưa xuất</option><option value="1">Đã xuất, chờ ký</option><option value="2">Đã ký</option></select></div>
    <p class="sm" id="edHint" style="margin:8px 0 0">Bấm vào ô để nhập như Excel: <b>Enter</b> / <b>↑ ↓</b> chuyển dòng, <b>Tab</b> sang cột kế, <b>Esc</b> huỷ. Dán (Ctrl+V) cả vùng ô copy từ Excel. 🖨 cuối dòng in bộ biểu mẫu của dòng đó; ô “In hồ sơ” in theo khoảng STT / số biên bản. Ô nền vàng = đã sửa trên app (nhập lại file không ghi đè). Dòng đổ bê tông có nút <b>🚚</b> xem chi tiết đợt đổ từ Báo cáo hao hụt bê tông. Bấm <b>số STT</b> để chọn dòng (Shift chọn liền, Ctrl chọn thêm), <b>chuột phải</b> để copy / chèn / nhân bản / xoá nhiều dòng; Ctrl+C, Ctrl+V, Delete, Ctrl+Z như Excel. Tự lưu cho cả đội.</p>
-   <div class="spPanel" id="spPanel" hidden></div><div class="selBar" id="selBar" hidden></div><div class="scroll xl" style="margin-top:8px"><table id="tb" class="xl"><thead></thead><tbody></tbody></table></div>
+   <div class="spPanel" id="spPanel" hidden></div><div class="selBar" id="selBar" hidden></div><div class="moreBar" id="moreBar" hidden></div><div class="scroll xl" style="margin-top:8px"><table id="tb" class="xl"><thead></thead><tbody></tbody></table></div>
   </div>
+  <div class="prBox" id="prBox"><b>🖨 In hồ sơ</b><select id="prMode" aria-label="In theo"><option value="stt">Theo STT dòng</option><option value="bb">Theo số biên bản</option><option value="code">Theo vùng điều kiện</option><option value="sel" disabled>Dòng đang chọn</option></select>
+   <label id="prFromL">từ <input id="prFrom" inputmode="numeric" placeholder="1" aria-label="In từ"></label><label id="prToL">đến <input id="prTo" inputmode="numeric" placeholder="5" aria-label="In đến"></label>
+   <label id="prCodeL" hidden>vùng <select id="prCode" aria-label="Vùng điều kiện cần in"></select></label><label id="prRngL" hidden title="Để trống = in tất cả dòng của vùng điều kiện; hoặc nhập khoảng số biên bản">số BB <input id="prRng" placeholder="vd 300-322 hoặc 301,305" aria-label="Giới hạn số biên bản"></label><button class="btn pri" id="prBtn" type="button">🖨 In</button><span class="sm" id="prInfo"></span></div>
   <div id="trkBox" hidden></div>
   <div class="spq" id="spq"><b>🔗 Link SharePoint</b><input id="spL" placeholder="Dán link file HS IN DV02.1 trên SharePoint (loại “Anyone with the link”)"><button class="btn" id="spSave" type="button">Lưu link</button><button class="btn" id="spRun" type="button">Cập nhật ngay</button><span class="sm" id="spSt"></span></div>
   <div class="iomsg" id="msg" hidden></div>
