@@ -10,10 +10,10 @@ function nasOk(req) {
 const SPN = {
   'cfg/sphs': 'Đổ bê tông - Hồ sơ công việc', 'cfg/spvl': 'Vật liệu', 'cfg/ckhs': 'Tự kiểm hồ sơ trước khi gửi CĐT',
   'haohut/sp': 'Hao hụt bê tông', 'ipc/sp': 'Theo dõi IPC và Phát sinh', 'tdplan/cfg-sp': 'Tiến độ thi công',
-  'hsipc/cfg-sp': 'Hồ sơ IPC', 'hsnt/cfg-sp': 'Hồ sơ nghiệm thu', 'hsvl/cfg-sp': 'Hồ sơ vật liệu',
+  'hsipc/cfg-sp': 'Hồ sơ IPC', 'hsnt/cfg-sp': 'Hồ sơ nghiệm thu DV02.1', 'hsnt/occ1-cfg-sp': 'Hồ sơ nghiệm thu OCC1', 'hsvl/cfg-sp': 'Hồ sơ vật liệu',
   'settings/reg': 'Register hồ sơ', 'settings/ncr': 'NCR', 'settings/td': 'Register - Tiến độ', 'tb/sp': 'Thiết bị - sổ kho'
 };
-const SRC = new Set(['cfg/sphs', 'cfg/spvl', 'ipc/sp', 'haohut/sp', 'quanso/cfg', 'hsipc/cfg-sp', 'tdplan/cfg-sp', 'hsnt/cfg-sp', 'hsvl/cfg-sp', 'ctk/cfg-sp', 'billgs/cfg-sp']);
+const SRC = new Set(['cfg/sphs', 'cfg/spvl', 'ipc/sp', 'haohut/sp', 'quanso/cfg', 'hsipc/cfg-sp', 'tdplan/cfg-sp', 'hsnt/cfg-sp', 'hsnt/occ1-cfg-sp', 'hsvl/cfg-sp', 'ctk/cfg-sp', 'billgs/cfg-sp']);
 const COLN = { quanso: 'Quân số nhà thầu phụ', haohut: 'Hao hụt', ipc: 'Theo dõi IPC', tdplan: 'Tiến độ thi công', hsipc: 'Hồ sơ IPC', hsnt: 'Hồ sơ nghiệm thu', hsvl: 'Hồ sơ vật liệu', ctk: 'Combine thiết kế', billgs: 'Bill giám sát' };
 const SPRE = /^https:\/\/[a-z0-9.-]+\.sharepoint\.com\/\S+$/i;
 const J = (s) => { if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch (e) { return s; } };
