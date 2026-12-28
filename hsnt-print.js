@@ -111,7 +111,8 @@ function renderSheet(sh,ctx){const S=FORMS.sheets[sh],[r1,c1,r2,c2]=S.area,E=Ctx
    const spill=!wrap&&!sp&&t&&(ha===''||ha==='left'||ha==='general');
    if(!sty.fn)css+="font-family:'Calibri','Carlito',sans-serif;";if(!sty.fs)css+='font-size:11pt;';if(!sty.b)css+='font-weight:400;';if(!sty.bg)css+='background:transparent;';if(!sty.fc)css+='color:#000;';
    css=css.split(';').filter(Boolean).map(d=>d+'!important').join(';')+';';
-   h+=`<td${sp?` rowspan="${sp.rs}" colspan="${sp.cs}"`:''} style="${css}"${spill?' class="sp"':''}>${t?esc(t).replace(/\n/g,'<br>'):''}</td>`}
+   const th=sp?rows.slice(rows.indexOf(r),rows.indexOf(r)+sp.rs).reduce((a,x)=>a+(S.rh[x-1]??20),0):(S.rh[r-1]??20);
+   h+=`<td${sp?` rowspan="${sp.rs}" colspan="${sp.cs}"`:''} style="${css}" data-h="${th}" data-fs="${sty.fs||11}"${wrap?' data-w="1"':''}${spill?' class="sp"':''}>${t?esc(t).replace(/\n/g,'<br>'):''}</td>`}
   h+='</tr>'}
  h+='</table>';
  // hình (logo)
@@ -121,8 +122,14 @@ function renderSheet(sh,ctx){const S=FORMS.sheets[sh],[r1,c1,r2,c2]=S.area,E=Ctx
 function page(sh,ctx){const R=renderSheet(sh,ctx),S=R.S,pw=(S.land?11.69:8.27)*96,ph=(S.land?8.27:11.69)*96,[ml,mr,mt,mb]=S.m.map(x=>(x||0.5)*96);
  const aw=pw-ml-mr,ah=ph-mt-mb;/* cỡ in = đúng tỉ lệ % Excel đã lưu cho sheet (Page Setup › Scaling), nhưng luôn gói vừa 1 trang A4 */
  let z=Math.min(1,(S.scale||100)/100,aw/R.W,ah/R.H);
- return `<div class="xp${S.land?' land':''}" contenteditable="true" spellcheck="true" lang="vi" style="padding:${mt}px ${mr}px ${mb}px ${ml}px"><div style="zoom:${z.toFixed(4)};${S.hc?'width:'+R.W+'px;margin:0 auto;':''}${S.vc?'margin-top:'+Math.max(0,(ah-R.H*z)/2/z)+'px;':''}">${R.html}</div></div>`}
+ return `<div class="xp${S.land?' land':''}" contenteditable="true" spellcheck="true" lang="vi" style="padding:${mt}px ${mr}px ${mb}px ${ml}px"><div class="xz" data-z="${z.toFixed(4)}" style="zoom:${z.toFixed(4)};${S.hc?'width:'+R.W+'px;margin:0 auto;':''}${S.vc?'margin-top:'+Math.max(0,(ah-R.H*z)/2/z)+'px;':''}">${R.html}</div></div>`}
 
+/* ---------- tự co chữ cho vừa ô (như Shrink to fit của Excel): ô có chữ dài hơn ô thì giảm cỡ chữ tới khi vừa, tối thiểu 55% ---------- */
+function fitCells(root){root.querySelectorAll('.xz').forEach(zd=>{const z=zd.style.zoom;zd.style.zoom='1';
+  zd.querySelectorAll('td').forEach(td=>{if(!td.textContent.trim()||td.classList.contains('sp'))return;const fs=+td.dataset.fs||11,H=+td.dataset.h||0,W=td.dataset.w==='1';
+   const rg=document.createRange();rg.selectNodeContents(td);const cw=td.clientWidth-4;const over=()=>{const b=rg.getBoundingClientRect();return W?b.height>H-1:b.width>cw+0.5};if(!over())return;
+   let k=1;while(k>0.55&&over()){k-=0.05;td.style.setProperty('font-size',(fs*k).toFixed(2)+'pt','important');td.style.setProperty('line-height','1.05','important')}
+   td.classList.add('fitd')});zd.style.zoom=z})}
 /* ---------- hộp thoại in ---------- */
 const CSS=`#pvDlg{position:fixed;inset:0;z-index:9999;background:rgba(20,30,45,.55);display:flex;flex-direction:column}
 #pvDlg .pvBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid #d8dee5;font:14px system-ui,sans-serif}
@@ -147,7 +154,7 @@ async function open(o){/* o: {items:[{row,rows,valOf,forms,label}], title} */
   <select id="pvAdd"${SIMPLE?' hidden':''} aria-label="Thêm biểu mẫu"><option value="">+ Thêm biểu mẫu khác…</option>${others.map(f=>`<option value="${esc(f)}">${esc(f)} – ${esc(F.sheets[f].title)}</option>`).join('')}</select>
   <button type="button" id="pvSp" title="Đánh dấu chữ sai chính tả trên các trang">🔤 Kiểm tra chính tả</button><span class="sp1"></span><span class="pvTip">Bấm vào trang để sửa chữ trước khi in</span><span id="pvN" style="font-size:13px;color:#4A5A6C"></span><button type="button" class="pri" id="pvGo">In / Lưu PDF</button><button type="button" id="pvX">Đóng</button></div><div class="pvBody" id="pvB"></div>`;
  const draw=()=>{let h='',n=0;for(const it of o.items)for(const f of it.forms.concat([...pick].filter(x=>!all.includes(x))))if(pick.has(f)&&F.sheets[f]){try{h+=page(f,it.ctx)}catch(e){h+=`<div class="xp" style="padding:40px">Không dựng được mẫu ${esc(f)}: ${esc(e.message)}</div>`}n++}
-  d.querySelector('#pvB').innerHTML=h||'<p style="color:#fff">Chưa chọn biểu mẫu nào.</p>';d.querySelector('#pvN').textContent=n+' trang · '+o.items.length+' dòng'};
+  d.querySelector('#pvB').innerHTML=h||'<p style="color:#fff">Chưa chọn biểu mẫu nào.</p>';d.querySelector('#pvN').textContent=n+' trang · '+o.items.length+' dòng';fitCells(d.querySelector('#pvB'))};
  let EDITED=false;d.querySelector('#pvB').addEventListener('input',()=>{EDITED=true});
  const okRedraw=()=>!EDITED||confirm('Đổi biểu mẫu sẽ dựng lại các trang và mất phần chữ vừa sửa trên bản xem trước. Tiếp tục?');
  d.querySelector('#pvSp').onclick=()=>{if(!window.viSpell)return alert('Chưa tải được bộ kiểm tra chính tả');d.querySelectorAll('#pvB mark.spm').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));let n=0;
