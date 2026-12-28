@@ -158,8 +158,34 @@ async function hstHandler(req, res, k) {
   return res.status(502).json({ error: 'Chưa lấy được dữ liệu từ SharePoint: ' + d.err, hint: 'graph' });
 }
 
+
+/* Thiết bị (chi phí thiết bị DV02): số liệu sổ kho + bill lưu nén ở 'tb:data' (quyền 'tb').
+   GET /api/sp-fetch?tb=1 → số liệu (hoặc {empty:true}); POST /api/sp-fetch?tb=1 body = số liệu đã đọc từ Excel (quyền sửa 'tb') */
+const tbClean = (v, d) => { if (d > 6) return null; if (v == null || typeof v === 'number' || typeof v === 'boolean') return (typeof v === 'number' && !isFinite(v)) ? null : v; if (typeof v === 'string') return v.slice(0, 600);
+  if (Array.isArray(v)) return v.slice(0, 60000).map((x) => tbClean(x, d + 1)); if (typeof v === 'object') { const o = {}; Object.keys(v).slice(0, 40).forEach((k) => { o[String(k).slice(0, 40)] = tbClean(v[k], d + 1); }); return o; } return null; };
+async function tbHandler(req, res) {
+  const redis = A.makeRedis(); if (!redis) return res.status(503).json({ error: 'Máy chủ chưa cấu hình lưu trữ' });
+  const ctx = await A.context(req, redis); if (!ctx.ok || !ctx.can('tb')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx);
+  const KEY = 'tb:data';
+  if (req.method === 'POST') {
+    if (!ctx.can('tb', 'e')) return A.deny(res, { status: 403, error: 'forbidden' });
+    let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
+    if (!b || !Array.isArray(b.bill) || !b.bill.length) return res.status(400).json({ error: 'Số liệu không có dòng bill nào' });
+    const keep = ['bill', 'nx', 'plan', 'ncc', 'map', 'issues', 'printed', 'td', 'name', 'sp', 'hash'], o = {};
+    keep.forEach((k) => { if (b[k] !== undefined) o[k] = tbClean(b[k], 0); });
+    if (o.sp && !/^https:\/\/[^/]+\.sharepoint\.com\//i.test(String(o.sp))) delete o.sp;
+    o.at = Date.now(); o.by = ctx.email || '';
+    await redis([['SET', KEY, zlib.deflateRawSync(Buffer.from(JSON.stringify(o))).toString('base64')]]);
+    return res.status(200).json(o);
+  }
+  const [s] = await redis([['GET', KEY]]);
+  if (!s) return res.status(200).json({ empty: true });
+  try { return res.status(200).json(JSON.parse(zlib.inflateRawSync(Buffer.from(s, 'base64')).toString('utf8'))); } catch (e) { return res.status(200).json({ empty: true }); }
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.query && req.query.tb) { try { return await tbHandler(req, res); } catch (e) { return res.status(502).json({ error: String(e && e.message || e) }); } }
   if (req.query && req.query.k) { try { return await hstHandler(req, res, String(req.query.k)); } catch (e) { return res.status(502).json({ error: String(e && e.message || e) }); } }
   const redis = A.makeRedis();
   let MS = {};
