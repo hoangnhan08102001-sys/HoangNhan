@@ -120,9 +120,9 @@ function renderSheet(sh,ctx){const S=FORMS.sheets[sh],[r1,c1,r2,c2]=S.area,E=Ctx
  const imgs=(S.imgs||[]).map(im=>`<img src="${FORMS.img[im.src]}" alt="" style="position:absolute;left:${im.x-offX}px;top:${im.y-offY}px;width:${im.w}px;height:${im.h}px">`).join('');
  return{html:`<div class="xw" style="width:${W}px;height:${H}px">${h}${imgs}</div>`,W,H,S}}
 function page(sh,ctx){const R=renderSheet(sh,ctx),S=R.S,pw=(S.land?11.69:8.27)*96,ph=(S.land?8.27:11.69)*96,[ml,mr,mt,mb]=S.m.map(x=>(x||0.5)*96);
- const aw=pw-ml-mr,ah=ph-mt-mb;/* cỡ in = đúng tỉ lệ % Excel đã lưu cho sheet (Page Setup › Scaling), nhưng luôn gói vừa 1 trang A4 */
- let z=Math.min(1,(S.scale||100)/100,aw/R.W,ah/R.H);
- return `<div class="xp${S.land?' land':''}" contenteditable="true" spellcheck="true" lang="vi" style="padding:${mt}px ${mr}px ${mb}px ${ml}px"><div class="xz" data-z="${z.toFixed(4)}" style="zoom:${z.toFixed(4)};${S.hc?'width:'+R.W+'px;margin:0 auto;':''}${S.vc?'margin-top:'+Math.max(0,(ah-R.H*z)/2/z)+'px;':''}">${R.html}</div></div>`}
+ const aw=pw-ml-mr,ah=ph-mt-mb;/* Fit to page (Excel): dàn đủ chiều rộng giữa 2 lề như Excel; sheet không bật Fit thì theo % Scaling. Luôn vừa 1 trang A4; còn dư chiều ngang thì căn giữa cho đều 2 lề */
+ let z=S.fit?Math.min(aw/R.W,ah/R.H):Math.min(1,(S.scale||100)/100,aw/R.W,ah/R.H);const ctr=S.hc||R.W*z<aw-2;
+ return `<div class="xp${S.land?' land':''}" contenteditable="true" spellcheck="true" lang="vi" style="padding:${mt}px ${mr}px ${mb}px ${ml}px"><div class="xz" data-z="${z.toFixed(4)}" style="zoom:${z.toFixed(4)};${ctr?'width:'+R.W+'px;margin-left:auto;margin-right:auto;':''}${S.vc?'margin-top:'+Math.max(0,(ah-R.H*z)/2/z)+'px;':''}">${R.html}</div></div>`}
 
 /* ---------- tự co chữ cho vừa ô (như Shrink to fit của Excel): ô có chữ dài hơn ô thì giảm cỡ chữ tới khi vừa, tối thiểu 55% ---------- */
 function fitCells(root){root.querySelectorAll('.xz').forEach(zd=>{const z=zd.style.zoom;zd.style.zoom='1';
