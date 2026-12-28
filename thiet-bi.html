@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5,user-scalable=yes"><script src="zoom.js"></script>
+<title>Thiết bị – chi phí thiết bị DV02</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#17324D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="theme.css">
+<style>
+.tbx{--bg:#f3f5f8;--card:#fff;--ink:#17222f;--mut:#566376;--line:#dde3ea;--navy:#17304d;--blue:#257de0;--soft:#e6effa;--grey:#b9c3cf;--red:#c8102e;--ok:#1d7a35;color:var(--ink);font:15px/1.5 "Be Vietnam Pro",Roboto,"Segoe UI",Arial,sans-serif;padding:18px 24px 50px;max-width:1360px;margin:0 auto;display:block}
+.tbx *{box-sizing:border-box;min-width:0}
+.tbx .hdr{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+.tbx h1{font-size:24px;line-height:1.2;margin:0;color:var(--navy);text-transform:none}.tbx h2{font-size:17px;margin:0 0 3px}.tbx p{margin:0}.tbx .m{color:var(--mut);font-size:14px}
+.tbx .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;position:static;background:none;padding:0;height:auto}
+.tbx .tabs a{color:var(--navy);text-decoration:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.tbx .tabs a:hover{border-color:var(--blue)}.tbx .tabs a.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tbx .tabs em{font-style:normal;font-size:12px;background:#c8102e;color:#fff;border-radius:9px;padding:0 7px}.tbx .tabs em:empty{display:none}
+.tbx .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.tbx .k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.tbx .k .card{margin:0}
+.tbx .k strong{display:block;font-size:26px;line-height:1.25;font-weight:650}.tbx .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tbx .two .card{margin-bottom:16px}
+.tbx .f{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.tbx .f label{display:grid;gap:3px;font-size:13px;color:var(--mut);flex:1 1 150px}
+.tbx select,.tbx input{font:15px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--grey);border-radius:7px;padding:0 10px;height:40px;width:100%}
+.tbx button,.tbx .btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--grey);background:var(--card);color:var(--ink);border-radius:7px;height:40px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
+.tbx .btn.p{background:var(--blue);border-color:var(--blue);color:#fff}.tbx button:hover{border-color:var(--blue)}.tbx :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tbx .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tbx .chips button[aria-pressed=true],.tbx .seg button[aria-pressed=true]{background:var(--soft);border-color:var(--blue)}.tbx .seg{display:flex;gap:6px;flex-wrap:wrap}
+.tbx .scroll{overflow-x:auto}.tbx table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.tbx th{background:var(--soft);color:var(--ink);text-align:right;font-weight:600;padding:9px 8px;white-space:nowrap}.tbx td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbx th.l,.tbx td.l{text-align:left}.tbx td.w{white-space:normal;min-width:210px}.tbx tr.t td{font-weight:700;background:var(--soft)}
+.tbx td button{height:auto;min-height:30px;padding:0;min-width:130px;border:0;background:none;color:var(--blue);text-align:left;white-space:normal}
+.tbx .bad{color:var(--red);font-weight:600}.tbx .sum{font-weight:600}.tbx .good{color:var(--ok)}
+.tbx .cols{display:flex;align-items:flex-end;gap:2.5%;height:230px;border-bottom:1px solid var(--grey);margin-top:14px}
+.tbx .cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}
+.tbx .cols i{display:block;background:var(--blue);border-radius:4px 4px 0 0;max-width:64px;width:100%;margin:3px auto 0}.tbx .xl{display:flex;gap:2.5%;font-size:13px;color:var(--mut);text-align:center;padding-top:5px}.tbx .xl span{flex:1}
+.tbx .br{display:grid;grid-template-columns:minmax(120px,34%) 1fr 92px;gap:10px;align-items:center;padding:6px 0;font-size:14px}.tbx .br>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.tbx .tr{height:14px;background:var(--soft);border-radius:4px;overflow:hidden;display:flex;gap:2px}.tbx .tr i{background:var(--blue);height:100%;border-radius:0 4px 4px 0}.tbx .tr i.x{background:var(--grey)}
+.tbx .lg{display:flex;gap:16px;font-size:13px;color:var(--mut);margin:6px 0}.tbx .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--blue);margin-right:6px;vertical-align:-1px}.tbx .lg i.x{background:var(--grey)}
+.tbx .is{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:180px 1fr;gap:4px 18px}.tbx .is b{display:block}
+.tbx .spq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid #cfe0f7;border-radius:8px;background:#f6f9fe;font-size:14px}.tbx .spq input{flex:1 1 320px;width:auto}
+.tbx .up{text-align:right}.tbx #msg{color:var(--mut);font-size:13.5px;margin-top:4px;max-width:420px}
+#tip{position:fixed;z-index:60;background:#17304d;color:#fff;padding:7px 10px;border-radius:6px;font-size:13px;pointer-events:none;max-width:290px}
+[hidden]{display:none!important}
+@media(max-width:900px){.tbx{padding:12px}.tbx .k{grid-template-columns:repeat(2,minmax(0,1fr))}.tbx .two{display:block}.tbx .tabs{flex-wrap:nowrap;overflow-x:auto}.tbx .tabs a{flex:none}}
+@media(max-width:600px){.tbx .k strong{font-size:20px}.tbx h1{font-size:20px}.tbx .is{display:block}.tbx .card{padding:13px}.tbx .f label{flex-basis:45%}.tbx .br{grid-template-columns:36% 1fr 74px;font-size:13px}.tbx table{font-size:13px}.tbx .cols div{font-size:11px}}
+@media print{.tbx .tabs,.tbx .up,.tbx .spq{display:none!important}}
+</style>
+</head>
+<body>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all" data-alt="be-tong.html#vl-all" data-alt2="ho-so-ipc.html">QAQC › Danh mục hồ sơ chất lượng</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option></select><select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="tien-do.html">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng thi công 3D</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="hao-hut-thep.html">QS › Báo cáo hao hụt thép</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
+<main class="tbx">
+<div class="hdr"><div><h1 id="h">Đang tải số liệu</h1><p class="m" id="sub"></p></div>
+<div class="up"><label class="btn p" for="file" id="upL" hidden>Nạp file sổ kho mới (Excel)</label><input id="file" type="file" accept=".xlsx" style="position:absolute;opacity:0;width:1px;height:1px"><p id="msg" role="status"></p></div></div>
+<div class="spq" id="spq" hidden><b>🔗 Link SharePoint file sổ kho</b><input id="spL" placeholder="Dán link file Excel sổ kho trên SharePoint (loại “Anyone with the link”, dưới 4 MB)"><button id="spSave" type="button">Lưu link</button><button id="spRun" type="button">Cập nhật ngay</button><span class="m" id="spSt"></span></div>
+<nav class="tabs" aria-label="Mục chi phí thiết bị">
+<a href="#tong-quan">Tổng quan</a><a href="#tien-thue">Lọc chi phí</a><a href="#ke-hoach">So với kế hoạch</a><a href="#van-hanh">Vận hành cẩu tháp</a><a href="#tien-do" id="aTd">Trễ và phát sinh</a><a href="#doi-chieu">Đối chiếu bill</a><a href="#nhap-xuat">Phiếu nhập xuất</a><a href="#can-xu-ly">Cần xử lý <em id="nI"></em></a>
+</nav>
+
+<section data-v="trong" hidden><div class="card"><h2>Chưa có số liệu thiết bị</h2><p class="m" style="margin-top:6px">Người có quyền sửa mục Thiết bị bấm <b>Nạp file sổ kho mới (Excel)</b> ở góc trên (file sổ kho có các sheet DATA BILL, NHẬP XUẤT, KẾ HOẠCH, DM ĐƠN VỊ, CẦN XỬ LÝ, KIỂM TIỀN BILL), hoặc dán link SharePoint của file đó. Số liệu lưu chung cho cả đội và chỉ người được cấp quyền mục Thiết bị xem được.</p></div></section>
+
+<section data-v="tong-quan" hidden><div class="k" id="kpi"></div>
+<div class="card"><h2>Tiền thuê từng kỳ</h2><p class="m">Triệu đồng, chưa VAT, đã trừ chiết khấu. Kỳ bill từ ngày 16 tháng trước đến ngày 15.</p><div class="cols" id="c1"></div><div class="xl" id="c1x"></div></div>
+<div class="two"><div class="card"><h2>Theo nhóm hàng</h2><p class="m">Tiền thuê lũy kế, triệu đồng</p><div id="b1"></div></div><div class="card"><h2>Theo nhà cung cấp</h2><p class="m">Tiền thuê lũy kế, triệu đồng</p><div id="b2"></div></div></div></section>
+
+<section data-v="tien-thue" hidden><div class="card"><div class="f">
+<label>Nhà cung cấp<select id="fN"></select></label><label>Nhóm hàng<select id="fG"></select></label><label>Từ kỳ<select id="fA"></select></label><label>Đến kỳ<select id="fB"></select></label><label>Khu<select id="fK"></select></label><button id="rs">Xóa lọc</button></div>
+<div class="chips" id="ty" role="group" aria-label="Loại chi phí"></div></div>
+<div class="card"><div class="hdr" style="margin:0 0 10px"><div><h2 id="sm"></h2><p class="m" id="sm2"></p></div><div class="seg" id="by" role="group" aria-label="Xem theo"></div></div><div class="scroll"><table id="pv"></table></div></div>
+<div class="card"><div class="hdr" style="margin:0 0 10px"><div><h2>Chi tiết từng dòng bill</h2><p class="m" id="dn"></p></div><button data-copy="dt">Chép bảng</button></div><div class="scroll"><table id="dt"></table></div><button id="more" style="margin-top:12px">Xem thêm</button></div></section>
+
+<section data-v="ke-hoach" hidden><div class="card"><div class="f"><label>Đến hết kỳ<select id="pK"></select></label><label>Cột hạn mức trong kế hoạch<select id="pC"><option value="b">PĐT-BCH-PTB</option><option value="a">PĐT</option></select></label><button data-copy="pt">Chép bảng</button></div></div>
+<div class="card"><h2 id="ph"></h2><p class="m">Kế hoạch KHTBDA ngày 06/07/26, cộng hai khu DV02.1 và DV02.3, chưa VAT</p><div class="lg"><span><i></i>Theo bill</span><span><i class="x"></i>Tạm lấy từ báo cáo tháng 10</span></div><div id="pb"></div></div>
+<div class="card"><div class="scroll"><table id="pt"></table></div><p class="m" style="margin-top:10px">Kế hoạch không có hạn mức riêng cho vận chuyển vì đã nằm trong từng hạng mục. Vận hành cẩu tháp không có hạn mức trong kế hoạch bản ký nên không tính vào tỷ lệ đã dùng. Kumkang chưa có khối lượng thực hiện trên bill nên chưa tính vào cốp pha nhôm. Kế hoạch không chia theo tháng, nên tỷ lệ này chưa cho biết nhanh hay chậm so với tiến độ.</p></div>
+<div class="card"><h2>Hạn mức từng nhà cung cấp</h2><p class="m">Theo báo cáo chi phí tháng 10/2026, gồm VAT 8%</p><div class="scroll"><table id="lt"></table></div></div></section>
+
+<section data-v="van-hanh" hidden><div class="k" id="vk"></div>
+<div class="card"><h2>Theo tháng và theo cẩu</h2><p class="m">Đồng, chưa VAT. Vina Estec tính theo tháng dương lịch, không theo kỳ 16 đến 15.</p><div class="scroll"><table id="v1"></table></div></div>
+<div class="card" id="v2"></div></section>
+
+<section data-v="tien-do" hidden><div class="k" id="tk"></div>
+<div class="card"><h2>Tiến độ từng hạng mục, DV02.3</h2><p class="m" id="tdNote"></p><div class="seg" style="margin:10px 0"><button id="tdA" aria-pressed="false">Hiện tất cả hạng mục</button></div><div class="scroll"><table id="t1"></table></div></div>
+<div class="card"><h2>Tiền thuê phát sinh theo số ngày trễ</h2><p class="m">Đồng, chưa VAT. Coi như mọi thiết bị đang thuê đều phải giữ thêm, nên đây là mức cao.</p><div class="f" style="margin:12px 0"><label style="flex:0 1 260px">Số ngày trễ<input id="tN" type="number" min="0" max="365" inputmode="numeric"></label></div><div class="scroll"><table id="t2"></table></div><p class="m" id="t2n" style="margin-top:10px"></p></div>
+<div class="card"><h2>Thiết bị có thể trả bớt</h2><p class="m">Đang thuê so với nhu cầu tầng 1, 2 và 3 cộng lại theo kế hoạch thiết bị. Chỉ trả sau khi được phép tháo chống B2, B1.</p><div class="scroll"><table id="t3"></table></div></div>
+<div class="two"><div class="card"><h2>Hao hụt, hư hỏng</h2><div class="scroll"><table id="t4"></table></div><p class="m" style="margin-top:10px">Chưa có kiểm kê DV02.3 nên chưa có số hao hụt thật.</p></div><div class="card"><h2>Phát sinh ngoài kế hoạch</h2><div class="scroll"><table id="t5"></table></div><p class="m" style="margin-top:10px">Các khoản có phần trùng nhau nên không cộng lại.</p></div></div></section>
+
+<section data-v="doi-chieu" hidden><div class="card"><h2>Tiền trên bill</h2><p class="m">Cộng lại từng dòng rồi so với tổng lũy kế in trên bill, đồng, chưa VAT</p><div class="scroll"><table id="mt"></table></div></div>
+<div class="card"><div class="f"><label>Nhà cung cấp<select id="qN"></select></label><label>Đến hết kỳ<select id="qK"></select></label><label>Hiển thị<select id="qD"><option value="1">Chỉ dòng lệch</option><option value="">Tất cả</option></select></label><button data-copy="qt">Chép bảng</button></div></div>
+<div class="card"><h2 id="qh"></h2><p class="m" id="qs"></p><div class="scroll"><table id="qt"></table></div></div></section>
+
+<section data-v="nhap-xuat" hidden><div class="card"><div class="f"><label>Đơn vị<select id="nN"></select></label><label>Nhập hoặc xuất<select id="nX"><option value="">Tất cả</option><option value="N">Nhập</option><option value="X">Xuất</option></select></label><label>Nhóm hàng<select id="nG"></select></label><label>Từ ngày<input type="date" id="nA"></label><label>Đến ngày<input type="date" id="nB"></label><label>Tìm mã, tên, số phiếu<input id="nQ" type="search"></label></div></div>
+<div class="card"><div class="hdr" style="margin:0 0 10px"><h2 id="nh"></h2><button data-copy="nt">Chép bảng</button></div><div class="scroll"><table id="nt"></table></div><button id="nmore" style="margin-top:12px">Xem thêm</button></div></section>
+
+<section data-v="can-xu-ly" hidden><div class="card" id="is"></div></section>
+</main><div id="tip" hidden></div>
+<script src="xlsx-style.js" defer></script>
+<script src="thiet-bi.js"></script>
+<script src="tap-close.js" defer></script>
+</body>
+</html>
