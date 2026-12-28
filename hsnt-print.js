@@ -94,11 +94,11 @@ function renderSheet(sh,ctx){const S=FORMS.sheets[sh],[r1,c1,r2,c2]=S.area,E=Ctx
   const fr=rows.find(r=>r>=a&&r<=c),fc=cols.find(x=>x>=b&&x<=d);span[fr+','+fc]={rs,cs,a,b};for(let r=a;r<=c;r++)for(let x=b;x<=d;x++)if(r!==fr||x!==fc)cover.add(r+','+x)}
  let H=rows.reduce((a,r)=>a+(S.rh[r-1]??20),0);
  let h=`<table class="xf" style="width:${W}px"><colgroup>${cols.map(c=>`<col style="width:${S.cw[c-1]}px">`).join('')}</colgroup>`;
- for(const r of rows){h+=`<tr style="height:${S.rh[r-1]??20}px">`;
+ for(const r of rows){h+=`<tr style="height:${S.rh[r-1]??20}px!important">`;
   for(const c of cols){const k=r+','+c;if(cover.has(k))continue;const sp=span[k],src=sp?(sp.a+','+sp.b):k,e=S.cells[src]||S.cells[k],sty=e&&e.s!=null?ST[e.s]:{};
    let css='';const own=S.cells[k]&&S.cells[k].s!=null?ST[S.cells[k].s]:sty;
-   if(sty.fn)css+=`font-family:'${sty.fn}','Times New Roman',serif;`;if(sty.fs)css+=`font-size:${sty.fs}pt;`;if(sty.b)css+='font-weight:700;';if(sty.i)css+='font-style:italic;';if(sty.u)css+='text-decoration:underline;';if(sty.fc)css+=`color:#${sty.fc};`;if(sty.bg)css+=`background:#${sty.bg};`;
-   const ha=sty.ha||'',va=sty.va||'bottom';if(ha==='center'||ha==='centerContinuous')css+='text-align:center;';else if(ha==='right')css+='text-align:right;';else if(ha==='justify'||ha==='distributed')css+='text-align:justify;';
+   if(sty.fn)css+=`font-family:'${sty.fn}',${/calibri|arial|tahoma|verdana/i.test(sty.fn)?"'Carlito',sans-serif":"'Times New Roman','Liberation Serif',serif"};`;if(sty.fs)css+=`font-size:${sty.fs}pt;`;if(sty.b)css+='font-weight:700;';if(sty.i)css+='font-style:italic;';if(sty.u)css+='text-decoration:underline;';if(sty.fc)css+=`color:#${sty.fc};`;if(sty.bg)css+=`background:#${sty.bg};`;
+   const ha=sty.ha||'',va=sty.va||'bottom';if(ha==='center'||ha==='centerContinuous')css+='text-align:center;';else if(ha==='right')css+='text-align:right;';else if(ha==='justify'||ha==='distributed')css+='text-align:justify;';else css+='text-align:'+(ha===''||ha==='general'?'__GEN__':'left')+';';
    css+=`vertical-align:${va==='center'?'middle':va==='top'?'top':'bottom'};`;if(sty.in)css+=`padding-left:${sty.in*9+2}px;`;
    // viền: ô gộp lấy viền ô đầu + viền phải/dưới của ô cuối
    const bd=(o,sd)=>o&&o['b'+sd]?`${BST[o['b'+sd][0]]||'1px solid'} #${o['b'+sd][1]||'000'}`:'';
@@ -106,9 +106,11 @@ function renderSheet(sh,ctx){const S=FORMS.sheets[sh],[r1,c1,r2,c2]=S.area,E=Ctx
    const sOf=(rr,cc)=>{const x=S.cells[rr+','+cc];return x&&x.s!=null?ST[x.s]:null};
    const bt=bd(own,'t'),bl=bd(own,'l'),bb=bd(sOf(lastR,c)||own,'b')||bd(sOf(lastR,lastC),'b'),br=bd(sOf(r,lastC)||own,'r')||bd(sOf(lastR,lastC),'r');
    if(bt)css+=`border-top:${bt};`;if(bl)css+=`border-left:${bl};`;if(bb)css+=`border-bottom:${bb};`;if(br)css+=`border-right:${br};`;
-   let v=val(...src.split(',').map(Number));let t=ERR(v)?'':fmt(v,sty.nf);if(/wingdings/i.test(sty.fn||''))t=[...t].map(ch=>WING[ch]||ch).join('');
+   let v=val(...src.split(',').map(Number));let t=ERR(v)?'':fmt(v,sty.nf);css=css.replace('__GEN__',typeof v==='number'?'right':'left');if(/wingdings/i.test(sty.fn||''))t=[...t].map(ch=>WING[ch]||ch).join('');
    const wrap=sty.w||sp&&sp.rs>1;css+=wrap?'white-space:pre-wrap;':'white-space:pre;';
    const spill=!wrap&&!sp&&t&&(ha===''||ha==='left'||ha==='general');
+   if(!sty.fn)css+="font-family:'Calibri','Carlito',sans-serif;";if(!sty.fs)css+='font-size:11pt;';if(!sty.b)css+='font-weight:400;';if(!sty.bg)css+='background:transparent;';if(!sty.fc)css+='color:#000;';
+   css=css.split(';').filter(Boolean).map(d=>d+'!important').join(';')+';';
    h+=`<td${sp?` rowspan="${sp.rs}" colspan="${sp.cs}"`:''} style="${css}"${spill?' class="sp"':''}>${t?esc(t).replace(/\n/g,'<br>'):''}</td>`}
   h+='</tr>'}
  h+='</table>';
@@ -117,8 +119,9 @@ function renderSheet(sh,ctx){const S=FORMS.sheets[sh],[r1,c1,r2,c2]=S.area,E=Ctx
  const imgs=(S.imgs||[]).map(im=>`<img src="${FORMS.img[im.src]}" alt="" style="position:absolute;left:${im.x-offX}px;top:${im.y-offY}px;width:${im.w}px;height:${im.h}px">`).join('');
  return{html:`<div class="xw" style="width:${W}px;height:${H}px">${h}${imgs}</div>`,W,H,S}}
 function page(sh,ctx){const R=renderSheet(sh,ctx),S=R.S,pw=(S.land?11.69:8.27)*96,ph=(S.land?8.27:11.69)*96,[ml,mr,mt,mb]=S.m.map(x=>(x||0.5)*96);
- const aw=pw-ml-mr,ah=ph-mt-mb;let z=Math.min(1,aw/R.W);if(S.fit)z=Math.min(z,ah/R.H);else z=Math.min(z,(S.scale||100)/100*1.0,ah/R.H);
- return `<div class="xp${S.land?' land':''}" contenteditable="true" spellcheck="true" lang="vi" style="padding:${mt}px ${mr}px ${mb}px ${ml}px"><div style="zoom:${z.toFixed(4)}">${R.html}</div></div>`}
+ const aw=pw-ml-mr,ah=ph-mt-mb;/* cỡ in = đúng tỉ lệ % Excel đã lưu cho sheet (Page Setup › Scaling), nhưng luôn gói vừa 1 trang A4 */
+ let z=Math.min(1,(S.scale||100)/100,aw/R.W,ah/R.H);
+ return `<div class="xp${S.land?' land':''}" contenteditable="true" spellcheck="true" lang="vi" style="padding:${mt}px ${mr}px ${mb}px ${ml}px"><div style="zoom:${z.toFixed(4)};${S.hc?'width:'+R.W+'px;margin:0 auto;':''}${S.vc?'margin-top:'+Math.max(0,(ah-R.H*z)/2/z)+'px;':''}">${R.html}</div></div>`}
 
 /* ---------- hộp thoại in ---------- */
 const CSS=`#pvDlg{position:fixed;inset:0;z-index:9999;background:rgba(20,30,45,.55);display:flex;flex-direction:column}
