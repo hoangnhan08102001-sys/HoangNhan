@@ -189,7 +189,14 @@ module.exports = async (req, res) => {
   if (req.query && req.query.k) { try { return await hstHandler(req, res, String(req.query.k)); } catch (e) { return res.status(502).json({ error: String(e && e.message || e) }); } }
   const redis = A.makeRedis();
   let MS = {};
-  if (redis) { const ctx = await A.context(req, redis); if (!ctx.ok || !ctx.can('*', 'e')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx); MS = ctx.ms || {}; }
+  if (req.query && req.query.nas) {   // sao lưu NAS: khoá BACKUP_KEY, chỉ tải link SharePoint đã gắn trong app
+    const N = require('./_nas');
+    if (!redis) return res.status(503).json({ configured: false });
+    if (!N.nasOk(req)) { await new Promise(r => setTimeout(r, 800)); return res.status(401).json({ error: 'key' }); }
+    const want = String(req.query.u || '').trim(), L = await N.spList(redis);
+    if (!L.some(x => x.u === want)) return res.status(403).json({ error: 'Link không có trong cấu hình app' });
+    MS = (await A.loadPerm(redis)).ms || {};
+  } else if (redis) { const ctx = await A.context(req, redis); if (!ctx.ok || !ctx.can('*', 'e')) return A.deny(res, ctx.ok ? { status: 403, error: 'forbidden' } : ctx); MS = ctx.ms || {}; }
   else { const PIN = process.env.APP_PIN; if (PIN && String(req.headers['x-app-pin'] || '') !== String(PIN)) return res.status(401).json({ error: 'pin' }); }
   let u;
   try { u = new URL(String((req.query && req.query.u) || '').trim()); } catch (e) { return res.status(400).json({ error: 'Link không hợp lệ' }); }
@@ -221,4 +228,12 @@ module.exports = async (req, res) => {
   }
 };
 
+// tải file SharePoint (dùng chung cho sao lưu NAS): trả Buffer hoặc ném lỗi
+async function download(url, ms) {
+  const u = new URL(String(url).trim()); if (!allowed(u)) throw new Error('Chỉ nhận link SharePoint');
+  const gr = await viaGraph(u.toString(), ms || {}); if (gr.buf) return gr.buf;
+  for (const c of candidates(u)) { const g = await getWithCookies(c); if (g.status === 200 && g.buf && ((g.buf[0] === 0x50 && g.buf[1] === 0x4b) || (g.buf[0] === 0x25 && g.buf[1] === 0x50))) { if (g.buf.length > MAX) throw new Error('File lớn hơn 4 MB'); return g.buf; } }
+  throw new Error('Không tải được file: link cần loại “Anyone with the link”');
+}
+module.exports.download = download;
 module.exports.config = { maxDuration: 60, api: { bodyParser: { sizeLimit: '4mb' } } };

@@ -3,17 +3,21 @@
 // --- Sao lưu tự động về ổ NAS (chỉ ĐỌC, dùng khoá BACKUP_KEY đặt trong Vercel, gửi qua header x-backup-key) ---
 // GET /api/snap?nas=keys        → danh sách khoá dữ liệu, mỗi dòng: <khoá đã mã hoá URL>\t<kiểu>
 // GET /api/snap?nas=get&k=<khoá> → {k, type, ttl, v} – nội dung đầy đủ của 1 khoá
+// GET /api/snap?nas=splist      → link SharePoint nguồn của từng mục: <link>\t<tên file>
 // GET /api/snap?nas=xlsxlist     → khoá có bản Excel, mỗi dòng: <khoá>\t<tên file>;  ?nas=xlsx&k=<khoá> → file .xlsx
 // GET /api/snap?nas=blobs       → danh sách tệp/ảnh, mỗi dòng: <id>\t<đuôi>\t<thư mục>\t<tên theo nội dung> (đã mã hoá URL)  (tải tệp qua /api/qc-blob?id=)
 const A = require('./_auth');
 const SN = require('./_snap');
 const crypto = require('crypto'), zlib = require('zlib'), W = require('./_xlsxw');
 const SKIP = [/^snap:/, /^snapidx:/, /^qcb:[a-f0-9]+:\d+$/, /^nv:lock:/, /^remind:sent:/];
-function nasOk(req) {
-  const want = String(process.env.BACKUP_KEY || '').trim(), got = String(req.headers['x-backup-key'] || '').trim();
-  if (want.length < 24 || !got) return false;
-  const a = crypto.createHash('sha256').update(want).digest(), b = crypto.createHash('sha256').update(got).digest();
-  return crypto.timingSafeEqual(a, b);
+const { nasOk, spList } = require('./_nas');
+const FM = require('./_forms'), A_ = require('./_auth');
+// đọc dữ liệu các bộ cần cho mục (qc:<bộ>) → {bộ: {mã: object}}
+async function formData(redis, need) {
+  const cols = need || [...new Set(FM.FORMS.flatMap((f) => f.need))];
+  const vals = await redis(cols.map((c) => ['HGETALL', 'qc:' + c])), A = {};
+  cols.forEach((c, i) => { const v = vals[i] || [], o = {}; for (let j = 0; j < v.length; j += 2) { try { o[v[j]] = JSON.parse(v[j + 1]); } catch (e) { o[v[j]] = v[j + 1]; } } A[c] = o; });
+  return A;
 }
 function send(req, res, type, body) {
   res.setHeader('Content-Type', type);
@@ -56,6 +60,27 @@ async function nas(req, res, redis) {
       out.push(id + '\t' + ext + '\t' + encodeURIComponent(dir) + '\t' + encodeURIComponent(f));
     }
     return send(req, res, 'text/plain; charset=utf-8', out.join('\n') + '\n');
+  }
+  if (m === 'splist') {   // link SharePoint nguồn của từng mục → script tải file qua /api/sp-fetch?nas=1&u=
+    const L = await spList(redis);
+    return send(req, res, 'text/plain; charset=utf-8', L.map(x => encodeURIComponent(x.u) + '\t' + encodeURIComponent(x.name)).join('\n') + '\n');
+  }
+  if (m === 'formlist') {   // mục có link SharePoint + có cách điền dữ liệu app vào đúng mẫu file
+    const A = await formData(redis, null), out = [];
+    for (const f of FM.FORMS) { const u = f.link(A); if (u) out.push(f.id + '\t' + encodeURIComponent(f.name) + '\t' + encodeURIComponent(u)); }
+    return send(req, res, 'text/plain; charset=utf-8', out.join('\n') + '\n');
+  }
+  if (m === 'form') {      // file SharePoint của mục + dữ liệu mới nhất trên app, giữ nguyên định dạng file
+    const F = FM.FORMS.find((x) => x.id === String(req.query.id || '')); if (!F) return res.status(400).json({ error: 'id' });
+    const A = await formData(redis, F.need), u = F.link(A); if (!u) return res.status(404).json({ error: 'Mục chưa có link SharePoint' });
+    const ms = (await A_.loadPerm(redis)).ms || {};
+    let buf; try { buf = await require('./sp-fetch').download(u, ms); } catch (e) { return res.status(502).json({ error: String(e && e.message || e) }); }
+    let r; try { r = FM.fill(F.id, new Uint8Array(buf), A); } catch (e) { res.setHeader('X-Form-Note', encodeURIComponent('lỗi điền dữ liệu: ' + String(e && e.message || e).slice(0, 200) + ' – giữ nguyên file SharePoint')); r = { buf: new Uint8Array(buf) }; }
+    if (!r.buf) r.buf = new Uint8Array(buf);
+    if (r.note) res.setHeader('X-Form-Note', encodeURIComponent(r.note));
+    const isPdf = r.buf[0] === 0x25 && r.buf[1] === 0x50;
+    res.setHeader('Content-Type', isPdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    return res.status(200).send(Buffer.from(r.buf.buffer, r.buf.byteOffset, r.buf.length));
   }
   if (m === 'xlsxlist') {
     let cur = '0', all = [];
@@ -193,3 +218,5 @@ module.exports = async (req, res) => {
     return res.status(200).json({ today: SN.vnDate(), dates, first: dates[0] || null, detail: own ? detail : undefined });
   } catch (e) { return res.status(500).json({ error: String(e && e.message || e) }); }
 };
+
+module.exports.config = { maxDuration: 60 };
