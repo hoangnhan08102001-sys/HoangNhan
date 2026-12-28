@@ -13,6 +13,7 @@ const SPN = {
   'hsipc/cfg-sp': 'Hồ sơ IPC', 'hsnt/cfg-sp': 'Hồ sơ nghiệm thu', 'hsvl/cfg-sp': 'Hồ sơ vật liệu',
   'settings/reg': 'Register hồ sơ', 'settings/ncr': 'NCR', 'settings/td': 'Register - Tiến độ', 'tb/sp': 'Thiết bị - sổ kho'
 };
+const SRC = new Set(['cfg/sphs', 'cfg/spvl', 'ipc/sp', 'haohut/sp', 'quanso/cfg', 'hsipc/cfg-sp', 'tdplan/cfg-sp', 'hsnt/cfg-sp', 'hsvl/cfg-sp', 'ctk/cfg-sp', 'billgs/cfg-sp']);
 const COLN = { quanso: 'Quân số nhà thầu phụ', haohut: 'Hao hụt', ipc: 'Theo dõi IPC', tdplan: 'Tiến độ thi công', hsipc: 'Hồ sơ IPC', hsnt: 'Hồ sơ nghiệm thu', hsvl: 'Hồ sơ vật liệu', ctk: 'Combine thiết kế', billgs: 'Bill giám sát' };
 const SPRE = /^https:\/\/[a-z0-9.-]+\.sharepoint\.com\/\S+$/i;
 const J = (s) => { if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch (e) { return s; } };
@@ -34,12 +35,12 @@ async function spList(redis) {
     const col = k.slice(3), v = vals[ci] || [];
     for (let i = 0; i < v.length; i += 2) {
       const id = v[i];
-      if (!(col === 'cfg' || /(^|-)sp|^sp|spdir|^cfg/i.test(id))) continue;   // chỉ link cấu hình nguồn của từng mục
+      if (!SRC.has(col + '/' + id)) continue;   // chỉ link file nguồn của từng mục (không lấy thư mục hợp đồng, link hồ sơ lẻ…)
       collect(J(v[i + 1]), SPN[col + '/' + id] || ((COLN[col] || col) + (col === 'cfg' ? ' - ' + id : '')), found, '');
     }
   });
   const st = vals[hs.length] || [];
-  for (let i = 0; i < st.length; i += 2) if (st[i] !== 'ms') collect(J(st[i + 1]), SPN['settings/' + st[i]] || ('Register - ' + st[i]), found, '');
+  for (let i = 0; i < st.length; i += 2) if (st[i] === 'sp') { const v = J(st[i + 1]) || {}; for (const k of ['reg', 'ncr', 'td']) if (typeof v[k] === 'string') collect(v[k], SPN['settings/' + k], found, ''); }
   const tbs = vals[hs.length + 1];
   if (typeof tbs === 'string') { try { const t = JSON.parse(zlib.inflateRawSync(Buffer.from(tbs, 'base64')).toString('utf8')); if (t && t.sp) collect(t.sp, SPN['tb/sp'], found, ''); } catch (e) {} }
   // gộp trùng link; nhiều link trong cùng mục thì đánh số
