@@ -270,7 +270,7 @@ async function startApi(){
   return false}}
  if(MODE!=='api')return false;
  if(!ITEMS.length&&AVER===0){try{const L=localLoad();if(L.length){await bulk(L,[]);toast('Đã đưa '+L.length+' công việc lên máy chủ')}}catch(e){}}
- setInterval(()=>{if(!document.hidden)apiPull().catch(()=>{$('mode').textContent='Mất kết nối máy chủ – đang thử lại…'})},10000);
+ setInterval(()=>{if(!document.hidden)apiPull().catch(()=>{$('mode').textContent='Mất kết nối máy chủ – đang thử lại…'})},20000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)apiPull().catch(()=>{})});window.addEventListener('online',()=>apiPull().catch(()=>{}));
  return true}
 async function bulk(sets,dels){

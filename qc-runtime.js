@@ -37,7 +37,7 @@
   const used = () => { const k = Object.keys(subs).filter((c) => COLS.includes(c) && (subs[c] || []).length); return k.length ? [...new Set(k.concat('users'))].sort().join(',') : ''; };
   async function pull(full, only) {
     const v = full ? -1 : ver, cs = only || (loaded ? used() : '');
-    const r = await fetch('/api/qc-sync?v=' + v + (cs ? '&c=' + cs : ''), { headers: H(), cache: 'no-store' });
+    const r = await fetch('/api/qc-sync?v=' + v + (cs ? '&c=' + cs : '') + '&p=1', { headers: H(), cache: 'no-store' });
     if (r.status === 401) throw { code: 'pin' };
     if (r.status === 503) throw { code: 'off', message: 'Máy chủ chưa bật kho dữ liệu (Upstash Redis)' };
     if (!r.ok) throw { code: 'unavailable', message: 'HTTP ' + r.status };
@@ -48,6 +48,7 @@
     if (!only) ver = j.ver;
     const ch = Object.keys(j.data || {});
     for (const c of ch) cache[c] = j.data[c] || {};
+    for (const c in (j.parts || {})) { const o = cache[c] = Object.assign({}, cache[c] || {}); for (const id in j.parts[c]) { if (j.parts[c][id] == null) delete o[id]; else o[id] = j.parts[c][id]; } ch.push(c); }
     if (j.full && !cs) for (const c of COLS) if (!(c in j.data)) cache[c] = {};
     const first = !loaded; loaded = true;
     for (const c of first ? Object.keys(subs) : ch) emit(c);

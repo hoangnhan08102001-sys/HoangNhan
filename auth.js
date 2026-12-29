@@ -174,7 +174,9 @@ window.__ctkOpt = function () { document.querySelectorAll('.appnav select.navsel
     if (ro) { ro.hidden = !show; ro.textContent = 'Chế độ chỉ xem – tài khoản ' + (S.me ? S.me.email : '') + ' không có quyền sửa “' + (NAMES[p] || '') + '”. Các thay đổi sẽ không được lưu.'; }
   }
   addEventListener('hashchange', () => { if (S.state === 'ok') check(); });
-  async function loadFirst() { try { const t = S.enabled ? await token() : null; const r = await of('/api/snap', { headers: Object.assign(t ? { Authorization: 'Bearer ' + t } : {}, (() => { try { const p = JSON.parse(localStorage.getItem('dv02r.pin') || 'null'); return p ? { 'X-App-Pin': String(p) } : {}; } catch (e) { return {}; } })()), cache: 'no-store' }); if (r.ok) { const j = await r.json(); S.first = j.first; S.dates = j.dates || []; const i = document.querySelector('.auDay input'); if (i && j.first) i.min = j.first; if (asOf) check(); } } catch (e) {} }
+  async function loadFirst() { try { const C = JSON.parse(localStorage.getItem('dv02r.snapfirst') || 'null'); if (C && Date.now() - C.at < 6 * 3600e3) { S.first = C.first; S.dates = C.dates || []; const i = document.querySelector('.auDay input'); if (i && C.first) i.min = C.first; if (asOf) check(); return; } } catch (e) {}
+    /* danh sách ngày có lịch sử: nhớ 6 giờ trên máy, không hỏi máy chủ mỗi lần mở trang (giảm lệnh Upstash) */
+    try { const t = S.enabled ? await token() : null; const r = await of('/api/snap', { headers: Object.assign(t ? { Authorization: 'Bearer ' + t } : {}, (() => { try { const p = JSON.parse(localStorage.getItem('dv02r.pin') || 'null'); return p ? { 'X-App-Pin': String(p) } : {}; } catch (e) { return {}; } })()), cache: 'no-store' }); if (r.ok) { const j = await r.json(); S.first = j.first; S.dates = j.dates || []; try { localStorage.setItem('dv02r.snapfirst', JSON.stringify({ at: Date.now(), first: j.first, dates: S.dates })); } catch (e) {} const i = document.querySelector('.auDay input'); if (i && j.first) i.min = j.first; if (asOf) check(); } } catch (e) {} }
 
   /* ---------- khởi động ---------- */
   (async () => {

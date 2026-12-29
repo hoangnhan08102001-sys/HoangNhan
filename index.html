@@ -1901,9 +1901,9 @@ function makeApiDb(){
   const H=()=>{const p=LS.get('pin');return Object.assign({'Content-Type':'application/json'},p?{'X-App-Pin':String(p)}:{})};
   const emit=c=>{const o=cache[c]||{};const docs=Object.keys(o).map(id=>({id,exists:true,data:()=>o[id]}));(subs[c]||[]).forEach(f=>f({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}}))};
   async function pull(){
-    const r=await fetch('/api/sync?v='+ver,{headers:H(),cache:'no-store'});
+    const r=await fetch('/api/sync?v='+ver+'&p=1',{headers:H(),cache:'no-store'});
     if(r.status===401)throw{code:'pin'};if(r.status===503)throw{code:'off'};if(!r.ok)throw{code:'unavailable',message:'HTTP '+r.status};
-    const j=await r.json();if(j.same)return;ver=j.ver;cache=j.data||{};
+    const j=await r.json();if(j.same)return;ver=j.ver;cache=j.part?Object.assign({},cache,j.data||{}):(j.data||{});
     LS.set('edits',cache.regedits||{});LS.set('nedits',cache.ncredits||{});LS.set('ds',cache.regsets||{});LS.set('nset',(cache.ncrset||{}).all||null);
     for(const c in subs)emit(c);
   }
@@ -2052,7 +2052,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dw]');let 
  p.innerHTML=`<b>${esc(r.code)} · Rev ${esc(r.rev??'')}</b><ul>${L.map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${x.f?'📁':'📄'} ${esc(x.n)}</a><span class="note">${x.st?DWST[x.st]+' · ':''}${x.rev!=null?'Rev '+x.rev+' · ':''}${esc(x.p)}</span></li>`).join('')}</ul>`;
  const rc=b.getBoundingClientRect();p.hidden=false;p.style.left=Math.max(8,Math.min(rc.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=(rc.bottom+4)+'px'},true);
 /* tự kiểm tra lại file: 15 phút/lần khi trang đang mở; nếu lần trước lỗi thì thử lại sau 3 phút */
-function spDue(){dwDue();if(document.hidden||spBusy||!canWrite)return;const gap=SPST.err?3*60*1000:15*60*1000;if(!SPST.at||Date.now()-SPST.at>gap)spRun(false)}
+function spDue(){dwDue();if(document.hidden||spBusy||!canWrite)return;const gap=SPST.err?30*60*1000:15*60*1000;if(!SPST.at||Date.now()-SPST.at>gap)spRun(false)}
 /* ---------- Khởi động ---------- */
 try{BVBASE=JSON.parse(document.getElementById('bvseed').textContent)}catch(e){}
 NBASE=JSON.parse(document.getElementById('nseed').textContent);nbuild();
