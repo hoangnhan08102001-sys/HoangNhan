@@ -43,13 +43,13 @@ module.exports = async (req, res) => {
         if (who && !isOwn) return res.status(403).json({ error: 'forbidden', message: 'Chỉ chủ app được bật phân quyền' });
         if (!who) return res.status(401).json({ error: 'login', message: 'Cần đăng nhập Microsoft trước khi bật phân quyền' });
         const np = { enabled: true, admins: [...new Set([...(perm.admins || []), who.email])], users: perm.users || {}, at: Date.now(), by: who.email };
-        await redis([['SET', 'perm', JSON.stringify(np)], ...AU.cmds(req, { mode: 'ms', email: who.email, name: who.name }, [{ p: 'perm', c: 'perm', id: 'bật phân quyền', act: 'edit', old: { enabled: false }, now: { enabled: true, admins: np.admins.join(', ') } }])]);
+        A.clearPerm(); await redis([['SET', 'perm', JSON.stringify(np)], ...AU.cmds(req, { mode: 'ms', email: who.email, name: who.name }, [{ p: 'perm', c: 'perm', id: 'bật phân quyền', act: 'edit', old: { enabled: false }, now: { enabled: true, admins: np.admins.join(', ') } }])]);
         return res.status(200).json({ ok: true });
       }
       if (!isOwn && !isAdmin) return res.status(403).json({ error: 'forbidden', message: 'Chỉ chủ app hoặc Admin được thay đổi phân quyền' });
       if (b.action === 'disable') {
         if (!isOwn) return res.status(403).json({ error: 'forbidden', message: 'Chỉ chủ app được tắt phân quyền' });
-        await redis([['SET', 'perm', JSON.stringify({ ...perm, enabled: false, at: Date.now(), by: who && who.email })], ...AU.cmds(req, who ? { mode: 'ms', email: who.email, name: who.name } : null, [{ p: 'perm', c: 'perm', id: 'tắt phân quyền', act: 'edit', old: { enabled: true }, now: { enabled: false } }])]);
+        A.clearPerm(); await redis([['SET', 'perm', JSON.stringify({ ...perm, enabled: false, at: Date.now(), by: who && who.email })], ...AU.cmds(req, who ? { mode: 'ms', email: who.email, name: who.name } : null, [{ p: 'perm', c: 'perm', id: 'tắt phân quyền', act: 'edit', old: { enabled: true }, now: { enabled: false } }])]);
         return res.status(200).json({ ok: true });
       }
       if (b.action === 'save') {
@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
           users[e] = { n: String((u && u.n) || '').slice(0, 80), p: pg, v2: true, v3: true, v4: true };
         }
         const flat = (ad, us) => { const o = { admins: ad.join(', ') }; for (const [e, u] of Object.entries(us)) o[e] = ad.includes(e) ? 'Admin' : A.PAGES.map(k => u.p && u.p[k] ? k + ':' + (u.p[k] === 'e' ? 'Sửa' : 'Xem') : '').filter(Boolean).join(' ') || '—'; return o; };
-        await redis([['SET', 'perm', JSON.stringify({ enabled: !!perm.enabled, admins, users, at: Date.now(), by: who ? who.email : 'pin' })], ...AU.cmds(req, who ? { mode: 'ms', email: who.email, name: who.name } : null, [{ p: 'perm', c: 'perm', id: 'bảng phân quyền', act: 'edit', old: flat(perm.admins || [], perm.users || {}), now: flat(admins, users) }])]);
+        A.clearPerm(); await redis([['SET', 'perm', JSON.stringify({ enabled: !!perm.enabled, admins, users, at: Date.now(), by: who ? who.email : 'pin' })], ...AU.cmds(req, who ? { mode: 'ms', email: who.email, name: who.name } : null, [{ p: 'perm', c: 'perm', id: 'bảng phân quyền', act: 'edit', old: flat(perm.admins || [], perm.users || {}), now: flat(admins, users) }])]);
         return res.status(200).json({ ok: true });
       }
       return res.status(400).json({ error: 'action' });

@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
   if (!url || !tok) return res.status(503).json({ configured: false });
   const redis = async cmds => {
     const r = await fetch(url.replace(/\/$/, '') + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) });
-    if (!r.ok) throw new Error('Redis HTTP ' + r.status);
+    if (!r.ok) { let m = ''; try { m = (await r.text()).replace(/\s+/g, ' ').slice(0, 200); } catch (_) {} throw new Error('Redis HTTP ' + r.status + (m ? ' – ' + m : '')); }
     return (await r.json()).map(x => { if (x.error) throw new Error(x.error); return x.result; });
   };
   try {
@@ -43,8 +43,9 @@ module.exports = async (req, res) => {
       const v = +ver || 0, have = req.query && req.query.v !== undefined ? +req.query.v : -1;
       if (have === v) return res.status(200).json({ ver: v, same: true });
       const cv = {}; for (let j = 0; j < (cvRaw || []).length; j += 2) cv[cvRaw[j]] = +cvRaw[j + 1] || 0;
-      if (have < 0) await SN.ensureBase(redis, COLS.map(c => 'qc:' + c)).catch(() => {});
-      const want = COLS.filter(c => ctx.can(RD[c], 'v') && (have < 0 || (cv[c] || 0) > have));
+      const only = String((req.query && req.query.c) || '').split(',').filter(c => COLS.includes(c));
+      if (have < 0 && !only.length) await SN.ensureBase(redis, COLS.map(c => 'qc:' + c)).catch(() => {});
+      const want = COLS.filter(c => ctx.can(RD[c], 'v') && (!only.length || only.includes(c)) && (have < 0 || (cv[c] || 0) > have));
       const out = want.length ? await redis(want.map(c => ['HGETALL', 'qc:' + c])) : [];
       const data = {};
       want.forEach((c, i) => { const a = out[i] || [], o = {}; for (let j = 0; j < a.length; j += 2) { try { o[a[j]] = JSON.parse(a[j + 1]); } catch (e) {} } data[c] = o; });

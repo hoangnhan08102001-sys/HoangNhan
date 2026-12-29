@@ -20,7 +20,7 @@ async function redis(cmds) {
     headers: { Authorization: 'Bearer ' + TOK, 'Content-Type': 'application/json' },
     body: JSON.stringify(cmds),
   });
-  if (!r.ok) throw new Error('Redis HTTP ' + r.status);
+  if (!r.ok) { let m = ''; try { m = (await r.text()).replace(/\s+/g, ' ').slice(0, 200); } catch (_) {} throw new Error('Redis HTTP ' + r.status + (m ? ' – ' + m : '')); }
   const out = await r.json();
   return out.map(x => { if (x.error) throw new Error(x.error); return x.result; });
 }

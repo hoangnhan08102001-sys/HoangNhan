@@ -48,7 +48,7 @@ function makeRedis() {
   if (!url || !tok) return null;
   return async cmds => {
     const r = await fetch(url.replace(/\/$/, '') + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) });
-    if (!r.ok) throw new Error('Redis HTTP ' + r.status);
+    if (!r.ok) { let m = ''; try { m = (await r.text()).replace(/\s+/g, ' ').slice(0, 200); } catch (_) {} throw new Error('Redis HTTP ' + r.status + (m ? ' – ' + m : '')); }
     return (await r.json()).map(x => { if (x.error) throw new Error(x.error); return x.result; });
   };
 }
@@ -87,8 +87,16 @@ async function verify(token, cfg) {
 function parse(s, d) { try { return s ? JSON.parse(s) : d; } catch (e) { return d; } }
 
 // Đọc cấu hình phân quyền + cấu hình đăng nhập Microsoft
+// nhớ tạm 30 giây trong máy chủ đang chạy (giảm số lệnh Upstash: mỗi lần trang hỏi dữ liệu không phải đọc lại cấu hình quyền)
+let PC = { at: 0, v: null };
+function clearPerm() { PC = { at: 0, v: null }; }
 async function loadPerm(redis) {
+  if (PC.v && Date.now() - PC.at < 30000) { const [p, ms] = JSON.parse(PC.v); return build(p, ms); }
   const [p, ms] = await redis([['GET', 'perm'], ['HGET', 'c:settings', 'ms']]);
+  PC = { at: Date.now(), v: JSON.stringify([p, ms]) };
+  return build(p, ms);
+}
+function build(p, ms) {
   const perm = parse(p, {}) || {};
   perm.admins = (perm.admins || []).map(x => String(x).toLowerCase());
   perm.users = perm.users || {};
@@ -124,4 +132,4 @@ function deny(res, ctx) {
   return res.status(ctx.status || 403).json({ error: ctx.error || 'forbidden', message: ctx.error === 'login' ? 'Cần đăng nhập Microsoft' : ctx.error === 'noaccess' ? 'Tài khoản chưa được cấp quyền' : ctx.error === 'pin' ? 'Sai mã PIN' : 'Bạn không có quyền sửa mục này' });
 }
 
-module.exports = { PAGES, PARENT, pageOf, OWNERS, isOwner, owner, manager, makeRedis, context, deny, loadPerm, verify };
+module.exports = { PAGES, PARENT, pageOf, OWNERS, isOwner, owner, manager, makeRedis, context, deny, loadPerm, clearPerm, verify };

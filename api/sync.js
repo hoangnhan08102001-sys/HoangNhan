@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
   if (!url || !tok) return res.status(503).json({ configured: false });
   const redis = async cmds => {
     const r = await fetch(url.replace(/\/$/, '') + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) });
-    if (!r.ok) throw new Error('Redis HTTP ' + r.status);
+    if (!r.ok) { let m = ''; try { m = (await r.text()).replace(/\s+/g, ' ').slice(0, 200); } catch (_) {} throw new Error('Redis HTTP ' + r.status + (m ? ' – ' + m : '')); }
     return (await r.json()).map(x => { if (x.error) throw new Error(x.error); return x.result; });
   };
   try {
