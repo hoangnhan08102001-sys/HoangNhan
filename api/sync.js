@@ -36,14 +36,18 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ver: v, data, asof, from });
     }
     if (req.method === 'GET') {
-      const [ver] = await redis([['GET', 'ver']]);
-      const v = +ver || 0;
+      const [ver, cvRaw] = await redis([['GET', 'ver'], ['HGETALL', 'cv']]);
+      const v = +ver || 0, have = req.query && req.query.v !== undefined ? +req.query.v : -1;
       if (req.query && req.query.v !== undefined && +req.query.v === v) return res.status(200).json({ ver: v, same: true });
       if (!(req.query && req.query.v !== undefined) || +req.query.v < 0) await SN.ensureBase(redis, COLS.filter(c => c !== 'settings').map(c => 'c:' + c)).catch(() => {});
-      const out = await redis(COLS.map(c => ['HGETALL', 'c:' + c]));
+      /* máy mới (p=1): chỉ gửi các bộ đã đổi kể từ phiên bản máy đang có – giảm băng thông */
+      const cv = {}; for (let j = 0; j < (cvRaw || []).length; j += 2) cv[cvRaw[j]] = +cvRaw[j + 1] || 0;
+      const part = have >= 0 && req.query.p === '1' && Object.keys(cv).length > 0;
+      const cols = part ? COLS.filter(c => (cv[c] || 0) > have) : COLS;
+      const out = cols.length ? await redis(cols.map(c => ['HGETALL', 'c:' + c])) : [];
       const data = {};
-      COLS.forEach((c, i) => { if (!ctx.can(PG[c], 'v')) return; const a = out[i] || [], o = {}; for (let j = 0; j < a.length; j += 2) { try { o[a[j]] = JSON.parse(a[j + 1]); } catch (e) {} } data[c] = o; });
-      return res.status(200).json({ ver: v, data });
+      cols.forEach((c, i) => { if (!ctx.can(PG[c], 'v')) return; const a = out[i] || [], o = {}; for (let j = 0; j < a.length; j += 2) { try { o[a[j]] = JSON.parse(a[j + 1]); } catch (e) {} } data[c] = o; });
+      return res.status(200).json(part ? { ver: v, data, part: true } : { ver: v, data });
     }
     if (req.method === 'POST') {
       const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -58,7 +62,8 @@ module.exports = async (req, res) => {
         cmds.push(['HSET', 'c:' + c, id, JSON.stringify(it.data)]);
         if (c !== 'settings' || id === 'sp' || id === 'ms') { const old = AU.parse(cur[items.indexOf(it)]); aud.push({ p: c === 'settings' ? 'reg' : PG[c], c, id, act: old ? 'edit' : 'add', old, now: it.data }); }
       }
-      cmds.push(['INCR', 'ver']);
+      { const cs = [...new Set(items.map(it => String(it.path).split('/')[0]))];   // tăng phiên bản + ghi phiên bản từng bộ (cv) trong một lệnh
+        cmds.push(['EVAL', "local n=redis.call('INCR',KEYS[1]) for i=1,#ARGV do redis.call('HSET',KEYS[2],ARGV[i],n) end return n", '2', 'ver', 'cv', ...cs]); }
       const o = await redis(cmds);
       const keys = [...new Set(items.map(it => String(it.path).split('/')[0]).filter(c => c !== 'settings'))].map(c => 'c:' + c);
       if (keys.length) await redis(SN.snapCmds(keys)).catch(() => {});

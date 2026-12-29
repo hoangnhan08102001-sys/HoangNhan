@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
       const buf = Buffer.concat(parts.map(p => Buffer.from(p, 'base64')));
       res.setHeader('Content-Type', meta.type || 'application/octet-stream');
       res.setHeader('Content-Length', String(buf.length));
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
       if (meta.name) res.setHeader('Content-Disposition', 'inline; filename*=UTF-8\'\'' + encodeURIComponent(meta.name));
       return res.status(200).send(buf);
     }

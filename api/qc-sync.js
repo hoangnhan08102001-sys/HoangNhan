@@ -46,10 +46,22 @@ module.exports = async (req, res) => {
       const only = String((req.query && req.query.c) || '').split(',').filter(c => COLS.includes(c));
       if (have < 0 && !only.length) await SN.ensureBase(redis, COLS.map(c => 'qc:' + c)).catch(() => {});
       const want = COLS.filter(c => ctx.can(RD[c], 'v') && (!only.length || only.includes(c)) && (have < 0 || (cv[c] || 0) > have));
-      const out = want.length ? await redis(want.map(c => ['HGETALL', 'qc:' + c])) : [];
-      const data = {};
-      want.forEach((c, i) => { const a = out[i] || [], o = {}; for (let j = 0; j < a.length; j += 2) { try { o[a[j]] = JSON.parse(a[j + 1]); } catch (e) {} } data[c] = o; });
-      return res.status(200).json({ ver: v, data, full: have < 0 });
+      const data = {}, parts = {};
+      let full = want;
+      /* máy mới (p=1): chỉ gửi các bản ghi đã đổi (theo qc:dv:<bộ> = phiên bản từng bản ghi) thay vì cả bộ – giảm băng thông */
+      if (have >= 0 && req.query.p === '1' && want.length) {
+        const dv = await redis(want.map(c => ['HGETALL', 'qc:dv:' + c]));
+        full = []; const ask = [];
+        want.forEach((c, i) => { const a = dv[i] || [], ids = []; for (let j = 0; j < a.length; j += 2) if (+a[j + 1] > have) ids.push(a[j]);
+          if (!ids.length) full.push(c); else ask.push([c, ids]); });
+        if (ask.length) {
+          const got = await redis(ask.map(([c, ids]) => ['HMGET', 'qc:' + c, ...ids]));
+          ask.forEach(([c, ids], i) => { const o = {}; ids.forEach((id, k) => { const x = (got[i] || [])[k]; if (x == null) o[id] = null; else { try { o[id] = JSON.parse(x); } catch (e) {} } }); parts[c] = o; });
+        }
+      }
+      const out = full.length ? await redis(full.map(c => ['HGETALL', 'qc:' + c])) : [];
+      full.forEach((c, i) => { const a = out[i] || [], o = {}; for (let j = 0; j < a.length; j += 2) { try { o[a[j]] = JSON.parse(a[j + 1]); } catch (e) {} } data[c] = o; });
+      return res.status(200).json(Object.keys(parts).length ? { ver: v, data, parts, full: have < 0 } : { ver: v, data, full: have < 0 });
     }
     if (req.method === 'POST') {
       const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -80,6 +92,7 @@ module.exports = async (req, res) => {
       });
       const [nv] = await redis([['INCR', 'qc:seq']]);
       cmds.push(['HSET', 'qc:cv', ...[...touched].flatMap(c => [c, String(nv)])]);
+      [...touched].forEach(c => cmds.push(['HSET', 'qc:dv:' + c, ...parsed.filter(p => p.c === c).flatMap(p => [p.id, String(nv)])]));
       cmds.push(['EVAL', "local c=tonumber(redis.call('GET',KEYS[1]) or '0') if tonumber(ARGV[1])>c then redis.call('SET',KEYS[1],ARGV[1]) end return 1", '1', 'qc:ver', String(nv)]);
       cmds.push(...SN.snapCmds([...touched].map(c => 'qc:' + c)));
       cmds.push(...AU.cmds(req, ctx, aud));
