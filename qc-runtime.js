@@ -33,9 +33,11 @@
   const emit = (c) => (subs[c] || []).forEach((f) => { try { f(snap(c)); } catch (e) { console.error(e); } });
   const fail = (e) => { for (const c in errs) errs[c].forEach((f) => { try { f(e); } catch (x) {} }); };
 
-  async function pull(full) {
-    const v = full ? -1 : ver;
-    const r = await fetch('/api/qc-sync?v=' + v, { headers: H(), cache: 'no-store' });
+  /* chỉ tải các bộ dữ liệu trang đang dùng (sau lần tải đầu) – giảm số lệnh/băng thông Upstash */
+  const used = () => { const k = Object.keys(subs).filter((c) => COLS.includes(c) && (subs[c] || []).length); return k.length ? [...new Set(k.concat('users'))].sort().join(',') : ''; };
+  async function pull(full, only) {
+    const v = full ? -1 : ver, cs = only || (loaded ? used() : '');
+    const r = await fetch('/api/qc-sync?v=' + v + (cs ? '&c=' + cs : ''), { headers: H(), cache: 'no-store' });
     if (r.status === 401) throw { code: 'pin' };
     if (r.status === 503) throw { code: 'off', message: 'Máy chủ chưa bật kho dữ liệu (Upstash Redis)' };
     if (!r.ok) throw { code: 'unavailable', message: 'HTTP ' + r.status };
@@ -43,10 +45,10 @@
     if (full) lastFull = Date.now();
     if (j.same) { loaded = true; return; }
     if (inflight > 0) return;              // đang ghi – lần sau sẽ lấy lại
-    ver = j.ver;
+    if (!only) ver = j.ver;
     const ch = Object.keys(j.data || {});
     for (const c of ch) cache[c] = j.data[c] || {};
-    if (j.full) for (const c of COLS) if (!(c in j.data)) cache[c] = {};
+    if (j.full && !cs) for (const c of COLS) if (!(c in j.data)) cache[c] = {};
     const first = !loaded; loaded = true;
     for (const c of first ? Object.keys(subs) : ch) emit(c);
   }
@@ -151,7 +153,7 @@
       if (!nm) { nm = await ask('Tên của bạn', 'Tên hiện ở mục “Cập nhật gần đây” và nhật ký thay đổi.', 'VD: Nguyễn Văn A'); if (nm) LS.set('qcname', nm); }
       if (nm) post([{ path: 'users/' + uid, data: { name: nm.slice(0, 60), at: new Date().toISOString() } }]).catch(() => {});
     }
-    setInterval(() => { if (!document.hidden) pull(Date.now() - lastFull > 120000).catch(fail); }, 8000);
+    setInterval(() => { if (!document.hidden) pull(Date.now() - lastFull > 30 * 60000).catch(fail); }, 15000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pull().catch(() => {}); });
     window.addEventListener('online', () => pull().catch(() => {}));
     return true;

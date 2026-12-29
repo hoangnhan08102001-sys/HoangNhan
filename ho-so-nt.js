@@ -32,7 +32,8 @@ const forms=r=>{const c=codeOf(r);return FM[c]||FM[c.replace(/\d+$/,'')]||(/^BT\
 const stOf=r=>{const s=STM[r.id]||{},kx=keyOf(r.sh,'x'),kk=keyOf(r.sh,'k');const x=s.x||(kx&&r.v[kx]),k=s.k||(kk&&r.v[kk]);return k?2:x?1:0};
 const SHN=s=>s==='LIST'?'LIST – '+Z.label+(Z.id==='dv021'?' (2026)':''):s==='LIST-2'?'LIST-2 (giai đoạn 2025)':s==='TRK'?'Tracking HSNT':s;
 function msg(t,bad){const m=$('#msg');m.hidden=!t;m.className='iomsg'+(bad?' bad':'');m.innerHTML=t||''}
-const sheets=()=>(DATA.trk?['TRK']:[]).concat(Object.keys(DATA.sheets||{}));
+const HIDE=Z.id==='occ1'?['LIST-2']:[];   // OCC1: chỉ dùng sheet LIST (LIST-2 của file là giai đoạn cũ)
+const sheets=()=>(DATA.trk?['TRK']:[]).concat(Object.keys(DATA.sheets||{}).filter(k=>!HIDE.includes(k)));
 const rowsOf=sh=>DATA.rows.filter(r=>r.sh===sh);
 function rowsF(){const q=$('#fQ').value.trim().toLowerCase(),c=$('#fCode').value,mo=$('#fMon').value,s=$('#fSt').value;
  return rowsOf(SH).filter(r=>(!c||codeOf(r)===c)&&(!mo||dOf(r).slice(0,7)===mo)&&(s===''||String(stOf(r))===s)&&(!q||Object.values(r.v).join(' ').toLowerCase().includes(q)))}
@@ -54,7 +55,7 @@ function head(sh){const C=cols(sh),two=C.some(c=>c.g),LK=longKeys(sh);let a='<tr
   else a+=`<th rowspan="2"${st}>${lab}</th>`});
  a+=`<th${two?' rowspan="2"':''} class="act">Thao tác<br><span class="sm">BM in</span></th></tr>`;return two?a+b+'</tr>':a}
 function render(){
- const shs=sheets();if(!shs.includes(SH))SH=Object.keys(DATA.sheets||{})[0]||shs[0]||null;
+ const shs=sheets();if(!shs.includes(SH))SH=shs.find(k=>k!=='TRK')||shs[0]||null;
  $('#shTabs').innerHTML=shs.map(s=>`<button type="button" data-sh="${esc(s)}" aria-pressed="${s===SH}">${esc(SHN(s))}${s==='TRK'?'':' · '+rowsOf(s).length}</button>`).join('');
  const isT=SH==='TRK';$('#gridBox').hidden=isT;$('#trkBox').hidden=!isT;$('#tiles').style.display=isT?'none':'';$('#addRow').style.display=isT?'none':'';
  if(isT){renderTrk();return}
@@ -245,7 +246,7 @@ $('#ioI').addEventListener('click',()=>$('#ioF').click());
 $('#ioF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('Đang đọc file…');try{msg('Đã nhập '+esc(await importBuf(await f.arrayBuffer(),f.name))+' từ '+esc(f.name)+(DB?' – đã lưu cho cả đội.':'.'))}catch(err){msg('Nhập file lỗi: '+esc(err.message||err),true)}});
 $('#ioX').addEventListener('click',async()=>{try{const X=await loadX(),wb=X.utils.book_new();
  if(DATA.trk){const ws=X.utils.aoa_to_sheet(DATA.trk.aoa);ws['!merges']=(DATA.trk.merges||[]).map(m=>({s:{r:m.r1,c:m.c1},e:{r:m.r2,c:m.c2}}));X.utils.book_append_sheet(wb,ws,'Tracking HSNT')}
- for(const sh of Object.keys(DATA.sheets||{})){const C=cols(sh),two=C.some(c=>c.g),aoa=[],merges=[];
+ for(const sh of Object.keys(DATA.sheets||{}).filter(k=>!HIDE.includes(k))){const C=cols(sh),two=C.some(c=>c.g),aoa=[],merges=[];
   aoa.push(C.map((c,i)=>c.g?(i===0||C[i-1].g!==c.g?c.g:''):c.l));if(two){aoa.push(C.map(c=>c.g?c.l:''));C.forEach((c,i)=>{if(!c.g)merges.push({s:{r:0,c:i},e:{r:1,c:i}});else if(i===0||C[i-1].g!==c.g){let j=i;while(j+1<C.length&&C[j+1].g===c.g)j++;merges.push({s:{r:0,c:i},e:{r:0,c:j}})}})}
   let i=0,last=null;for(const r of rowsOf(sh)){const g=bbOf(r)||dOf(r);if(last!==null&&g!==last)aoa.push([]);last=g;i++;const s=STM[r.id]||{};
    aoa.push(C.map(c=>{if(c.role==='stt')return i;if(c.role==='x'||c.role==='k'){const d=s[c.role];return d?new Date(d+'T00:00:00'):(r.v[c.k]??'')}const v=r.v[c.k];if((c.role==='d'||c.role==='date')&&/^\d{4}-\d\d-\d\d$/.test(v||''))return new Date(v+'T00:00:00');return v??''}))}
