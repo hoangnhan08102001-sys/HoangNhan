@@ -41,13 +41,16 @@
   }
 
   /* ---------- tên thư mục → ngày ---------- */
-  function dateOf(name) {
-    const m = String(name).match(/(\d{1,2})[.\-_/](\d{1,2})[.\-_/](\d{2,4})/); if (!m) return '';
+  function dateOf(name, yr) {   // "17.12.2026", "17-12-26"; thư mục chỉ ghi "13.6" thì lấy năm từ thư mục năm bên trên
+    let m = String(name).match(/(\d{1,2})[.\-_/](\d{1,2})[.\-_/](\d{2,4})/);
+    if (!m && yr) { const k = String(name).trim().match(/^(?:ngày\s*)?(\d{1,2})[.\-_/](\d{1,2})$/i); if (k) m = [0, k[1], k[2], String(yr)]; }
+    if (!m) return '';
     let y = +m[3]; if (y < 100) y += 2000; const d = +m[1], mo = +m[2]; if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
     return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
   }
   const dmy = (iso) => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
   const MB = (b) => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : (b / 1e6).toFixed(0) + ' MB';
+  const ONLY = /^\s*(khu\s*)?DV\s*-?\s*0?2[.,_-]?3\b/i, isKhu = (n) => /^\s*(khu\s*)?(DV|OCC|TH|HT|CT)\s*-?\s*\d/i.test(n);
   const khuOf = (segs) => { for (let i = segs.length - 1; i >= 0; i--) if (/^(DV|OCC|TH|HT|CT|ZONE|KHU)/i.test(segs[i]) || /\d\.\d/.test(segs[i]) && !dateOf(segs[i])) return segs[i].replace(/^khu\s*/i, '').toUpperCase().replace(/\s+/g, ''); return 'Chung'; };
 
   /* ---------- quét thư mục (chỉ đọc lại thư mục có thay đổi) ---------- */
@@ -75,16 +78,18 @@
         const files = ch.filter((x) => !x.f && x.i), dirs = ch.filter((x) => x.f);
         seenF[item.id] = { m: item.lastModifiedDateTime, k: ch, leaf: !dirs.length };
         if (files.length) {
-          const d = dateOf(item.name) || (files.map((x) => x.t).sort().pop() || '').slice(0, 10);
-          albums.push({ id: item.id, d, name: item.name, path: anc.concat(item.name).join(' / '), khu: khuOf(anc.concat(dateOf(item.name) ? [] : [item.name])), n: files.filter((x) => x.i === 1).length, v: files.filter((x) => x.i === 2).length, size: files.reduce((a, x) => a + x.s, 0), w: item.webUrl, m: item.lastModifiedDateTime, drive });
+          const yr = (anc.find((x) => /^20\d\d$/.test(x)) || ''), d = dateOf(item.name, yr) || (files.map((x) => x.t).sort().pop() || '').slice(0, 10);
+          albums.push({ id: item.id, d, name: item.name, path: anc.concat(item.name).join(' / '), khu: 'DV2.3', n: files.filter((x) => x.i === 1).length, v: files.filter((x) => x.i === 2).length, size: files.reduce((a, x) => a + x.s, 0), w: item.webUrl, m: item.lastModifiedDateTime, drive });
         }
         const next = root ? [] : anc.concat(item.name);
-        await Promise.all(dirs.map((x) => walk({ id: x.id, name: x.n, lastModifiedDateTime: x.m, webUrl: x.w }, next, false, depth + 1)));
+        /* chỉ lấy khu DV02.3: bỏ qua thư mục của khu khác (DV2.1, OCC1…) để quét nhanh */
+        const dirs2 = dirs.filter((x) => !(isKhu(x.n) && !ONLY.test(x.n)));
+        await Promise.all(dirs2.map((x) => walk({ id: x.id, name: x.n, lastModifiedDateTime: x.m, webUrl: x.w }, next, false, depth + 1)));
       };
       await walk(it, base, isRoot, 0);
       FCACHE = seenF; LS.set('fcache', FCACHE);
       const old = new Set(ALB.map((a) => a.id + '|' + a.n));
-      ALB = albums.sort((a, b) => (b.d || '').localeCompare(a.d || '') || b.m.localeCompare(a.m));
+      ALB = albums.filter((a) => a.path.split(' / ').some((x) => ONLY.test(x))).sort((a, b) => (b.d || '').localeCompare(a.d || '') || b.m.localeCompare(a.m));
       LS.set('alb', ALB); lastScan = Date.now(); LS.set('at', lastScan);
       const nNew = ALB.filter((a) => !old.has(a.id + '|' + a.n)).length;
       setSync('ok', 'Đã cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' · tự quét lại mỗi 10 phút' + (old.size && nNew ? ' · ' + nNew + ' đợt có ảnh mới' : ''));
@@ -103,9 +108,10 @@
   function msg(h, bad) { $('#msg').innerHTML = h ? '<div class="msg' + (bad ? ' bad' : '') + '">' + h + '</div>' : ''; }
   const isNew = (a) => !SEEN[a.id] || SEEN[a.id] < a.n + a.v;
   function render() {
-    const ks = [...new Set(ALB.map((a) => a.khu))].sort((a, b) => (a === 'DV2.3' ? -1 : b === 'DV2.3' ? 1 : a.localeCompare(b)));
+    ALB = ALB.filter((a) => String(a.path || '').split(' / ').some((x) => ONLY.test(x)));
+    const ks = ['DV2.3']; KHU = 'DV2.3'; ALB.forEach((a) => { a.khu = 'DV2.3'; }); void [...new Set(ALB.map((a) => a.khu))].sort((a, b) => (a === 'DV2.3' ? -1 : b === 'DV2.3' ? 1 : a.localeCompare(b)));
     if (!ks.includes(KHU)) KHU = ks.includes('DV2.3') ? 'DV2.3' : ks[0] || '';
-    $('#tabs').innerHTML = ks.length > 1 ? ks.map((k) => `<button type="button" data-k="${esc(k)}" class="${k === KHU ? 'on' : ''}">Khu ${esc(k)}<span class="n">${ALB.filter((a) => a.khu === k).length}</span></button>`).join('') : '';
+    $('#tabs').innerHTML = false && ks.length > 1 ? ks.map((k) => `<button type="button" data-k="${esc(k)}" class="${k === KHU ? 'on' : ''}">Khu ${esc(k)}<span class="n">${ALB.filter((a) => a.khu === k).length}</span></button>`).join('') : '';
     const L = ALB.filter((a) => a.khu === KHU), last = L[0];
     const nImg = L.reduce((s, a) => s + a.n, 0), sz = L.reduce((s, a) => s + a.size, 0);
     const mon = last && last.d ? L.filter((a) => (a.d || '').slice(0, 7) === last.d.slice(0, 7)).length : 0;
@@ -136,9 +142,46 @@
       const b = document.querySelector(`#dates button[data-a="${CSS.escape(a.id)}"] .new`); if (b) b.remove();
     } catch (e) { if (CUR === a) $('#grid').innerHTML = `<div class="empty">Không tải được ảnh: ${esc(msErr(e))}. <a href="${esc(a.w)}" target="_blank" rel="noopener">Mở thư mục trên SharePoint ↗</a></div>`; }
   }
-  /* xem ảnh lớn */
-  let LI = 0;
-  function lb(i) { LI = (i + PH.length) % PH.length; const p = PH[LI]; $('#lbI').src = p.s || p.m; $('#lbT').textContent = (LI + 1) + '/' + PH.length + ' · ' + p.n; $('#lbO').href = p.w; if (!$('#lb').open) $('#lb').showModal(); }
+  /* ---------- xem ảnh: toàn màn hình, ảnh nét (tải bản lớn từ SharePoint), phóng to/thu nhỏ, kéo để di chuyển ---------- */
+  let LI = 0, Z = { k: 1, x: 0, y: 0 }, HI = {}, lbTok = 0;
+  const img = () => $('#lbI');
+  function zApply() { img().style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.k})`; $('#lbZ').textContent = Math.round(Z.k * 100) + '%'; $('#lb').classList.toggle('zoomed', Z.k > 1.01); }
+  function zReset() { Z = { k: 1, x: 0, y: 0 }; zApply(); }
+  function zAt(k, cx, cy) {   // phóng quanh điểm (cx,cy) của khung xem
+    const st = $('#lbS').getBoundingClientRect(); k = Math.min(8, Math.max(1, k));
+    const px = cx - st.left - st.width / 2, py = cy - st.top - st.height / 2;
+    Z.x = px - (px - Z.x) * (k / Z.k); Z.y = py - (py - Z.y) * (k / Z.k); Z.k = k; if (k === 1) { Z.x = 0; Z.y = 0; } zApply();
+  }
+  async function hiRes(p) {   // ảnh nét: thumbnail cỡ lớn 3200px (nhẹ hơn ảnh gốc), lỗi thì lấy ảnh gốc
+    if (HI[p.id]) return HI[p.id];
+    const t = await tok(false), d = encodeURIComponent(CUR.drive);
+    for (const u of ['/drives/' + d + '/items/' + p.id + '/thumbnails/0/c3200x3200/content', '/drives/' + d + '/items/' + p.id + '/content']) {
+      try { const r = await fetch('https://graph.microsoft.com/v1.0' + u, { headers: { Authorization: 'Bearer ' + t } }); if (r.ok) { const b = await r.blob(); if (b.size > 2000 && /^image\//.test(b.type || 'image/')) return (HI[p.id] = URL.createObjectURL(b)); } } catch (e) {}
+    }
+    return null;
+  }
+  async function lb(i) {
+    LI = (i + PH.length) % PH.length; const p = PH[LI], my = ++lbTok; zReset();
+    img().src = p.s || p.m; $('#lbT').textContent = (LI + 1) + '/' + PH.length + ' · ' + p.n; $('#lbO').href = p.w; $('#lbQ').textContent = 'đang tải ảnh nét…';
+    if (!$('#lb').open) $('#lb').showModal();
+    const u = await hiRes(p); if (my !== lbTok) return;
+    if (u) { img().src = u; $('#lbQ').textContent = 'ảnh nét'; } else $('#lbQ').textContent = 'ảnh xem trước';
+    const nx = PH[(LI + 1) % PH.length]; if (nx && nx !== p) hiRes(nx).catch(() => {});   // tải trước ảnh kế tiếp
+  }
+  function lbClose() { $('#lb').close(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+  /* chuột: cuộn để phóng to; kéo để di chuyển; bấm đúp để phóng 2.5x / về vừa màn hình. Cảm ứng: chụm 2 ngón để phóng */
+  (() => {
+    const S = () => $('#lbS'), P = new Map(); let drag = null, pinch = null;
+    document.addEventListener('wheel', (e) => { if (!$('#lb').open || !e.target.closest('#lbS')) return; e.preventDefault(); zAt(Z.k * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+    document.addEventListener('dblclick', (e) => { if (!$('#lb').open || !e.target.closest('#lbS')) return; Z.k > 1.01 ? zReset() : zAt(2.5, e.clientX, e.clientY); });
+    document.addEventListener('pointerdown', (e) => { if (!$('#lb').open || !e.target.closest('#lbS')) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); S().setPointerCapture(e.pointerId);
+      if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: Z.k }; drag = null; } else drag = { x: e.clientX - Z.x, y: e.clientY - Z.y, moved: false }; });
+    document.addEventListener('pointermove', (e) => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && P.size === 2) { const [a, b] = [...P.values()]; zAt(pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); }
+      else if (drag && Z.k > 1.01) { Z.x = e.clientX - drag.x; Z.y = e.clientY - drag.y; drag.moved = true; zApply(); } });
+    const up = (e) => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (P.size < 2) pinch = null; if (!P.size) drag = null; };
+    document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  })();
   /* in báo cáo đợt bay đang xem */
   function report() {
     if (!CUR || !PH.length) return; const a = CUR, P = PH.filter((p) => !p.v);
@@ -156,9 +199,13 @@
     const d = e.target.closest('#dates [data-a]'); if (d) { open(d.dataset.a); return; }
     const f = e.target.closest('#grid .ph'); if (f) { lb(+f.dataset.i); return; }
   });
-  $('#lbP').onclick = () => lb(LI - 1); $('#lbN').onclick = () => lb(LI + 1); $('#lbX').onclick = () => $('#lb').close();
-  $('#lb').addEventListener('click', (e) => { if (e.target.id === 'lb') $('#lb').close(); });
-  document.addEventListener('keydown', (e) => { if (!$('#lb').open) return; if (e.key === 'ArrowLeft') lb(LI - 1); if (e.key === 'ArrowRight') lb(LI + 1); });
+  $('#lbP').onclick = () => lb(LI - 1); $('#lbN').onclick = () => lb(LI + 1); $('#lbX').onclick = lbClose;
+  $('#lbIn').onclick = () => { const r = $('#lbS').getBoundingClientRect(); zAt(Z.k * 1.5, r.left + r.width / 2, r.top + r.height / 2); };
+  $('#lbOut').onclick = () => { const r = $('#lbS').getBoundingClientRect(); zAt(Z.k / 1.5, r.left + r.width / 2, r.top + r.height / 2); };
+  $('#lbFit').onclick = zReset;
+  $('#lbF').onclick = () => { const d = $('#lb'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); };
+  $('#lb').addEventListener('close', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
+  document.addEventListener('keydown', (e) => { if (!$('#lb').open) return; if (e.key === 'ArrowLeft') lb(LI - 1); if (e.key === 'ArrowRight') lb(LI + 1); if (e.key === '+' || e.key === '=') $('#lbIn').click(); if (e.key === '-') $('#lbOut').click(); if (e.key === '0') zReset(); if (e.key === 'f' || e.key === 'F') $('#lbF').click(); });
   $('#bScan').onclick = () => scan(true);
   $('#bPrint').onclick = report;
   $('#bEdit').onclick = async () => {

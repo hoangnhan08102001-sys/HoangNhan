@@ -43,9 +43,14 @@ main{max-width:1500px;margin:0 auto;padding:14px 24px 40px}
 .ph .new{position:absolute;top:6px;left:6px;margin:0}
 .empty{color:var(--mut);padding:30px;text-align:center}
 .msg{padding:10px 12px;border-radius:8px;background:#FFF5E6;border:1px solid #F3D19C;color:#7A4B00;font-size:13px;margin:10px 0}.msg.bad{background:#FDECEC;border-color:#F2B8B8;color:#8A1C1C}
-dialog.lb{border:0;padding:0;background:#0B1220;max-width:96vw;max-height:94vh;border-radius:10px;color:#fff}dialog.lb::backdrop{background:rgba(5,10,20,.85)}
-.lb img{display:block;max-width:96vw;max-height:84vh;object-fit:contain;margin:0 auto}
-.lb .lbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px}.lb .lbar a,.lb .lbar button{color:#fff;background:#24324A;border:0;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer;text-decoration:none}
+dialog.lb{border:0;padding:0;margin:0;background:#070B14;width:100vw;height:100vh;max-width:100vw;max-height:100vh;color:#fff;display:none;flex-direction:column}dialog.lb[open]{display:flex}dialog.lb::backdrop{background:#070B14}
+.lb .lbar{display:flex;gap:6px;align-items:center;padding:8px 12px;font-size:13px;background:#0F1726;flex-wrap:wrap}.lb .lbar .sp{flex:1}.lb .lbar .q{color:#8FA3BF;font-size:12px}
+.lb .lbar a,.lb .lbar button{color:#fff;background:#24324A;border:0;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer;text-decoration:none}.lb .lbar button:hover,.lb .lbar a:hover{background:#34496B}
+#lbZ{min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.lbs{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:zoom-in;display:flex;align-items:center;justify-content:center}.lb.zoomed .lbs{cursor:grab}.lb.zoomed .lbs:active{cursor:grabbing}
+.lbs img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-drag:none;will-change:transform}
+.lbs .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:64px;border:0;border-radius:8px;background:rgba(15,23,38,.55);color:#fff;font-size:34px;cursor:pointer}.lbs .nav:hover{background:rgba(52,73,107,.85)}.lbs .nav.l{left:10px}.lbs .nav.r{right:10px}
+.lbh{font-size:11.5px;color:#8FA3BF;text-align:center;padding:5px;background:#0F1726}
 /* in báo cáo */
 #rp{display:none}
 @media print{@page{size:A4 portrait;margin:12mm}body{background:#fff}body>*:not(#rp){display:none!important}#rp{display:block}
@@ -59,7 +64,7 @@ dialog.lb{border:0;padding:0;background:#0B1220;max-width:96vw;max-height:94vh;b
 <main>
 <header class="hd">
  <h1>BÁO CÁO HÌNH ẢNH FLYCAM – DV02.3</h1>
- <p>Ảnh bay flycam theo từng đợt, lấy trực tiếp từ thư mục SharePoint 03--FLYCAM – có ảnh mới trên SharePoint là app tự cập nhật. <span class="sync" id="sync">Đang kết nối…</span></p>
+ <p>Ảnh bay flycam khu DV02.3 theo từng đợt, lấy trực tiếp từ thư mục SharePoint 03--FLYCAM – có ảnh mới trên SharePoint là app tự cập nhật. <span class="sync" id="sync">Đang kết nối…</span></p>
 </header>
 <div class="src" id="src">
  <b>Thư mục nguồn:</b> <a id="srcA" target="_blank" rel="noopener"></a>
@@ -79,7 +84,11 @@ dialog.lb{border:0;padding:0;background:#0B1220;max-width:96vw;max-height:94vh;b
  </section>
 </div>
 </main>
-<dialog class="lb" id="lb"><img id="lbI" alt=""><div class="lbar"><span id="lbT"></span><span><button type="button" id="lbP">‹ Trước</button> <button type="button" id="lbN">Sau ›</button> <a id="lbO" target="_blank" rel="noopener">Mở ảnh gốc ↗</a> <button type="button" id="lbX">Đóng ✕</button></span></div></dialog>
+<dialog class="lb" id="lb" aria-label="Xem ảnh flycam"><div class="lbar"><span id="lbT"></span><span class="q" id="lbQ"></span><span class="sp"></span>
+ <button type="button" id="lbOut" title="Thu nhỏ (−)">−</button><span id="lbZ">100%</span><button type="button" id="lbIn" title="Phóng to (+)">+</button><button type="button" id="lbFit" title="Vừa màn hình (0)">Vừa khung</button>
+ <button type="button" id="lbF" title="Toàn màn hình (F)">⛶ Toàn màn hình</button><a id="lbO" target="_blank" rel="noopener">Mở ảnh gốc ↗</a><button type="button" id="lbX" title="Đóng (Esc)">Đóng ✕</button></div>
+ <div class="lbs" id="lbS"><img id="lbI" alt="" draggable="false"><button type="button" class="nav l" id="lbP" aria-label="Ảnh trước">‹</button><button type="button" class="nav r" id="lbN" aria-label="Ảnh sau">›</button></div>
+ <div class="lbh">Cuộn chuột hoặc chụm 2 ngón để phóng to · kéo để di chuyển · bấm đúp để phóng/thu · ← → chuyển ảnh</div></dialog>
 <div id="rp"></div>
 <script src="qc-runtime.js"></script>
 <script src="flycam.js"></script>
