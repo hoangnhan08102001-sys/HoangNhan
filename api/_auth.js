@@ -5,7 +5,7 @@
 // Quyền mỗi trang: '' = không xem, 'v' = chỉ xem, 'e' = xem và sửa. Admin (perm.admins) có toàn quyền.
 const crypto = require('crypto');
 
-const PAGES = ['reg', 'hs', 'vl', 'hsnt', 'hsvl', 'hsipc', 'kh', 'nt', 'ctk', 'td', 'sl', 'qs', 'hh', 'hht', 'ipc', 'ps', 'bill', 'hd', 'hst', 'tb'];
+const PAGES = ['reg', 'hs', 'vl', 'hsnt', 'hsvl', 'hsipc', 'kh', 'nt', 'ctk', 'fc', 'td', 'sl', 'qs', 'hh', 'hht', 'ipc', 'ps', 'bill', 'hd', 'hst', 'tb'];
 // 'hst' = Báo cáo HST (doanh thu, đối tác, nhân sự, lesson learn – số liệu nhạy cảm) – không kế thừa, phải cấp riêng
 // 'hd' = Hỏi đáp hợp đồng (tab hỏi đáp trong Theo dõi IPC, tốn phí API mỗi câu hỏi) – không kế thừa từ mục khác, phải cấp riêng
 // đầu mục tách ra sau: người chưa được lưu lại theo bảng mới (u.v2) thì lấy theo quyền của mục gốc
@@ -14,7 +14,9 @@ const PARENT = { hsipc: 'ipc', qs: 'sl', hht: 'hh', ps: 'ipc', bill: 'ipc' };
 const PARENT3 = { hsnt: 'hs', hsvl: 'vl' };
 // đợt 4: 'ctk' (Combine thiết kế) – người chưa lưu theo bảng mới (u.v4) lấy theo quyền 'reg'
 const PARENT4 = { ctk: 'reg', tb: 'ipc' }; // tb = Thiết bị (chi phí thiết bị) – mặc định theo quyền Theo dõi IPC
-const pageOf = (u, k) => { if (!u || !u.p) return ''; if (u.p[k]) return u.p[k]; if (!u.v4 && PARENT4[k]) return u.p[PARENT4[k]] || ''; if (!u.v3 && PARENT3[k]) return u.p[PARENT3[k]] || ''; return (!u.v2 && PARENT[k] && u.p[PARENT[k]]) || ''; };
+// đợt 5: 'fc' (Báo cáo hình ảnh Flycam) – người chưa lưu theo bảng mới (u.v5) lấy theo quyền 'reg'
+const PARENT5 = { fc: 'reg' };
+const pageOf = (u, k) => { if (!u || !u.p) return ''; if (u.p[k]) return u.p[k]; if (!u.v5 && PARENT5[k]) return u.p[PARENT5[k]] || ''; if (!u.v4 && PARENT4[k]) return u.p[PARENT4[k]] || ''; if (!u.v3 && PARENT3[k]) return u.p[PARENT3[k]] || ''; return (!u.v2 && PARENT[k] && u.p[PARENT[k]]) || ''; };
 // Chủ app: người duy nhất xem/sửa được Phân quyền, Lịch sử chỉnh sửa và Bản lưu theo ngày.
 // Đổi bằng biến môi trường APP_OWNER trên Vercel (nhiều email cách nhau dấu phẩy).
 const OWNERS = String(process.env.APP_OWNER || 'hoangnhan.nguyen@solenc.vn').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
