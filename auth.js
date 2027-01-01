@@ -1,5 +1,6 @@
 /* Mục QAQC › Combine thiết kế: thêm vào ô chọn QAQC của mọi trang (menu trái đọc từ ô này) */
-window.__ctkOpt = function () { document.querySelectorAll('.appnav select.navsel').forEach((sel) => { if (![...sel.options].some((o) => /nghiem-thu\.html/.test(o.value)) || [...sel.options].some((o) => /combine-tk\.html/.test(o.value))) return; const o = document.createElement('option'); o.value = 'combine-tk.html'; o.textContent = 'QAQC › Combine thiết kế'; sel.appendChild(o); }); };
+window.__ctkOpt = function () { document.querySelectorAll('.appnav select.navsel').forEach((sel) => { if (![...sel.options].some((o) => /nghiem-thu\.html/.test(o.value)) || [...sel.options].some((o) => /combine-tk\.html/.test(o.value))) return; const o = document.createElement('option'); o.value = 'combine-tk.html'; o.textContent = 'QAQC › Combine thiết kế'; sel.appendChild(o); });
+  document.querySelectorAll('.appnav select.navsel').forEach((sel) => { if (![...sel.options].some((o) => /combine-tk\.html/.test(o.value)) || [...sel.options].some((o) => /flycam\.html/.test(o.value))) return; const o = document.createElement('option'); o.value = 'flycam.html'; o.textContent = 'QAQC › Báo cáo hình ảnh Flycam'; sel.appendChild(o); }); };
 /* Đăng nhập Microsoft + phân quyền cho mọi trang của app.
    Nạp ĐẦU TIÊN trong <head>. Khi Admin đã bật phân quyền:
    - người chưa đăng nhập thấy màn hình "Đăng nhập Microsoft";
@@ -11,7 +12,7 @@ window.__ctkOpt = function () { document.querySelectorAll('.appnav select.navsel
   // định dạng ngày/tháng/năm cho mọi ô ngày ở mọi trang
   if (!window.__dmyDate && !document.querySelector('script[src*="dmy-date.js"]')) { const s = document.createElement('script'); s.src = 'dmy-date.js'; (document.head || document.documentElement).appendChild(s); }
   const SC = ['openid', 'profile', 'User.Read']; // chỉ xin quyền đăng nhập cơ bản – quyền đọc SharePoint xin riêng ở mục Register
-  const NAMES = { reg: 'Register', hs: 'Hồ sơ công việc', vl: 'Hồ sơ vật liệu đầu vào', hsnt: 'Hồ sơ nghiệm thu công việc', hsvl: 'Hồ sơ nghiệm thu vật liệu', ctk: 'Combine thiết kế', tb: 'Thiết bị', hsipc: 'Theo dõi hồ sơ IPC', kh: 'Kế hoạch thí nghiệm', nt: 'Kế hoạch nghiệm thu', td: 'Tiến độ thi công', sl: 'Sản lượng thi công 3D', qs: 'Quân số nhà thầu phụ', hh: 'Báo cáo hao hụt bê tông', hht: 'Báo cáo hao hụt thép', ipc: 'Theo dõi IPC', ps: 'Phát sinh & Phụ lục hợp đồng', bill: 'Thống kê bill theo giám sát', hd: 'Hỏi đáp hợp đồng', hst: 'Báo cáo HST' };
+  const NAMES = { reg: 'Register', hs: 'Hồ sơ công việc', vl: 'Hồ sơ vật liệu đầu vào', hsnt: 'Hồ sơ nghiệm thu công việc', hsvl: 'Hồ sơ nghiệm thu vật liệu', ctk: 'Combine thiết kế', fc: 'Báo cáo hình ảnh Flycam', tb: 'Thiết bị', hsipc: 'Theo dõi hồ sơ IPC', kh: 'Kế hoạch thí nghiệm', nt: 'Kế hoạch nghiệm thu', td: 'Tiến độ thi công', sl: 'Sản lượng thi công 3D', qs: 'Quân số nhà thầu phụ', hh: 'Báo cáo hao hụt bê tông', hht: 'Báo cáo hao hụt thép', ipc: 'Theo dõi IPC', ps: 'Phát sinh & Phụ lục hợp đồng', bill: 'Thống kê bill theo giám sát', hd: 'Hỏi đáp hợp đồng', hst: 'Báo cáo HST' };
   const ofHref = (h) => {
     const u = new URL(h, location.href), f = (u.pathname.split('/').pop() || 'index.html').toLowerCase(), hs = (u.hash || '').slice(1);
     if (f === 'index.html' || f === '') return hs.startsWith('danh-sach') ? 'reg' : hs.startsWith('tien-do') ? 'td' : 'admin';
@@ -28,6 +29,7 @@ window.__ctkOpt = function () { document.querySelectorAll('.appnav select.navsel
     if (f === 'ho-so-nt.html') return 'hsnt';
     if (f === 'ho-so-vl.html') return 'hsvl';
     if (f === 'combine-tk.html') return 'ctk';
+    if (f === 'flycam.html') return 'fc';
     if (f === 'tu-kiem-hs.html') return 'hs';
     if (f === 'thiet-bi.html') return 'tb';
     if (f === 'bill-gs.html') return 'bill';
@@ -123,7 +125,7 @@ window.__ctkOpt = function () { document.querySelectorAll('.appnav select.navsel
   function decorate() {
     if (!document.body) return document.addEventListener('DOMContentLoaded', decorate);
     // thẻ trên trang Admin: ẩn thẻ của trang không được xem
-    if (S.enabled) { const hide = ['#danh-sach', '#tien-do', 'tien-do.html', 'nghiem-thu.html', 'be-tong.html#hs-all', 'be-tong.html#vl-all', 'be-tong.html#kh-all', 'sl-mat-bang.html', 'quan-so.html', 'hao-hut.html', 'hao-hut-thep.html', 'ipc.html', 'ho-so-ipc.html', 'ho-so-nt.html', 'ho-so-vl.html', 'bill-gs.html', 'combine-tk.html', 'thiet-bi.html'].filter((h) => !canView(ofHref(h)));
+    if (S.enabled) { const hide = ['#danh-sach', '#tien-do', 'tien-do.html', 'nghiem-thu.html', 'be-tong.html#hs-all', 'be-tong.html#vl-all', 'be-tong.html#kh-all', 'sl-mat-bang.html', 'quan-so.html', 'hao-hut.html', 'hao-hut-thep.html', 'ipc.html', 'ho-so-ipc.html', 'ho-so-nt.html', 'ho-so-vl.html', 'bill-gs.html', 'combine-tk.html', 'flycam.html', 'thiet-bi.html'].filter((h) => !canView(ofHref(h)));
       if (hide.length) { const st = document.createElement('style'); st.textContent = hide.map((h) => 'a.adm-card[href^="' + h + '"]').join(',') + '{display:none!important}'; document.head.appendChild(st); } }
     // menu: ẩn trang không được xem
     try { window.__ctkOpt(); } catch (e) {}
@@ -253,7 +255,7 @@ window.__ctkOpt = function () { document.querySelectorAll('.appnav select.navsel
     paint(); window.solCrumb = paint; addEventListener('hashchange', paint);
     // Thanh chuyển nhanh giữa các trang trong mục QAQC
     (function qaqcTabs() {
-      const T = [['./#danh-sach', 'Register'], ['be-tong.html#hs-all', 'Danh mục hồ sơ công việc'], ['be-tong.html#vl-all', 'Danh mục hồ sơ vật liệu đầu vào'], ['ho-so-nt.html', 'Hồ sơ nghiệm thu công việc'], ['ho-so-vl.html', 'Hồ sơ nghiệm thu vật liệu'], ['ho-so-ipc.html', 'Theo dõi hồ sơ IPC'], ['tu-kiem-hs.html', 'Tự kiểm tra trước khi gửi CĐT'], ['be-tong.html#kh-all', 'Kế hoạch thí nghiệm'], ['nghiem-thu.html', 'Kế hoạch nghiệm thu'], ['combine-tk.html', 'Combine thiết kế']];
+      const T = [['./#danh-sach', 'Register'], ['be-tong.html#hs-all', 'Danh mục hồ sơ công việc'], ['be-tong.html#vl-all', 'Danh mục hồ sơ vật liệu đầu vào'], ['ho-so-nt.html', 'Hồ sơ nghiệm thu công việc'], ['ho-so-vl.html', 'Hồ sơ nghiệm thu vật liệu'], ['ho-so-ipc.html', 'Theo dõi hồ sơ IPC'], ['tu-kiem-hs.html', 'Tự kiểm tra trước khi gửi CĐT'], ['be-tong.html#kh-all', 'Kế hoạch thí nghiệm'], ['nghiem-thu.html', 'Kế hoạch nghiệm thu'], ['combine-tk.html', 'Combine thiết kế'], ['flycam.html', 'Báo cáo hình ảnh Flycam']];
       const key = (h) => { const u = new URL(h, location.href); return (u.pathname.split('/').pop() || 'index.html').toLowerCase().replace(/^$/, 'index.html') + '#' + (u.hash || '').slice(1, 3); };
       const here = () => { const f = (location.pathname.split('/').pop() || 'index.html').toLowerCase() || 'index.html', h = (location.hash || '').slice(1); if (f === 'index.html') return h.startsWith('danh-sach') ? 'index.html#da' : ''; if (f === 'be-tong.html') return 'be-tong.html#' + (/^vl/.test(h) ? 'vl' : /^(kh|log)/.test(h) ? 'kh' : 'hs'); return f + '#'; };
       const isQ = () => T.some(([h]) => key(h) === here() || (key(h) === 'index.html#da' && here() === 'index.html#da'));
@@ -298,11 +300,12 @@ mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="curre
     apps: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 13v8M13 17h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
     tb: '<path d="M3 18h12l3-6h3v6h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="19" r="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 18V6l6 3" fill="none" stroke="currentColor" stroke-width="2"/>',
     ctk: '<path d="M3 7l9-4 9 4-9 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 12v5l5 3 5-3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    fc: '<path d="M9 12h6M12 9v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3" fill="none" stroke="currentColor" stroke-width="2"/>',
     col: '<path d="M14 6l-6 6 6 6M20 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   const icOf = (href) => { const h = href.toLowerCase(); if (h.includes('#hd-qa')) return 'qa'; if (h.includes('bao-cao-hst')) return 'xls'; if (h.includes('thiet-bi')) return 'tb';
     if (h.includes('danh-sach')) return 'reg'; if (h.includes('tien-do')) return 'td'; if (h.includes('tong-quan')) return 'gen';
-    if (h.includes('#hs')) return 'hs'; if (h.includes('#vl')) return 'vl'; if (h.includes('#kh')) return 'kh'; if (h.includes('nghiem-thu')) return 'nt'; if (h.includes('combine-tk')) return 'ctk';
+    if (h.includes('#hs')) return 'hs'; if (h.includes('#vl')) return 'vl'; if (h.includes('#kh')) return 'kh'; if (h.includes('nghiem-thu')) return 'nt'; if (h.includes('combine-tk')) return 'ctk'; if (h.includes('flycam')) return 'fc';
     if (h.includes('sl-mat-bang')) return 'sl'; if (h.includes('quan-so')) return 'qs'; if (h.includes('hao-hut')) return 'hh';
     if (h.includes('phat-sinh')) return 'ps'; if (h.includes('ho-so-ipc') || h.includes('ho-so-nt') || h.includes('ho-so-vl')) return 'reg'; if (h.includes('bill-gs')) return 'qs'; if (h.includes('ipc')) return 'ipc'; if (h.includes('phan-quyen')) return 'perm'; if (h.includes('nhac-viec')) return 'mail'; if (h.includes('cai-app')) return 'app'; if (h.includes('sharepoint.com/:x:')) return 'xls'; if (/^https?:\/\//.test(h)) return 'apps'; return 'gen'; };
   const svg = (k) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">' + (IC[k] || IC.gen) + '</svg>';

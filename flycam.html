@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png"><script src="auth.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes"><script src="zoom.js"></script>
+<title>Báo cáo hình ảnh Flycam – DV02.3</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#17324D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+:root{--ink:#1B2A3A;--mut:#5B6B7C;--line:#D8DEE5;--bg:#F5F7FB;--blue:#1E5FB8;--navy:#1B3A6B;--hd:#2D6AD8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Be Vietnam Pro","Segoe UI",Arial,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:14px 24px 40px}
+.hd h1{margin:4px 0 2px;font-size:20px;font-weight:800;color:var(--navy);letter-spacing:.2px}
+.hd p{margin:0;color:var(--mut);font-size:13.5px}
+.sync{font-size:12.5px;color:var(--mut);white-space:nowrap}.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#9AA7B4;margin-right:6px;vertical-align:1px}.sync.ok::before{background:#2FA36B}.sync.err::before{background:#D64545}.sync.run::before{background:#E0A100}
+.src{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+.src b{font-size:13px}.src a{color:var(--blue);font-size:13px;word-break:break-all}.src input{flex:1;min-width:260px;font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px}
+.btn{font:inherit;font-weight:600;font-size:13.5px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn:disabled{opacity:.55;cursor:default}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:12px 0 14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-bottom:3px solid var(--hd)}
+.tile b{display:block;font-size:13px;font-weight:600}.tile .v{font-size:24px;font-weight:800;color:var(--navy);margin:2px 0}.tile small{color:var(--mut);font-size:12.5px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px;align-items:center}
+.tabs button{font:inherit;font-weight:600;font-size:13.5px;padding:8px 14px;border:1px solid var(--line);background:#fff;border-radius:999px;color:var(--ink);cursor:pointer}
+.tabs button .n{color:var(--mut);font-weight:500;margin-left:4px}.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}.tabs button.on .n{color:#C9D6EA}
+.lay{display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:start}@media(max-width:860px){.lay{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dates{display:flex;flex-direction:column;gap:4px;max-height:70vh;overflow:auto}
+.dates button{font:inherit;text-align:left;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;color:var(--ink)}
+.dates button:hover{background:#EEF3FA}.dates button.on{background:#E4EDFB;border-color:#BBD0F0;font-weight:700}
+.dates small{color:var(--mut)}.dates .m{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin:8px 4px 2px;font-weight:700}
+.new{background:#E8F6EE;color:#1E7A4C;border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px;margin-left:6px}
+.ah{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}.ah h2{margin:0;font-size:16px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ph{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#F0F3F7;cursor:zoom-in;position:relative}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#E3E8EE}
+.ph figcaption{font-size:11.5px;color:var(--mut);padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff}
+.ph .new{position:absolute;top:6px;left:6px;margin:0}
+.empty{color:var(--mut);padding:30px;text-align:center}
+.msg{padding:10px 12px;border-radius:8px;background:#FFF5E6;border:1px solid #F3D19C;color:#7A4B00;font-size:13px;margin:10px 0}.msg.bad{background:#FDECEC;border-color:#F2B8B8;color:#8A1C1C}
+dialog.lb{border:0;padding:0;background:#0B1220;max-width:96vw;max-height:94vh;border-radius:10px;color:#fff}dialog.lb::backdrop{background:rgba(5,10,20,.85)}
+.lb img{display:block;max-width:96vw;max-height:84vh;object-fit:contain;margin:0 auto}
+.lb .lbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px}.lb .lbar a,.lb .lbar button{color:#fff;background:#24324A;border:0;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer;text-decoration:none}
+/* in báo cáo */
+#rp{display:none}
+@media print{@page{size:A4 portrait;margin:12mm}body{background:#fff}body>*:not(#rp){display:none!important}#rp{display:block}
+ #rp h1{font-size:17pt;margin:0 0 2mm;color:#1B3A6B;text-align:center}#rp .sub{text-align:center;font-size:10pt;color:#444;margin-bottom:5mm}
+ #rp .g{display:grid;grid-template-columns:1fr 1fr;gap:4mm}#rp figure{margin:0;break-inside:avoid;border:1px solid #ccc}#rp img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+ #rp figcaption{font-size:8.5pt;padding:1mm 2mm;color:#333}#rp .ft{margin-top:6mm;font-size:9pt;color:#555}}
+</style>
+</head>
+<body>
+<nav class="appnav" aria-label="App"><div class="w"><a href="./#tong-quan">General</a><select class="navsel on" id="qaqcSel" aria-label="QAQC – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" hidden>QAQC</option><option value="./#danh-sach">QAQC › Register</option><option value="be-tong.html#hs-all" data-alt="be-tong.html#vl-all" data-alt2="ho-so-ipc.html" data-alt3="ho-so-nt.html">QAQC › Danh mục hồ sơ chất lượng</option><option value="be-tong.html#kh-all">QAQC › Kế hoạch thí nghiệm</option><option value="nghiem-thu.html">QAQC › Kế hoạch nghiệm thu</option><option value="combine-tk.html">QAQC › Combine thiết kế</option><option value="flycam.html" selected>QAQC › Báo cáo hình ảnh Flycam</option></select><select class="navsel" id="planSel" aria-label="Planning – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>Planning</option><option value="tien-do.html">Planning › Tiến độ thi công</option><option value="sl-mat-bang.html">Planning › Sản lượng thi công 3D</option><option value="quan-so.html">Planning › Quân số nhà thầu phụ</option></select><select class="navsel" id="qsSel" aria-label="QS – chọn mục" onchange="if(this.value)location.href=this.value"><option value="" selected hidden>QS</option><option value="hao-hut.html">QS › Báo cáo hao hụt bê tông</option><option value="hao-hut-thep.html">QS › Báo cáo hao hụt thép</option><option value="ipc.html">QS › Theo dõi IPC</option><option value="phat-sinh.html">QS › Phát sinh &amp; Phụ lục hợp đồng</option><option value="bill-gs.html">QS › Thống kê bill theo giám sát</option></select></div><script>{let c;const fit=()=>document.querySelectorAll(".navsel").forEach(s=>{c=c||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(s);c.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const o=s.options[s.selectedIndex];s.style.width=Math.ceil(c.measureText(o?o.text:"").width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4)+"px"});const reset=()=>{document.querySelectorAll(".navsel").forEach(s=>{const o=s.querySelector("option[selected]");s.value=o?o.value:""});window.navSync&&navSync();fit()};document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("navsel"))fit()});addEventListener("hashchange",()=>setTimeout(fit,0));addEventListener("pageshow",e=>{if(e.persisted)reset();else setTimeout(fit,0)});document.fonts&&document.fonts.ready.then(fit);window.qaqcFit=fit}</script></nav>
+<main>
+<header class="hd">
+ <h1>BÁO CÁO HÌNH ẢNH FLYCAM – DV02.3</h1>
+ <p>Ảnh bay flycam theo từng đợt, lấy trực tiếp từ thư mục SharePoint 03--FLYCAM – có ảnh mới trên SharePoint là app tự cập nhật. <span class="sync" id="sync">Đang kết nối…</span></p>
+</header>
+<div class="src" id="src">
+ <b>Thư mục nguồn:</b> <a id="srcA" target="_blank" rel="noopener"></a>
+ <span id="srcEd" hidden><input id="srcIn" placeholder="Dán link thư mục flycam trên SharePoint" aria-label="Link thư mục flycam"></span>
+ <span style="flex:1"></span>
+ <button class="btn" id="bEdit" hidden type="button">Đổi link</button>
+ <button class="btn pri" id="bScan" type="button">⟳ Cập nhật ảnh mới</button>
+</div>
+<div id="msg"></div>
+<section class="tiles" id="tiles"></section>
+<nav class="tabs" id="tabs" aria-label="Chọn khu"></nav>
+<div class="lay">
+ <aside class="card"><div class="dates" id="dates"></div></aside>
+ <section class="card">
+  <div class="ah"><h2 id="ttl">Chọn một đợt bay</h2><span><a class="btn" id="bOpen" target="_blank" rel="noopener" hidden>Mở thư mục trên SharePoint ↗</a> <button class="btn pri" id="bPrint" type="button" hidden>In / Lưu PDF báo cáo</button></span></div>
+  <div class="grid" id="grid"></div>
+ </section>
+</div>
+</main>
+<dialog class="lb" id="lb"><img id="lbI" alt=""><div class="lbar"><span id="lbT"></span><span><button type="button" id="lbP">‹ Trước</button> <button type="button" id="lbN">Sau ›</button> <a id="lbO" target="_blank" rel="noopener">Mở ảnh gốc ↗</a> <button type="button" id="lbX">Đóng ✕</button></span></div></dialog>
+<div id="rp"></div>
+<script src="qc-runtime.js"></script>
+<script src="flycam.js"></script>
+<script src="tap-close.js" defer></script>
+</body>
+</html>
