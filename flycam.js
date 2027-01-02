@@ -73,10 +73,12 @@
       const walk = async (item, anc, root, depth) => {
         if (depth > 6) return;
         const c = FCACHE[item.id];
-        const ch = c && c.leaf && c.m === item.lastModifiedDateTime ? c.k   // thư mục ảnh không đổi → khỏi đọc lại
-          : (await kids(t, drive, item.id)).map((x) => ({ id: x.id, n: x.name, f: !!x.folder, s: x.size || 0, m: x.lastModifiedDateTime, w: x.webUrl, i: x.file ? (IMG.test(x.name) ? 1 : VID.test(x.name) ? 2 : 0) : 0, t: (x.photo && x.photo.takenDateTime) || x.createdDateTime || '' }));
+        /* OneDrive không luôn đổi 'ngày sửa' của thư mục khi thêm thư mục/ảnh con → so thêm số mục con + dung lượng; thư mục rỗng luôn đọc lại */
+        const key = item.lastModifiedDateTime + '|' + (item.cc == null ? '?' : item.cc) + '|' + (item.sz == null ? '?' : item.sz);
+        const ch = c && c.leaf && c.key === key && item.cc != null && c.k.some((x) => x.i) ? c.k   // thư mục ảnh không đổi → khỏi đọc lại
+          : (await kids(t, drive, item.id)).map((x) => ({ id: x.id, n: x.name, f: !!x.folder, cc: x.folder ? x.folder.childCount : null, s: x.size || 0, m: x.lastModifiedDateTime, w: x.webUrl, i: x.file ? (IMG.test(x.name) ? 1 : VID.test(x.name) ? 2 : 0) : 0, t: (x.photo && x.photo.takenDateTime) || x.createdDateTime || '' }));
         const files = ch.filter((x) => !x.f && x.i), dirs = ch.filter((x) => x.f);
-        seenF[item.id] = { m: item.lastModifiedDateTime, k: ch, leaf: !dirs.length };
+        seenF[item.id] = { m: item.lastModifiedDateTime, key, k: ch, leaf: !dirs.length };
         if (files.length) {
           const yr = (anc.find((x) => /^20\d\d$/.test(x)) || ''), d = dateOf(item.name, yr) || (files.map((x) => x.t).sort().pop() || '').slice(0, 10);
           albums.push({ id: item.id, d, name: item.name, path: anc.concat(item.name).join(' / '), khu: 'DV2.3', n: files.filter((x) => x.i === 1).length, v: files.filter((x) => x.i === 2).length, size: files.reduce((a, x) => a + x.s, 0), w: item.webUrl, m: item.lastModifiedDateTime, drive });
@@ -84,7 +86,7 @@
         const next = root ? [] : anc.concat(item.name);
         /* chỉ lấy khu DV02.3: bỏ qua thư mục của khu khác (DV2.1, OCC1…) để quét nhanh */
         const dirs2 = dirs.filter((x) => !(isKhu(x.n) && !ONLY.test(x.n)));
-        await Promise.all(dirs2.map((x) => walk({ id: x.id, name: x.n, lastModifiedDateTime: x.m, webUrl: x.w }, next, false, depth + 1)));
+        await Promise.all(dirs2.map((x) => walk({ id: x.id, name: x.n, lastModifiedDateTime: x.m, webUrl: x.w, cc: x.cc, sz: x.s }, next, false, depth + 1)));
       };
       await walk(it, base, isRoot, 0);
       FCACHE = seenF; LS.set('fcache', FCACHE);
